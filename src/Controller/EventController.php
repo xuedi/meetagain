@@ -119,7 +119,7 @@ final class EventController extends AbstractController
 
         $response = $this->getResponse();
         $event = $this->eventService->findOneForDetails($id);
-        if (!$event instanceof Event) {
+        if (!$event instanceof Event || !$this->isGranted(PermissionAttribute::EVENT_VIEW, $event)) {
             throw $this->createNotFoundException();
         }
 
@@ -180,7 +180,7 @@ final class EventController extends AbstractController
         }
 
         $event = $this->eventService->findOneForDetails($id);
-        if (!$event instanceof Event) {
+        if (!$event instanceof Event || !$this->isGranted(PermissionAttribute::EVENT_VIEW, $event)) {
             throw $this->createNotFoundException();
         }
 

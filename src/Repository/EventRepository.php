@@ -73,7 +73,7 @@ class EventRepository extends ServiceEntityRepository implements ResetInterface
             ->leftJoin('e.previewImage', 'pi')
             ->addSelect('pi')
             ->andWhere('e.status IN (:statuses)')
-            ->setParameter('statuses', [EventStatus::Published->value, EventStatus::Locked->value]);
+            ->setParameter('statuses', EventStatus::visibleValues());
 
         $cutoff = new DateTimeImmutable()->modify('-' . self::IN_PROGRESS_GRACE_HOURS . ' hours');
         match ($time) {
@@ -126,7 +126,7 @@ class EventRepository extends ServiceEntityRepository implements ResetInterface
             ->andWhere('e.status IN (:statuses)')
             ->setParameter('start', $start)
             ->setParameter('end', $end)
-            ->setParameter('statuses', [EventStatus::Published->value, EventStatus::Locked->value]);
+            ->setParameter('statuses', EventStatus::visibleValues());
 
         if ($restrictToEventIds !== null) {
             if ($restrictToEventIds === []) {
@@ -153,7 +153,7 @@ class EventRepository extends ServiceEntityRepository implements ResetInterface
             ->setParameter('from', $from)
             ->setParameter('to', $to)
             ->setParameter('notCanceled', false)
-            ->setParameter('statuses', [EventStatus::Published->value, EventStatus::Locked->value])
+            ->setParameter('statuses', EventStatus::visibleValues())
             ->groupBy('e.id')
             ->orderBy('e.start', SortDirection::Ascending)
             ->getQuery()
@@ -177,7 +177,7 @@ class EventRepository extends ServiceEntityRepository implements ResetInterface
             ->setParameter('from', $from)
             ->setParameter('to', $to)
             ->setParameter('notCanceled', false)
-            ->setParameter('statuses', [EventStatus::Published->value, EventStatus::Locked->value])
+            ->setParameter('statuses', EventStatus::visibleValues())
             ->groupBy('e.id')
             ->addGroupBy('t.id')
             ->orderBy('e.start', SortDirection::Ascending)
@@ -203,7 +203,7 @@ class EventRepository extends ServiceEntityRepository implements ResetInterface
             ->setParameter('from', $from)
             ->setParameter('to', $to)
             ->setParameter('notCanceled', false)
-            ->setParameter('statuses', [EventStatus::Published->value, EventStatus::Locked->value])
+            ->setParameter('statuses', EventStatus::visibleValues())
             ->setParameter('user', $user)
             ->orderBy('e.start', SortDirection::Ascending)
             ->getQuery()
@@ -225,7 +225,7 @@ class EventRepository extends ServiceEntityRepository implements ResetInterface
             ->setParameter('from', $from)
             ->setParameter('to', $to)
             ->setParameter('notCanceled', false)
-            ->setParameter('statuses', [EventStatus::Published->value, EventStatus::Locked->value])
+            ->setParameter('statuses', EventStatus::visibleValues())
             ->orderBy('e.start', SortDirection::Ascending)
             ->getQuery()
             ->getResult();
@@ -274,6 +274,8 @@ class EventRepository extends ServiceEntityRepository implements ResetInterface
             ->select('e.id')
             ->where('e.start > :date')
             ->setParameter('date', new DateTimeImmutable())
+            ->andWhere('e.status IN (:statuses)')
+            ->setParameter('statuses', EventStatus::visibleValues())
             ->orderBy('e.start', SortDirection::Ascending)
             ->setMaxResults($number);
 
@@ -322,6 +324,8 @@ class EventRepository extends ServiceEntityRepository implements ResetInterface
             ->select('e.id')
             ->where('e.start < :date')
             ->setParameter('date', new DateTimeImmutable())
+            ->andWhere('e.status IN (:statuses)')
+            ->setParameter('statuses', EventStatus::visibleValues())
             ->orderBy('e.start', SortDirection::Descending)
             ->setMaxResults($number);
 
@@ -374,7 +378,9 @@ class EventRepository extends ServiceEntityRepository implements ResetInterface
             ->where('e.start < :date')
             ->andWhere(':user MEMBER OF e.rsvp')
             ->setParameter('date', new DateTimeImmutable())
-            ->setParameter('user', $user);
+            ->setParameter('user', $user)
+            ->andWhere('e.status IN (:statuses)')
+            ->setParameter('statuses', EventStatus::visibleValues());
 
         if ($restrictToEventIds !== null) {
             if ($restrictToEventIds === []) {
@@ -401,7 +407,9 @@ class EventRepository extends ServiceEntityRepository implements ResetInterface
             ->where('e.start < :date')
             ->andWhere(':user MEMBER OF e.rsvp')
             ->setParameter('date', new DateTimeImmutable())
-            ->setParameter('user', $user);
+            ->setParameter('user', $user)
+            ->andWhere('e.status IN (:statuses)')
+            ->setParameter('statuses', EventStatus::visibleValues());
 
         if ($restrictToEventIds !== null) {
             $qb->andWhere('e.id IN (:eventIds)')->setParameter('eventIds', $restrictToEventIds);
@@ -425,7 +433,9 @@ class EventRepository extends ServiceEntityRepository implements ResetInterface
             ->where('e.start >= :date')
             ->andWhere(':user MEMBER OF e.rsvp')
             ->setParameter('date', new DateTimeImmutable())
-            ->setParameter('user', $user);
+            ->setParameter('user', $user)
+            ->andWhere('e.status IN (:statuses)')
+            ->setParameter('statuses', EventStatus::visibleValues());
 
         if ($restrictToEventIds !== null) {
             $qb->andWhere('e.id IN (:eventIds)')->setParameter('eventIds', $restrictToEventIds);
@@ -514,7 +524,13 @@ class EventRepository extends ServiceEntityRepository implements ResetInterface
             return [];
         }
 
-        $idsQb = $this->createQueryBuilder('e')->select('e.id')->orderBy('e.start', SortDirection::Descending)->setMaxResults($limit);
+        $idsQb = $this
+            ->createQueryBuilder('e')
+            ->select('e.id')
+            ->andWhere('e.status IN (:statuses)')
+            ->setParameter('statuses', EventStatus::visibleValues())
+            ->orderBy('e.start', SortDirection::Descending)
+            ->setMaxResults($limit);
 
         if ($restrictToEventIds !== null) {
             $idsQb->andWhere('e.id IN (:eventIds)')->setParameter('eventIds', $restrictToEventIds);
@@ -707,6 +723,8 @@ class EventRepository extends ServiceEntityRepository implements ResetInterface
             ->addSelect('pi')
             ->where('e.featured = :featured')
             ->setParameter('featured', true)
+            ->andWhere('e.status IN (:statuses)')
+            ->setParameter('statuses', EventStatus::visibleValues())
             ->orderBy('e.start', SortDirection::Descending);
 
         if ($restrictToEventIds !== null) {
@@ -801,7 +819,7 @@ class EventRepository extends ServiceEntityRepository implements ResetInterface
             ->andWhere('e.status IN (:statuses)')
             ->andWhere('e.id IN (:eventIds)')
             ->setParameter('from', $from)
-            ->setParameter('statuses', [EventStatus::Published->value, EventStatus::Locked->value])
+            ->setParameter('statuses', EventStatus::visibleValues())
             ->setParameter('eventIds', $eventIds);
 
         if ($translatedIn !== null) {
@@ -869,7 +887,7 @@ class EventRepository extends ServiceEntityRepository implements ResetInterface
             ->andWhere('e.status IN (:statuses)')
             ->setParameter('from', $from)
             ->setParameter('notCanceled', false)
-            ->setParameter('statuses', [EventStatus::Published->value, EventStatus::Locked->value]);
+            ->setParameter('statuses', EventStatus::visibleValues());
 
         if ($to !== null) {
             $qb->andWhere('e.start <= :to')->setParameter('to', $to);
@@ -941,7 +959,7 @@ class EventRepository extends ServiceEntityRepository implements ResetInterface
             ->where('e.status IN (:statuses)')
             ->andWhere('COALESCE(e.stop, e.start) >= :from')
             ->andWhere('e.start <= :until')
-            ->setParameter('statuses', [EventStatus::Published->value, EventStatus::Locked->value])
+            ->setParameter('statuses', EventStatus::visibleValues())
             ->setParameter('from', $from)
             ->setParameter('until', $until)
             ->orderBy('e.start', SortDirection::Ascending)
@@ -975,7 +993,7 @@ class EventRepository extends ServiceEntityRepository implements ResetInterface
             ->createQueryBuilder('e')
             ->where('e.status IN (:statuses)')
             ->andWhere('e.canceled = :notCanceled')
-            ->setParameter('statuses', [EventStatus::Published->value, EventStatus::Locked->value])
+            ->setParameter('statuses', EventStatus::visibleValues())
             ->setParameter('notCanceled', false)
             ->orderBy('e.start', SortDirection::Descending)
             ->getQuery()
@@ -1026,7 +1044,7 @@ class EventRepository extends ServiceEntityRepository implements ResetInterface
             ->andWhere("l.latitude IS NOT NULL AND l.latitude != '' AND l.longitude IS NOT NULL AND l.longitude != ''")
             ->andWhere('ABS(l.latitude) + ABS(l.longitude) > 0')
             ->andWhere('COALESCE(e.stop, e.start) >= :from')
-            ->setParameter('statuses', [EventStatus::Published->value, EventStatus::Locked->value])
+            ->setParameter('statuses', EventStatus::visibleValues())
             ->setParameter('from', $from)
             ->orderBy('e.start', SortDirection::Ascending)
             ->addOrderBy('e.id', SortDirection::Ascending)
