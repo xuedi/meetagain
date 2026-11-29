@@ -10,7 +10,7 @@
                 {% endif %}
             </div>
             <div class="column is-6-mobile">
-                <p>{{ get_footer_column_title('col1') ?: ('chrome.footer_col_help' | trans) }}</p>
+                <p>{{ get_footer_column_title('col1') }}</p>
                 <ul>
                     {% for menu in get_menu('col1') %}
                         {% if menu.slug != 'index' %}
@@ -33,7 +33,7 @@
             {% set links = get_plugin_footer_links('col2') %}
             {% if menus is not empty or links is not empty %}
             <div class="column is-6-mobile">
-                <p>{{ get_footer_column_title('col2') ?: ('chrome.footer_col_platform' | trans) }}</p>
+                <p>{{ get_footer_column_title('col2') }}</p>
                 <ul>
                     {% for menu in menus %}
                         <li>
@@ -52,7 +52,7 @@
             {% set links = get_plugin_footer_links('col3') %}
             {% if menus is not empty or links is not empty %}
             <div class="column is-6-mobile">
-                <p>{{ get_footer_column_title('col3') ?: ('chrome.footer_col_social' | trans) }}</p>
+                <p>{{ get_footer_column_title('col3') }}</p>
                 <ul>
                     {% for menu in menus %}
                         <li>
@@ -68,7 +68,7 @@
             </div>
             {% endif %}
             <div class="column is-6-mobile">
-                <p>{{ get_footer_column_title('col4') ?: ('chrome.footer_col_legal' | trans) }}</p>
+                <p>{{ get_footer_column_title('col4') }}</p>
                 <ul>
                     {% for menu in get_menu('col4') %}
                         {% if menu.slug != 'index' %}

@@ -178,6 +178,7 @@ admin_system_config:
     intro: 'Ajustes del sitio: identidad, remitente, pie de página e interruptores.'
     heading_website_settings: 'Ajustes del sitio web'
     heading_footer_columns: 'Títulos de las columnas del pie'
+    help_footer_columns: 'Deja un campo vacío para mostrar el encabezado estándar en ese idioma.'
     heading_on_off_settings: 'Ajustes de activación'
     flash_saved: 'Ajustes guardados'
     option_show_town_hall: 'Mostrar Town Hall'

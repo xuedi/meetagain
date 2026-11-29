@@ -274,28 +274,57 @@ class ConfigServiceTest extends TestCase
         static::assertSame('Y-m-d H:i', $this->subject->getDateFormatFlatpickr());
     }
 
-    public function testGetFooterColumnTitleReturnsConfiguredValue(): void
+    public function testGetFooterColumnTitleReadsTheTitleOfTheGivenLocale(): void
     {
         // Arrange
         $appStateStub = $this->createStub(AppStateService::class);
-        $appStateStub->method('getMany')->willReturn(['footer_col1_title' => 'News']);
+        $appStateStub->method('getMany')->willReturn(['footer_col1_title_de' => 'Neuigkeiten', 'footer_col1_title_en' => 'News']);
 
         $subject = new ConfigService(repo: $this->configRepoStub, em: $this->entityManagerStub, cache: $this->cacheStub, appState: $appStateStub);
 
         // Act & Assert
-        static::assertSame('News', $subject->getFooterColumnTitle('col1'));
+        static::assertSame('Neuigkeiten', $subject->getFooterColumnTitle('col1', 'de'));
     }
 
     public function testGetFooterColumnTitleReturnsEmptyStringWhenNotConfigured(): void
     {
         // Arrange
         $appStateStub = $this->createStub(AppStateService::class);
-        $appStateStub->method('getMany')->willReturn(['footer_col1_title' => null]);
+        $appStateStub->method('getMany')->willReturn(['footer_col2_title_fr' => null]);
 
         $subject = new ConfigService(repo: $this->configRepoStub, em: $this->entityManagerStub, cache: $this->cacheStub, appState: $appStateStub);
 
         // Act & Assert
-        static::assertSame('', $subject->getFooterColumnTitle('col2'));
+        static::assertSame('', $subject->getFooterColumnTitle('col2', 'fr'));
+    }
+
+    public function testSaveFormStoresEachFooterTitleUnderItsLocaleKey(): void
+    {
+        // Arrange
+        $stored = [];
+        $appStateStub = $this->createStub(AppStateService::class);
+        $appStateStub
+            ->method('set')
+            ->willReturnCallback(static function (string $key, string $value) use (&$stored): void {
+                $stored[$key] = $value;
+            });
+        $subject = new ConfigService(repo: $this->configRepoStub, em: $this->entityManagerStub, cache: $this->cacheStub, appState: $appStateStub);
+
+        // Act
+        $subject->saveForm([
+            'url' => 'example.com',
+            'host' => 'https://example.com',
+            'senderName' => 'Example Sender',
+            'senderEmail' => 'noreply@example.com',
+            'systemUser' => 42,
+            'dateFormat' => 'Y-m-d H:i',
+            'footer_col1_title_de' => ' Hilfe ',
+            'footer_col4_title_en' => '',
+            'footer_col1_title' => 'Legacy',
+        ]);
+
+        // Assert
+        static::assertSame(['footer_col1_title_de' => 'Hilfe', 'footer_col4_title_en' => ''], $stored);
     }
 
     public function testToggleBooleanFromTrueSetsFalseAndReturnsFalse(): void

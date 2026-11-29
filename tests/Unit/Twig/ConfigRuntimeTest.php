@@ -9,6 +9,7 @@ use App\Service\Media\SiteLogoResolver;
 use App\Twig\ConfigRuntime;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 class ConfigRuntimeTest extends TestCase
 {
@@ -16,6 +17,7 @@ class ConfigRuntimeTest extends TestCase
     private Stub&SiteLogoResolver $siteLogoResolverStub;
     private Stub&SiteIconResolver $siteIconResolverStub;
     private Stub&ImageAttributionService $imageAttributionServiceStub;
+    private Stub&TranslatorInterface $translatorStub;
     private ConfigRuntime $subject;
 
     protected function setUp(): void
@@ -24,11 +26,15 @@ class ConfigRuntimeTest extends TestCase
         $this->siteLogoResolverStub = $this->createStub(SiteLogoResolver::class);
         $this->siteIconResolverStub = $this->createStub(SiteIconResolver::class);
         $this->imageAttributionServiceStub = $this->createStub(ImageAttributionService::class);
+        $this->translatorStub = $this->createStub(TranslatorInterface::class);
+        $this->translatorStub->method('getLocale')->willReturn('fr');
+        $this->translatorStub->method('trans')->willReturnCallback(static fn(string $key): string => 'translated ' . $key);
         $this->subject = new ConfigRuntime(
             $this->configServiceStub,
             $this->siteLogoResolverStub,
             $this->siteIconResolverStub,
             $this->imageAttributionServiceStub,
+            $this->translatorStub,
         );
     }
 
@@ -37,6 +43,26 @@ class ConfigRuntimeTest extends TestCase
         $this->imageAttributionServiceStub->method('hasAny')->willReturn(true);
 
         static::assertTrue($this->subject->hasImageAttributions());
+    }
+
+    public function testAFooterTitleSetForTheLocaleWins(): void
+    {
+        // Arrange
+        $this->configServiceStub->method('getFooterColumnTitle')->willReturnCallback(static fn(string $column, string $locale): string => $locale === 'fr'
+            ? 'Aide'
+            : '');
+
+        // Act & Assert
+        static::assertSame('Aide', $this->subject->getFooterColumnTitle('col1'));
+    }
+
+    public function testAnEmptyFooterTitleFallsBackToTheTranslatedDefault(): void
+    {
+        // Arrange
+        $this->configServiceStub->method('getFooterColumnTitle')->willReturn('');
+
+        // Act & Assert
+        static::assertSame('translated ' . ConfigService::FOOTER_COLUMN_DEFAULTS['col4'], $this->subject->getFooterColumnTitle('col4'));
     }
 
     public function testGetDateFormatDelegatesToConfigService(): void

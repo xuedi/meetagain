@@ -178,6 +178,7 @@ admin_system_config:
     intro: 'Paramètres du site : identité, expéditeur, pied de page et interrupteurs on/off.'
     heading_website_settings: 'Paramètres du site'
     heading_footer_columns: 'Titres des colonnes de pied de page'
+    help_footer_columns: 'Laisse un champ vide pour afficher le titre standard dans cette langue.'
     heading_on_off_settings: 'Paramètres On/Off'
     flash_saved: 'Paramètres enregistrés'
     option_show_town_hall: 'Afficher l''assemblée générale'

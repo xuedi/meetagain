@@ -178,6 +178,7 @@ admin_system_config:
     intro: 'Site-weite Einstellungen: Identität, Absender, Footer und Ein-/Aus-Schalter.'
     heading_website_settings: 'Website-Einstellungen'
     heading_footer_columns: 'Footer-Spaltentitel'
+    help_footer_columns: 'Lassen Sie ein Feld leer, um die Standardüberschrift in dieser Sprache anzuzeigen.'
     heading_on_off_settings: 'Ein/Aus-Einstellungen'
     flash_saved: 'Einstellungen gespeichert'
     option_show_town_hall: 'Town Hall anzeigen'

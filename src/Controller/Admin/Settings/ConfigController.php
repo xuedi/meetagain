@@ -15,6 +15,7 @@ use App\Form\WebsiteImageType;
 use App\Security\Permission\Attribute\PermissionAttribute;
 use App\Service\Cms\CmsService;
 use App\Service\Config\ConfigService;
+use App\Service\Config\LanguageService;
 use App\Service\Media\ImageLocationService;
 use App\Service\Media\ImageService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -39,6 +40,7 @@ final class ConfigController extends AbstractSettingsController implements Admin
         private readonly ImageLocationService $imageLocationService,
         private readonly EntityManagerInterface $entityManager,
         private readonly CmsService $cmsService,
+        private readonly LanguageService $languageService,
     ) {
         parent::__construct($translator, 'config');
     }
@@ -110,6 +112,8 @@ final class ConfigController extends AbstractSettingsController implements Admin
             'websiteImageForm' => $websiteImageForm,
             'currentWebsiteImage' => $currentWebsiteImage,
             'config' => $this->configService->getBooleanConfigs(),
+            'footerLocales' => $this->languageService->getEnabledCodes(),
+            'footerColumns' => array_keys(ConfigService::FOOTER_COLUMN_DEFAULTS),
             'adminTop' => $adminTop,
             'adminTabs' => $this->getTabs(),
         ]);
