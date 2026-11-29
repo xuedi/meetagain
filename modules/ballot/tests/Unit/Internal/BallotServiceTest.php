@@ -4,6 +4,7 @@ namespace Module\Ballot\Tests\Unit\Internal;
 
 use App\Entity\User;
 use DateTimeImmutable;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Module\Ballot\Contract\BallotStatus;
 use Module\Ballot\Contract\BallotSubject;
@@ -29,6 +30,9 @@ class BallotServiceTest extends TestCase
 {
     /** @var list<object> */
     private array $persisted = [];
+
+    /** @var list<string> */
+    private array $calls = [];
 
     public function testTheExportCarriesEveryBallotWithItsOptionsOutcomeAndVotes(): void
     {
@@ -111,6 +115,28 @@ class BallotServiceTest extends TestCase
         );
     }
 
+    public function testACastReplacesTheVotersVotesUnderALockOnTheBallot(): void
+    {
+        // Arrange
+        $ballot = new Ballot(
+            'event.item.film',
+            new DateTimeImmutable('+7 days'),
+            3,
+            TallyMode::Single,
+            SettlementMode::Confirmed,
+            new DateTimeImmutable('-1 day'),
+        );
+        new ReflectionProperty(Ballot::class, 'id')->setValue($ballot, 5);
+        $ballot->addOption(new BallotOption($ballot, '12', 'Alien', 0));
+        $ballot->addOption(new BallotOption($ballot, '14', 'Brazil', 1));
+
+        // Act
+        $this->service([$ballot])->cast(5, 7, ['14']);
+
+        // Assert
+        static::assertSame(['transaction', 'lock', 'withdraw', 'record'], $this->calls);
+    }
+
     /**
      * @template T of object
      * @param class-string<T> $class
@@ -130,12 +156,43 @@ class BallotServiceTest extends TestCase
     {
         $ballotRepository = $this->createStub(BallotRepository::class);
         $ballotRepository->method('findBy')->willReturn($ballots);
+        $ballotRepository
+            ->method('find')
+            ->willReturnCallback(static function (mixed $id) use ($ballots): ?Ballot {
+                foreach ($ballots as $ballot) {
+                    if ($ballot->getId() === $id) {
+                        return $ballot;
+                    }
+                }
+
+                return null;
+            });
         $voteRepository = $this->createStub(BallotVoteRepository::class);
         $voteRepository->method('findAllSelections')->willReturn($selections);
+        $voteRepository
+            ->method('findForVoter')
+            ->willReturnCallback(function (): array {
+                $this->calls[] = 'withdraw';
+
+                return [];
+            });
 
         $em = $this->createStub(EntityManagerInterface::class);
         $em->method('persist')->willReturnCallback(function (object $entity): void {
             $this->persisted[] = $entity;
+            if ($entity instanceof BallotVote) {
+                $this->calls[] = 'record';
+            }
+        });
+        $em->method('wrapInTransaction')->willReturnCallback(function (callable $work): mixed {
+            $this->calls[] = 'transaction';
+
+            return $work();
+        });
+        $em->method('lock')->willReturnCallback(function (object $entity, LockMode $mode): void {
+            if ($entity instanceof Ballot && $mode === LockMode::PESSIMISTIC_WRITE) {
+                $this->calls[] = 'lock';
+            }
         });
         $em->method('getReference')->willReturnCallback(static function (string $class, mixed $id): User {
             $user = new User();
