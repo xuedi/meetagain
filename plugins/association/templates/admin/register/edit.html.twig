@@ -1,0 +1,58 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        {% if member.id %}
+            {% if member.noticeReceivedOn %}
+                <p class="has-text-grey mb-2">{{ 'association_admin_register.info_notice'|trans({'%received%': member.noticeReceivedOn|date('Y-m-d'), '%exit%': member.exitOn|date('Y-m-d')}) }}</p>
+            {% elseif member.exitOn %}
+                <p class="has-text-grey mb-2">{{ 'association_admin_register.info_exit'|trans({'%exit%': member.exitOn|date('Y-m-d'), '%reason%': member.exitReason.label|trans}) }}</p>
+            {% endif %}
+            {% if member.user %}
+                <p class="has-text-grey mb-2">{{ 'association_admin_register.info_linked'|trans({'%account%': member.user.name}) }}</p>
+            {% endif %}
+            {% if payees is not empty %}
+                <p class="has-text-grey mb-2">
+                    {{ 'association_admin_register.info_pays_for'|trans }}
+                    {% for payee in payees %}
+                        <a href="{{ path('app_admin_association_register_edit', {'id': payee.id}) }}">{{ payee.memberNumber }} - {{ payee.displayName }}</a>{% if not loop.last %}, {% endif %}
+                    {% endfor %}
+                </p>
+            {% endif %}
+        {% endif %}
+
+        {{ form_start(form) }}
+        {{ form_errors(form) }}
+
+        <div class="columns">
+            <div class="column is-one-quarter">{{ form_row(form.memberNumber) }}</div>
+            <div class="column">{{ form_row(form.firstName) }}</div>
+            <div class="column">{{ form_row(form.lastName) }}</div>
+        </div>
+        <div class="columns">
+            <div class="column">{{ form_row(form.email) }}</div>
+            <div class="column">{{ form_row(form.phone) }}</div>
+        </div>
+        {{ form_row(form.street) }}
+        <div class="columns">
+            <div class="column is-one-quarter">{{ form_row(form.postalCode) }}</div>
+            <div class="column">{{ form_row(form.city) }}</div>
+        </div>
+        <div class="columns">
+            <div class="column">{{ form_row(form.membershipType) }}</div>
+            <div class="column">{{ form_row(form.joinedOn) }}</div>
+        </div>
+        {{ form_row(form.payer) }}
+
+        <div class="field mt-5">
+            <button type="submit" class="button is-primary">
+                <span>{{ 'association_admin_register.button_save'|trans }}</span>
+            </button>
+        </div>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

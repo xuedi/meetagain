@@ -36,6 +36,7 @@ Plugins implement additional interfaces only for the capabilities they need. Eac
 | `Item\Location\CityDefaultProviderInterface`                 | Pre-fill the city of a new location                   | `getDefaultCityId()`                                   |
 | `SecurityProviderInterface`                                  | Participate in live security event detection          | `observe()`, `scanRetrospective()`                     |
 | `DescriptorInterface`                                        | Add a settings section to your plugin's settings page | `getFormType()`, `createDefault()`, `applyForm()`      |
+| `ScopedDataInterface`                                        | Delete the rows you keep under a settings scope       | `purgeScope()`                                         |
 | `TaggableTypeProviderInterface`                              | Give an item type a tag vocabulary                    | `getPluginKey()`, `getTypeKey()`, `getLabelKey()`      |
 | `ReportableTypeProviderInterface`                            | Let any visitor report an item of your type           | `getItemLabel()`, `getItemPath()`                      |
 | `Tag\CreationHandlerInterface`                               | Claim a tag row the moment it is created              | `onTagCreated()`                                       |
@@ -1717,6 +1718,19 @@ its own context for the duration, so the resolver, the active plugin list and an
 scope see that scope. A provider that does not know the id runs the work unchanged; compare
 `Resolver::resolveScopeId()` inside the callback with the id you passed when you need to know the scope still exists.
 See `plugins/fediverse/src/Service/AccountService.php` (`isFederating()`).
+
+### Data kept under a scope
+
+A plugin can key its own rows by the opaque scope id instead of settings alone: read
+`Resolver::resolveScopeId()` when a row is created, store it on one root row, and hang every other table off that
+row. On a standalone install the id is always null, so the plugin holds exactly one set of data.
+
+A host plugin that serves several communities from one install supplies a scope per community, and it can end one -
+when a community closes, everything kept under its scope must go. Implement
+`App\Publisher\PluginSettings\ScopedDataInterface` and delete your rows in `purgeScope(string $scopeId)`. The host
+runs every implementation through `ScopePurge`, which sees switched-off plugins too, so rows a community left behind
+after switching your plugin off are deleted as well. Make the purge idempotent, and delete children before a parent
+whose foreign keys refuse a cascade. See `plugins/association/src/Service/ScopePurger.php`.
 
 ## Item tags
 

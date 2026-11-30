@@ -1,0 +1,48 @@
+<?php declare(strict_types=1);
+
+namespace Plugin\Association\Jurisdiction\Rulebook;
+
+use DateTimeImmutable;
+use Override;
+use Plugin\Association\Jurisdiction\NoticeCalendar;
+use Plugin\Association\Jurisdiction\Parameters;
+use Plugin\Association\Jurisdiction\RulebookInterface;
+
+final readonly class Neutral implements RulebookInterface
+{
+    public const string JURISDICTION = '';
+
+    public function __construct(
+        private NoticeCalendar $calendar,
+    ) {}
+
+    #[Override]
+    public function getJurisdiction(): string
+    {
+        return self::JURISDICTION;
+    }
+
+    #[Override]
+    public function getLabel(): string
+    {
+        return 'association_admin_organization.jurisdiction_neutral';
+    }
+
+    #[Override]
+    public function defaults(): Parameters
+    {
+        return new Parameters(noticeMonths: 0, endOfBusinessYearOnly: false, businessYearStartMonth: 1, businessYearStartDay: 1);
+    }
+
+    #[Override]
+    public function violations(Parameters $parameters): array
+    {
+        return [];
+    }
+
+    #[Override]
+    public function exitDate(DateTimeImmutable $noticeReceivedOn, Parameters $parameters): DateTimeImmutable
+    {
+        return $this->calendar->exitDate($noticeReceivedOn, $parameters);
+    }
+}

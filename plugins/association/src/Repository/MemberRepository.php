@@ -1,0 +1,153 @@
+<?php declare(strict_types=1);
+
+namespace Plugin\Association\Repository;
+
+use App\Entity\User;
+use App\Enum\UserStatus;
+use DateTimeImmutable;
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
+use Doctrine\Persistence\ManagerRegistry;
+use Plugin\Association\Entity\Member;
+use Plugin\Association\Entity\Organization;
+use SortDirection;
+
+/**
+ * @extends ServiceEntityRepository<Member>
+ */
+class MemberRepository extends ServiceEntityRepository
+{
+    public function __construct(ManagerRegistry $registry)
+    {
+        parent::__construct($registry, Member::class);
+    }
+
+    /**
+     * @return list<Member>
+     */
+    public function findCurrent(Organization $organization, DateTimeImmutable $today): array
+    {
+        $qb = $this->register($organization);
+        $qb->andWhere('m.exitOn IS NULL OR m.exitOn >= :today')->setParameter('today', $today->setTime(0, 0));
+
+        return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * @return list<Member>
+     */
+    public function findFormer(Organization $organization, DateTimeImmutable $today): array
+    {
+        $qb = $this->register($organization);
+        $qb->andWhere('m.exitOn < :today')->setParameter('today', $today->setTime(0, 0));
+
+        return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * @return list<Member>
+     */
+    public function findForOrganization(Organization $organization): array
+    {
+        return $this->findBy(['organization' => $organization], ['memberNumber' => 'ASC']);
+    }
+
+    /**
+     * @return list<Member>
+     */
+    public function findForUser(User $user): array
+    {
+        return $this->findBy(['user' => $user], ['id' => 'ASC']);
+    }
+
+    public function findOneOfOrganization(Organization $organization, int $id): ?Member
+    {
+        return $this->findOneBy(['organization' => $organization, 'id' => $id]);
+    }
+
+    public function findOneByNumber(Organization $organization, int $number): ?Member
+    {
+        return $this->findOneBy(['organization' => $organization, 'memberNumber' => $number]);
+    }
+
+    public function highestNumber(Organization $organization): int
+    {
+        return (int) $this
+            ->createQueryBuilder('m')
+            ->select('MAX(m.memberNumber)')
+            ->where('m.organization = :organization')
+            ->setParameter('organization', $organization)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * @return list<Member>
+     */
+    public function findPayees(Member $payer): array
+    {
+        return $this->findBy(['payer' => $payer], ['memberNumber' => 'ASC']);
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function findLinkedUserIds(Organization $organization): array
+    {
+        $rows = $this
+            ->createQueryBuilder('m')
+            ->select('IDENTITY(m.user) AS user')
+            ->where('m.organization = :organization')
+            ->andWhere('m.user IS NOT NULL')
+            ->setParameter('organization', $organization)
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_map(static fn(array $row): int => (int) $row['user'], $rows);
+    }
+
+    /**
+     * @param array<int>|null $restrictTo
+     * @param array<int> $exclude
+     * @return list<User>
+     */
+    public function findLinkCandidates(?array $restrictTo, array $exclude, string $search, int $limit): array
+    {
+        if ($restrictTo === [] || trim($search) === '') {
+            return [];
+        }
+
+        $qb = $this
+            ->getEntityManager()
+            ->createQueryBuilder()
+            ->select('u')
+            ->from(User::class, 'u')
+            ->where('u.status = :status')
+            ->andWhere('u.id <> 1')
+            ->andWhere('u.name LIKE :search')
+            ->setParameter('status', UserStatus::Active)
+            ->setParameter('search', '%' . addcslashes(trim($search), '%_\\') . '%')
+            ->orderBy('u.name', SortDirection::Ascending)
+            ->setMaxResults($limit);
+        if ($restrictTo !== null) {
+            $qb->andWhere('u.id IN (:restrictTo)')->setParameter('restrictTo', $restrictTo);
+        }
+        if ($exclude !== []) {
+            $qb->andWhere('u.id NOT IN (:exclude)')->setParameter('exclude', $exclude);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
+
+    private function register(Organization $organization): QueryBuilder
+    {
+        return $this
+            ->createQueryBuilder('m')
+            ->select('m, t, p')
+            ->leftJoin('m.membershipType', 't')
+            ->leftJoin('m.payer', 'p')
+            ->where('m.organization = :organization')
+            ->setParameter('organization', $organization)
+            ->orderBy('m.memberNumber', SortDirection::Ascending);
+    }
+}

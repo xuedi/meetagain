@@ -3,6 +3,7 @@
     "version": "2.0",
     "exported_at": "2026-01-05T00:00:00+01:00",
     "plugins": [
+        "association",
         "boardgames",
         "wishlist"
     ],
@@ -1394,6 +1395,231 @@
     "comments": [],
     "change_proposals": [],
     "trust": [],
+    "association": {
+        "organization": [
+            {
+                "name": "Hamburger Brettspielclub e.V.",
+                "seat": "Hamburg",
+                "register_court": "Amtsgericht Hamburg",
+                "register_number": "VR 24680",
+                "jurisdiction": "de",
+                "created_at": "2024-11-11T00:00:00+01:00"
+            }
+        ],
+        "bylaws": [
+            {
+                "label": "Satzung 2024",
+                "adopted_on": "2024-09-20",
+                "in_force_on": "2024-11-04",
+                "parameters": {
+                    "notice_months": 3,
+                    "end_of_business_year_only": true,
+                    "business_year_start_month": 1,
+                    "business_year_start_day": 1
+                },
+                "created_at": "2024-11-11T00:00:00+01:00"
+            },
+            {
+                "label": "Satzungsänderung 2026",
+                "adopted_on": "2026-09-24",
+                "in_force_on": null,
+                "parameters": {
+                    "notice_months": 1,
+                    "end_of_business_year_only": true,
+                    "business_year_start_month": 1,
+                    "business_year_start_day": 1
+                },
+                "created_at": "2025-10-27T00:00:00+01:00"
+            }
+        ],
+        "membership_types": [
+            {
+                "ref": 1,
+                "name": "Ordentliches Mitglied",
+                "archived": false,
+                "created_at": "2024-11-11T00:00:00+01:00"
+            },
+            {
+                "ref": 2,
+                "name": "Familienmitglied",
+                "archived": false,
+                "created_at": "2024-11-11T00:00:00+01:00"
+            }
+        ],
+        "members": [
+            {
+                "ref": 1,
+                "member_number": 1,
+                "first_name": "Aston",
+                "last_name": "Hood",
+                "email": null,
+                "phone": null,
+                "street": null,
+                "postal_code": null,
+                "city": "Hamburg",
+                "membership_type_ref": 1,
+                "joined_on": "2024-10-05",
+                "notice_received_on": null,
+                "exit_on": null,
+                "exit_reason": null,
+                "payer_ref": null,
+                "account": "Aston.Hood@example.org",
+                "created_at": "2025-01-06T00:00:00+01:00"
+            },
+            {
+                "ref": 2,
+                "member_number": 2,
+                "first_name": "Erica",
+                "last_name": "Wyatt",
+                "email": null,
+                "phone": null,
+                "street": null,
+                "postal_code": null,
+                "city": "Hamburg",
+                "membership_type_ref": 1,
+                "joined_on": "2024-10-05",
+                "notice_received_on": null,
+                "exit_on": null,
+                "exit_reason": null,
+                "payer_ref": null,
+                "account": "Erica.Wyatt@example.org",
+                "created_at": "2025-01-06T00:00:00+01:00"
+            },
+            {
+                "ref": 3,
+                "member_number": 3,
+                "first_name": "Ammar",
+                "last_name": "Foley",
+                "email": null,
+                "phone": null,
+                "street": null,
+                "postal_code": null,
+                "city": "Hamburg",
+                "membership_type_ref": 1,
+                "joined_on": "2024-11-14",
+                "notice_received_on": null,
+                "exit_on": null,
+                "exit_reason": null,
+                "payer_ref": null,
+                "account": "Ammar.Foley@example.org",
+                "created_at": "2025-01-06T00:00:00+01:00"
+            },
+            {
+                "ref": 4,
+                "member_number": 4,
+                "first_name": "Bec",
+                "last_name": "Ferguson",
+                "email": null,
+                "phone": null,
+                "street": null,
+                "postal_code": null,
+                "city": "Hamburg",
+                "membership_type_ref": 1,
+                "joined_on": "2025-01-09",
+                "notice_received_on": null,
+                "exit_on": null,
+                "exit_reason": null,
+                "payer_ref": null,
+                "account": "Bec.Ferguson@example.org",
+                "created_at": "2025-01-06T00:00:00+01:00"
+            },
+            {
+                "ref": 5,
+                "member_number": 5,
+                "first_name": "Jonas",
+                "last_name": "Ferguson",
+                "email": "jonas.ferguson@example.org",
+                "phone": null,
+                "street": null,
+                "postal_code": null,
+                "city": "Hamburg",
+                "membership_type_ref": 2,
+                "joined_on": "2025-01-09",
+                "notice_received_on": null,
+                "exit_on": null,
+                "exit_reason": null,
+                "payer_ref": 4,
+                "account": null,
+                "created_at": "2025-01-06T00:00:00+01:00"
+            },
+            {
+                "ref": 6,
+                "member_number": 6,
+                "first_name": "Cameron",
+                "last_name": "Yang",
+                "email": null,
+                "phone": null,
+                "street": null,
+                "postal_code": null,
+                "city": "Hamburg",
+                "membership_type_ref": 1,
+                "joined_on": "2025-03-13",
+                "notice_received_on": "2026-10-15",
+                "exit_on": "2027-12-31",
+                "exit_reason": "notice",
+                "payer_ref": null,
+                "account": "Cameron.Yang@example.org",
+                "created_at": "2025-01-06T00:00:00+01:00"
+            },
+            {
+                "ref": 7,
+                "member_number": 7,
+                "first_name": "Greta",
+                "last_name": "Lindqvist",
+                "email": null,
+                "phone": null,
+                "street": null,
+                "postal_code": null,
+                "city": "Hamburg",
+                "membership_type_ref": 1,
+                "joined_on": "2024-11-14",
+                "notice_received_on": null,
+                "exit_on": null,
+                "exit_reason": null,
+                "payer_ref": null,
+                "account": null,
+                "created_at": "2025-01-06T00:00:00+01:00"
+            },
+            {
+                "ref": 8,
+                "member_number": 8,
+                "first_name": "Henrik",
+                "last_name": "Brandt",
+                "email": "henrik.brandt@example.org",
+                "phone": null,
+                "street": null,
+                "postal_code": null,
+                "city": "Hamburg",
+                "membership_type_ref": 1,
+                "joined_on": "2024-10-24",
+                "notice_received_on": "2025-08-20",
+                "exit_on": "2025-12-31",
+                "exit_reason": "notice",
+                "payer_ref": null,
+                "account": null,
+                "created_at": "2025-01-06T00:00:00+01:00"
+            },
+            {
+                "ref": 9,
+                "member_number": 9,
+                "first_name": "Elsie",
+                "last_name": "Roy",
+                "email": null,
+                "phone": null,
+                "street": null,
+                "postal_code": null,
+                "city": "Hamburg",
+                "membership_type_ref": 1,
+                "joined_on": "2025-06-12",
+                "notice_received_on": null,
+                "exit_on": null,
+                "exit_reason": null,
+                "payer_ref": null,
+                "account": "Elsie.Roy@example.org",
+                "created_at": "2025-01-06T00:00:00+01:00"
+            }
+        ]
+    },
     "boardgames": {
         "ownerships": [
             {

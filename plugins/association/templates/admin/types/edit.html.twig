@@ -1,0 +1,21 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        {{ form_start(form) }}
+        {{ form_errors(form) }}
+        {{ form_row(form.name) }}
+        {{ form_row(form.archived) }}
+
+        <div class="field mt-5">
+            <button type="submit" class="button is-primary">
+                <span>{{ 'association_admin_types.button_save'|trans }}</span>
+            </button>
+        </div>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

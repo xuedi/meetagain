@@ -1,0 +1,14 @@
+doctrine:
+    orm:
+        entity_managers:
+            default:
+                mappings:
+                    Association:
+                        dir: "%kernel.project_dir%/plugins/association/src/Entity"
+                        is_bundle: false
+                        prefix: Plugin\Association\Entity
+                        alias: Association
+
+doctrine_migrations:
+    migrations_paths:
+        PluginAssociationMigrations: "%kernel.project_dir%/plugins/association/migrations"

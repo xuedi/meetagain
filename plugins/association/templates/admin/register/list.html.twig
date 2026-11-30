@@ -1,0 +1,61 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <table id="filteredTable" class="table is-fullwidth">
+            <thead>
+                <tr>
+                    <th>{{ 'association_admin_register.col_number'|trans }}</th>
+                    <th>{{ 'association_admin_register.col_name'|trans }}</th>
+                    <th>{{ 'association_admin_register.col_type'|trans }}</th>
+                    <th>{{ 'association_admin_register.col_joined_on'|trans }}</th>
+                    <th>{{ showFormer ? 'association_admin_register.col_exit_on'|trans : 'association_admin_register.col_state'|trans }}</th>
+                    <th>{{ 'association_admin_register.col_paid_by'|trans }}</th>
+                    <th>
+                        <a href="{{ path('app_admin_association_register_new') }}" title="{{ 'association_admin_register.button_new'|trans }}">
+                            <span class="icon"><i class="fa fa-plus"></i></span>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for member in members %}
+                    <tr>
+                        <td>{{ member.memberNumber }}</td>
+                        <td>
+                            {{ member.displayName }}
+                            {% if member.user %}
+                                <span class="icon has-text-grey" title="{{ 'association_admin_register.linked_account'|trans }}"><i class="fa fa-link"></i></span>
+                            {% endif %}
+                        </td>
+                        <td>{{ member.membershipType ? member.membershipType.name : '-' }}</td>
+                        <td>{{ member.joinedOn|date('Y-m-d') }}</td>
+                        <td>
+                            {% if showFormer %}
+                                {{ member.exitOn|date('Y-m-d') }}
+                                <span class="tag is-light">{{ member.exitReason.label|trans }}</span>
+                            {% elseif member.leaving(today) %}
+                                <span class="tag is-warning">{{ 'association_admin_register.state_leaving'|trans({'%date%': member.exitOn|date('Y-m-d')}) }}</span>
+                            {% else %}
+                                <span class="tag is-success">{{ 'association_admin_register.state_active'|trans }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ member.payer ? member.payer.memberNumber ~ ' - ' ~ member.payer.displayName : '-' }}</td>
+                        <td>
+                            <a href="{{ path('app_admin_association_register_edit', {'id': member.id}) }}" title="{{ 'association_admin_register.button_edit'|trans }}">
+                                <span class="icon"><i class="fa fa-edit"></i></span>
+                            </a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="7" class="has-text-grey">{{ showFormer ? 'association_admin_register.empty_former'|trans : 'association_admin_register.empty'|trans }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+{% endblock %}

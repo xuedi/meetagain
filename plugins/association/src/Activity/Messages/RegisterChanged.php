@@ -1,0 +1,53 @@
+<?php declare(strict_types=1);
+
+namespace Plugin\Association\Activity\Messages;
+
+use App\Activity\MessageAbstract;
+use InvalidArgumentException;
+
+class RegisterChanged extends MessageAbstract
+{
+    public const string TYPE = 'association.register_changed';
+
+    public const string RECORDED = 'recorded';
+    public const string UPDATED = 'updated';
+    public const string NOTICE_RECORDED = 'notice_recorded';
+    public const string NOTICE_WITHDRAWN = 'notice_withdrawn';
+    public const string EXIT_RECORDED = 'exit_recorded';
+    public const string ACCOUNT_LINKED = 'account_linked';
+    public const string ACCOUNT_UNLINKED = 'account_unlinked';
+
+    private const array CHANGES = [
+        self::RECORDED,
+        self::UPDATED,
+        self::NOTICE_RECORDED,
+        self::NOTICE_WITHDRAWN,
+        self::EXIT_RECORDED,
+        self::ACCOUNT_LINKED,
+        self::ACCOUNT_UNLINKED,
+    ];
+
+    public function getType(): string
+    {
+        return self::TYPE;
+    }
+
+    public function validate(): MessageAbstract
+    {
+        $this->ensureHasKey('member_id');
+        $this->ensureIsNumeric('member_id');
+        $this->ensureHasKey('member_number');
+        $this->ensureIsNumeric('member_number');
+        $this->ensureHasKey('change');
+        if (!in_array($this->meta['change'], self::CHANGES, true)) {
+            throw new InvalidArgumentException(sprintf("Unknown change '%s' in %s", (string) $this->meta['change'], self::TYPE));
+        }
+
+        return $this;
+    }
+
+    protected function renderText(): string
+    {
+        return $this->translator->trans('association_activity.' . $this->meta['change'], ['%number%' => $this->meta['member_number']]);
+    }
+}

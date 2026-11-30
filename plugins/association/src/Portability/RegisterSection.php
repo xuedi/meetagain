@@ -1,0 +1,382 @@
+<?php declare(strict_types=1);
+
+namespace Plugin\Association\Portability;
+
+use App\Entity\User;
+use App\Portability\ImageWriterInterface;
+use App\Portability\ImportContext;
+use App\Portability\Outcome;
+use App\Portability\PluginSectionInterface;
+use App\Portability\PurgeContext;
+use App\Portability\Scope;
+use App\Publisher\PluginSettings\Resolver;
+use DateTimeImmutable;
+use DateTimeInterface;
+use Doctrine\ORM\EntityManagerInterface;
+use Override;
+use Plugin\Association\Entity\Bylaws;
+use Plugin\Association\Entity\ExitReason;
+use Plugin\Association\Entity\Member;
+use Plugin\Association\Entity\MembershipType;
+use Plugin\Association\Entity\Organization;
+use Plugin\Association\Jurisdiction\Parameters;
+use Plugin\Association\Kernel;
+use Plugin\Association\Repository\MemberRepository;
+use Plugin\Association\Service\BylawsService;
+use Plugin\Association\Service\MembershipTypeService;
+use Plugin\Association\Service\OrganizationService;
+use Plugin\Association\Service\ScopePurger;
+
+readonly class RegisterSection implements PluginSectionInterface
+{
+    public const string KIND_ORGANIZATION = 'association_organization';
+    public const string KIND_BYLAWS = 'association_bylaws';
+    public const string KIND_TYPES = 'association_membership_types';
+    public const string KIND_MEMBERS = 'association_members';
+    public const string KIND_ACCOUNT_LINKS = 'association_account_links';
+
+    private const string DATE = '!Y-m-d';
+
+    public function __construct(
+        private OrganizationService $organizations,
+        private BylawsService $bylaws,
+        private MembershipTypeService $types,
+        private MemberRepository $members,
+        private ScopePurger $purger,
+        private Resolver $resolver,
+        private EntityManagerInterface $em,
+    ) {}
+
+    #[Override]
+    public function getKey(): string
+    {
+        return Kernel::KEY;
+    }
+
+    #[Override]
+    public function getOrder(): int
+    {
+        return 100;
+    }
+
+    #[Override]
+    public function getPluginKey(): string
+    {
+        return Kernel::KEY;
+    }
+
+    #[Override]
+    public function getKindLabels(): array
+    {
+        return [
+            self::KIND_ORGANIZATION => 'association_portability.kind_organization',
+            self::KIND_BYLAWS => 'association_portability.kind_bylaws',
+            self::KIND_TYPES => 'association_portability.kind_membership_types',
+            self::KIND_MEMBERS => 'association_portability.kind_members',
+            self::KIND_ACCOUNT_LINKS => 'association_portability.kind_account_links',
+        ];
+    }
+
+    #[Override]
+    public function export(Scope $scope, ImageWriterInterface $images): array
+    {
+        $organization = $this->organizations->current();
+        if ($organization === null) {
+            return [];
+        }
+
+        return [
+            'organization' => [[
+                'name' => $organization->getName(),
+                'seat' => $organization->getSeat(),
+                'register_court' => $organization->getRegisterCourt(),
+                'register_number' => $organization->getRegisterNumber(),
+                'jurisdiction' => $organization->getJurisdiction(),
+                'created_at' => $organization->getCreatedAt()->format(DateTimeInterface::ATOM),
+            ]],
+            'bylaws' => array_map(static fn(Bylaws $version): array => [
+                'label' => $version->getLabel(),
+                'adopted_on' => $version->getAdoptedOn()->format('Y-m-d'),
+                'in_force_on' => $version->getInForceOn()?->format('Y-m-d'),
+                'parameters' => $version->getParameterData(),
+                'created_at' => $version->getCreatedAt()->format(DateTimeInterface::ATOM),
+            ], array_reverse($this->bylaws->versions($organization))),
+            'membership_types' => array_map(static fn(MembershipType $type): array => [
+                'ref' => $type->getId(),
+                'name' => $type->getName(),
+                'archived' => $type->isArchived(),
+                'created_at' => $type->getCreatedAt()->format(DateTimeInterface::ATOM),
+            ], $this->typesById($organization)),
+            'members' => array_map(fn(Member $member): array => $this->memberRow($member, $scope), $this->members->findForOrganization($organization)),
+        ];
+    }
+
+    #[Override]
+    public function import(array $rows, ImportContext $context): void
+    {
+        $organizationRow = $this->rowsOf($rows, 'organization')[0] ?? null;
+        if ($organizationRow === null) {
+            return;
+        }
+
+        $organization = $this->organizations->current();
+        if ($organization === null) {
+            $organization = $this->organizations->currentOrNew();
+            $organization->setName((string) ($organizationRow['name'] ?? ''));
+            $organization->setSeat($this->text($organizationRow['seat'] ?? null));
+            $organization->setRegisterCourt($this->text($organizationRow['register_court'] ?? null));
+            $organization->setRegisterNumber($this->text($organizationRow['register_number'] ?? null));
+            $organization->setJurisdiction((string) ($organizationRow['jurisdiction'] ?? ''));
+            $this->em->persist($organization);
+            $context->count(self::KIND_ORGANIZATION, Outcome::Created);
+        } else {
+            $context->count(self::KIND_ORGANIZATION, Outcome::Matched);
+        }
+
+        foreach ($this->rowsOf($rows, 'bylaws') as $row) {
+            $this->importBylaws($row, $organization, $context);
+        }
+        foreach ($this->rowsOf($rows, 'membership_types') as $row) {
+            $this->importType($row, $organization, $context);
+        }
+
+        $numbers = [];
+        $accounts = $organization->getId() === null ? [] : $this->members->findLinkedUserIds($organization);
+        $created = [];
+        foreach ($this->rowsOf($rows, 'members') as $row) {
+            $member = $this->importMember($row, $organization, $context, $numbers, $accounts);
+            if ($member !== null) {
+                $created[] = [$member, $row];
+            }
+        }
+        foreach ($created as [$member, $row]) {
+            $payer = $context->resolveRef(Member::class, $row['payer_ref'] ?? null);
+            if ($payer !== null && $payer !== $member && $payer->getPayer() === null) {
+                $member->setPayer($payer);
+            }
+        }
+    }
+
+    #[Override]
+    public function purge(PurgeContext $context): void
+    {
+        $this->purger->purge($this->resolver->resolveScopeId());
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function memberRow(Member $member, Scope $scope): array
+    {
+        $user = $member->getUser();
+
+        return [
+            'ref' => $member->getId(),
+            'member_number' => $member->getMemberNumber(),
+            'first_name' => $member->getFirstName(),
+            'last_name' => $member->getLastName(),
+            'email' => $member->getEmail(),
+            'phone' => $member->getPhone(),
+            'street' => $member->getStreet(),
+            'postal_code' => $member->getPostalCode(),
+            'city' => $member->getCity(),
+            'membership_type_ref' => $member->getMembershipType()?->getId(),
+            'joined_on' => $member->getJoinedOn()->format('Y-m-d'),
+            'notice_received_on' => $member->getNoticeReceivedOn()?->format('Y-m-d'),
+            'exit_on' => $member->getExitOn()?->format('Y-m-d'),
+            'exit_reason' => $member->getExitReason()?->value,
+            'payer_ref' => $member->getPayer()?->getId(),
+            'account' => $user instanceof User && isset($scope->users[(int) $user->getId()]) ? $user->getEmail() : null,
+            'created_at' => $member->getCreatedAt()->format(DateTimeInterface::ATOM),
+        ];
+    }
+
+    /**
+     * @param array<array-key, mixed> $row
+     */
+    private function importBylaws(array $row, Organization $organization, ImportContext $context): void
+    {
+        $label = (string) ($row['label'] ?? '');
+        $adoptedOn = $this->date($row['adopted_on'] ?? null);
+        if ($label === '' || $adoptedOn === null) {
+            $context->count(self::KIND_BYLAWS, Outcome::Dropped);
+
+            return;
+        }
+
+        foreach ($organization->getId() === null ? [] : $this->bylaws->versions($organization) as $version) {
+            if ($version->getLabel() === $label && $version->getAdoptedOn()->format('Y-m-d') === $adoptedOn->format('Y-m-d')) {
+                $context->count(self::KIND_BYLAWS, Outcome::Matched);
+
+                return;
+            }
+        }
+
+        $parameters = Parameters::fromArray(is_array($row['parameters'] ?? null) ? $row['parameters'] : [], $this->bylaws->rulebook($organization)->defaults());
+        if ($this->bylaws->violations($organization, $parameters) !== []) {
+            $context->count(self::KIND_BYLAWS, Outcome::Dropped);
+
+            return;
+        }
+
+        $version = new Bylaws($organization, $parameters, $this->timestamp($row['created_at'] ?? null));
+        $version->setLabel($label);
+        $version->setAdoptedOn($adoptedOn);
+        $version->setInForceOn($this->date($row['in_force_on'] ?? null));
+        $this->em->persist($version);
+        $context->count(self::KIND_BYLAWS, Outcome::Created);
+    }
+
+    /**
+     * @param array<array-key, mixed> $row
+     */
+    private function importType(array $row, Organization $organization, ImportContext $context): void
+    {
+        $name = (string) ($row['name'] ?? '');
+        $ref = $row['ref'] ?? null;
+        if ($name === '' || !is_int($ref) && !is_string($ref)) {
+            $context->count(self::KIND_TYPES, Outcome::Dropped);
+
+            return;
+        }
+
+        foreach ($organization->getId() === null ? [] : $this->types->all($organization) as $type) {
+            if ($type->getName() === $name) {
+                $context->mapRef(MembershipType::class, $ref, $type);
+                $context->count(self::KIND_TYPES, Outcome::Matched);
+
+                return;
+            }
+        }
+
+        $type = new MembershipType($organization, $this->timestamp($row['created_at'] ?? null));
+        $type->setName($name);
+        $type->setArchived((bool) ($row['archived'] ?? false));
+        $this->em->persist($type);
+        $context->mapRef(MembershipType::class, $ref, $type);
+        $context->count(self::KIND_TYPES, Outcome::Created);
+    }
+
+    /**
+     * @param array<array-key, mixed> $row
+     * @param array<int, true> $numbers
+     * @param array<int> $accounts
+     */
+    private function importMember(array $row, Organization $organization, ImportContext $context, array &$numbers, array &$accounts): ?Member
+    {
+        $number = $row['member_number'] ?? null;
+        $ref = $row['ref'] ?? null;
+        $joinedOn = $this->date($row['joined_on'] ?? null);
+        $firstName = (string) ($row['first_name'] ?? '');
+        $lastName = (string) ($row['last_name'] ?? '');
+        if (!is_int($number) || $number < 1 || isset($numbers[$number]) || !is_int($ref) && !is_string($ref) || $joinedOn === null || $lastName === '') {
+            $context->count(self::KIND_MEMBERS, Outcome::Dropped);
+
+            return null;
+        }
+
+        $existing = $organization->getId() === null ? null : $this->members->findOneByNumber($organization, $number);
+        if ($existing !== null) {
+            $context->mapRef(Member::class, $ref, $existing);
+            $context->count(self::KIND_MEMBERS, Outcome::Matched);
+
+            return null;
+        }
+
+        $numbers[$number] = true;
+        $member = new Member($organization, $number, $this->timestamp($row['created_at'] ?? null));
+        $member->setFirstName($firstName);
+        $member->setLastName($lastName);
+        $member->setEmail($this->text($row['email'] ?? null));
+        $member->setPhone($this->text($row['phone'] ?? null));
+        $member->setStreet($this->text($row['street'] ?? null));
+        $member->setPostalCode($this->text($row['postal_code'] ?? null));
+        $member->setCity($this->text($row['city'] ?? null));
+        $member->setJoinedOn($joinedOn);
+        $member->setMembershipType($context->resolveRef(MembershipType::class, $row['membership_type_ref'] ?? null));
+
+        $exitOn = $this->date($row['exit_on'] ?? null);
+        $reason = ExitReason::tryFrom((string) ($row['exit_reason'] ?? ''));
+        $noticeReceivedOn = $this->date($row['notice_received_on'] ?? null);
+        if ($exitOn !== null && $reason === ExitReason::Notice && $noticeReceivedOn !== null) {
+            $member->recordNotice($noticeReceivedOn, $exitOn);
+        } elseif ($exitOn !== null && $reason !== null) {
+            $member->recordExit($exitOn, $reason);
+        }
+
+        $this->linkAccount($member, $row['account'] ?? null, $context, $accounts);
+        $this->em->persist($member);
+        $context->mapRef(Member::class, $ref, $member);
+        $context->count(self::KIND_MEMBERS, Outcome::Created);
+
+        return $member;
+    }
+
+    /**
+     * @param array<int> $accounts
+     */
+    private function linkAccount(Member $member, mixed $email, ImportContext $context, array &$accounts): void
+    {
+        if ($email === null) {
+            return;
+        }
+
+        if ($context->namesMatchedUser($email)) {
+            $context->count(self::KIND_ACCOUNT_LINKS, Outcome::Withheld);
+
+            return;
+        }
+
+        $user = $context->resolveRef(User::class, $email);
+        if ($user === null || in_array((int) $user->getId(), $accounts, true)) {
+            $context->count(self::KIND_ACCOUNT_LINKS, Outcome::Dropped);
+
+            return;
+        }
+
+        $accounts[] = (int) $user->getId();
+        $member->setUser($user);
+        $context->count(self::KIND_ACCOUNT_LINKS, Outcome::Created);
+    }
+
+    /**
+     * @return list<MembershipType>
+     */
+    private function typesById(Organization $organization): array
+    {
+        $types = $this->types->all($organization);
+        usort($types, static fn(MembershipType $a, MembershipType $b): int => (int) $a->getId() <=> (int) $b->getId());
+
+        return $types;
+    }
+
+    /**
+     * @param array<array-key, mixed> $rows
+     * @return list<array<array-key, mixed>>
+     */
+    private function rowsOf(array $rows, string $key): array
+    {
+        $group = $rows[$key] ?? [];
+
+        return is_array($group) ? array_values(array_filter($group, is_array(...))) : [];
+    }
+
+    private function text(mixed $value): ?string
+    {
+        return is_string($value) && $value !== '' ? $value : null;
+    }
+
+    private function date(mixed $value): ?DateTimeImmutable
+    {
+        $date = is_string($value) ? DateTimeImmutable::createFromFormat(self::DATE, $value) : false;
+
+        return $date === false ? null : $date;
+    }
+
+    private function timestamp(mixed $value): DateTimeImmutable
+    {
+        $date = is_string($value) ? DateTimeImmutable::createFromFormat(DateTimeInterface::ATOM, $value) : false;
+
+        return $date === false ? new DateTimeImmutable() : $date;
+    }
+}

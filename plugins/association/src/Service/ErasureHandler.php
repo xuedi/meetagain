@@ -1,0 +1,36 @@
+<?php declare(strict_types=1);
+
+namespace Plugin\Association\Service;
+
+use App\Entity\User;
+use App\EntityActionInterface;
+use App\Enum\EntityAction;
+use Doctrine\ORM\EntityManagerInterface;
+use Override;
+use Plugin\Association\Repository\MemberRepository;
+
+final readonly class ErasureHandler implements EntityActionInterface
+{
+    public function __construct(
+        private MemberRepository $members,
+        private RegisterService $register,
+        private EntityManagerInterface $entityManager,
+    ) {}
+
+    #[Override]
+    public function onEntityAction(EntityAction $action, int $entityId): void
+    {
+        if ($action !== EntityAction::EraseUser) {
+            return;
+        }
+
+        $user = $this->entityManager->find(User::class, $entityId);
+        if (!$user instanceof User) {
+            return;
+        }
+
+        foreach ($this->members->findForUser($user) as $member) {
+            $this->register->unlink($member, null);
+        }
+    }
+}

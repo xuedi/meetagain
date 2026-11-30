@@ -1,0 +1,35 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <p class="has-text-grey mb-4">{{ 'association_admin_bylaws.info_rulebook'|trans({'%rulebook%': rulebook|trans}) }}</p>
+
+        {{ form_start(form) }}
+        {{ form_errors(form) }}
+
+        {{ form_row(form.label) }}
+        <div class="columns">
+            <div class="column">{{ form_row(form.adoptedOn) }}</div>
+            <div class="column">{{ form_row(form.inForceOn) }}</div>
+        </div>
+
+        {{ form_row(form.noticeMonths) }}
+        {{ form_row(form.endOfBusinessYearOnly) }}
+        <div class="columns">
+            <div class="column">{{ form_row(form.businessYearStartMonth) }}</div>
+            <div class="column">{{ form_row(form.businessYearStartDay) }}</div>
+        </div>
+
+        <div class="field mt-5">
+            <button type="submit" class="button is-primary">
+                <span>{{ 'association_admin_bylaws.button_save'|trans }}</span>
+            </button>
+        </div>
+
+        {{ form_end(form) }}
+    </div>
+{% endblock %}
