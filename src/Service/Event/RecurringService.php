@@ -332,7 +332,7 @@ readonly class RecurringService implements TaskInterface
                 continue;
             }
 
-            $newEvent = $this->createRecurringEvent($series, $template, $start, $this->updateDate($template->getStop(), $occurrence));
+            $newEvent = $this->createRecurringEvent($series, $template, $start, $this->stopFor($template, $occurrence));
             $this->em->persist($newEvent);
             $createdEvents[] = $newEvent;
         }
@@ -397,6 +397,18 @@ readonly class RecurringService implements TaskInterface
         $translation->setDescription($source->getDescription());
 
         $this->em->persist($translation);
+    }
+
+    private function stopFor(Event $template, DateTimeImmutable $occurrence): ?DateTimeImmutable
+    {
+        $stop = $template->getStop();
+        if (!$stop instanceof DateTimeInterface) {
+            return null;
+        }
+
+        $days = (int) $template->getStart()->setTime(0, 0)->diff(DateTimeImmutable::createFromInterface($stop)->setTime(0, 0))->format('%r%a');
+
+        return $this->updateDate($stop, $occurrence->modify(sprintf('%+d days', $days)));
     }
 
     private function updateDate(?DateTimeInterface $target, DateTimeImmutable $occurrence): ?DateTimeImmutable
