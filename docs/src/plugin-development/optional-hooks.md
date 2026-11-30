@@ -213,7 +213,10 @@ full width.
 ```
 
 A privacy toggle on the Settings page comes from `ConfigPrivacyToggleProviderInterface`; set `hintKey` on the
-returned `ConfigPrivacyToggle` to add a line explaining it to the Privacy info box.
+returned `ConfigPrivacyToggle` to add a line explaining it to the Privacy info box, or `helpKey` (with
+`helpParameters` for its placeholders) for a grey line directly under the row, such as which part of the site the
+setting belongs to. The toggle posts only its CSRF token to `toggleUrl`; the handler flips the
+value and answers `{"newStatus": bool}` to an AJAX request, or redirects back to the Settings page otherwise.
 
 ---
 

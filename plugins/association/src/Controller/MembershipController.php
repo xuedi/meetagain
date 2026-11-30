@@ -8,11 +8,13 @@ use Plugin\Association\Entity\Organization;
 use Plugin\Association\Form\ClaimType;
 use Plugin\Association\Service\BulletinService;
 use Plugin\Association\Service\ClaimService;
+use Plugin\Association\Service\ListingToggle;
 use Plugin\Association\Service\OfficeService;
 use Plugin\Association\Service\OrganizationService;
 use Plugin\Association\Service\OverviewService;
 use Plugin\Association\Service\RegisterService;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -81,7 +83,7 @@ final class MembershipController extends AbstractController
     #[Route('/listing', name: 'app_association_listing', methods: ['POST'])]
     public function listing(Request $request): Response
     {
-        if (!$this->isCsrfTokenValid('association_listing', (string) $request->request->get('_token'))) {
+        if (!$this->isCsrfTokenValid(ListingToggle::CSRF_TOKEN_ID, (string) $request->request->get('_token'))) {
             throw $this->createAccessDeniedException('Invalid CSRF token.');
         }
         $organization = $this->requireOrganization();
@@ -91,9 +93,13 @@ final class MembershipController extends AbstractController
         if ($member === null || $member->isFormer($this->register->today())) {
             throw $this->createNotFoundException('No current register entry linked to this account.');
         }
-        $this->register->setListingConsent($member, $request->request->getBoolean('listed'), $user);
+        $this->register->setListingConsent($member, !$member->isListed(), $user);
 
-        return $this->redirect($this->generateUrl('app_association') . '#membership-listing');
+        if ($request->isXmlHttpRequest()) {
+            return new JsonResponse(['newStatus' => $member->isListed()]);
+        }
+
+        return $this->redirectToRoute('app_profile_config');
     }
 
     private function page(Organization $organization, User $user, ?FormInterface $form): Response

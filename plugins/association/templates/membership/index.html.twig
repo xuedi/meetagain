@@ -68,6 +68,19 @@
                                         {% endif %}
                                     </td>
                                 </tr>
+                                {% if not member.former(today) %}
+                                    <tr id="membership-listing">
+                                        <th>{{ 'association_membership.label_listing'|trans }}</th>
+                                        <td>
+                                            {% if member.listed %}
+                                                {{ 'association_membership.listing_on'|trans({'%date%': member.listingConsentOn|date('Y-m-d')}) }}
+                                            {% else %}
+                                                {{ 'association_membership.listing_off'|trans }}
+                                            {% endif %}
+                                            <br><a href="{{ path('app_profile_config') }}" class="is-size-7">{{ 'association_membership.listing_change'|trans }}</a>
+                                        </td>
+                                    </tr>
+                                {% endif %}
                                 {% if terms is not empty %}
                                     <tr>
                                         <th>{{ 'association_membership.label_offices'|trans }}</th>
@@ -83,27 +96,6 @@
                         </table>
                     </div>
 
-                    {% if not member.former(today) %}
-                        <article class="message" id="membership-listing">
-                            <div class="message-header">
-                                <p>{{ 'association_membership.title_listing'|trans }}</p>
-                            </div>
-                            <div class="message-body">
-                                <form method="post" action="{{ path('app_association_listing') }}">
-                                    <input type="hidden" name="_token" value="{{ csrf_token('association_listing') }}">
-                                    {% if member.listed %}
-                                        <p class="mb-3">{{ 'association_membership.listing_on'|trans({'%date%': member.listingConsentOn|date('Y-m-d')}) }}</p>
-                                        <input type="hidden" name="listed" value="0">
-                                        <button type="submit" class="button is-small">{{ 'association_membership.button_listing_off'|trans }}</button>
-                                    {% else %}
-                                        <p class="mb-3">{{ 'association_membership.listing_off'|trans }}</p>
-                                        <input type="hidden" name="listed" value="1">
-                                        <button type="submit" class="button is-small is-primary">{{ 'association_membership.button_listing_on'|trans }}</button>
-                                    {% endif %}
-                                </form>
-                            </div>
-                        </article>
-                    {% endif %}
                 {% elseif claim %}
                     <article class="message {{ claim.open ? 'is-info' : 'is-warning' }}" id="membership-claim">
                         <div class="message-body">

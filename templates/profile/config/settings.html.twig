@@ -79,17 +79,22 @@
             </div>
         </div>
         {% for toggle in privacyToggles %}
-            <div class="field is-grouped">
-                <div class="control is-expanded">{{ toggle.labelKey|trans }}</div>
-                <div class="control">
-                    {% include '_components/toggle.html.twig' with {
-                        'action': 'profile-privacy-select',
-                        'action_place': 'plugin',
-                        'link': toggle.toggleUrl,
-                        'status': toggle.currentState,
-                        'csrfTokenId': toggle.csrfTokenId,
-                    } %}
+            <div class="field">
+                <div class="field is-grouped{% if toggle.helpKey %} mb-1{% endif %}">
+                    <div class="control is-expanded">{{ toggle.labelKey|trans }}</div>
+                    <div class="control">
+                        {% include '_components/toggle.html.twig' with {
+                            'action': 'profile-privacy-select',
+                            'action_place': 'plugin',
+                            'link': toggle.toggleUrl,
+                            'status': toggle.currentState,
+                            'csrfTokenId': toggle.csrfTokenId,
+                        } %}
+                    </div>
                 </div>
+                {% if toggle.helpKey %}
+                    <p class="help has-text-grey">{{ toggle.helpKey|trans(toggle.helpParameters) }}</p>
+                {% endif %}
             </div>
         {% endfor %}
     </div>
