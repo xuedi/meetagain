@@ -20,6 +20,11 @@ class RegisterChanged extends MessageAbstract
     public const string INVITATION_ACCEPTED = 'invitation_accepted';
     public const string LISTING_CONSENT_GIVEN = 'listing_consent_given';
     public const string LISTING_CONSENT_WITHDRAWN = 'listing_consent_withdrawn';
+    public const string PHOTO_CONSENT_GIVEN = 'photo_consent_given';
+    public const string PHOTO_CONSENT_WITHDRAWN = 'photo_consent_withdrawn';
+    public const string PUBLICATION_CONSENT_GIVEN = 'publication_consent_given';
+    public const string PUBLICATION_CONSENT_WITHDRAWN = 'publication_consent_withdrawn';
+    public const string PSEUDONYMISED = 'pseudonymised';
 
     private const array CHANGES = [
         self::RECORDED,
@@ -33,6 +38,11 @@ class RegisterChanged extends MessageAbstract
         self::INVITATION_ACCEPTED,
         self::LISTING_CONSENT_GIVEN,
         self::LISTING_CONSENT_WITHDRAWN,
+        self::PHOTO_CONSENT_GIVEN,
+        self::PHOTO_CONSENT_WITHDRAWN,
+        self::PUBLICATION_CONSENT_GIVEN,
+        self::PUBLICATION_CONSENT_WITHDRAWN,
+        self::PSEUDONYMISED,
     ];
 
     public function getType(): string

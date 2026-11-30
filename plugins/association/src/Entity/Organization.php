@@ -3,6 +3,7 @@
 namespace Plugin\Association\Entity;
 
 use DateTimeImmutable;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Plugin\Association\Repository\OrganizationRepository;
 
@@ -31,6 +32,24 @@ class Organization
 
     #[ORM\Column(length: 8, options: ['default' => ''])]
     private string $jurisdiction = '';
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $privacyContact = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $dataProtectionOfficer = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $recipients = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $technicalMeasures = null;
+
+    #[ORM\Column(type: Types::SMALLINT, nullable: true)]
+    private ?int $formerRetentionYears = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $noticeAddendum = null;
 
     #[ORM\Column]
     private DateTimeImmutable $createdAt;
@@ -104,6 +123,66 @@ class Organization
     public function setJurisdiction(string $jurisdiction): void
     {
         $this->jurisdiction = $jurisdiction;
+    }
+
+    public function getPrivacyContact(): ?string
+    {
+        return $this->privacyContact;
+    }
+
+    public function setPrivacyContact(?string $privacyContact): void
+    {
+        $this->privacyContact = $privacyContact;
+    }
+
+    public function getDataProtectionOfficer(): ?string
+    {
+        return $this->dataProtectionOfficer;
+    }
+
+    public function setDataProtectionOfficer(?string $dataProtectionOfficer): void
+    {
+        $this->dataProtectionOfficer = $dataProtectionOfficer;
+    }
+
+    public function getRecipients(): ?string
+    {
+        return $this->recipients;
+    }
+
+    public function setRecipients(?string $recipients): void
+    {
+        $this->recipients = $recipients;
+    }
+
+    public function getTechnicalMeasures(): ?string
+    {
+        return $this->technicalMeasures;
+    }
+
+    public function setTechnicalMeasures(?string $technicalMeasures): void
+    {
+        $this->technicalMeasures = $technicalMeasures;
+    }
+
+    public function getFormerRetentionYears(): ?int
+    {
+        return $this->formerRetentionYears;
+    }
+
+    public function setFormerRetentionYears(?int $formerRetentionYears): void
+    {
+        $this->formerRetentionYears = $formerRetentionYears;
+    }
+
+    public function getNoticeAddendum(): ?string
+    {
+        return $this->noticeAddendum;
+    }
+
+    public function setNoticeAddendum(?string $noticeAddendum): void
+    {
+        $this->noticeAddendum = $noticeAddendum;
     }
 
     public function getCreatedAt(): DateTimeImmutable

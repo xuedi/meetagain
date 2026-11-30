@@ -8,6 +8,7 @@ use Plugin\Association\Entity\Invitation;
 use Plugin\Association\Entity\Organization;
 use Plugin\Association\Service\InvitationService;
 use Plugin\Association\Service\OrganizationService;
+use Plugin\Association\Service\PrivacyService;
 use Plugin\Association\Service\RegisterService;
 use SensitiveParameter;
 use Symfony\Component\HttpFoundation\Request;
@@ -28,6 +29,7 @@ final class InvitationController extends AbstractController
         private readonly OrganizationService $organizations,
         private readonly InvitationService $invitations,
         private readonly RegisterService $register,
+        private readonly PrivacyService $privacy,
     ) {}
 
     #[Route('', name: 'app_association_invitation', methods: ['GET'])]
@@ -44,6 +46,7 @@ final class InvitationController extends AbstractController
                 'organization' => $organization,
                 'token' => $token,
                 'returnPath' => $request->getPathInfo(),
+                'notice' => $this->privacy->latest($organization),
             ],
             new Response(status: $state === self::STATE_INVALID ? Response::HTTP_NOT_FOUND : Response::HTTP_OK),
         );

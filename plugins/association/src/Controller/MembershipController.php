@@ -6,12 +6,13 @@ use App\Controller\AbstractController;
 use App\Entity\User;
 use Plugin\Association\Entity\Organization;
 use Plugin\Association\Form\ClaimType;
+use Plugin\Association\Privacy\Consent;
 use Plugin\Association\Service\BulletinService;
 use Plugin\Association\Service\ClaimService;
-use Plugin\Association\Service\ListingToggle;
 use Plugin\Association\Service\OfficeService;
 use Plugin\Association\Service\OrganizationService;
 use Plugin\Association\Service\OverviewService;
+use Plugin\Association\Service\PrivacyService;
 use Plugin\Association\Service\RegisterService;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -21,7 +22,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/association')]
-#[IsGranted('ROLE_USER')]
 final class MembershipController extends AbstractController
 {
     public function __construct(
@@ -31,15 +31,29 @@ final class MembershipController extends AbstractController
         private readonly OfficeService $offices,
         private readonly OverviewService $overview,
         private readonly BulletinService $bulletins,
+        private readonly PrivacyService $privacy,
     ) {}
 
     #[Route('', name: 'app_association', methods: ['GET'])]
+    #[IsGranted('ROLE_USER')]
     public function index(): Response
     {
         return $this->page($this->requireOrganization(), $this->getAuthedUser(), null);
     }
 
+    #[Route('/privacy', name: 'app_association_privacy', methods: ['GET'])]
+    public function privacy(): Response
+    {
+        $notice = $this->privacy->latest($this->requireOrganization());
+        if ($notice === null) {
+            throw $this->createNotFoundException('No privacy notice published in this scope.');
+        }
+
+        return $this->render('@Association/membership/privacy.html.twig', ['notice' => $notice]);
+    }
+
     #[Route('/claim', name: 'app_association_claim', methods: ['POST'])]
+    #[IsGranted('ROLE_USER')]
     public function claim(Request $request): Response
     {
         $form = $this->claimForm();
@@ -65,6 +79,7 @@ final class MembershipController extends AbstractController
     }
 
     #[Route('/claim/withdraw', name: 'app_association_claim_withdraw', methods: ['POST'])]
+    #[IsGranted('ROLE_USER')]
     public function withdraw(Request $request): Response
     {
         if (!$this->isCsrfTokenValid('association_claim_withdraw', (string) $request->request->get('_token'))) {
@@ -80,10 +95,11 @@ final class MembershipController extends AbstractController
         return $this->redirectToRoute('app_association');
     }
 
-    #[Route('/listing', name: 'app_association_listing', methods: ['POST'])]
-    public function listing(Request $request): Response
+    #[Route('/consent/{kind}', name: 'app_association_consent', requirements: ['kind' => 'listing|photos|publication'], methods: ['POST'])]
+    #[IsGranted('ROLE_USER')]
+    public function consent(Request $request, Consent $kind): Response
     {
-        if (!$this->isCsrfTokenValid(ListingToggle::CSRF_TOKEN_ID, (string) $request->request->get('_token'))) {
+        if (!$this->isCsrfTokenValid($kind->csrfTokenId(), (string) $request->request->get('_token'))) {
             throw $this->createAccessDeniedException('Invalid CSRF token.');
         }
         $organization = $this->requireOrganization();
@@ -93,10 +109,11 @@ final class MembershipController extends AbstractController
         if ($member === null || $member->isFormer($this->register->today())) {
             throw $this->createNotFoundException('No current register entry linked to this account.');
         }
-        $this->register->setListingConsent($member, !$member->isListed(), $user);
+        $given = $this->register->consentOn($member, $kind) === null;
+        $this->register->setConsent($member, $kind, $given, $user);
 
         if ($request->isXmlHttpRequest()) {
-            return new JsonResponse(['newStatus' => $member->isListed()]);
+            return new JsonResponse(['newStatus' => $given]);
         }
 
         return $this->redirectToRoute('app_profile_config');
@@ -138,6 +155,8 @@ final class MembershipController extends AbstractController
                 'meetingReport' => $meetingReport,
                 'timeline' => $membersArea ? $this->overview->timeline($organization, $today, $meetingReport) : [],
                 'directory' => $membersArea ? $this->overview->directory($current) : null,
+                'consents' => $member === null ? [] : $this->register->consentStates($member),
+                'notice' => $this->privacy->latest($organization),
             ],
             new Response(status: $form !== null && $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK),
         );

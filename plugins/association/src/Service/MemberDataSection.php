@@ -7,8 +7,10 @@ use App\Service\Member\DataSectionInterface;
 use Override;
 use Plugin\Association\Entity\Claim;
 use Plugin\Association\Entity\Member;
+use Plugin\Association\Entity\RegisterExport;
 use Plugin\Association\Entity\Term;
 use Plugin\Association\Repository\MemberRepository;
+use Plugin\Association\Repository\RegisterExportRepository;
 use Plugin\Association\Repository\TermRepository;
 
 readonly class MemberDataSection implements DataSectionInterface
@@ -17,6 +19,7 @@ readonly class MemberDataSection implements DataSectionInterface
         private MemberRepository $members,
         private TermRepository $terms,
         private ClaimService $claims,
+        private RegisterExportRepository $exports,
     ) {}
 
     #[Override]
@@ -40,6 +43,9 @@ readonly class MemberDataSection implements DataSectionInterface
                 'exit_reason' => $member->getExitReason()?->value,
                 'paid_by' => $member->getPayer()?->getDisplayName(),
                 'listing_consent_on' => $member->getListingConsentOn()?->format('Y-m-d'),
+                'photo_consent_on' => $member->getPhotoConsentOn()?->format('Y-m-d'),
+                'publication_consent_on' => $member->getPublicationConsentOn()?->format('Y-m-d'),
+                'privacy_notice_given_on' => $member->getPrivacyNoticeGivenOn()?->format('Y-m-d'),
                 'offices' => array_map(static fn(Term $term): array => [
                     'office' => $term->getOffice()->getName(),
                     'starts_on' => $term->getStartsOn()->format('Y-m-d'),
@@ -58,6 +64,15 @@ readonly class MemberDataSection implements DataSectionInterface
                 'created_at' => $claim->getCreatedAt()->format('Y-m-d H:i:s'),
                 'decided_at' => $claim->getDecidedAt()?->format('Y-m-d H:i:s'),
             ], $this->claims->ofUser($user)),
+            'association_export_requests' => array_map(static fn(RegisterExport $export): array => [
+                'association' => $export->getOrganization()->getName(),
+                'member_number' => $export->getRequester()?->getMemberNumber(),
+                'exported_at' => $export->getExportedAt()->format('Y-m-d H:i:s'),
+                'purpose' => $export->getPurpose()->value,
+                'fields' => $export->getFields(),
+                'row_count' => $export->getRowCount(),
+                'reason' => $export->getReason(),
+            ], $this->exports->findRequestedByUser($user)),
         ];
     }
 }

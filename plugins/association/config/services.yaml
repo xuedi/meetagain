@@ -5,3 +5,19 @@ services:
 
     Plugin\Association\:
         resource: '../src/'
+        exclude: '../src/Service/ConsentToggle.php'
+
+    association.consent_toggle.listing:
+        class: Plugin\Association\Service\ConsentToggle
+        arguments:
+            $consent: !php/enum Plugin\Association\Privacy\Consent::Listing
+
+    association.consent_toggle.photos:
+        class: Plugin\Association\Service\ConsentToggle
+        arguments:
+            $consent: !php/enum Plugin\Association\Privacy\Consent::Photos
+
+    association.consent_toggle.publication:
+        class: Plugin\Association\Service\ConsentToggle
+        arguments:
+            $consent: !php/enum Plugin\Association\Privacy\Consent::Publication

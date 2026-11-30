@@ -4,6 +4,7 @@ namespace Plugin\Association\Timeline\Source;
 
 use DateTimeImmutable;
 use Override;
+use Plugin\Association\Entity\Member;
 use Plugin\Association\Entity\Organization;
 use Plugin\Association\Repository\TermRepository;
 use Plugin\Association\Service\OfficeService;
@@ -24,7 +25,7 @@ final readonly class TermSource implements SourceInterface
         $entries = [];
         foreach ($this->terms->findForOrganization($organization) as $term) {
             $parameters = [
-                '%name%' => $term->getMember()->getDisplayName(),
+                '%name%' => $this->nameOf($term->getMember()),
                 '%office%' => $term->getOffice()->getName(),
             ];
             $entries[] = new Entry($term->getStartsOn(), 'user-tie', new TranslatableMessage('association_membership.timeline_term_started', $parameters));
@@ -36,5 +37,14 @@ final readonly class TermSource implements SourceInterface
         }
 
         return $entries;
+    }
+
+    private function nameOf(Member $member): string|TranslatableMessage
+    {
+        return (
+            $member->isPseudonymised()
+                ? new TranslatableMessage('association_membership.former_member', ['%number%' => $member->getMemberNumber()])
+                : $member->getDisplayName()
+        );
     }
 }

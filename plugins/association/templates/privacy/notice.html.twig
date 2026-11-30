@@ -1,0 +1,46 @@
+<div class="association-privacy-notice" lang="{{ locale }}">
+    <h2>{{ 'association_privacy.title'|trans({'%name%': organization.name}, 'messages', locale) }}</h2>
+    <p>{{ 'association_privacy.intro'|trans({'%name%': organization.name}, 'messages', locale) }}</p>
+
+    <h3>{{ 'association_privacy.heading_controller'|trans({}, 'messages', locale) }}</h3>
+    <p>
+        {{ organization.name }}
+        {% if organization.seat %}<br>{{ 'association_privacy.seat'|trans({'%seat%': organization.seat}, 'messages', locale) }}{% endif %}
+        {% if organization.registerCourt and organization.registerNumber %}<br>{{ 'association_privacy.register'|trans({'%court%': organization.registerCourt, '%number%': organization.registerNumber}, 'messages', locale) }}{% endif %}
+        <br>{{ 'association_privacy.represented'|trans({}, 'messages', locale) }}
+    </p>
+
+    <h3>{{ 'association_privacy.heading_contact'|trans({}, 'messages', locale) }}</h3>
+    <p>{% if organization.privacyContact %}{{ organization.privacyContact|nl2br }}{% else %}{{ 'association_privacy.contact_board'|trans({}, 'messages', locale) }}{% endif %}</p>
+    {% if organization.dataProtectionOfficer %}
+        <p>{{ 'association_privacy.officer'|trans({}, 'messages', locale) }}<br>{{ organization.dataProtectionOfficer|nl2br }}</p>
+    {% endif %}
+
+    <h3>{{ 'association_privacy.heading_activities'|trans({}, 'messages', locale) }}</h3>
+    {% for activity in activities %}
+        <h4>{{ activity.nameKey|trans({}, 'messages', locale) }}</h4>
+        <p>{{ activity.purposeKey|trans({}, 'messages', locale) }}</p>
+        <ul>
+            <li>{{ 'association_privacy.label_subjects'|trans({}, 'messages', locale) }}: {{ activity.subjectsKey|trans({}, 'messages', locale) }}</li>
+            <li>{{ 'association_privacy.label_categories'|trans({}, 'messages', locale) }}: {{ activity.categoriesKey|trans({}, 'messages', locale) }}</li>
+            <li>{{ 'association_privacy.label_basis'|trans({}, 'messages', locale) }}: {{ activity.basis.label|trans({}, 'messages', locale) }}</li>
+            <li>{{ 'association_privacy.label_retention'|trans({}, 'messages', locale) }}: {{ activity.retentionKey|trans({'%retention%': (retentionYears is null ? 'association_privacy.retention_open'|trans({}, 'messages', locale) : 'association_privacy.retention_years'|trans({'%years%': retentionYears}, 'messages', locale))}, 'messages', locale) }}</li>
+        </ul>
+    {% endfor %}
+
+    <h3>{{ 'association_privacy.heading_recipients'|trans({}, 'messages', locale) }}</h3>
+    <p>{% if organization.recipients %}{{ organization.recipients|nl2br }}{% else %}{{ 'association_privacy.recipients_none'|trans({}, 'messages', locale) }}{% endif %}</p>
+
+    <h3>{{ 'association_privacy.heading_rights'|trans({}, 'messages', locale) }}</h3>
+    <p>{{ 'association_privacy.rights'|trans({}, 'messages', locale) }}</p>
+    <p>{{ 'association_privacy.rights_consent'|trans({}, 'messages', locale) }}</p>
+    <p>{{ 'association_privacy.rights_complaint'|trans({}, 'messages', locale) }}</p>
+
+    <h3>{{ 'association_privacy.heading_obligation'|trans({}, 'messages', locale) }}</h3>
+    <p>{{ 'association_privacy.obligation'|trans({}, 'messages', locale) }}</p>
+
+    {% if addendum %}
+        <h3>{{ 'association_privacy.heading_addendum'|trans({}, 'messages', locale) }}</h3>
+        <div>{{ addendum|raw }}</div>
+    {% endif %}
+</div>

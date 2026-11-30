@@ -32,6 +32,9 @@
                     <article class="message" id="invitation-ready">
                         <div class="message-body">
                             <p class="mb-3">{{ 'association_invitation.info_ready'|trans({'%account%': app.user.name}) }}</p>
+                            {% if notice %}
+                                <p class="mb-3" id="invitation-privacy">{{ 'association_invitation.info_privacy'|trans }} <a href="{{ path('app_association_privacy') }}">{{ 'association_invitation.link_privacy'|trans }}</a></p>
+                            {% endif %}
                             <form method="post" action="{{ path('app_association_invitation_accept', {'token': token}) }}">
                                 <input type="hidden" name="_token" value="{{ csrf_token('association_invitation_accept') }}">
                                 <button type="submit" class="button is-primary">{{ 'association_invitation.button_accept'|trans }}</button>

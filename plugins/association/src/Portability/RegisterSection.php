@@ -57,6 +57,7 @@ readonly class RegisterSection implements PluginSectionInterface
         private OfficeService $offices,
         private TermRepository $terms,
         private BulletinRepository $bulletins,
+        private PrivacyRecords $privacyRecords,
         private ScopePurger $purger,
         private Resolver $resolver,
         private EntityManagerInterface $em,
@@ -92,6 +93,8 @@ readonly class RegisterSection implements PluginSectionInterface
             self::KIND_OFFICES => 'association_portability.kind_offices',
             self::KIND_TERMS => 'association_portability.kind_terms',
             self::KIND_BULLETINS => 'association_portability.kind_bulletins',
+            PrivacyRecords::KIND_NOTICES => 'association_portability.kind_privacy_notices',
+            PrivacyRecords::KIND_EXPORTS => 'association_portability.kind_register_exports',
         ];
     }
 
@@ -110,6 +113,7 @@ readonly class RegisterSection implements PluginSectionInterface
                 'register_court' => $organization->getRegisterCourt(),
                 'register_number' => $organization->getRegisterNumber(),
                 'jurisdiction' => $organization->getJurisdiction(),
+                ...$this->privacyRecords->settings($organization),
                 'created_at' => $organization->getCreatedAt()->format(DateTimeInterface::ATOM),
             ]],
             'bylaws' => array_map(static fn(Bylaws $version): array => [
@@ -154,6 +158,7 @@ readonly class RegisterSection implements PluginSectionInterface
                 'published_on' => $bulletin->getPublishedOn()->format('Y-m-d'),
                 'created_at' => $bulletin->getCreatedAt()->format(DateTimeInterface::ATOM),
             ], array_reverse($this->bulletins->findForOrganization($organization))),
+            ...$this->privacyRecords->export($organization),
         ];
     }
 
@@ -173,6 +178,7 @@ readonly class RegisterSection implements PluginSectionInterface
             $organization->setRegisterCourt($this->text($organizationRow['register_court'] ?? null));
             $organization->setRegisterNumber($this->text($organizationRow['register_number'] ?? null));
             $organization->setJurisdiction((string) ($organizationRow['jurisdiction'] ?? ''));
+            $this->privacyRecords->applySettings($organization, $organizationRow);
             $this->em->persist($organization);
             $context->count(self::KIND_ORGANIZATION, Outcome::Created);
         } else {
@@ -187,10 +193,11 @@ readonly class RegisterSection implements PluginSectionInterface
         }
 
         $numbers = [];
+        $byNumber = [];
         $accounts = $organization->getId() === null ? [] : $this->members->findLinkedUserIds($organization);
         $created = [];
         foreach ($this->rowsOf($rows, 'members') as $row) {
-            $member = $this->importMember($row, $organization, $context, $numbers, $accounts);
+            $member = $this->importMember($row, $organization, $context, $numbers, $accounts, $byNumber);
             if ($member !== null) {
                 $created[] = [$member, $row];
             }
@@ -216,6 +223,8 @@ readonly class RegisterSection implements PluginSectionInterface
         foreach ($this->rowsOf($rows, 'bulletins') as $row) {
             $this->importBulletin($row, $organization, $context, $bulletins);
         }
+
+        $this->privacyRecords->import($rows, $organization, $context, $byNumber);
     }
 
     #[Override]
@@ -248,6 +257,10 @@ readonly class RegisterSection implements PluginSectionInterface
             'exit_reason' => $member->getExitReason()?->value,
             'payer_ref' => $member->getPayer()?->getId(),
             'listing_consent_on' => $member->getListingConsentOn()?->format('Y-m-d'),
+            'photo_consent_on' => $member->getPhotoConsentOn()?->format('Y-m-d'),
+            'publication_consent_on' => $member->getPublicationConsentOn()?->format('Y-m-d'),
+            'privacy_notice_given_on' => $member->getPrivacyNoticeGivenOn()?->format('Y-m-d'),
+            'pseudonymised_on' => $member->getPseudonymisedOn()?->format('Y-m-d'),
             'account' => $user instanceof User && isset($scope->users[(int) $user->getId()]) ? $user->getEmail() : null,
             'created_at' => $member->getCreatedAt()->format(DateTimeInterface::ATOM),
         ];
@@ -394,15 +407,18 @@ readonly class RegisterSection implements PluginSectionInterface
      * @param array<array-key, mixed> $row
      * @param array<int, true> $numbers
      * @param array<int> $accounts
+     * @param array<int, Member> $byNumber
      */
-    private function importMember(array $row, Organization $organization, ImportContext $context, array &$numbers, array &$accounts): ?Member
+    private function importMember(array $row, Organization $organization, ImportContext $context, array &$numbers, array &$accounts, array &$byNumber): ?Member
     {
         $number = $row['member_number'] ?? null;
         $ref = $row['ref'] ?? null;
         $joinedOn = $this->date($row['joined_on'] ?? null);
         $firstName = (string) ($row['first_name'] ?? '');
         $lastName = (string) ($row['last_name'] ?? '');
-        if (!is_int($number) || $number < 1 || isset($numbers[$number]) || !is_int($ref) && !is_string($ref) || $joinedOn === null || $lastName === '') {
+        $pseudonymisedOn = $this->date($row['pseudonymised_on'] ?? null);
+        $isNameless = $lastName === '' && $pseudonymisedOn === null;
+        if (!is_int($number) || $number < 1 || isset($numbers[$number]) || !is_int($ref) && !is_string($ref) || $joinedOn === null || $isNameless) {
             $context->count(self::KIND_MEMBERS, Outcome::Dropped);
 
             return null;
@@ -410,6 +426,7 @@ readonly class RegisterSection implements PluginSectionInterface
 
         $existing = $organization->getId() === null ? null : $this->members->findOneByNumber($organization, $number);
         if ($existing !== null) {
+            $byNumber[$number] = $existing;
             $context->mapRef(Member::class, $ref, $existing);
             $context->count(self::KIND_MEMBERS, Outcome::Matched);
 
@@ -428,6 +445,10 @@ readonly class RegisterSection implements PluginSectionInterface
         $member->setJoinedOn($joinedOn);
         $member->setMembershipType($context->resolveRef(MembershipType::class, $row['membership_type_ref'] ?? null));
         $member->setListingConsentOn($this->date($row['listing_consent_on'] ?? null));
+        $member->setPhotoConsentOn($this->date($row['photo_consent_on'] ?? null));
+        $member->setPublicationConsentOn($this->date($row['publication_consent_on'] ?? null));
+        $member->setPrivacyNoticeGivenOn($this->date($row['privacy_notice_given_on'] ?? null));
+        $member->restorePseudonymisedOn($pseudonymisedOn);
 
         $exitOn = $this->date($row['exit_on'] ?? null);
         $reason = ExitReason::tryFrom((string) ($row['exit_reason'] ?? ''));
@@ -438,7 +459,10 @@ readonly class RegisterSection implements PluginSectionInterface
             $member->recordExit($exitOn, $reason);
         }
 
-        $this->linkAccount($member, $row['account'] ?? null, $context, $accounts);
+        if ($pseudonymisedOn === null) {
+            $this->linkAccount($member, $row['account'] ?? null, $context, $accounts);
+        }
+        $byNumber[$number] = $member;
         $this->em->persist($member);
         $context->mapRef(Member::class, $ref, $member);
         $context->count(self::KIND_MEMBERS, Outcome::Created);

@@ -16,6 +16,8 @@ final readonly class German implements RulebookInterface
 
     public const int MAXIMUM_NOTICE_MONTHS = 24;
 
+    public const int FORMER_MEMBER_RETENTION_YEARS = 3;
+
     public function __construct(
         private NoticeCalendar $calendar,
     ) {}
@@ -60,5 +62,11 @@ final readonly class German implements RulebookInterface
     public function exitDate(DateTimeImmutable $noticeReceivedOn, Parameters $parameters): DateTimeImmutable
     {
         return $this->calendar->exitDate($noticeReceivedOn, $parameters);
+    }
+
+    #[Override]
+    public function formerRetentionYears(): ?int
+    {
+        return self::FORMER_MEMBER_RETENTION_YEARS;
     }
 }

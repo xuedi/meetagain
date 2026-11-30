@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'association_membership.privacy_title'|trans({'%name%': notice.organization.name}) }}{% endblock %}
+
+{% block body %}
+<section class="section">
+    <div class="container">
+        <div class="content" id="association-privacy-notice">
+            {{ notice.body|raw }}
+        </div>
+        <p class="is-size-7 has-text-grey" id="association-privacy-version">{{ 'association_membership.privacy_version'|trans({'%version%': notice.version, '%date%': notice.publishedOn|date('Y-m-d')}) }}</p>
+    </div>
+</section>
+{% endblock %}

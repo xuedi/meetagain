@@ -170,6 +170,7 @@ readonly class ClaimService
             return false;
         }
 
+        $this->register->noteNoticeGiven($member);
         $this->entityManager->remove($claim);
         $this->entityManager->flush();
 

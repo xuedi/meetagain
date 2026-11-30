@@ -12,8 +12,11 @@ use DateTimeImmutable;
 use Plugin\Association\Entity\ExitReason;
 use Plugin\Association\Entity\Member;
 use Plugin\Association\Security\RegisterChecker;
+use Plugin\Association\Service\ExportService;
 use Plugin\Association\Service\InvitationService;
+use Plugin\Association\Service\OfficeService;
 use Plugin\Association\Service\OrganizationService;
+use Plugin\Association\Service\PrivacyService;
 use Plugin\Association\Service\RegisterService;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
@@ -36,6 +39,9 @@ final class MemberController extends AbstractTabController implements AdminNavig
         private readonly OrganizationService $organizations,
         private readonly RegisterService $register,
         private readonly InvitationService $invitations,
+        private readonly ExportService $exports,
+        private readonly PrivacyService $privacy,
+        private readonly OfficeService $offices,
     ) {
         parent::__construct($translator, 'register');
     }
@@ -148,7 +154,7 @@ final class MemberController extends AbstractTabController implements AdminNavig
     public function account(Request $request, int $id): Response
     {
         $member = $this->requireMember($id);
-        if ($member->getUser() !== null) {
+        if ($member->getUser() !== null || $member->isPseudonymised()) {
             return $this->toMember($member);
         }
 
@@ -198,13 +204,50 @@ final class MemberController extends AbstractTabController implements AdminNavig
         return $this->toMember($member);
     }
 
+    #[Route('/erase', name: 'app_admin_association_register_erase', methods: ['POST'])]
+    public function erase(Request $request, int $id): Response
+    {
+        $member = $this->requireMember($id);
+        $this->requireToken($request, 'association_register_erase' . $id);
+        $this->register->pseudonymise($member, $this->actor());
+
+        return $this->toMember($member);
+    }
+
+    #[Route('/copy', name: 'app_admin_association_register_copy', methods: ['POST'])]
+    public function copy(Request $request, int $id): Response
+    {
+        $member = $this->requireMember($id);
+        $this->requireToken($request, 'association_register_copy' . $id);
+        if ($member->isPseudonymised()) {
+            return $this->toMember($member);
+        }
+        $this->exports->logAccessCopy($member, $this->actor());
+
+        $terms = [];
+        foreach ($this->offices->termsOf($member) as $term) {
+            $terms[] = ['term' => $term, 'state' => $this->offices->state($term)];
+        }
+
+        return $this->render('@Association/admin/register/copy.html.twig', [
+            'active' => self::ACTIVE,
+            'member' => $member,
+            'terms' => $terms,
+            'notice' => $this->privacy->noticeGivenTo($member),
+            'requests' => $this->exports->requestsOf($member),
+            'today' => $this->register->today(),
+            'adminTabs' => $this->getTabs(),
+            'adminTop' => $this->top($member),
+        ]);
+    }
+
     private function top(Member $member): AdminTop
     {
-        return new AdminTop(info: [new AdminTopInfoHtml(sprintf(
-            '<strong>%d&nbsp;%s</strong>',
-            $member->getMemberNumber(),
-            htmlspecialchars($member->getDisplayName()),
-        ))], actions: [new AdminTopActionButton(
+        $name = $member->isPseudonymised()
+            ? $this->translator->trans('association_admin_register.former_member', ['%number%' => $member->getMemberNumber()])
+            : sprintf('%d %s', $member->getMemberNumber(), $member->getDisplayName());
+
+        return new AdminTop(info: [new AdminTopInfoHtml(sprintf('<strong>%s</strong>', htmlspecialchars($name)))], actions: [new AdminTopActionButton(
             label: $this->translator->trans('global.button_back'),
             target: $this->generateUrl('app_admin_association_register_edit', ['id' => $member->getId()]),
             icon: 'arrow-left',

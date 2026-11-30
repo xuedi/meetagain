@@ -60,6 +60,31 @@ class MemberRepository extends ServiceEntityRepository
     /**
      * @return list<Member>
      */
+    public function findUnpseudonymisedExitedBefore(Organization $organization, DateTimeImmutable $exitBefore): array
+    {
+        $qb = $this->register($organization);
+        $qb->andWhere('m.exitOn < :exitBefore')->andWhere('m.pseudonymisedOn IS NULL')->setParameter('exitBefore', $exitBefore->setTime(0, 0));
+
+        return $qb->getQuery()->getResult();
+    }
+
+    public function countCurrentWithoutNotice(Organization $organization, DateTimeImmutable $today): int
+    {
+        return (int) $this
+            ->createQueryBuilder('m')
+            ->select('COUNT(m.id)')
+            ->where('m.organization = :organization')
+            ->andWhere('m.exitOn IS NULL OR m.exitOn >= :today')
+            ->andWhere('m.privacyNoticeGivenOn IS NULL')
+            ->setParameter('organization', $organization)
+            ->setParameter('today', $today->setTime(0, 0))
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * @return list<Member>
+     */
     public function findForOrganization(Organization $organization): array
     {
         return $this->findBy(['organization' => $organization], ['memberNumber' => 'ASC']);

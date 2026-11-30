@@ -72,6 +72,18 @@ class Member
     #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
     private ?DateTimeImmutable $listingConsentOn = null;
 
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?DateTimeImmutable $photoConsentOn = null;
+
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?DateTimeImmutable $publicationConsentOn = null;
+
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?DateTimeImmutable $privacyNoticeGivenOn = null;
+
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?DateTimeImmutable $pseudonymisedOn = null;
+
     #[ORM\Column]
     private DateTimeImmutable $createdAt;
 
@@ -277,6 +289,67 @@ class Member
     public function isListed(): bool
     {
         return $this->listingConsentOn !== null;
+    }
+
+    public function getPhotoConsentOn(): ?DateTimeImmutable
+    {
+        return $this->photoConsentOn;
+    }
+
+    public function setPhotoConsentOn(?DateTimeImmutable $photoConsentOn): void
+    {
+        $this->photoConsentOn = $photoConsentOn?->setTime(0, 0);
+    }
+
+    public function getPublicationConsentOn(): ?DateTimeImmutable
+    {
+        return $this->publicationConsentOn;
+    }
+
+    public function setPublicationConsentOn(?DateTimeImmutable $publicationConsentOn): void
+    {
+        $this->publicationConsentOn = $publicationConsentOn?->setTime(0, 0);
+    }
+
+    public function getPrivacyNoticeGivenOn(): ?DateTimeImmutable
+    {
+        return $this->privacyNoticeGivenOn;
+    }
+
+    public function setPrivacyNoticeGivenOn(?DateTimeImmutable $privacyNoticeGivenOn): void
+    {
+        $this->privacyNoticeGivenOn = $privacyNoticeGivenOn?->setTime(0, 0);
+    }
+
+    public function getPseudonymisedOn(): ?DateTimeImmutable
+    {
+        return $this->pseudonymisedOn;
+    }
+
+    public function isPseudonymised(): bool
+    {
+        return $this->pseudonymisedOn !== null;
+    }
+
+    public function pseudonymise(DateTimeImmutable $today): void
+    {
+        $this->firstName = '';
+        $this->lastName = '';
+        $this->email = null;
+        $this->phone = null;
+        $this->street = null;
+        $this->postalCode = null;
+        $this->city = null;
+        $this->listingConsentOn = null;
+        $this->photoConsentOn = null;
+        $this->publicationConsentOn = null;
+        $this->user = null;
+        $this->pseudonymisedOn = $today->setTime(0, 0);
+    }
+
+    public function restorePseudonymisedOn(?DateTimeImmutable $pseudonymisedOn): void
+    {
+        $this->pseudonymisedOn = $pseudonymisedOn?->setTime(0, 0);
     }
 
     public function getCreatedAt(): DateTimeImmutable

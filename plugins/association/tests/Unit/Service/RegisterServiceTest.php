@@ -10,9 +10,20 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Plugin\Association\Entity\Claim;
+use Plugin\Association\Entity\ExitReason;
+use Plugin\Association\Entity\Invitation;
 use Plugin\Association\Entity\Member;
 use Plugin\Association\Entity\Organization;
+use Plugin\Association\Jurisdiction\NoticeCalendar;
+use Plugin\Association\Jurisdiction\Rulebook\German;
+use Plugin\Association\Jurisdiction\Rulebook\Neutral;
+use Plugin\Association\Jurisdiction\RulebookInterface;
+use Plugin\Association\Repository\ClaimRepository;
+use Plugin\Association\Repository\InvitationRepository;
 use Plugin\Association\Repository\MemberRepository;
+use Plugin\Association\Repository\OrganizationRepository;
+use Plugin\Association\Repository\PrivacyNoticeRepository;
 use Plugin\Association\Service\BylawsService;
 use Plugin\Association\Service\RegisterService;
 use ReflectionProperty;
@@ -162,6 +173,131 @@ class RegisterServiceTest extends TestCase
         static::assertSame([[], []], $suggestions);
     }
 
+    /** @return iterable<string, array{RulebookInterface, ?int, string, ?string}> */
+    public static function retentionProvider(): iterable
+    {
+        $german = new German(new NoticeCalendar());
+        $neutral = new Neutral(new NoticeCalendar());
+
+        yield 'the German default counts three calendar years after the year of leaving' => [$german, null, '2022-05-31', '2025-12-31'];
+        yield 'an exit on 31 December counts from that year' => [$german, null, '2022-12-31', '2025-12-31'];
+        yield 'the association\'s own number wins over the rulebook' => [$german, 1, '2022-05-31', '2023-12-31'];
+        yield 'zero years ends with the year of leaving' => [$neutral, 0, '2022-05-31', '2022-12-31'];
+        yield 'the neutral rulebook without an own number sets no clock' => [$neutral, null, '2022-05-31', null];
+    }
+
+    #[DataProvider('retentionProvider')]
+    public function testTheRetentionEndIsTheEndOfACalendarYearAfterTheExit(RulebookInterface $rulebook, ?int $ownYears, string $exitOn, ?string $expected): void
+    {
+        // Arrange
+        $organization = new Organization('7', new DateTimeImmutable('2020-01-01'));
+        $organization->setFormerRetentionYears($ownYears);
+        $member = $this->member($organization, 1, 4);
+        $member->recordExit(new DateTimeImmutable($exitOn), ExitReason::Other);
+        $bylaws = $this->createStub(BylawsService::class);
+        $bylaws->method('rulebook')->willReturn($rulebook);
+
+        // Act
+        $end = $this->service([], bylaws: $bylaws)->retentionEndFor($member);
+
+        // Assert
+        static::assertSame($expected, $end?->format('Y-m-d'));
+    }
+
+    public function testPseudonymisingClearsThePersonAndKeepsTheMembership(): void
+    {
+        // Arrange
+        $organization = new Organization('7', new DateTimeImmutable('2020-01-01'));
+        $payer = $this->member($organization, 2, 9);
+        $member = $this->formerMember($organization);
+        $member->setPayer($payer);
+        $account = $this->account('Erika Muster', 'erika@example.org');
+        $member->setUser($account);
+        $invitation = new Invitation($member, str_repeat('a', 64), null, new DateTimeImmutable('2026-11-01'));
+        $claim = new Claim($organization, $account, 'Erika', 'Muster', 4, null, new DateTimeImmutable('2026-11-01'));
+        $invitations = $this->createStub(InvitationRepository::class);
+        $invitations->method('findOneForMember')->willReturn($invitation);
+        $claims = $this->createStub(ClaimRepository::class);
+        $claims->method('findOneForUser')->willReturn($claim);
+        $entityManager = $this->createStub(EntityManagerInterface::class);
+        $removed = [];
+        $entityManager
+            ->method('remove')
+            ->willReturnCallback(static function (object $entity) use (&$removed): void {
+                $removed[] = $entity;
+            });
+
+        // Act
+        $done = $this->service([], invitations: $invitations, claims: $claims, entityManager: $entityManager)->pseudonymise($member, null);
+
+        // Assert
+        static::assertTrue($done);
+        static::assertSame(['', '', null, null, null, null, null, null, null, null, null], [
+            $member->getFirstName(),
+            $member->getLastName(),
+            $member->getEmail(),
+            $member->getPhone(),
+            $member->getStreet(),
+            $member->getPostalCode(),
+            $member->getCity(),
+            $member->getListingConsentOn(),
+            $member->getPhotoConsentOn(),
+            $member->getPublicationConsentOn(),
+            $member->getUser(),
+        ]);
+        static::assertSame([4, '1990-03-01', '2019-09-01', '2019-12-31', ExitReason::Notice, $payer, '2015-01-01', '2026-11-30'], [
+            $member->getMemberNumber(),
+            $member->getJoinedOn()->format('Y-m-d'),
+            $member->getNoticeReceivedOn()?->format('Y-m-d'),
+            $member->getExitOn()?->format('Y-m-d'),
+            $member->getExitReason(),
+            $member->getPayer(),
+            $member->getPrivacyNoticeGivenOn()?->format('Y-m-d'),
+            $member->getPseudonymisedOn()?->format('Y-m-d'),
+        ]);
+        static::assertSame([$invitation, $claim], $removed);
+    }
+
+    public function testPseudonymisingTwiceOrACurrentMemberChangesNothing(): void
+    {
+        // Arrange
+        $organization = new Organization('7', new DateTimeImmutable('2020-01-01'));
+        $former = $this->formerMember($organization);
+        $current = $this->member($organization, 2, 5);
+        $current->setLastName('Aktiv');
+        $service = $this->service([]);
+        $service->pseudonymise($former, null);
+
+        // Act
+        $again = $service->pseudonymise($former, null);
+        $refused = $service->pseudonymise($current, null);
+
+        // Assert
+        static::assertSame([false, false], [$again, $refused]);
+        static::assertSame('2026-11-30', $former->getPseudonymisedOn()?->format('Y-m-d'));
+        static::assertSame(['Aktiv', null], [$current->getLastName(), $current->getPseudonymisedOn()]);
+    }
+
+    private function formerMember(Organization $organization): Member
+    {
+        $member = $this->member($organization, 1, 4);
+        $member->setFirstName('Erika');
+        $member->setLastName('Muster');
+        $member->setEmail('erika@example.org');
+        $member->setPhone('040 123');
+        $member->setStreet('Musterweg 1');
+        $member->setPostalCode('22083');
+        $member->setCity('Hamburg');
+        $member->setJoinedOn(new DateTimeImmutable('1990-03-01'));
+        $member->setListingConsentOn(new DateTimeImmutable('2016-01-01'));
+        $member->setPhotoConsentOn(new DateTimeImmutable('2016-01-01'));
+        $member->setPublicationConsentOn(new DateTimeImmutable('2016-01-01'));
+        $member->setPrivacyNoticeGivenOn(new DateTimeImmutable('2015-01-01'));
+        $member->recordNotice(new DateTimeImmutable('2019-09-01'), new DateTimeImmutable('2019-12-31'));
+
+        return $member;
+    }
+
     private function account(string $name, string $email): User
     {
         $user = new User();
@@ -174,8 +310,14 @@ class RegisterServiceTest extends TestCase
     /**
      * @param list<Member> $payees
      */
-    private function service(array $payees, ?MemberRepository $members = null): RegisterService
-    {
+    private function service(
+        array $payees,
+        ?MemberRepository $members = null,
+        ?BylawsService $bylaws = null,
+        ?InvitationRepository $invitations = null,
+        ?ClaimRepository $claims = null,
+        ?EntityManagerInterface $entityManager = null,
+    ): RegisterService {
         if ($members === null) {
             $members = $this->createStub(MemberRepository::class);
             $members->method('findOneByNumber')->willReturn(null);
@@ -184,10 +326,14 @@ class RegisterServiceTest extends TestCase
 
         return new RegisterService(
             $members,
-            $this->createStub(BylawsService::class),
+            $this->createStub(OrganizationRepository::class),
+            $invitations ?? $this->createStub(InvitationRepository::class),
+            $claims ?? $this->createStub(ClaimRepository::class),
+            $this->createStub(PrivacyNoticeRepository::class),
+            $bylaws ?? $this->createStub(BylawsService::class),
             $this->createStub(MemberFilterService::class),
             $this->createStub(ActivityService::class),
-            $this->createStub(EntityManagerInterface::class),
+            $entityManager ?? $this->createStub(EntityManagerInterface::class),
             new MockClock('2026-11-30'),
         );
     }

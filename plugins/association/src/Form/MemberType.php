@@ -86,6 +86,33 @@ final class MemberType extends AbstractType
                 'format' => 'yyyy-MM-dd',
                 'required' => false,
             ])
+            ->add('photoConsentOn', DateType::class, [
+                'label' => 'association_admin_register.field_photo_consent_on',
+                'help' => 'association_admin_register.help_photo_consent_on',
+                'widget' => 'single_text',
+                'input' => 'datetime_immutable',
+                'html5' => false,
+                'format' => 'yyyy-MM-dd',
+                'required' => false,
+            ])
+            ->add('publicationConsentOn', DateType::class, [
+                'label' => 'association_admin_register.field_publication_consent_on',
+                'help' => 'association_admin_register.help_publication_consent_on',
+                'widget' => 'single_text',
+                'input' => 'datetime_immutable',
+                'html5' => false,
+                'format' => 'yyyy-MM-dd',
+                'required' => false,
+            ])
+            ->add('privacyNoticeGivenOn', DateType::class, [
+                'label' => 'association_admin_register.field_privacy_notice_given_on',
+                'help' => 'association_admin_register.help_privacy_notice_given_on',
+                'widget' => 'single_text',
+                'input' => 'datetime_immutable',
+                'html5' => false,
+                'format' => 'yyyy-MM-dd',
+                'required' => false,
+            ])
             ->add('payer', EntityType::class, [
                 'label' => 'association_admin_register.field_payer',
                 'help' => 'association_admin_register.help_payer',

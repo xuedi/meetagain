@@ -1,0 +1,14 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <p class="has-text-grey mb-4">{{ 'association_admin_privacy.info_frozen'|trans({'%by%': notice.publishedBy ?: '-', '%checksum%': notice.checksum}) }}</p>
+        <div class="box content" id="privacy-version">
+            {{ notice.body|raw }}
+        </div>
+    </div>
+{% endblock %}

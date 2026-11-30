@@ -11,6 +11,7 @@
                 <tr>
                     <th>{{ 'association_admin_register.col_number'|trans }}</th>
                     <th>{{ 'association_admin_register.col_name'|trans }}</th>
+                    <th>{{ 'association_admin_register.col_consents'|trans }}</th>
                     <th>{{ 'association_admin_register.col_type'|trans }}</th>
                     <th>{{ 'association_admin_register.col_joined_on'|trans }}</th>
                     <th>{{ showFormer ? 'association_admin_register.col_exit_on'|trans : 'association_admin_register.col_state'|trans }}</th>
@@ -29,13 +30,16 @@
                     <tr>
                         <td>{{ member.memberNumber }}</td>
                         <td>
-                            {{ member.displayName }}
+                            {% include '@Association/_member_name.html.twig' with {'member': member} only %}
                             {% if member.user %}
                                 <span class="icon has-text-grey" title="{{ 'association_admin_register.linked_account'|trans }}"><i class="fa fa-link"></i></span>
                             {% endif %}
-                            {% if member.listed %}
-                                <span class="tag is-light" title="{{ 'association_admin_register.help_listing_consent_on'|trans }}">{{ 'association_admin_register.tag_listed'|trans }}</span>
-                            {% endif %}
+                        </td>
+                        <td class="association-consents">
+                            {% for consent in consents %}
+                                {% set given = attribute(member, consent.field) %}
+                                <span class="icon {{ given ? 'has-text-success' : 'has-text-grey-lighter' }}" title="{{ consent.label|trans }}: {{ given ? given|date('Y-m-d') : ('association_admin_register.consent_none'|trans) }}" data-consent="{{ consent.value }}" data-given="{{ given ? '1' : '0' }}"><i class="fa fa-{{ consent.icon }}"></i></span>
+                            {% endfor %}
                         </td>
                         <td>{{ member.membershipType ? member.membershipType.name : '-' }}</td>
                         <td>{{ member.joinedOn|date('Y-m-d') }}</td>
@@ -49,7 +53,7 @@
                                 <span class="tag is-success">{{ 'association_admin_register.state_active'|trans }}</span>
                             {% endif %}
                         </td>
-                        <td>{{ member.payer ? member.payer.memberNumber ~ ' - ' ~ member.payer.displayName : '-' }}</td>
+                        <td>{% if member.payer %}{% include '@Association/_member_name.html.twig' with {'member': member.payer, 'numbered': true} only %}{% else %}-{% endif %}</td>
                         <td>
                             <a href="{{ path('app_admin_association_register_edit', {'id': member.id}) }}" title="{{ 'association_admin_register.button_edit'|trans }}">
                                 <span class="icon"><i class="fa fa-edit"></i></span>
@@ -57,7 +61,7 @@
                         </td>
                     </tr>
                 {% else %}
-                    <tr><td colspan="7" class="has-text-grey">{{ showFormer ? 'association_admin_register.empty_former'|trans : 'association_admin_register.empty'|trans }}</td></tr>
+                    <tr><td colspan="8" class="has-text-grey">{{ showFormer ? 'association_admin_register.empty_former'|trans : 'association_admin_register.empty'|trans }}</td></tr>
                 {% endfor %}
             </tbody>
         </table>

@@ -41,7 +41,7 @@
                         </td>
                         <td>
                             {% for term in officeHolders %}
-                                {{ term.member.memberNumber }} - {{ term.member.displayName }}
+                                {% include '@Association/_member_name.html.twig' with {'member': term.member, 'numbered': true} only %}
                                 {% if term.id in heldOver %}
                                     <span class="tag is-warning">{{ 'association_admin_offices.state_held_over'|trans }}</span>
                                 {% endif %}

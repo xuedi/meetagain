@@ -12,7 +12,12 @@ use Plugin\Association\Activity\Messages\RegisterChanged;
 use Plugin\Association\Entity\ExitReason;
 use Plugin\Association\Entity\Member;
 use Plugin\Association\Entity\Organization;
+use Plugin\Association\Privacy\Consent;
+use Plugin\Association\Repository\ClaimRepository;
+use Plugin\Association\Repository\InvitationRepository;
 use Plugin\Association\Repository\MemberRepository;
+use Plugin\Association\Repository\OrganizationRepository;
+use Plugin\Association\Repository\PrivacyNoticeRepository;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\String\UnicodeString;
 use Symfony\Component\Translation\TranslatableMessage;
@@ -37,6 +42,10 @@ readonly class RegisterService
 
     public function __construct(
         private MemberRepository $members,
+        private OrganizationRepository $organizations,
+        private InvitationRepository $invitations,
+        private ClaimRepository $claims,
+        private PrivacyNoticeRepository $notices,
         private BylawsService $bylaws,
         private MemberFilterService $memberFilter,
         private ActivityService $activity,
@@ -72,7 +81,82 @@ readonly class RegisterService
 
     public function draft(Organization $organization): Member
     {
-        return new Member($organization, $this->members->highestNumber($organization) + 1, $this->clock->now());
+        $member = new Member($organization, $this->members->highestNumber($organization) + 1, $this->clock->now());
+        if ($this->notices->findLatest($organization) !== null) {
+            $member->setPrivacyNoticeGivenOn($this->today());
+        }
+
+        return $member;
+    }
+
+    public function noteNoticeGiven(Member $member): void
+    {
+        if ($member->getPrivacyNoticeGivenOn() === null && $this->notices->findLatest($member->getOrganization()) !== null) {
+            $member->setPrivacyNoticeGivenOn($this->today());
+        }
+    }
+
+    public function retentionYears(Organization $organization): ?int
+    {
+        return $organization->getFormerRetentionYears() ?? $this->bylaws->rulebook($organization)->formerRetentionYears();
+    }
+
+    public function retentionEndFor(Member $member): ?DateTimeImmutable
+    {
+        $exitOn = $member->getExitOn();
+        $years = $this->retentionYears($member->getOrganization());
+        if ($exitOn === null || $years === null) {
+            return null;
+        }
+
+        return new DateTimeImmutable(sprintf('%d-12-31', (int) $exitOn->format('Y') + $years));
+    }
+
+    public function mayPseudonymise(Member $member): bool
+    {
+        return $member->getId() !== null && $member->isFormer($this->today()) && !$member->isPseudonymised();
+    }
+
+    public function pseudonymise(Member $member, ?User $actor): bool
+    {
+        if (!$this->mayPseudonymise($member)) {
+            return false;
+        }
+
+        $invitation = $this->invitations->findOneForMember($member);
+        if ($invitation !== null) {
+            $this->entityManager->remove($invitation);
+        }
+        $user = $member->getUser();
+        $claim = $user === null ? null : $this->claims->findOneForUser($member->getOrganization(), $user);
+        if ($claim !== null) {
+            $this->entityManager->remove($claim);
+        }
+        $member->pseudonymise($this->today());
+        $this->entityManager->flush();
+        $this->logChange($member, RegisterChanged::PSEUDONYMISED, $actor);
+
+        return true;
+    }
+
+    public function pseudonymiseExpired(): int
+    {
+        $today = $this->today();
+        $count = 0;
+        foreach ($this->organizations->findAll() as $organization) {
+            $years = $this->retentionYears($organization);
+            if ($years === null) {
+                continue;
+            }
+            $exitBefore = new DateTimeImmutable(sprintf('%d-01-01', (int) $today->format('Y') - $years));
+            foreach ($this->members->findUnpseudonymisedExitedBefore($organization, $exitBefore) as $member) {
+                if ($this->pseudonymise($member, null)) {
+                    ++$count;
+                }
+            }
+        }
+
+        return $count;
     }
 
     /**
@@ -173,15 +257,42 @@ readonly class RegisterService
         $this->logChange($member, RegisterChanged::EXIT_RECORDED, $actor);
     }
 
-    public function setListingConsent(Member $member, bool $consents, ?User $actor): void
+    public function consentOn(Member $member, Consent $consent): ?DateTimeImmutable
     {
-        if ($member->isListed() === $consents) {
+        return match ($consent) {
+            Consent::Listing => $member->getListingConsentOn(),
+            Consent::Photos => $member->getPhotoConsentOn(),
+            Consent::Publication => $member->getPublicationConsentOn(),
+        };
+    }
+
+    public function setConsent(Member $member, Consent $consent, bool $given, ?User $actor): void
+    {
+        if (($this->consentOn($member, $consent) !== null) === $given) {
             return;
         }
 
-        $member->setListingConsentOn($consents ? $this->today() : null);
+        $date = $given ? $this->today() : null;
+        match ($consent) {
+            Consent::Listing => $member->setListingConsentOn($date),
+            Consent::Photos => $member->setPhotoConsentOn($date),
+            Consent::Publication => $member->setPublicationConsentOn($date),
+        };
         $this->entityManager->flush();
-        $this->logChange($member, $consents ? RegisterChanged::LISTING_CONSENT_GIVEN : RegisterChanged::LISTING_CONSENT_WITHDRAWN, $actor);
+        $this->logChange($member, $consent->change($given), $actor);
+    }
+
+    /**
+     * @return array<string, bool>
+     */
+    public function consentStates(Member $member): array
+    {
+        $states = [];
+        foreach (Consent::cases() as $consent) {
+            $states[$consent->value] = $this->consentOn($member, $consent) !== null;
+        }
+
+        return $states;
     }
 
     /**
@@ -253,7 +364,7 @@ readonly class RegisterService
     public function link(Member $member, int $userId, ?User $actor, string $change = RegisterChanged::ACCOUNT_LINKED): bool
     {
         $user = $this->entityManager->find(User::class, $userId);
-        if (!$user instanceof User || $member->getUser() !== null || !$this->isLinkable($member->getOrganization(), $user)) {
+        if (!$user instanceof User || $member->getUser() !== null || $member->isPseudonymised() || !$this->isLinkable($member->getOrganization(), $user)) {
             return false;
         }
 

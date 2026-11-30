@@ -24,7 +24,13 @@ readonly class Anonymizer implements AnonymizerInterface
     public function getClaims(): array
     {
         return [
-            Claim::columns('plg_association_organization', kept: ['scope_id', 'name', 'seat', 'register_court', 'register_number', 'jurisdiction']),
+            Claim::columns(
+                'plg_association_organization',
+                cleared: ['privacy_contact', 'data_protection_officer', 'recipients', 'technical_measures', 'notice_addendum'],
+                kept: ['scope_id', 'name', 'seat', 'register_court', 'register_number', 'jurisdiction'],
+            ),
+            Claim::columns('plg_association_privacy_notice', rewritten: ['published_by'], kept: ['locale', 'body', 'checksum']),
+            Claim::columns('plg_association_register_export', rewritten: ['exporter_name'], cleared: ['reason'], kept: ['fields']),
             Claim::columns('plg_association_bylaws', kept: ['label', 'parameters']),
             Claim::columns('plg_association_membership_type', kept: ['name']),
             Claim::columns('plg_association_office', kept: ['name', 'access']),
@@ -45,10 +51,23 @@ readonly class Anonymizer implements AnonymizerInterface
             'email' => sprintf('CASE WHEN email IS NULL THEN NULL ELSE %s END', $this->scrubber->address('member')),
         ]);
         $this->scrubber->clear('plg_association_member', 'phone', 'street', 'postal_code', 'city');
+        $this->scrubber->clear(
+            'plg_association_organization',
+            'privacy_contact',
+            'data_protection_officer',
+            'recipients',
+            'technical_measures',
+            'notice_addendum',
+        );
+        $this->scrubber->rewrite('plg_association_privacy_notice', ['published_by' => "CASE WHEN published_by = '' THEN '' ELSE 'Board' END"]);
+        $exports = $this->scrubber->rewrite('plg_association_register_export', [
+            'exporter_name' => "CASE WHEN exporter_name = '' THEN '' ELSE CONCAT('Exporter ', id) END",
+        ]);
+        $this->scrubber->clear('plg_association_register_export', 'reason');
         $this->scrubber->empty('plg_association_claim');
         $this->scrubber->empty('plg_association_invitation');
         $bulletins = $this->scrubber->fill('plg_association_bulletin', 'title', 'body');
 
-        $context->report(sprintf('register members: %d, bulletin texts: %d', $members, $bulletins));
+        $context->report(sprintf('register members: %d, bulletin texts: %d, export log rows: %d', $members, $bulletins, $exports));
     }
 }

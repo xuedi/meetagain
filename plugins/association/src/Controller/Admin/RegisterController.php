@@ -11,23 +11,35 @@ use App\Admin\Top\Actions\AdminTopActionForm;
 use App\Admin\Top\AdminTop;
 use App\Admin\Top\Infos\AdminTopInfoHtml;
 use App\Entity\User;
-use Plugin\Association\Activity\Messages\RegisterChanged;
 use Plugin\Association\Entity\Member;
+use Plugin\Association\Entity\Organization;
+use Plugin\Association\Entity\RegisterExport;
 use Plugin\Association\Entity\Term;
 use Plugin\Association\Entity\TermState;
 use Plugin\Association\Form\MemberType;
+use Plugin\Association\Privacy\Consent;
+use Plugin\Association\Privacy\ExportPurpose;
 use Plugin\Association\Security\RegisterChecker;
 use Plugin\Association\Service\ClaimService;
+use Plugin\Association\Service\ExportService;
 use Plugin\Association\Service\InvitationService;
 use Plugin\Association\Service\MembershipTypeService;
 use Plugin\Association\Service\OfficeService;
 use Plugin\Association\Service\OrganizationService;
 use Plugin\Association\Service\RegisterService;
+use Symfony\Bridge\Doctrine\Form\Type\EntityType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\EnumType;
+use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\FormError;
+use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Validator\Constraints\Length;
+use Symfony\Component\Validator\Constraints\NotNull;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/admin/association/register')]
@@ -44,6 +56,7 @@ final class RegisterController extends AbstractTabController implements AdminNav
         private readonly OfficeService $offices,
         private readonly ClaimService $claims,
         private readonly InvitationService $invitations,
+        private readonly ExportService $exports,
     ) {
         parent::__construct($translator, 'register');
     }
@@ -65,6 +78,7 @@ final class RegisterController extends AbstractTabController implements AdminNav
             'active' => self::ACTIVE,
             'members' => $showFormer ? $former : $current,
             'showFormer' => $showFormer,
+            'consents' => Consent::cases(),
             'today' => $this->register->today(),
             'adminTabs' => $this->getTabs(),
             'adminTop' => $top,
@@ -83,6 +97,63 @@ final class RegisterController extends AbstractTabController implements AdminNav
         return $this->form($request, $this->register->draft($organization));
     }
 
+    #[Route('/export', name: 'app_admin_association_register_export', methods: ['GET', 'POST'])]
+    #[IsGranted(RegisterChecker::ATTRIBUTE)]
+    public function export(Request $request): Response
+    {
+        $organization = $this->organizations->current();
+        if ($organization === null) {
+            return $this->redirectToRoute('app_admin_association_organization');
+        }
+
+        $form = $this->exportForm($organization);
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            /** @var array{purpose: ExportPurpose, requester: ?Member, reason: ?string, fields: list<string>} $data */
+            $data = $form->getData();
+            if ($data['purpose'] === ExportPurpose::ListRequest && $data['requester'] === null) {
+                $form->get('requester')->addError(new FormError($this->translator->trans('association_admin_register.export_requester_required')));
+            } else {
+                $actor = $this->getUser();
+                $csv = $this->exports->exportList(
+                    $organization,
+                    $data['purpose'],
+                    $data['requester'],
+                    $data['reason'],
+                    $data['fields'],
+                    $actor instanceof User ? $actor : null,
+                );
+
+                return new Response($csv, Response::HTTP_OK, [
+                    'Content-Type' => 'text/csv; charset=UTF-8',
+                    'Content-Disposition' => HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, sprintf(
+                        'register-%s.csv',
+                        $this->register->today()->format('Y-m-d'),
+                    )),
+                ]);
+            }
+        }
+
+        return $this->render(
+            '@Association/admin/register/export.html.twig',
+            [
+                'active' => self::ACTIVE,
+                'form' => $form,
+                'adminTabs' => $this->getTabs(),
+                'adminTop' => new AdminTop(info: [new AdminTopInfoHtml(sprintf(
+                    '<strong>%d</strong>&nbsp;%s',
+                    count($this->register->current($organization)),
+                    htmlspecialchars($this->translator->trans('association_admin_register.summary_current')),
+                ))], actions: [new AdminTopActionButton(
+                    label: $this->translator->trans('global.button_back'),
+                    target: $this->generateUrl('app_admin_association_register'),
+                    icon: 'arrow-left',
+                )]),
+            ],
+            new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK),
+        );
+    }
+
     #[Route('/{id}/edit', name: 'app_admin_association_register_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     public function edit(Request $request, int $id): Response
     {
@@ -97,15 +168,15 @@ final class RegisterController extends AbstractTabController implements AdminNav
 
     private function form(Request $request, Member $member): Response
     {
-        $wasListed = $member->isListed();
+        $consentsBefore = $this->register->consentStates($member);
         $form = $this->createForm(MemberType::class, $member, [
             'types' => $this->types->choosable($member->getOrganization(), $member->getMembershipType()),
             'payers' => $this->register->payerChoices($member),
-            'disabled' => !$this->mayManage($request),
+            'disabled' => !$this->mayManage($request) || $member->isPseudonymised(),
         ]);
         $form->handleRequest($request);
 
-        if ($form->isSubmitted() && $form->isValid()) {
+        if ($form->isSubmitted() && $form->isValid() && !$member->isPseudonymised()) {
             $violations = $this->register->violations($member);
             foreach ($violations as $violation) {
                 $form->addError(new FormError($violation->trans($this->translator)));
@@ -114,12 +185,10 @@ final class RegisterController extends AbstractTabController implements AdminNav
                 $actor = $this->getUser();
                 $actor = $actor instanceof User ? $actor : null;
                 $this->register->save($member, $actor);
-                if ($member->isListed() !== $wasListed) {
-                    $this->register->logChange(
-                        $member,
-                        $member->isListed() ? RegisterChanged::LISTING_CONSENT_GIVEN : RegisterChanged::LISTING_CONSENT_WITHDRAWN,
-                        $actor,
-                    );
+                foreach ($this->register->consentStates($member) as $kind => $given) {
+                    if ($given !== $consentsBefore[$kind]) {
+                        $this->register->logChange($member, Consent::from($kind)->change($given), $actor);
+                    }
                 }
 
                 return $this->redirectToRoute('app_admin_association_register_edit', ['id' => $member->getId()]);
@@ -134,6 +203,8 @@ final class RegisterController extends AbstractTabController implements AdminNav
             'terms' => $this->termsWithStates($member),
             'invitation' => $member->getUser() === null ? $this->invitations->openFor($member) : null,
             'suggestions' => $this->isGranted(RegisterChecker::ATTRIBUTE) ? $this->register->accountSuggestions($member) : [],
+            'retentionEnd' => $member->isFormer($this->register->today()) ? $this->register->retentionEndFor($member) : null,
+            'requests' => $this->exports->requestsOf($member),
             'today' => $this->register->today(),
             'adminTabs' => $this->getTabs(),
             'adminTop' => $this->top($member),
@@ -167,6 +238,11 @@ final class RegisterController extends AbstractTabController implements AdminNav
                 label: $this->translator->trans('association_admin_register.button_new'),
                 target: $this->generateUrl('app_admin_association_register_new'),
                 icon: 'plus',
+            );
+            $actions[] = new AdminTopActionButton(
+                label: $this->translator->trans('association_admin_register.button_export'),
+                target: $this->generateUrl('app_admin_association_register_export'),
+                icon: 'file-export',
             );
         }
         $actions[] = new AdminTopActionButton(
@@ -214,10 +290,10 @@ final class RegisterController extends AbstractTabController implements AdminNav
         }
 
         $info = [
-            new AdminTopInfoHtml(sprintf('<strong>%d&nbsp;%s</strong>', $member->getMemberNumber(), htmlspecialchars($member->getDisplayName()))),
+            new AdminTopInfoHtml(sprintf('<strong>%s</strong>', htmlspecialchars($this->nameOf($member)))),
             new AdminTopInfoHtml($this->stateTag($member)),
         ];
-        if (!$this->isGranted(RegisterChecker::ATTRIBUTE)) {
+        if (!$this->isGranted(RegisterChecker::ATTRIBUTE) || $member->isPseudonymised()) {
             return new AdminTop(info: $info, actions: [$back]);
         }
 
@@ -258,6 +334,22 @@ final class RegisterController extends AbstractTabController implements AdminNav
                 icon: 'link-slash',
                 variant: 'is-warning',
             );
+        $actions[] = new AdminTopActionForm(
+            label: $this->translator->trans('association_admin_register.button_copy'),
+            target: $this->generateUrl('app_admin_association_register_copy', ['id' => $id]),
+            csrfTokenId: 'association_register_copy' . $id,
+            icon: 'file-lines',
+        );
+        if ($this->register->mayPseudonymise($member)) {
+            $actions[] = new AdminTopActionForm(
+                label: $this->translator->trans('association_admin_register.button_erase'),
+                target: $this->generateUrl('app_admin_association_register_erase', ['id' => $id]),
+                csrfTokenId: 'association_register_erase' . $id,
+                icon: 'user-slash',
+                variant: 'is-danger',
+                confirm: $this->translator->trans('association_admin_register.confirm_erase'),
+            );
+        }
         if ($this->invitations->mayInvite($member)) {
             $actions[] = new AdminTopActionForm(
                 label: $this->translator->trans(
@@ -280,11 +372,68 @@ final class RegisterController extends AbstractTabController implements AdminNav
         $today = $this->register->today();
         $exitOn = $member->getExitOn()?->format('Y-m-d') ?? '';
         [$variant, $label] = match (true) {
+            $member->isPseudonymised() => [
+                'is-light',
+                $this->translator->trans('association_admin_register.state_pseudonymised', [
+                    '%date%' => $member->getPseudonymisedOn()?->format('Y-m-d') ?? '',
+                ]),
+            ],
             $member->isFormer($today) => ['is-light', $this->translator->trans('association_admin_register.state_former', ['%date%' => $exitOn])],
             $member->isLeaving($today) => ['is-warning', $this->translator->trans('association_admin_register.state_leaving', ['%date%' => $exitOn])],
             default => ['is-success', $this->translator->trans('association_admin_register.state_active')],
         };
 
         return sprintf('<span class="tag %s is-medium">%s</span>', $variant, htmlspecialchars($label));
+    }
+
+    private function nameOf(Member $member): string
+    {
+        if ($member->isPseudonymised()) {
+            return $this->translator->trans('association_admin_register.former_member', ['%number%' => $member->getMemberNumber()]);
+        }
+
+        return sprintf('%d %s', $member->getMemberNumber(), $member->getDisplayName());
+    }
+
+    private function exportForm(Organization $organization): FormInterface
+    {
+        return $this
+            ->createFormBuilder(['purpose' => ExportPurpose::BoardUse, 'requester' => null, 'reason' => null, 'fields' => []])
+            ->add('purpose', EnumType::class, [
+                'label' => 'association_admin_register.field_export_purpose',
+                'class' => ExportPurpose::class,
+                'choices' => ExportPurpose::forList(),
+                'choice_label' => static fn(ExportPurpose $purpose): string => $purpose->label(),
+                'expanded' => true,
+                'constraints' => [new NotNull()],
+            ])
+            ->add('requester', EntityType::class, [
+                'label' => 'association_admin_register.field_export_requester',
+                'help' => 'association_admin_register.help_export_requester',
+                'class' => Member::class,
+                'choices' => $this->register->current($organization),
+                'choice_label' => static fn(Member $member): string => sprintf('%d - %s', $member->getMemberNumber(), $member->getDisplayName()),
+                'required' => false,
+                'placeholder' => 'association_admin_register.field_export_requester_none',
+            ])
+            ->add('reason', TextareaType::class, [
+                'label' => 'association_admin_register.field_export_reason',
+                'help' => 'association_admin_register.help_export_reason',
+                'required' => false,
+                'attr' => ['rows' => 2],
+                'constraints' => [new Length(max: ExportService::REASON_MAX_LENGTH)],
+            ])
+            ->add('fields', ChoiceType::class, [
+                'label' => 'association_admin_register.field_export_fields',
+                'help' => 'association_admin_register.help_export_fields',
+                'choices' => array_combine(
+                    array_map(static fn(string $field): string => 'association_admin_register.export_field_' . $field, RegisterExport::OPTIONAL_FIELDS),
+                    RegisterExport::OPTIONAL_FIELDS,
+                ),
+                'multiple' => true,
+                'expanded' => true,
+                'required' => false,
+            ])
+            ->getForm();
     }
 }

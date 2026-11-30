@@ -80,6 +80,14 @@
                                             <br><a href="{{ path('app_profile_config') }}" class="is-size-7">{{ 'association_membership.listing_change'|trans }}</a>
                                         </td>
                                     </tr>
+                                    <tr id="membership-consents">
+                                        <th>{{ 'association_membership.label_consents'|trans }}</th>
+                                        <td>
+                                            {{ 'association_membership.consent_photos'|trans }}: {{ (consents.photos ?? false) ? 'association_membership.consent_given'|trans : 'association_membership.consent_not_given'|trans }}
+                                            <br>{{ 'association_membership.consent_publication'|trans }}: {{ (consents.publication ?? false) ? 'association_membership.consent_given'|trans : 'association_membership.consent_not_given'|trans }}
+                                            <br><a href="{{ path('app_profile_config') }}" class="is-size-7">{{ 'association_membership.listing_change'|trans }}</a>
+                                        </td>
+                                    </tr>
                                 {% endif %}
                                 {% if terms is not empty %}
                                     <tr>
@@ -124,6 +132,9 @@
                             </div>
                             {{ form_row(form.memberNumber) }}
                             {{ form_row(form.note) }}
+                            {% if notice %}
+                                <p class="is-size-7 mb-3" id="membership-claim-privacy">{{ 'association_membership.claim_privacy'|trans }} <a href="{{ path('app_association_privacy') }}">{{ 'association_membership.link_privacy'|trans }}</a></p>
+                            {% endif %}
                             <button type="submit" class="button is-primary">{{ 'association_membership.button_claim'|trans }}</button>
                             {{ form_end(form) }}
                         </div>
@@ -253,6 +264,9 @@
                         </ul>
                         {% if form or claim %}
                             <p>{{ 'association_membership.info_privacy'|trans }}</p>
+                        {% endif %}
+                        {% if notice %}
+                            <p id="association-privacy-link"><a href="{{ path('app_association_privacy') }}">{{ 'association_membership.link_privacy'|trans }}</a></p>
                         {% endif %}
                     </div>
                 </div>

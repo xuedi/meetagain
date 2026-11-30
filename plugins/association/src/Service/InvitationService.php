@@ -102,6 +102,7 @@ readonly class InvitationService
             return false;
         }
 
+        $this->register->noteNoticeGiven($member);
         $this->entityManager->remove($invitation);
         $claim = $this->claims->findOneForUser($member->getOrganization(), $user);
         if ($claim !== null) {

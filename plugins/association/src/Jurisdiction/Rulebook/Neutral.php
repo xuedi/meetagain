@@ -54,4 +54,10 @@ final readonly class Neutral implements RulebookInterface
     {
         return $this->calendar->exitDate($noticeReceivedOn, $parameters);
     }
+
+    #[Override]
+    public function formerRetentionYears(): ?int
+    {
+        return null;
+    }
 }

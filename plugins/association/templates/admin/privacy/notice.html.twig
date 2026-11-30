@@ -1,0 +1,62 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <p class="has-text-grey mb-4">{{ 'association_admin_privacy.info_draft'|trans }}</p>
+
+        <div class="columns">
+            <div class="column is-7">
+                <div class="box content" id="privacy-draft">
+                    {{ draft|raw }}
+                </div>
+            </div>
+            <div class="column is-5">
+                {{ form_start(form) }}
+                {{ form_errors(form) }}
+                {{ form_row(form.locale) }}
+                {{ form_row(form.addendum) }}
+                {% if is_granted('association.register') %}
+                    <div class="field is-grouped mt-5">
+                        <div class="control">{{ form_widget(form.preview, {'attr': {'class': 'button'}}) }}</div>
+                        <div class="control">{{ form_widget(form.publish, {'attr': {'class': 'button is-primary'}}) }}</div>
+                    </div>
+                {% endif %}
+                {{ form_end(form) }}
+
+                <h2 class="title is-6 mt-5">{{ 'association_admin_privacy.title_versions'|trans }}</h2>
+                <table class="table is-fullwidth" id="privacy-versions">
+                    <thead>
+                        <tr>
+                            <th>{{ 'association_admin_privacy.col_version'|trans }}</th>
+                            <th>{{ 'association_admin_privacy.col_published_on'|trans }}</th>
+                            <th>{{ 'association_admin_privacy.col_locale'|trans }}</th>
+                            <th>{{ 'association_admin_privacy.col_published_by'|trans }}</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for version in versions %}
+                            <tr>
+                                <td>{{ version.version }}</td>
+                                <td>{{ version.publishedOn|date('Y-m-d') }}</td>
+                                <td>{{ version.locale }}</td>
+                                <td>{{ version.publishedBy ?: '-' }}</td>
+                                <td>
+                                    <a href="{{ path('app_admin_association_privacy_notice_show', {'version': version.version}) }}" title="{{ 'association_admin_privacy.button_show'|trans }}">
+                                        <span class="icon"><i class="fa fa-magnifying-glass"></i></span>
+                                    </a>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="5" class="has-text-grey">{{ 'association_admin_privacy.versions_empty'|trans }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endblock %}

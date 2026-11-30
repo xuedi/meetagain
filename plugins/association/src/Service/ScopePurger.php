@@ -23,6 +23,7 @@ final readonly class ScopePurger implements ScopedDataInterface
     public function purge(?string $scopeId): void
     {
         $this->connection->transactional(static function (Connection $connection) use ($scopeId): void {
+            $connection->executeStatement('DELETE FROM plg_association_register_export WHERE ' . self::ORGANIZATION, [$scopeId]);
             $connection->executeStatement('UPDATE plg_association_member SET payer_id = NULL WHERE ' . self::ORGANIZATION, [$scopeId]);
             $connection->executeStatement('DELETE FROM plg_association_member WHERE ' . self::ORGANIZATION, [$scopeId]);
             $connection->executeStatement('DELETE FROM plg_association_organization WHERE scope_id <=> ?', [$scopeId]);

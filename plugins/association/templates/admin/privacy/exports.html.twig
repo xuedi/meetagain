@@ -1,0 +1,40 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <p class="has-text-grey mb-4">{{ 'association_admin_privacy.info_exports'|trans }}</p>
+
+        <table id="filteredTable" class="table is-fullwidth">
+            <thead>
+                <tr>
+                    <th>{{ 'association_admin_privacy.col_exported_at'|trans }}</th>
+                    <th>{{ 'association_admin_privacy.col_exporter'|trans }}</th>
+                    <th>{{ 'association_admin_privacy.col_purpose'|trans }}</th>
+                    <th>{{ 'association_admin_privacy.col_requester'|trans }}</th>
+                    <th>{{ 'association_admin_privacy.col_fields'|trans }}</th>
+                    <th>{{ 'association_admin_privacy.col_rows'|trans }}</th>
+                    <th>{{ 'association_admin_privacy.col_reason'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for export in exports %}
+                    <tr>
+                        <td>{{ export.exportedAt|date('Y-m-d H:i') }}</td>
+                        <td>{{ export.exporterName ?: '-' }}</td>
+                        <td><span class="tag is-light">{{ export.purpose.label|trans }}</span></td>
+                        <td>{% if export.requester %}{% include '@Association/_member_name.html.twig' with {'member': export.requester, 'numbered': true} only %}{% else %}-{% endif %}</td>
+                        <td>{% for field in export.fields %}{{ ('association_admin_privacy.field_kind_' ~ field)|trans }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+                        <td>{{ export.rowCount }}</td>
+                        <td>{{ export.reason ?? '-' }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="7" class="has-text-grey">{{ 'association_admin_privacy.exports_empty'|trans }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

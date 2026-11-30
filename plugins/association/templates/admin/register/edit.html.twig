@@ -9,6 +9,13 @@
         <div class="columns">
             <div class="column is-8">
                 {% if member.id %}
+                    {% if member.pseudonymised %}
+                        <p class="has-text-grey mb-2" id="member-pseudonymised">{{ 'association_admin_register.info_pseudonymised'|trans({'%date%': member.pseudonymisedOn|date('Y-m-d')}) }}</p>
+                    {% elseif retentionEnd %}
+                        <p class="has-text-grey mb-2" id="member-retention">{{ 'association_admin_register.info_retention'|trans({'%date%': retentionEnd|date('Y-m-d')}) }}</p>
+                    {% elseif member.former(today) %}
+                        <p class="has-text-warning-dark mb-2" id="member-retention">{{ 'association_admin_register.info_retention_none'|trans }}</p>
+                    {% endif %}
                     {% if member.noticeReceivedOn %}
                         <p class="has-text-grey mb-2">{{ 'association_admin_register.info_notice'|trans({'%received%': member.noticeReceivedOn|date('Y-m-d'), '%exit%': member.exitOn|date('Y-m-d')}) }}</p>
                     {% elseif member.exitOn %}
@@ -29,11 +36,19 @@
                             {% endfor %}
                         </p>
                     {% endif %}
+                    {% if requests is not empty %}
+                        <p class="has-text-grey mb-2" id="member-requests">
+                            {{ 'association_admin_register.info_requests'|trans }}
+                            {% for request in requests %}
+                                {{ request.exportedAt|date('Y-m-d') }} ({{ request.purpose.label|trans }}){% if not loop.last %}, {% endif %}
+                            {% endfor %}
+                        </p>
+                    {% endif %}
                     {% if payees is not empty %}
                         <p class="has-text-grey mb-2">
                             {{ 'association_admin_register.info_pays_for'|trans }}
                             {% for payee in payees %}
-                                <a href="{{ path('app_admin_association_register_edit', {'id': payee.id}) }}">{{ payee.memberNumber }} - {{ payee.displayName }}</a>{% if not loop.last %}, {% endif %}
+                                <a href="{{ path('app_admin_association_register_edit', {'id': payee.id}) }}">{% include '@Association/_member_name.html.twig' with {'member': payee, 'numbered': true} only %}</a>{% if not loop.last %}, {% endif %}
                             {% endfor %}
                         </p>
                     {% endif %}
@@ -57,9 +72,14 @@
                 {{ form_row(form.membershipType) }}
                 {{ form_row(form.joinedOn) }}
                 {{ form_row(form.payer) }}
-                {{ form_row(form.listingConsentOn) }}
+                {{ form_row(form.privacyNoticeGivenOn) }}
+                <div class="columns">
+                    <div class="column">{{ form_row(form.listingConsentOn) }}</div>
+                    <div class="column">{{ form_row(form.photoConsentOn) }}</div>
+                    <div class="column">{{ form_row(form.publicationConsentOn) }}</div>
+                </div>
 
-                {% if is_granted('association.register') %}
+                {% if is_granted('association.register') and not member.pseudonymised %}
                     <div class="field mt-5">
                         <button type="submit" class="button is-primary">
                             <span>{{ 'association_admin_register.button_save'|trans }}</span>
