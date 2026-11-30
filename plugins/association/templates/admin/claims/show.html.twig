@@ -1,0 +1,92 @@
+{% extends 'admin/base.html.twig' %}
+
+{% macro link_row(claim, member, reasons) %}
+    <tr>
+        <td>{{ member.memberNumber }}</td>
+        <td>{{ member.displayName }}</td>
+        <td>{{ member.membershipType ? member.membershipType.name : '-' }}</td>
+        <td>
+            {% for reason in reasons %}
+                <span class="tag is-light">{{ ('association_admin_claims.reason_' ~ reason)|trans }}</span>
+            {% endfor %}
+        </td>
+        <td>
+            {% if is_granted('association.register') %}
+                <form method="post" action="{{ path('app_admin_association_claim_approve', {'id': claim.id, 'memberId': member.id}) }}" class="is-inline">
+                    <input type="hidden" name="_token" value="{{ csrf_token('association_claim_approve' ~ claim.id ~ '_' ~ member.id) }}">
+                    <button type="submit" class="button-as-icon" title="{{ 'association_admin_claims.button_approve'|trans }}">
+                        <span class="icon"><i class="fa fa-link"></i></span>
+                    </button>
+                </form>
+            {% endif %}
+        </td>
+    </tr>
+{% endmacro %}
+
+{% block content %}
+    {% import _self as rows %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <p class="has-text-grey mb-2">{{ 'association_admin_claims.info_typed'|trans({'%name%': claim.displayName}) }}</p>
+        {% if claim.memberNumber is not null %}
+            <p class="has-text-grey mb-2">{{ 'association_admin_claims.info_number'|trans({'%number%': claim.memberNumber}) }}</p>
+        {% endif %}
+        {% if claim.note is not null %}
+            <p class="has-text-grey mb-2">{{ 'association_admin_claims.info_note'|trans }} {{ claim.note|nl2br }}</p>
+        {% endif %}
+        <p class="has-text-grey mb-5">{{ 'association_admin_claims.info_created_at'|trans({'%date%': claim.createdAt|date('Y-m-d')}) }}</p>
+
+        {% if claim.open %}
+            <h2 class="title is-5">{{ 'association_admin_claims.title_candidates'|trans }}</h2>
+            <table class="table is-fullwidth" id="claim-candidates">
+                <thead>
+                    <tr>
+                        <th>{{ 'association_admin_claims.col_number'|trans }}</th>
+                        <th>{{ 'association_admin_claims.col_name'|trans }}</th>
+                        <th>{{ 'association_admin_claims.col_type'|trans }}</th>
+                        <th>{{ 'association_admin_claims.col_reasons'|trans }}</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for candidate in candidates %}
+                        {{ rows.link_row(claim, candidate.member, candidate.reasons) }}
+                    {% else %}
+                        <tr><td colspan="5" class="has-text-grey">{{ 'association_admin_claims.empty_candidates'|trans }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <h2 class="title is-5 mt-5">{{ 'association_admin_claims.title_search'|trans }}</h2>
+            <form method="get" action="{{ path('app_admin_association_claim', {'id': claim.id}) }}" class="mb-4">
+                <div class="field has-addons">
+                    <div class="control is-expanded">
+                        <input class="input" type="search" name="q" value="{{ search }}" placeholder="{{ 'association_admin_claims.field_search'|trans }}">
+                    </div>
+                    <div class="control">
+                        <button type="submit" class="button" title="{{ 'association_admin_claims.button_search'|trans }}">
+                            <span class="icon"><i class="fa fa-magnifying-glass"></i></span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            {% if search != '' %}
+                <table class="table is-fullwidth" id="claim-search">
+                    <tbody>
+                        {% for member in found %}
+                            {{ rows.link_row(claim, member, []) }}
+                        {% else %}
+                            <tr><td class="has-text-grey">{{ 'association_admin_claims.empty_search'|trans }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        {% else %}
+            <p class="has-text-grey">{{ 'association_admin_claims.info_declined'|trans({'%date%': claim.decidedAt|date('Y-m-d'), '%expires%': claim.expiresAt|date('Y-m-d')}) }}</p>
+        {% endif %}
+    </div>
+{% endblock %}

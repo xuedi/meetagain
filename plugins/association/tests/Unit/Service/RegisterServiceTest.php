@@ -3,6 +3,7 @@
 namespace Plugin\Association\Tests\Unit\Service;
 
 use App\Activity\ActivityService;
+use App\Entity\User;
 use App\Filter\Member\MemberFilterService;
 use Closure;
 use DateTimeImmutable;
@@ -108,6 +109,66 @@ class RegisterServiceTest extends TestCase
         // Assert
         static::assertSame([true, false], $onTheLastDay);
         static::assertSame([false, true], $theDayAfter);
+    }
+
+    public function testAccountSuggestionsAreRankedByWhatMatchesAndANonMatchIsLeftOut(): void
+    {
+        // Arrange
+        $member = $this->member(new Organization('7', new DateTimeImmutable('2020-01-01')), 1, 4);
+        $member->setFirstName('Erika');
+        $member->setLastName('Müster');
+        $member->setEmail('Erika@Example.org');
+        $members = $this->createStub(MemberRepository::class);
+        $members->method('findLinkedUserIds')->willReturn([]);
+        $members
+            ->method('findSuggestedAccounts')
+            ->willReturn([
+                $this->account('Nobody Else', 'x@example.org'),
+                $this->account('Erika Schmidt', 'y@example.org'),
+                $this->account('Hans Muster', 'z@example.org'),
+                $this->account('erika muster', 'erika@example.org'),
+            ]);
+
+        // Act
+        $suggestions = $this->service([], $members)->accountSuggestions($member);
+
+        // Assert
+        static::assertSame(
+            [
+                ['erika muster', [RegisterService::REASON_NAME, RegisterService::REASON_EMAIL]],
+                ['Hans Muster', [RegisterService::REASON_LAST_NAME]],
+                ['Erika Schmidt', [RegisterService::REASON_FIRST_NAME]],
+            ],
+            array_map(static fn(array $suggestion): array => [$suggestion['user']->getName(), $suggestion['reasons']], $suggestions),
+        );
+    }
+
+    public function testALinkedOrNewMemberGetsNoSuggestions(): void
+    {
+        // Arrange
+        $organization = new Organization('7', new DateTimeImmutable('2020-01-01'));
+        $linked = $this->member($organization, 1, 4);
+        $linked->setLastName('Muster');
+        $linked->setUser(new User());
+        $new = new Member($organization, 5, new DateTimeImmutable('2024-01-01'));
+        $new->setLastName('Muster');
+        $members = $this->createMock(MemberRepository::class);
+        $members->expects($this->never())->method('findSuggestedAccounts');
+
+        // Act
+        $suggestions = [$this->service([], $members)->accountSuggestions($linked), $this->service([], $members)->accountSuggestions($new)];
+
+        // Assert
+        static::assertSame([[], []], $suggestions);
+    }
+
+    private function account(string $name, string $email): User
+    {
+        $user = new User();
+        $user->setName($name);
+        $user->setEmail($email);
+
+        return $user;
     }
 
     /**

@@ -5,6 +5,7 @@ namespace Plugin\Association\Service;
 use App\Entity\User;
 use App\Service\Member\DataSectionInterface;
 use Override;
+use Plugin\Association\Entity\Claim;
 use Plugin\Association\Entity\Member;
 use Plugin\Association\Entity\Term;
 use Plugin\Association\Repository\MemberRepository;
@@ -15,6 +16,7 @@ readonly class MemberDataSection implements DataSectionInterface
     public function __construct(
         private MemberRepository $members,
         private TermRepository $terms,
+        private ClaimService $claims,
     ) {}
 
     #[Override]
@@ -45,6 +47,16 @@ readonly class MemberDataSection implements DataSectionInterface
                     'end_reason' => $term->getEndReason()?->value,
                 ], $this->terms->findForMember($member)),
             ], $this->members->findForUser($user)),
+            'association_claims' => array_map(static fn(Claim $claim): array => [
+                'association' => $claim->getOrganization()->getName(),
+                'first_name' => $claim->getFirstName(),
+                'last_name' => $claim->getLastName(),
+                'member_number' => $claim->getMemberNumber(),
+                'note' => $claim->getNote(),
+                'state' => $claim->getState()->value,
+                'created_at' => $claim->getCreatedAt()->format('Y-m-d H:i:s'),
+                'decided_at' => $claim->getDecidedAt()?->format('Y-m-d H:i:s'),
+            ], $this->claims->ofUser($user)),
         ];
     }
 }

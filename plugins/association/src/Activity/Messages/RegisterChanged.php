@@ -16,6 +16,8 @@ class RegisterChanged extends MessageAbstract
     public const string EXIT_RECORDED = 'exit_recorded';
     public const string ACCOUNT_LINKED = 'account_linked';
     public const string ACCOUNT_UNLINKED = 'account_unlinked';
+    public const string INVITATION_SENT = 'invitation_sent';
+    public const string INVITATION_ACCEPTED = 'invitation_accepted';
 
     private const array CHANGES = [
         self::RECORDED,
@@ -25,6 +27,8 @@ class RegisterChanged extends MessageAbstract
         self::EXIT_RECORDED,
         self::ACCOUNT_LINKED,
         self::ACCOUNT_UNLINKED,
+        self::INVITATION_SENT,
+        self::INVITATION_ACCEPTED,
     ];
 
     public function getType(): string

@@ -60,6 +60,22 @@ class MemberRepository extends ServiceEntityRepository
         return $this->findBy(['user' => $user], ['id' => 'ASC']);
     }
 
+    public function findOneForUser(Organization $organization, User $user): ?Member
+    {
+        return $this->findOneBy(['organization' => $organization, 'user' => $user]);
+    }
+
+    /**
+     * @return list<Member>
+     */
+    public function findUnlinkedCurrent(Organization $organization, DateTimeImmutable $today): array
+    {
+        $qb = $this->register($organization);
+        $qb->andWhere('m.user IS NULL')->andWhere('m.exitOn IS NULL OR m.exitOn >= :today')->setParameter('today', $today->setTime(0, 0));
+
+        return $qb->getQuery()->getResult();
+    }
+
     public function findOneOfOrganization(Organization $organization, int $id): ?Member
     {
         return $this->findOneBy(['organization' => $organization, 'id' => $id]);
@@ -129,6 +145,48 @@ class MemberRepository extends ServiceEntityRepository
             ->setParameter('search', '%' . addcslashes(trim($search), '%_\\') . '%')
             ->orderBy('u.name', SortDirection::Ascending)
             ->setMaxResults($limit);
+        if ($restrictTo !== null) {
+            $qb->andWhere('u.id IN (:restrictTo)')->setParameter('restrictTo', $restrictTo);
+        }
+        if ($exclude !== []) {
+            $qb->andWhere('u.id NOT IN (:exclude)')->setParameter('exclude', $exclude);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * @param array<int>|null $restrictTo
+     * @param array<int> $exclude
+     * @param list<string> $names
+     * @return list<User>
+     */
+    public function findSuggestedAccounts(?array $restrictTo, array $exclude, string $email, array $names, int $limit): array
+    {
+        if ($restrictTo === [] || $email === '' && $names === []) {
+            return [];
+        }
+
+        $qb = $this
+            ->getEntityManager()
+            ->createQueryBuilder()
+            ->select('u')
+            ->from(User::class, 'u')
+            ->where('u.status = :status')
+            ->andWhere('u.id <> 1')
+            ->setParameter('status', UserStatus::Active)
+            ->orderBy('u.name', SortDirection::Ascending)
+            ->setMaxResults($limit);
+        $matches = $qb->expr()->orX();
+        if ($email !== '') {
+            $matches->add('LOWER(u.email) = :email');
+            $qb->setParameter('email', $email);
+        }
+        foreach ($names as $index => $name) {
+            $matches->add(sprintf('u.name LIKE :name%d', $index));
+            $qb->setParameter('name' . $index, '%' . addcslashes($name, '%_\\') . '%');
+        }
+        $qb->andWhere($matches);
         if ($restrictTo !== null) {
             $qb->andWhere('u.id IN (:restrictTo)')->setParameter('restrictTo', $restrictTo);
         }

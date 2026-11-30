@@ -136,6 +136,8 @@ final class OfficeController extends AbstractTabController implements AdminNavig
                 'label' => 'association_admin_offices.field_starts_on',
                 'widget' => 'single_text',
                 'input' => 'datetime_immutable',
+                'html5' => false,
+                'format' => 'yyyy-MM-dd',
                 'constraints' => [new NotNull()],
             ])
             ->add('plannedEndOn', DateType::class, [
@@ -143,6 +145,8 @@ final class OfficeController extends AbstractTabController implements AdminNavig
                 'help' => 'association_admin_offices.help_planned_end_on',
                 'widget' => 'single_text',
                 'input' => 'datetime_immutable',
+                'html5' => false,
+                'format' => 'yyyy-MM-dd',
                 'required' => false,
             ])
             ->add('succeeds', EntityType::class, [
@@ -199,6 +203,8 @@ final class OfficeController extends AbstractTabController implements AdminNavig
                 'help' => 'association_admin_offices.help_ended_on',
                 'widget' => 'single_text',
                 'input' => 'datetime_immutable',
+                'html5' => false,
+                'format' => 'yyyy-MM-dd',
                 'constraints' => [new NotNull()],
             ])
             ->add('reason', EnumType::class, [

@@ -29,6 +29,8 @@ readonly class Anonymizer implements AnonymizerInterface
             Claim::columns('plg_association_membership_type', kept: ['name']),
             Claim::columns('plg_association_office', kept: ['name', 'access']),
             Claim::columns('plg_association_term', kept: ['end_reason']),
+            Claim::emptied('plg_association_claim'),
+            Claim::emptied('plg_association_invitation'),
             Claim::columns('plg_association_member', rewritten: ['first_name', 'last_name', 'email'], cleared: ['phone', 'street', 'postal_code', 'city']),
         ];
     }
@@ -42,6 +44,8 @@ readonly class Anonymizer implements AnonymizerInterface
             'email' => sprintf('CASE WHEN email IS NULL THEN NULL ELSE %s END', $this->scrubber->address('member')),
         ]);
         $this->scrubber->clear('plg_association_member', 'phone', 'street', 'postal_code', 'city');
+        $this->scrubber->empty('plg_association_claim');
+        $this->scrubber->empty('plg_association_invitation');
 
         $context->report(sprintf('register members: %d', $members));
     }

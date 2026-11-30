@@ -48,6 +48,8 @@ final class BylawsType extends AbstractType
                 'label' => 'association_admin_bylaws.field_adopted_on',
                 'widget' => 'single_text',
                 'input' => 'datetime_immutable',
+                'html5' => false,
+                'format' => 'yyyy-MM-dd',
                 'constraints' => [new NotNull()],
             ])
             ->add('inForceOn', DateType::class, [
@@ -55,6 +57,8 @@ final class BylawsType extends AbstractType
                 'help' => 'association_admin_bylaws.help_in_force_on',
                 'widget' => 'single_text',
                 'input' => 'datetime_immutable',
+                'html5' => false,
+                'format' => 'yyyy-MM-dd',
                 'required' => false,
             ])
             ->add(self::FIELD_NOTICE_MONTHS, IntegerType::class, [

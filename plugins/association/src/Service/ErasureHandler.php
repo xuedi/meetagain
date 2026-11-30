@@ -14,6 +14,7 @@ final readonly class ErasureHandler implements EntityActionInterface
     public function __construct(
         private MemberRepository $members,
         private RegisterService $register,
+        private ClaimService $claims,
         private EntityManagerInterface $entityManager,
     ) {}
 
@@ -32,5 +33,6 @@ final readonly class ErasureHandler implements EntityActionInterface
         foreach ($this->members->findForUser($user) as $member) {
             $this->register->unlink($member, null);
         }
+        $this->claims->deleteForUser($user);
     }
 }

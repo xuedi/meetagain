@@ -16,6 +16,8 @@ use Plugin\Association\Entity\Term;
 use Plugin\Association\Entity\TermState;
 use Plugin\Association\Form\MemberType;
 use Plugin\Association\Security\RegisterChecker;
+use Plugin\Association\Service\ClaimService;
+use Plugin\Association\Service\InvitationService;
 use Plugin\Association\Service\MembershipTypeService;
 use Plugin\Association\Service\OfficeService;
 use Plugin\Association\Service\OrganizationService;
@@ -39,6 +41,8 @@ final class RegisterController extends AbstractTabController implements AdminNav
         private readonly RegisterService $register,
         private readonly MembershipTypeService $types,
         private readonly OfficeService $offices,
+        private readonly ClaimService $claims,
+        private readonly InvitationService $invitations,
     ) {
         parent::__construct($translator, 'register');
     }
@@ -54,7 +58,7 @@ final class RegisterController extends AbstractTabController implements AdminNav
         $current = $this->register->current($organization);
         $former = $this->register->former($organization);
         $showFormer = $request->query->get('view') === self::VIEW_FORMER;
-        $top = $this->listTop(count($current), count($former), $showFormer);
+        $top = $this->listTop(count($current), count($former), $showFormer, $this->claims->countOpen($organization));
 
         return $this->render('@Association/admin/register/list.html.twig', [
             'active' => self::ACTIVE,
@@ -118,6 +122,8 @@ final class RegisterController extends AbstractTabController implements AdminNav
             'member' => $member,
             'payees' => $this->register->payees($member),
             'terms' => $this->termsWithStates($member),
+            'invitation' => $member->getUser() === null ? $this->invitations->openFor($member) : null,
+            'suggestions' => $this->isGranted(RegisterChecker::ATTRIBUTE) ? $this->register->accountSuggestions($member) : [],
             'today' => $this->register->today(),
             'adminTabs' => $this->getTabs(),
             'adminTop' => $this->top($member),
@@ -137,7 +143,7 @@ final class RegisterController extends AbstractTabController implements AdminNav
         return $terms;
     }
 
-    private function listTop(int $currentCount, int $formerCount, bool $showFormer): AdminTop
+    private function listTop(int $currentCount, int $formerCount, bool $showFormer, int $openClaims): AdminTop
     {
         $info = [new AdminTopInfoHtml(sprintf(
             '<strong>%d</strong>&nbsp;%s',
@@ -153,6 +159,12 @@ final class RegisterController extends AbstractTabController implements AdminNav
                 icon: 'plus',
             );
         }
+        $actions[] = new AdminTopActionButton(
+            label: $this->translator->trans('association_admin_register.button_claims', ['%count%' => $openClaims]),
+            target: $this->generateUrl('app_admin_association_claims'),
+            icon: 'id-card',
+            variant: $openClaims > 0 ? 'is-warning' : null,
+        );
         $viewLabel = $this->translator->trans($showFormer ? 'association_admin_register.view_former' : 'association_admin_register.view_current');
         $actions[] = new AdminTopActionDropdown(
             label: $this->translator->trans('association_admin_register.view_filter_label', ['%view%' => $viewLabel]),
@@ -236,6 +248,18 @@ final class RegisterController extends AbstractTabController implements AdminNav
                 icon: 'link-slash',
                 variant: 'is-warning',
             );
+        if ($this->invitations->mayInvite($member)) {
+            $actions[] = new AdminTopActionForm(
+                label: $this->translator->trans(
+                    $this->invitations->openFor($member) === null
+                        ? 'association_admin_register.button_invite'
+                        : 'association_admin_register.button_invite_again',
+                ),
+                target: $this->generateUrl('app_admin_association_register_invite', ['id' => $id]),
+                csrfTokenId: 'association_register_invite' . $id,
+                icon: 'paper-plane',
+            );
+        }
         $actions[] = $back;
 
         return new AdminTop(info: $info, actions: $actions);

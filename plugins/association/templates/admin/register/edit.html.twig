@@ -6,65 +6,105 @@
         {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
         {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
 
-        {% if member.id %}
-            {% if member.noticeReceivedOn %}
-                <p class="has-text-grey mb-2">{{ 'association_admin_register.info_notice'|trans({'%received%': member.noticeReceivedOn|date('Y-m-d'), '%exit%': member.exitOn|date('Y-m-d')}) }}</p>
-            {% elseif member.exitOn %}
-                <p class="has-text-grey mb-2">{{ 'association_admin_register.info_exit'|trans({'%exit%': member.exitOn|date('Y-m-d'), '%reason%': member.exitReason.label|trans}) }}</p>
-            {% endif %}
-            {% if member.user %}
-                <p class="has-text-grey mb-2">{{ 'association_admin_register.info_linked'|trans({'%account%': member.user.name}) }}</p>
-            {% endif %}
-            {% if terms is not empty %}
-                <p class="has-text-grey mb-2" id="member-terms">
-                    {{ 'association_admin_register.info_offices'|trans }}
-                    {% for entry in terms %}
-                        <a href="{{ path('app_admin_association_offices_edit', {'id': entry.term.office.id}) }}">{{ entry.term.office.name }}</a>
-                        ({{ entry.term.startsOn|date('Y-m-d') }})
-                        <span class="tag {{ entry.state.tagVariant }}">{{ entry.state.label|trans }}</span>{% if not loop.last %}, {% endif %}
-                    {% endfor %}
-                </p>
-            {% endif %}
-            {% if payees is not empty %}
-                <p class="has-text-grey mb-2">
-                    {{ 'association_admin_register.info_pays_for'|trans }}
-                    {% for payee in payees %}
-                        <a href="{{ path('app_admin_association_register_edit', {'id': payee.id}) }}">{{ payee.memberNumber }} - {{ payee.displayName }}</a>{% if not loop.last %}, {% endif %}
-                    {% endfor %}
-                </p>
-            {% endif %}
-        {% endif %}
+        <div class="columns">
+            <div class="column is-8">
+                {% if member.id %}
+                    {% if member.noticeReceivedOn %}
+                        <p class="has-text-grey mb-2">{{ 'association_admin_register.info_notice'|trans({'%received%': member.noticeReceivedOn|date('Y-m-d'), '%exit%': member.exitOn|date('Y-m-d')}) }}</p>
+                    {% elseif member.exitOn %}
+                        <p class="has-text-grey mb-2">{{ 'association_admin_register.info_exit'|trans({'%exit%': member.exitOn|date('Y-m-d'), '%reason%': member.exitReason.label|trans}) }}</p>
+                    {% endif %}
+                    {% if member.user %}
+                        <p class="has-text-grey mb-2">{{ 'association_admin_register.info_linked'|trans({'%account%': member.user.name}) }}</p>
+                    {% elseif invitation %}
+                        <p class="has-text-grey mb-2" id="member-invitation">{{ 'association_admin_register.info_invitation'|trans({'%sent%': invitation.sentAt|date('Y-m-d'), '%expires%': invitation.expiresAt|date('Y-m-d')}) }}</p>
+                    {% endif %}
+                    {% if terms is not empty %}
+                        <p class="has-text-grey mb-2" id="member-terms">
+                            {{ 'association_admin_register.info_offices'|trans }}
+                            {% for entry in terms %}
+                                <a href="{{ path('app_admin_association_offices_edit', {'id': entry.term.office.id}) }}">{{ entry.term.office.name }}</a>
+                                ({{ entry.term.startsOn|date('Y-m-d') }})
+                                <span class="tag {{ entry.state.tagVariant }}">{{ entry.state.label|trans }}</span>{% if not loop.last %}, {% endif %}
+                            {% endfor %}
+                        </p>
+                    {% endif %}
+                    {% if payees is not empty %}
+                        <p class="has-text-grey mb-2">
+                            {{ 'association_admin_register.info_pays_for'|trans }}
+                            {% for payee in payees %}
+                                <a href="{{ path('app_admin_association_register_edit', {'id': payee.id}) }}">{{ payee.memberNumber }} - {{ payee.displayName }}</a>{% if not loop.last %}, {% endif %}
+                            {% endfor %}
+                        </p>
+                    {% endif %}
+                {% endif %}
 
-        {{ form_start(form) }}
-        {{ form_errors(form) }}
+                {{ form_start(form) }}
+                {{ form_errors(form) }}
 
-        <div class="columns">
-            <div class="column is-one-quarter">{{ form_row(form.memberNumber) }}</div>
-            <div class="column">{{ form_row(form.firstName) }}</div>
-            <div class="column">{{ form_row(form.lastName) }}</div>
-        </div>
-        <div class="columns">
-            <div class="column">{{ form_row(form.email) }}</div>
-            <div class="column">{{ form_row(form.phone) }}</div>
-        </div>
-        {{ form_row(form.street) }}
-        <div class="columns">
-            <div class="column is-one-quarter">{{ form_row(form.postalCode) }}</div>
-            <div class="column">{{ form_row(form.city) }}</div>
-        </div>
-        <div class="columns">
-            <div class="column">{{ form_row(form.membershipType) }}</div>
-            <div class="column">{{ form_row(form.joinedOn) }}</div>
-        </div>
-        {{ form_row(form.payer) }}
+                <div class="columns">
+                    <div class="column is-one-third">{{ form_row(form.memberNumber) }}</div>
+                </div>
+                {{ form_row(form.firstName) }}
+                {{ form_row(form.lastName) }}
+                {{ form_row(form.email) }}
+                {{ form_row(form.phone) }}
+                {{ form_row(form.street) }}
+                <div class="columns">
+                    <div class="column is-one-third">{{ form_row(form.postalCode) }}</div>
+                    <div class="column">{{ form_row(form.city) }}</div>
+                </div>
+                {{ form_row(form.membershipType) }}
+                {{ form_row(form.joinedOn) }}
+                {{ form_row(form.payer) }}
 
-        {% if is_granted('association.register') %}
-            <div class="field mt-5">
-                <button type="submit" class="button is-primary">
-                    <span>{{ 'association_admin_register.button_save'|trans }}</span>
-                </button>
+                {% if is_granted('association.register') %}
+                    <div class="field mt-5">
+                        <button type="submit" class="button is-primary">
+                            <span>{{ 'association_admin_register.button_save'|trans }}</span>
+                        </button>
+                    </div>
+                {% endif %}
+                {{ form_end(form) }}
             </div>
-        {% endif %}
-        {{ form_end(form) }}
+
+            <div class="column is-4">
+                <div class="box has-background-info-light">
+                    <h2 class="title is-6">{{ 'association_admin_register.info_heading'|trans }}</h2>
+                    <div class="content is-small">
+                        <p>{{ 'association_admin_register.info_register'|trans }}</p>
+                        {% if suggestions is not empty %}
+                            <p>{{ 'association_admin_register.info_suggestions'|trans }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if suggestions is not empty %}
+                    <h2 class="title is-6">{{ 'association_admin_register.title_suggestions'|trans }}</h2>
+                    <table class="table is-fullwidth is-narrow" id="member-suggestions">
+                        <tbody>
+                            {% for suggestion in suggestions %}
+                                <tr>
+                                    <td>
+                                        {{ suggestion.user.name }}<br>
+                                        {% for reason in suggestion.reasons %}
+                                            <span class="tag is-light">{{ ('association_admin_register.reason_' ~ reason)|trans }}</span>
+                                        {% endfor %}
+                                    </td>
+                                    <td class="has-text-right">
+                                        <form method="post" action="{{ path('app_admin_association_register_link', {'id': member.id, 'userId': suggestion.user.id}) }}" class="is-inline">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('association_register_link' ~ member.id ~ '_' ~ suggestion.user.id) }}">
+                                            <button type="submit" class="button-as-icon" title="{{ 'association_admin_register.button_link'|trans }}">
+                                                <span class="icon"><i class="fa fa-link"></i></span>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% endif %}
+            </div>
+        </div>
     </div>
 {% endblock %}

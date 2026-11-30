@@ -12,6 +12,7 @@ use DateTimeImmutable;
 use Plugin\Association\Entity\ExitReason;
 use Plugin\Association\Entity\Member;
 use Plugin\Association\Security\RegisterChecker;
+use Plugin\Association\Service\InvitationService;
 use Plugin\Association\Service\OrganizationService;
 use Plugin\Association\Service\RegisterService;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
@@ -34,6 +35,7 @@ final class MemberController extends AbstractTabController implements AdminNavig
         TranslatorInterface $translator,
         private readonly OrganizationService $organizations,
         private readonly RegisterService $register,
+        private readonly InvitationService $invitations,
     ) {
         parent::__construct($translator, 'register');
     }
@@ -52,6 +54,8 @@ final class MemberController extends AbstractTabController implements AdminNavig
                 'label' => 'association_admin_register.field_notice_received_on',
                 'widget' => 'single_text',
                 'input' => 'datetime_immutable',
+                'html5' => false,
+                'format' => 'yyyy-MM-dd',
                 'constraints' => [new NotNull()],
             ])
             ->add('preview', SubmitType::class, ['label' => 'association_admin_register.button_preview'])
@@ -108,6 +112,8 @@ final class MemberController extends AbstractTabController implements AdminNavig
                 'help' => 'association_admin_register.help_exit_on',
                 'widget' => 'single_text',
                 'input' => 'datetime_immutable',
+                'html5' => false,
+                'format' => 'yyyy-MM-dd',
                 'constraints' => [new NotNull()],
             ])
             ->add('reason', EnumType::class, [
@@ -176,6 +182,18 @@ final class MemberController extends AbstractTabController implements AdminNavig
         $member = $this->requireMember($id);
         $this->requireToken($request, 'association_register_unlink' . $id);
         $this->register->unlink($member, $this->actor());
+
+        return $this->toMember($member);
+    }
+
+    #[Route('/invite', name: 'app_admin_association_register_invite', methods: ['POST'])]
+    public function invite(Request $request, int $id): Response
+    {
+        $member = $this->requireMember($id);
+        $this->requireToken($request, 'association_register_invite' . $id);
+        if ($this->invitations->send($member, $this->actor(), $request->getLocale())) {
+            $this->addFlash('success', $this->translator->trans('association_admin_register.flash_invited'));
+        }
 
         return $this->toMember($member);
     }

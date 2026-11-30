@@ -1,0 +1,45 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <p class="has-text-grey mb-4">{{ 'association_admin_claims.info_list'|trans }}</p>
+
+        {% if claims is empty %}
+            <p class="has-text-grey" id="claims-empty">{{ 'association_admin_claims.empty'|trans }}</p>
+        {% else %}
+        <table id="filteredTable" class="table is-fullwidth">
+            <thead>
+                <tr>
+                    <th>{{ 'association_admin_claims.col_account'|trans }}</th>
+                    <th>{{ 'association_admin_claims.col_name'|trans }}</th>
+                    <th>{{ 'association_admin_claims.col_number'|trans }}</th>
+                    <th>{{ 'association_admin_claims.col_created_at'|trans }}</th>
+                    <th>{{ 'association_admin_claims.col_state'|trans }}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for claim in claims %}
+                    <tr>
+                        <td>{{ claim.user.name }}</td>
+                        <td>{{ claim.displayName }}</td>
+                        <td>{{ claim.memberNumber ?? '-' }}</td>
+                        <td>{{ claim.createdAt|date('Y-m-d') }}</td>
+                        <td><span class="tag {{ claim.state.tagVariant }}">{{ claim.state.label|trans }}</span></td>
+                        <td>
+                            <a href="{{ path('app_admin_association_claim', {'id': claim.id}) }}" title="{{ 'association_admin_claims.button_review'|trans }}">
+                                <span class="icon"><i class="fa fa-magnifying-glass"></i></span>
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+
+    </div>
+{% endblock %}

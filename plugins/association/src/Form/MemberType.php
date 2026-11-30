@@ -73,6 +73,8 @@ final class MemberType extends AbstractType
                 'label' => 'association_admin_register.field_joined_on',
                 'widget' => 'single_text',
                 'input' => 'datetime_immutable',
+                'html5' => false,
+                'format' => 'yyyy-MM-dd',
                 'constraints' => [new NotBlank()],
             ])
             ->add('payer', EntityType::class, [

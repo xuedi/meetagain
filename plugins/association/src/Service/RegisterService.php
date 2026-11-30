@@ -14,11 +14,26 @@ use Plugin\Association\Entity\Member;
 use Plugin\Association\Entity\Organization;
 use Plugin\Association\Repository\MemberRepository;
 use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\String\UnicodeString;
 use Symfony\Component\Translation\TranslatableMessage;
 
 readonly class RegisterService
 {
     public const int CANDIDATE_LIMIT = 20;
+    public const int SUGGESTION_LIMIT = 5;
+    public const string REASON_NUMBER = 'number';
+    public const string REASON_NAME = 'name';
+    public const string REASON_FIRST_NAME = 'first_name';
+    public const string REASON_LAST_NAME = 'last_name';
+    public const string REASON_EMAIL = 'email';
+
+    private const int SUGGESTION_SCAN = 50;
+    private const array REASON_WEIGHTS = [
+        self::REASON_EMAIL => 3,
+        self::REASON_NAME => 3,
+        self::REASON_LAST_NAME => 2,
+        self::REASON_FIRST_NAME => 1,
+    ];
 
     public function __construct(
         private MemberRepository $members,
@@ -114,7 +129,7 @@ readonly class RegisterService
         $change = $member->getId() === null ? RegisterChanged::RECORDED : RegisterChanged::UPDATED;
         $this->entityManager->persist($member);
         $this->entityManager->flush();
-        $this->log($member, $change, $actor);
+        $this->logChange($member, $change, $actor);
     }
 
     public function exitDateFor(Member $member, DateTimeImmutable $noticeReceivedOn): DateTimeImmutable
@@ -141,21 +156,21 @@ readonly class RegisterService
     {
         $member->recordNotice($noticeReceivedOn, $this->exitDateFor($member, $noticeReceivedOn));
         $this->entityManager->flush();
-        $this->log($member, RegisterChanged::NOTICE_RECORDED, $actor);
+        $this->logChange($member, RegisterChanged::NOTICE_RECORDED, $actor);
     }
 
     public function withdrawNotice(Member $member, ?User $actor): void
     {
         $member->withdrawNotice();
         $this->entityManager->flush();
-        $this->log($member, RegisterChanged::NOTICE_WITHDRAWN, $actor);
+        $this->logChange($member, RegisterChanged::NOTICE_WITHDRAWN, $actor);
     }
 
     public function recordExit(Member $member, DateTimeImmutable $exitOn, ExitReason $reason, ?User $actor): void
     {
         $member->recordExit($exitOn, $reason);
         $this->entityManager->flush();
-        $this->log($member, RegisterChanged::EXIT_RECORDED, $actor);
+        $this->logChange($member, RegisterChanged::EXIT_RECORDED, $actor);
     }
 
     /**
@@ -171,25 +186,92 @@ readonly class RegisterService
         );
     }
 
-    public function link(Member $member, int $userId, ?User $actor): bool
+    /**
+     * @return list<array{user: User, reasons: list<string>}>
+     */
+    public function accountSuggestions(Member $member): array
+    {
+        if ($member->getId() === null || $member->getUser() !== null || $member->isFormer($this->today())) {
+            return [];
+        }
+
+        $names = [];
+        foreach ([$member->getFirstName(), $member->getLastName()] as $name) {
+            if (trim($name) !== '') {
+                $names[] = trim($name);
+            }
+        }
+        $email = $this->matchKey((string) $member->getEmail());
+        if ($email === '' && $names === []) {
+            return [];
+        }
+
+        $suggested = [];
+        $accounts = $this->members->findSuggestedAccounts(
+            $this->memberFilter->getUserIdFilter()->getUserIds(),
+            $this->members->findLinkedUserIds($member->getOrganization()),
+            $email,
+            $names,
+            self::SUGGESTION_SCAN,
+        );
+        foreach ($accounts as $user) {
+            $reasons = $this->accountReasons($member, $user, $email);
+            if ($reasons !== []) {
+                $suggested[] = ['user' => $user, 'reasons' => $reasons];
+            }
+        }
+
+        usort(
+            $suggested,
+            fn(array $a, array $b): int => (
+                [$this->weight($b['reasons']), (string) $a['user']->getName()] <=> [
+                    $this->weight($a['reasons']),
+                    (string) $b['user']->getName(),
+                ]
+            ),
+        );
+
+        return array_slice($suggested, 0, self::SUGGESTION_LIMIT);
+    }
+
+    public function matchKey(string $value): string
+    {
+        return new UnicodeString($value)->ascii()->lower()->collapseWhitespace()->trim()->toString();
+    }
+
+    public function link(Member $member, int $userId, ?User $actor, string $change = RegisterChanged::ACCOUNT_LINKED): bool
     {
         $user = $this->entityManager->find(User::class, $userId);
-        $restrictTo = $this->memberFilter->getUserIdFilter()->getUserIds();
-        $mayLink =
-            $user instanceof User
-            && $member->getUser() === null
-            && $user->getStatus() === UserStatus::Active
-            && ($restrictTo === null || in_array($userId, $restrictTo, true))
-            && !in_array($userId, $this->members->findLinkedUserIds($member->getOrganization()), true);
-        if (!$mayLink) {
+        if (!$user instanceof User || $member->getUser() !== null || !$this->isLinkable($member->getOrganization(), $user)) {
             return false;
         }
 
         $member->setUser($user);
         $this->entityManager->flush();
-        $this->log($member, RegisterChanged::ACCOUNT_LINKED, $actor);
+        $this->logChange($member, $change, $actor);
 
         return true;
+    }
+
+    public function isLinkable(Organization $organization, User $user): bool
+    {
+        return (
+            $user->getStatus() === UserStatus::Active
+            && $this->isInsideMemberFilter($user)
+            && !in_array($user->getId(), $this->members->findLinkedUserIds($organization), true)
+        );
+    }
+
+    public function isInsideMemberFilter(User $user): bool
+    {
+        $restrictTo = $this->memberFilter->getUserIdFilter()->getUserIds();
+
+        return $restrictTo === null || in_array($user->getId(), $restrictTo, true);
+    }
+
+    public function linkedMember(Organization $organization, User $user): ?Member
+    {
+        return $this->members->findOneForUser($organization, $user);
     }
 
     public function unlink(Member $member, ?User $actor): void
@@ -200,10 +282,49 @@ readonly class RegisterService
 
         $member->setUser(null);
         $this->entityManager->flush();
-        $this->log($member, RegisterChanged::ACCOUNT_UNLINKED, $actor);
+        $this->logChange($member, RegisterChanged::ACCOUNT_UNLINKED, $actor);
     }
 
-    private function log(Member $member, string $change, ?User $actor): void
+    /**
+     * @return list<string>
+     */
+    private function accountReasons(Member $member, User $user, string $email): array
+    {
+        $accountName = ' ' . $this->matchKey((string) $user->getName()) . ' ';
+        $firstName = $this->matchKey($member->getFirstName());
+        $lastName = $this->matchKey($member->getLastName());
+        $hasFirstName = $firstName !== '' && str_contains($accountName, ' ' . $firstName . ' ');
+        $hasLastName = $lastName !== '' && str_contains($accountName, ' ' . $lastName . ' ');
+
+        $reasons = [];
+        if ($hasFirstName && $hasLastName) {
+            $reasons[] = self::REASON_NAME;
+        } elseif ($hasLastName) {
+            $reasons[] = self::REASON_LAST_NAME;
+        } elseif ($hasFirstName) {
+            $reasons[] = self::REASON_FIRST_NAME;
+        }
+        if ($email !== '' && $email === $this->matchKey((string) $user->getEmail())) {
+            $reasons[] = self::REASON_EMAIL;
+        }
+
+        return $reasons;
+    }
+
+    /**
+     * @param list<string> $reasons
+     */
+    private function weight(array $reasons): int
+    {
+        $weight = 0;
+        foreach ($reasons as $reason) {
+            $weight += self::REASON_WEIGHTS[$reason] ?? 0;
+        }
+
+        return $weight;
+    }
+
+    public function logChange(Member $member, string $change, ?User $actor): void
     {
         $this->activity->log(RegisterChanged::TYPE, $actor, [
             'member_id' => $member->getId(),

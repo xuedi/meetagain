@@ -2,15 +2,34 @@
 
 namespace Plugin\Association;
 
+use App\Entity\Link;
+use App\Entity\User;
 use App\Enum\EventTileLocation;
 use App\Enum\WarmCacheType;
 use App\Plugin;
+use App\Publisher\PluginSettings\Resolver;
 use App\ValueObject\LinkCollection;
 use Override;
+use Plugin\Association\Repository\OrganizationRepository;
+use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Contracts\Service\ResetInterface;
 
-class Kernel implements Plugin
+class Kernel implements Plugin, ResetInterface
 {
     public const string KEY = 'association';
+
+    /**
+     * @var array<string, bool>
+     */
+    private array $hasOrganization = [];
+
+    public function __construct(
+        private readonly OrganizationRepository $organizations,
+        private readonly Resolver $resolver,
+        private readonly Security $security,
+        private readonly UrlGeneratorInterface $urlGenerator,
+    ) {}
 
     #[Override]
     public function getPluginKey(): string
@@ -21,7 +40,19 @@ class Kernel implements Plugin
     #[Override]
     public function getLinkCollection(): LinkCollection
     {
-        return LinkCollection::empty();
+        if (!$this->security->getUser() instanceof User || !$this->hasOrganization()) {
+            return LinkCollection::empty();
+        }
+
+        return LinkCollection::empty()->withProfileDropdownLinks([
+            new Link(slug: $this->urlGenerator->generate('app_association'), name: 'association_membership.menu'),
+        ]);
+    }
+
+    #[Override]
+    public function reset(): void
+    {
+        $this->hasOrganization = [];
     }
 
     #[Override]
@@ -55,5 +86,12 @@ class Kernel implements Plugin
     public function getJavascripts(): array
     {
         return [];
+    }
+
+    private function hasOrganization(): bool
+    {
+        $scopeId = $this->resolver->resolveScopeId();
+
+        return $this->hasOrganization[$scopeId ?? ''] ??= $this->organizations->findForScope($scopeId) !== null;
     }
 }
