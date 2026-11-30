@@ -4167,6 +4167,7 @@
                 "exit_on": "2024-02-14",
                 "exit_reason": "deceased",
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4186,6 +4187,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": "2026-04-14",
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4205,6 +4207,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4224,6 +4227,7 @@
                 "exit_on": "1995-12-31",
                 "exit_reason": "notice",
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4243,6 +4247,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4262,6 +4267,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4281,6 +4287,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4300,6 +4307,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4319,6 +4327,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4338,6 +4347,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": "2026-04-14",
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4357,6 +4367,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": "2026-03-20",
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4376,6 +4387,7 @@
                 "exit_on": "2019-12-31",
                 "exit_reason": "notice",
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4395,6 +4407,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": "2026-04-02",
                 "account": "Herbert.Fowler@example.org",
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4414,6 +4427,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4433,6 +4447,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4452,6 +4467,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4471,6 +4487,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4490,6 +4507,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": "2026-03-28",
                 "account": "Scott.Clayton@example.org",
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4509,6 +4527,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4528,6 +4547,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4547,6 +4567,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4566,6 +4587,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": "2026-03-21",
                 "account": "Sarah.Page@example.org",
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4585,6 +4607,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4604,6 +4627,7 @@
                 "exit_on": "2021-12-31",
                 "exit_reason": "notice",
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4623,6 +4647,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": "2026-03-21",
                 "account": "Franklin.Mays@example.org",
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4642,6 +4667,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4661,6 +4687,7 @@
                 "exit_on": "2026-12-31",
                 "exit_reason": "notice",
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4680,6 +4707,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4699,6 +4727,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": "2026-03-22",
                 "account": "Clifford.Jennings@example.org",
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4718,6 +4747,7 @@
                 "exit_on": "2024-12-31",
                 "exit_reason": "notice",
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4737,6 +4767,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4756,6 +4787,7 @@
                 "exit_on": "2019-06-30",
                 "exit_reason": "expelled",
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4775,6 +4807,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": "2026-05-06",
                 "account": "Anita.Cruz@example.org",
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4794,6 +4827,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": 29,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4813,6 +4847,7 @@
                 "exit_on": "2022-12-31",
                 "exit_reason": "notice",
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4832,6 +4867,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": 37,
+                "listing_consent_on": "2026-03-20",
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4851,6 +4887,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": "2026-04-19",
                 "account": "Sally.Mason@example.org",
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4870,6 +4907,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": "2026-06-11",
                 "account": "Benedict.Doherty@example.org",
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4889,6 +4927,7 @@
                 "exit_on": "2020-06-30",
                 "exit_reason": "other",
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4908,6 +4947,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": "2026-03-24",
                 "account": "Lucy.Bond@example.org",
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4927,6 +4967,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4946,6 +4987,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": 28,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4965,6 +5007,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": 29,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4984,6 +5027,7 @@
                 "exit_on": "2025-12-31",
                 "exit_reason": "notice",
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5003,6 +5047,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5022,6 +5067,7 @@
                 "exit_on": "2027-12-31",
                 "exit_reason": "notice",
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5041,6 +5087,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": "2026-03-30",
                 "account": "Fergus.Gray@example.org",
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5060,6 +5107,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": "Kelly.Williams@example.org",
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5079,6 +5127,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": 57,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5098,6 +5147,7 @@
                 "exit_on": "2024-12-31",
                 "exit_reason": "notice",
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5117,6 +5167,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": "2026-07-02",
                 "account": "Billie.Wright@example.org",
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5136,6 +5187,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5155,6 +5207,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5174,6 +5227,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": "2026-04-08",
                 "account": "Nic.Fassbender@example.org",
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5193,6 +5247,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5212,6 +5267,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5231,6 +5287,7 @@
                 "exit_on": "2024-12-31",
                 "exit_reason": "notice",
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5250,6 +5307,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": 37,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5269,6 +5327,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": 49,
+                "listing_consent_on": "2026-03-24",
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5288,6 +5347,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": 57,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5307,6 +5367,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": "Marvin.Robbins@example.org",
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5326,6 +5387,7 @@
                 "exit_on": "2025-12-31",
                 "exit_reason": "notice",
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5345,6 +5407,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": "2026-05-17",
                 "account": "Rhianna.Shepard@example.org",
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5364,6 +5427,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": "Rhea.Levine@example.org",
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5383,6 +5447,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": "2026-09-03",
                 "account": "Frank.Whitaker@example.org",
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5402,6 +5467,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5421,6 +5487,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": 40,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5440,6 +5507,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": "Joshua.Wilson@example.org",
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5459,6 +5527,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": 77,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5478,6 +5547,7 @@
                 "exit_on": "2027-12-31",
                 "exit_reason": "notice",
                 "payer_ref": null,
+                "listing_consent_on": "2026-04-01",
                 "account": "Madeleine.Pitts@example.org",
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5497,6 +5567,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5516,6 +5587,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": "Mikey.Lawrence@example.org",
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5535,6 +5607,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5554,6 +5627,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5573,6 +5647,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": 29,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5592,6 +5667,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": 73,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5611,6 +5687,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5630,6 +5707,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5649,6 +5727,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": 49,
+                "listing_consent_on": "2026-03-24",
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5668,6 +5747,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": "2026-04-25",
                 "account": "Kelsey.Lowe@example.org",
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5687,6 +5767,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5706,6 +5787,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": "Olly.Schroeder@example.org",
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5725,6 +5807,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5744,6 +5827,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": 23,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5763,6 +5847,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": 77,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5782,6 +5867,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5801,6 +5887,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": "2026-04-09",
                 "account": "Bailey.Richards@example.org",
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5820,6 +5907,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5839,6 +5927,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": 40,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5858,6 +5947,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": "2026-08-20",
                 "account": "Jordan.Burgess@example.org",
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5877,6 +5967,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": 99,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5896,6 +5987,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5915,6 +6007,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5934,6 +6027,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5953,6 +6047,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": 57,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5972,6 +6067,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -5991,6 +6087,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -6010,6 +6107,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -6029,6 +6127,7 @@
                 "exit_on": "2026-12-31",
                 "exit_reason": "notice",
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -6048,6 +6147,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -6067,6 +6167,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": "2026-04-15",
                 "account": "Eva.Bond@example.org",
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -6086,6 +6187,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": "Jackson.Reed@example.org",
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -6105,6 +6207,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -6124,6 +6227,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": 23,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -6143,6 +6247,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": 99,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -6162,6 +6267,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": "2026-03-27",
                 "account": "Lulu.Meyers@example.org",
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -6181,6 +6287,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": "2026-03-20",
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -6200,6 +6307,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -6219,6 +6327,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": "2026-05-30",
                 "account": "Liam.Hood@example.org",
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -6238,6 +6347,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -6257,6 +6367,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": "2026-03-20",
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -6276,6 +6387,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": "2026-03-20",
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -6295,6 +6407,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": "2026-03-20",
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -6314,6 +6427,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": "2026-03-29",
                 "account": "Caitlyn.King@example.org",
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -6333,6 +6447,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -6352,6 +6467,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": "2026-03-20",
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -6371,6 +6487,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": "2026-09-01",
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -6390,6 +6507,7 @@
                 "exit_on": null,
                 "exit_reason": null,
                 "payer_ref": null,
+                "listing_consent_on": "2026-09-01",
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
             }
@@ -6552,6 +6670,24 @@
                 "ended_on": null,
                 "end_reason": null,
                 "created_at": "2025-11-10T00:00:00+01:00"
+            }
+        ],
+        "bulletins": [
+            {
+                "kind": "general_meeting",
+                "held_on": "2026-03-20",
+                "title": "Bericht von der Jahreshauptversammlung 2026",
+                "body": "Liebe Möwen,\n\nam 20. März trafen sich 41 stimmberechtigte Mitglieder in der Turnhalle Osterbekstraße zur Jahreshauptversammlung. Hier das Wichtigste in Kürze.\n\n<strong>Kassenbericht und Entlastung.</strong> Unser Kassenwart Clifford Jennings hat den Kassenbericht 2025 vorgestellt. Die Kassenprüfer Fergus Gray und Uwe Rathjen haben die Kasse geprüft und keine Beanstandungen gefunden. Der Vorstand wurde einstimmig entlastet.\n\n<strong>Beiträge.</strong> Die Beiträge bleiben 2026 unverändert. Die neuen Matten für die Kindergruppe zahlen wir aus der Rücklage.\n\n<strong>Satzungsänderung.</strong> Mit der nötigen Dreiviertelmehrheit hat die Versammlung beschlossen, dass Einladungen künftig auch per E-Mail verschickt werden dürfen. Die Änderung gilt, sobald sie im Vereinsregister eingetragen ist. Der Vorstand hat sie beim Notar angemeldet.\n\n<strong>Wahlen.</strong> Die Wahl der 2. Vorsitzenden haben wir auf die nächste Versammlung vertagt. Sarah Page führt das Amt bis dahin weiter, wie es unsere Satzung vorsieht.\n\n<strong>Termine.</strong> Möwen-Pokal im Mai, Kata-Tag im September, Nikolausturnier im Dezember. Helferlisten folgen.\n\nDas vollständige Protokoll liegt beim Vorstand und kann von jedem Mitglied eingesehen werden.\n\nEuer Vorstand",
+                "published_on": "2026-03-27",
+                "created_at": "2025-05-05T00:00:00+02:00"
+            },
+            {
+                "kind": "general",
+                "held_on": null,
+                "title": "Helfer für das Nikolausturnier gesucht",
+                "body": "Für das Nikolausturnier suchen wir noch Helferinnen und Helfer: am Kampfrichtertisch, beim Kuchenbuffet und beim Auf- und Abbau der Matten. Jede Stunde hilft.\n\nBitte tragt euch beim Training in die Liste an der Hallentür ein oder sprecht Lucy Bond an.",
+                "published_on": "2026-11-16",
+                "created_at": "2025-12-22T00:00:00+01:00"
             }
         ]
     },

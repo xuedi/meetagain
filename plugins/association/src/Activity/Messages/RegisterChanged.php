@@ -18,6 +18,8 @@ class RegisterChanged extends MessageAbstract
     public const string ACCOUNT_UNLINKED = 'account_unlinked';
     public const string INVITATION_SENT = 'invitation_sent';
     public const string INVITATION_ACCEPTED = 'invitation_accepted';
+    public const string LISTING_CONSENT_GIVEN = 'listing_consent_given';
+    public const string LISTING_CONSENT_WITHDRAWN = 'listing_consent_withdrawn';
 
     private const array CHANGES = [
         self::RECORDED,
@@ -29,6 +31,8 @@ class RegisterChanged extends MessageAbstract
         self::ACCOUNT_UNLINKED,
         self::INVITATION_SENT,
         self::INVITATION_ACCEPTED,
+        self::LISTING_CONSENT_GIVEN,
+        self::LISTING_CONSENT_WITHDRAWN,
     ];
 
     public function getType(): string

@@ -14,6 +14,8 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
+use Plugin\Association\Entity\Bulletin;
+use Plugin\Association\Entity\BulletinKind;
 use Plugin\Association\Entity\Bylaws;
 use Plugin\Association\Entity\ExitReason;
 use Plugin\Association\Entity\Member;
@@ -25,6 +27,7 @@ use Plugin\Association\Entity\Term;
 use Plugin\Association\Entity\TermEndReason;
 use Plugin\Association\Jurisdiction\Parameters;
 use Plugin\Association\Kernel;
+use Plugin\Association\Repository\BulletinRepository;
 use Plugin\Association\Repository\MemberRepository;
 use Plugin\Association\Repository\TermRepository;
 use Plugin\Association\Service\BylawsService;
@@ -42,6 +45,7 @@ readonly class RegisterSection implements PluginSectionInterface
     public const string KIND_ACCOUNT_LINKS = 'association_account_links';
     public const string KIND_OFFICES = 'association_offices';
     public const string KIND_TERMS = 'association_terms';
+    public const string KIND_BULLETINS = 'association_bulletins';
 
     private const string DATE = '!Y-m-d';
 
@@ -52,6 +56,7 @@ readonly class RegisterSection implements PluginSectionInterface
         private MemberRepository $members,
         private OfficeService $offices,
         private TermRepository $terms,
+        private BulletinRepository $bulletins,
         private ScopePurger $purger,
         private Resolver $resolver,
         private EntityManagerInterface $em,
@@ -86,6 +91,7 @@ readonly class RegisterSection implements PluginSectionInterface
             self::KIND_ACCOUNT_LINKS => 'association_portability.kind_account_links',
             self::KIND_OFFICES => 'association_portability.kind_offices',
             self::KIND_TERMS => 'association_portability.kind_terms',
+            self::KIND_BULLETINS => 'association_portability.kind_bulletins',
         ];
     }
 
@@ -140,6 +146,14 @@ readonly class RegisterSection implements PluginSectionInterface
                 'end_reason' => $term->getEndReason()?->value,
                 'created_at' => $term->getCreatedAt()->format(DateTimeInterface::ATOM),
             ], $this->terms->findForOrganization($organization)),
+            'bulletins' => array_map(static fn(Bulletin $bulletin): array => [
+                'kind' => $bulletin->getKind()->value,
+                'held_on' => $bulletin->getHeldOn()?->format('Y-m-d'),
+                'title' => $bulletin->getTitle(),
+                'body' => $bulletin->getBody(),
+                'published_on' => $bulletin->getPublishedOn()->format('Y-m-d'),
+                'created_at' => $bulletin->getCreatedAt()->format(DateTimeInterface::ATOM),
+            ], array_reverse($this->bulletins->findForOrganization($organization))),
         ];
     }
 
@@ -194,6 +208,14 @@ readonly class RegisterSection implements PluginSectionInterface
         foreach ($this->rowsOf($rows, 'terms') as $row) {
             $this->importTerm($row, $context);
         }
+
+        $bulletins = [];
+        foreach ($organization->getId() === null ? [] : $this->bulletins->findForOrganization($organization) as $bulletin) {
+            $bulletins[$this->bulletinKey($bulletin->getKind()->value, $bulletin->getPublishedOn()->format('Y-m-d'), $bulletin->getTitle())] = true;
+        }
+        foreach ($this->rowsOf($rows, 'bulletins') as $row) {
+            $this->importBulletin($row, $organization, $context, $bulletins);
+        }
     }
 
     #[Override]
@@ -225,6 +247,7 @@ readonly class RegisterSection implements PluginSectionInterface
             'exit_on' => $member->getExitOn()?->format('Y-m-d'),
             'exit_reason' => $member->getExitReason()?->value,
             'payer_ref' => $member->getPayer()?->getId(),
+            'listing_consent_on' => $member->getListingConsentOn()?->format('Y-m-d'),
             'account' => $user instanceof User && isset($scope->users[(int) $user->getId()]) ? $user->getEmail() : null,
             'created_at' => $member->getCreatedAt()->format(DateTimeInterface::ATOM),
         ];
@@ -404,6 +427,7 @@ readonly class RegisterSection implements PluginSectionInterface
         $member->setCity($this->text($row['city'] ?? null));
         $member->setJoinedOn($joinedOn);
         $member->setMembershipType($context->resolveRef(MembershipType::class, $row['membership_type_ref'] ?? null));
+        $member->setListingConsentOn($this->date($row['listing_consent_on'] ?? null));
 
         $exitOn = $this->date($row['exit_on'] ?? null);
         $reason = ExitReason::tryFrom((string) ($row['exit_reason'] ?? ''));
@@ -447,6 +471,44 @@ readonly class RegisterSection implements PluginSectionInterface
         $accounts[] = (int) $user->getId();
         $member->setUser($user);
         $context->count(self::KIND_ACCOUNT_LINKS, Outcome::Created);
+    }
+
+    /**
+     * @param array<array-key, mixed> $row
+     * @param array<string, true> $known
+     */
+    private function importBulletin(array $row, Organization $organization, ImportContext $context, array &$known): void
+    {
+        $kind = BulletinKind::tryFrom((string) ($row['kind'] ?? ''));
+        $publishedOn = $this->date($row['published_on'] ?? null);
+        $title = (string) ($row['title'] ?? '');
+        if ($kind === null || $publishedOn === null || $title === '') {
+            $context->count(self::KIND_BULLETINS, Outcome::Dropped);
+
+            return;
+        }
+
+        $key = $this->bulletinKey($kind->value, $publishedOn->format('Y-m-d'), $title);
+        if (isset($known[$key])) {
+            $context->count(self::KIND_BULLETINS, Outcome::Matched);
+
+            return;
+        }
+
+        $known[$key] = true;
+        $bulletin = new Bulletin($organization, null, $this->timestamp($row['created_at'] ?? null));
+        $bulletin->setKind($kind);
+        $bulletin->setHeldOn($kind === BulletinKind::GeneralMeeting ? $this->date($row['held_on'] ?? null) : null);
+        $bulletin->setTitle($title);
+        $bulletin->setBody((string) ($row['body'] ?? ''));
+        $bulletin->setPublishedOn($publishedOn);
+        $this->em->persist($bulletin);
+        $context->count(self::KIND_BULLETINS, Outcome::Created);
+    }
+
+    private function bulletinKey(string $kind, string $publishedOn, string $title): string
+    {
+        return $kind . '|' . $publishedOn . '|' . $title;
     }
 
     /**

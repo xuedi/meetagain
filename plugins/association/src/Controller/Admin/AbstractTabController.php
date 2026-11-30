@@ -52,6 +52,12 @@ abstract class AbstractTabController extends AbstractController
                 isActive: $this->activeTab === 'offices',
             ),
             new AdminTab(
+                label: $this->translator->trans('association_admin.tab_bulletins'),
+                target: $this->generateUrl('app_admin_association_bulletins'),
+                icon: 'bullhorn',
+                isActive: $this->activeTab === 'bulletins',
+            ),
+            new AdminTab(
                 label: $this->translator->trans('association_admin.tab_types'),
                 target: $this->generateUrl('app_admin_association_types'),
                 icon: 'tags',

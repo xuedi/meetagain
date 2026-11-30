@@ -11,6 +11,7 @@ use App\Admin\Top\Actions\AdminTopActionForm;
 use App\Admin\Top\AdminTop;
 use App\Admin\Top\Infos\AdminTopInfoHtml;
 use App\Entity\User;
+use Plugin\Association\Activity\Messages\RegisterChanged;
 use Plugin\Association\Entity\Member;
 use Plugin\Association\Entity\Term;
 use Plugin\Association\Entity\TermState;
@@ -96,6 +97,7 @@ final class RegisterController extends AbstractTabController implements AdminNav
 
     private function form(Request $request, Member $member): Response
     {
+        $wasListed = $member->isListed();
         $form = $this->createForm(MemberType::class, $member, [
             'types' => $this->types->choosable($member->getOrganization(), $member->getMembershipType()),
             'payers' => $this->register->payerChoices($member),
@@ -110,7 +112,15 @@ final class RegisterController extends AbstractTabController implements AdminNav
             }
             if ($violations === []) {
                 $actor = $this->getUser();
-                $this->register->save($member, $actor instanceof User ? $actor : null);
+                $actor = $actor instanceof User ? $actor : null;
+                $this->register->save($member, $actor);
+                if ($member->isListed() !== $wasListed) {
+                    $this->register->logChange(
+                        $member,
+                        $member->isListed() ? RegisterChanged::LISTING_CONSENT_GIVEN : RegisterChanged::LISTING_CONSENT_WITHDRAWN,
+                        $actor,
+                    );
+                }
 
                 return $this->redirectToRoute('app_admin_association_register_edit', ['id' => $member->getId()]);
             }

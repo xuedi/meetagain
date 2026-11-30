@@ -77,6 +77,15 @@ final class MemberType extends AbstractType
                 'format' => 'yyyy-MM-dd',
                 'constraints' => [new NotBlank()],
             ])
+            ->add('listingConsentOn', DateType::class, [
+                'label' => 'association_admin_register.field_listing_consent_on',
+                'help' => 'association_admin_register.help_listing_consent_on',
+                'widget' => 'single_text',
+                'input' => 'datetime_immutable',
+                'html5' => false,
+                'format' => 'yyyy-MM-dd',
+                'required' => false,
+            ])
             ->add('payer', EntityType::class, [
                 'label' => 'association_admin_register.field_payer',
                 'help' => 'association_admin_register.help_payer',

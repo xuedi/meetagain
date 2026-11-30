@@ -173,6 +173,17 @@ readonly class RegisterService
         $this->logChange($member, RegisterChanged::EXIT_RECORDED, $actor);
     }
 
+    public function setListingConsent(Member $member, bool $consents, ?User $actor): void
+    {
+        if ($member->isListed() === $consents) {
+            return;
+        }
+
+        $member->setListingConsentOn($consents ? $this->today() : null);
+        $this->entityManager->flush();
+        $this->logChange($member, $consents ? RegisterChanged::LISTING_CONSENT_GIVEN : RegisterChanged::LISTING_CONSENT_WITHDRAWN, $actor);
+    }
+
     /**
      * @return list<User>
      */

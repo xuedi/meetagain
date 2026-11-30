@@ -39,6 +39,7 @@ readonly class MemberDataSection implements DataSectionInterface
                 'exit_on' => $member->getExitOn()?->format('Y-m-d'),
                 'exit_reason' => $member->getExitReason()?->value,
                 'paid_by' => $member->getPayer()?->getDisplayName(),
+                'listing_consent_on' => $member->getListingConsentOn()?->format('Y-m-d'),
                 'offices' => array_map(static fn(Term $term): array => [
                     'office' => $term->getOffice()->getName(),
                     'starts_on' => $term->getStartsOn()->format('Y-m-d'),

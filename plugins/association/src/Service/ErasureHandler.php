@@ -7,12 +7,14 @@ use App\EntityActionInterface;
 use App\Enum\EntityAction;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
+use Plugin\Association\Repository\BulletinRepository;
 use Plugin\Association\Repository\MemberRepository;
 
 final readonly class ErasureHandler implements EntityActionInterface
 {
     public function __construct(
         private MemberRepository $members,
+        private BulletinRepository $bulletins,
         private RegisterService $register,
         private ClaimService $claims,
         private EntityManagerInterface $entityManager,
@@ -34,5 +36,6 @@ final readonly class ErasureHandler implements EntityActionInterface
             $this->register->unlink($member, null);
         }
         $this->claims->deleteForUser($user);
+        $this->bulletins->forgetAuthor($user);
     }
 }

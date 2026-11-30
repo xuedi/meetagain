@@ -33,6 +33,9 @@
                             {% if member.user %}
                                 <span class="icon has-text-grey" title="{{ 'association_admin_register.linked_account'|trans }}"><i class="fa fa-link"></i></span>
                             {% endif %}
+                            {% if member.listed %}
+                                <span class="tag is-light" title="{{ 'association_admin_register.help_listing_consent_on'|trans }}">{{ 'association_admin_register.tag_listed'|trans }}</span>
+                            {% endif %}
                         </td>
                         <td>{{ member.membershipType ? member.membershipType.name : '-' }}</td>
                         <td>{{ member.joinedOn|date('Y-m-d') }}</td>

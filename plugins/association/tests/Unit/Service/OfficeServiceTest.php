@@ -84,6 +84,32 @@ class OfficeServiceTest extends TestCase
         static::assertSame($expected, $state);
     }
 
+    /** @return iterable<string, array{bool, ?string, ?string, ?string}> */
+    public static function lastDayProvider(): iterable
+    {
+        yield 'an open term has no last day' => [false, null, null, null];
+        yield 'a held-over term has no last day' => [true, '2026-03-20', null, null];
+        yield 'without holdover the planned end is the last day' => [false, '2026-03-20', null, '2026-03-20'];
+        yield 'an explicit end before the planned end wins' => [true, '2027-03-19', '2026-01-31', '2026-01-31'];
+    }
+
+    #[DataProvider('lastDayProvider')]
+    public function testTheLastDayOfATermIsItsEarliestEnd(bool $holdover, ?string $plannedEnd, ?string $endedOn, ?string $expected): void
+    {
+        // Arrange
+        $term = $this->term($this->office(1), '2023-03-17', $plannedEnd);
+        if ($endedOn !== null) {
+            $term->end(new DateTimeImmutable($endedOn), TermEndReason::Resigned);
+        }
+        $service = $this->service([$term], [$this->bylaws('2020-01-01', $holdover)]);
+
+        // Act
+        $lastDay = $service->lastDayOf($term);
+
+        // Assert
+        static::assertSame($expected, $lastDay?->format('Y-m-d'));
+    }
+
     public function testHoldoverIsReadFromTheBylawsInForceOnThePlannedEnd(): void
     {
         // Arrange

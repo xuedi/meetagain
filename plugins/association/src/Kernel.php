@@ -18,6 +18,7 @@ use Symfony\Contracts\Service\ResetInterface;
 class Kernel implements Plugin, ResetInterface
 {
     public const string KEY = 'association';
+    public const int NAV_PRIORITY = 175;
 
     /**
      * @var array<string, bool>
@@ -44,8 +45,8 @@ class Kernel implements Plugin, ResetInterface
             return LinkCollection::empty();
         }
 
-        return LinkCollection::empty()->withProfileDropdownLinks([
-            new Link(slug: $this->urlGenerator->generate('app_association'), name: 'association_membership.menu'),
+        return LinkCollection::empty()->withNavLinks([
+            new Link(slug: $this->urlGenerator->generate('app_association'), name: 'association_membership.menu', priority: self::NAV_PRIORITY),
         ]);
     }
 

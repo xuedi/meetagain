@@ -16,6 +16,7 @@ Plugins implement additional interfaces only for the capabilities they need. Eac
 | `ReservedSlugProviderInterface`                              | Reserve slugs the CMS editor must refuse to assign    | `getReservedSlugs()`                                   |
 | `HeadHtmlProviderInterface`                                  | Add markup to the document `<head>`                   | `getHeadHtml()`                                        |
 | `Footer\BarProviderInterface`                                | Add a full-width bar under the footer columns         | `getFooterBarHtml()`                                   |
+| `Member\DirectoryCaptionProviderInterface`                   | Add a caption beside the member directory headline    | `getDirectoryCaptionHtml()`                            |
 | `MemberFilterInterface`                                      | Filter which members appear in lists                  | `getUserIds()`                                         |
 | `ModerationFilterInterface`                                  | Refuse a moderation action on a member                | `mayModerate()`                                        |
 | `EventFilterFormContributorInterface`                        | Add fields to the event filter form                   | `addFields()`                                          |
@@ -527,6 +528,39 @@ final readonly class FooterBar implements BarProviderInterface
     public function getFooterBarHtml(): ?string
     {
         return $this->twig->render('@YourPlugin/footer_bar.html.twig');
+    }
+}
+```
+
+---
+
+### Member\DirectoryCaptionProviderInterface
+
+**Purpose:** Put a short caption to the right of the `/members` headline, for example to say whom the directory lists
+when your plugin keeps a member list of its own that visitors could mistake it for.
+
+**File:** `src/Service/Member/DirectoryCaptionProviderInterface.php`
+
+**Tag:** auto-applied by `#[AutoconfigureTag]` on the interface - just implement it, no attribute needed.
+
+**When called:** Once per directory page. The first provider that returns a string wins; return `null` to leave the
+slot to the next one. Core renders the headline alone when every provider is silent.
+
+**The output is rendered unescaped.** Render it from a Twig template, which escapes for you.
+
+```php
+namespace Plugin\YourPlugin\Member;
+
+use App\Service\Member\DirectoryCaptionProviderInterface;
+use Twig\Environment;
+
+final readonly class DirectoryCaption implements DirectoryCaptionProviderInterface
+{
+    public function __construct(private Environment $twig) {}
+
+    public function getDirectoryCaptionHtml(): ?string
+    {
+        return $this->twig->render('@YourPlugin/directory_caption.html.twig');
     }
 }
 ```

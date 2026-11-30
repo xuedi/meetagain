@@ -33,6 +33,19 @@ class MemberRepository extends ServiceEntityRepository
         return $qb->getQuery()->getResult();
     }
 
+    public function countCurrent(Organization $organization, DateTimeImmutable $today): int
+    {
+        return (int) $this
+            ->createQueryBuilder('m')
+            ->select('COUNT(m.id)')
+            ->where('m.organization = :organization')
+            ->andWhere('m.exitOn IS NULL OR m.exitOn >= :today')
+            ->setParameter('organization', $organization)
+            ->setParameter('today', $today->setTime(0, 0))
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
     /**
      * @return list<Member>
      */

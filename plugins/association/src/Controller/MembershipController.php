@@ -6,9 +6,11 @@ use App\Controller\AbstractController;
 use App\Entity\User;
 use Plugin\Association\Entity\Organization;
 use Plugin\Association\Form\ClaimType;
+use Plugin\Association\Service\BulletinService;
 use Plugin\Association\Service\ClaimService;
 use Plugin\Association\Service\OfficeService;
 use Plugin\Association\Service\OrganizationService;
+use Plugin\Association\Service\OverviewService;
 use Plugin\Association\Service\RegisterService;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -25,6 +27,8 @@ final class MembershipController extends AbstractController
         private readonly RegisterService $register,
         private readonly ClaimService $claims,
         private readonly OfficeService $offices,
+        private readonly OverviewService $overview,
+        private readonly BulletinService $bulletins,
     ) {}
 
     #[Route('', name: 'app_association', methods: ['GET'])]
@@ -74,8 +78,27 @@ final class MembershipController extends AbstractController
         return $this->redirectToRoute('app_association');
     }
 
+    #[Route('/listing', name: 'app_association_listing', methods: ['POST'])]
+    public function listing(Request $request): Response
+    {
+        if (!$this->isCsrfTokenValid('association_listing', (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+        $organization = $this->requireOrganization();
+        $user = $this->getAuthedUser();
+
+        $member = $this->register->linkedMember($organization, $user);
+        if ($member === null || $member->isFormer($this->register->today())) {
+            throw $this->createNotFoundException('No current register entry linked to this account.');
+        }
+        $this->register->setListingConsent($member, $request->request->getBoolean('listed'), $user);
+
+        return $this->redirect($this->generateUrl('app_association') . '#membership-listing');
+    }
+
     private function page(Organization $organization, User $user, ?FormInterface $form): Response
     {
+        $today = $this->register->today();
         $member = $this->register->linkedMember($organization, $user);
         $claim = $member === null ? $this->claims->ownClaim($organization, $user) : null;
         $mayClaim = $member === null && $claim === null && $this->claims->mayClaim($organization, $user);
@@ -87,6 +110,10 @@ final class MembershipController extends AbstractController
             }
         }
 
+        $current = $this->register->current($organization);
+        $membersArea = $this->overview->seesMembersArea($member, $today);
+        $meetingReport = $membersArea ? $this->bulletins->latestMeetingReport($organization, $today) : null;
+
         return $this->render(
             '@Association/membership/index.html.twig',
             [
@@ -95,7 +122,16 @@ final class MembershipController extends AbstractController
                 'terms' => $terms,
                 'claim' => $claim,
                 'form' => $mayClaim ? $form ?? $this->claimForm() : null,
-                'today' => $this->register->today(),
+                'today' => $today,
+                'isBoard' => $this->overview->isBoard(),
+                'membersArea' => $membersArea,
+                'bylaws' => $this->overview->bylaws($organization, $today),
+                'holders' => $this->offices->currentHolders($organization),
+                'representation' => $this->offices->representation($organization),
+                'figures' => $this->overview->figures($current, $today),
+                'meetingReport' => $meetingReport,
+                'timeline' => $membersArea ? $this->overview->timeline($organization, $today, $meetingReport) : [],
+                'directory' => $membersArea ? $this->overview->directory($current) : null,
             ],
             new Response(status: $form !== null && $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK),
         );

@@ -146,6 +146,33 @@ readonly class OfficeService
         return $plannedEnd !== null && $plannedEnd < $day ? TermState::HeldOver : TermState::Current;
     }
 
+    public function lastDayOf(Term $term): ?DateTimeImmutable
+    {
+        $lastDay = $this->lastDay($term);
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d', $lastDay);
+
+        return $lastDay === self::OPEN_END || $date === false ? null : $date;
+    }
+
+    /**
+     * @return list<Term>
+     */
+    public function currentHolders(Organization $organization): array
+    {
+        $holders = [];
+        foreach ($this->terms->findForOrganization($organization) as $term) {
+            if (!$term->getOffice()->isArchived() && $this->state($term)->isInOffice()) {
+                $holders[] = $term;
+            }
+        }
+        usort(
+            $holders,
+            static fn(Term $a, Term $b): int => [$a->getOffice()->getPosition(), $a->getStartsOn()] <=> [$b->getOffice()->getPosition(), $b->getStartsOn()],
+        );
+
+        return $holders;
+    }
+
     /**
      * @return list<Term>
      */

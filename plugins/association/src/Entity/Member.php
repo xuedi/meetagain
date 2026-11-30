@@ -69,6 +69,9 @@ class Member
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?User $user = null;
 
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?DateTimeImmutable $listingConsentOn = null;
+
     #[ORM\Column]
     private DateTimeImmutable $createdAt;
 
@@ -259,6 +262,21 @@ class Member
     public function setUser(?User $user): void
     {
         $this->user = $user;
+    }
+
+    public function getListingConsentOn(): ?DateTimeImmutable
+    {
+        return $this->listingConsentOn;
+    }
+
+    public function setListingConsentOn(?DateTimeImmutable $listingConsentOn): void
+    {
+        $this->listingConsentOn = $listingConsentOn?->setTime(0, 0);
+    }
+
+    public function isListed(): bool
+    {
+        return $this->listingConsentOn !== null;
     }
 
     public function getCreatedAt(): DateTimeImmutable

@@ -32,6 +32,7 @@ readonly class Anonymizer implements AnonymizerInterface
             Claim::emptied('plg_association_claim'),
             Claim::emptied('plg_association_invitation'),
             Claim::columns('plg_association_member', rewritten: ['first_name', 'last_name', 'email'], cleared: ['phone', 'street', 'postal_code', 'city']),
+            Claim::columns('plg_association_bulletin', rewritten: ['title', 'body'], kept: ['kind']),
         ];
     }
 
@@ -46,7 +47,8 @@ readonly class Anonymizer implements AnonymizerInterface
         $this->scrubber->clear('plg_association_member', 'phone', 'street', 'postal_code', 'city');
         $this->scrubber->empty('plg_association_claim');
         $this->scrubber->empty('plg_association_invitation');
+        $bulletins = $this->scrubber->fill('plg_association_bulletin', 'title', 'body');
 
-        $context->report(sprintf('register members: %d', $members));
+        $context->report(sprintf('register members: %d, bulletin texts: %d', $members, $bulletins));
     }
 }
