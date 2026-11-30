@@ -10,6 +10,7 @@ use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Plugin\Association\Entity\Member;
 use Plugin\Association\Entity\Organization;
+use Plugin\Association\Entity\RegisterImport;
 use SortDirection;
 
 /**
@@ -245,5 +246,46 @@ class MemberRepository extends ServiceEntityRepository
             ->where('m.organization = :organization')
             ->setParameter('organization', $organization)
             ->orderBy('m.memberNumber', SortDirection::Ascending);
+    }
+
+    /**
+     * @return list<Member>
+     */
+    public function findForImport(RegisterImport $import): array
+    {
+        return $this->findBy(['registerImport' => $import], ['memberNumber' => 'ASC']);
+    }
+
+    public function findLinkedNumberInImport(RegisterImport $import): ?int
+    {
+        $numbers = $this
+            ->createQueryBuilder('m')
+            ->select('m.memberNumber')
+            ->where('m.registerImport = :import')
+            ->andWhere('m.user IS NOT NULL')
+            ->setParameter('import', $import)
+            ->orderBy('m.memberNumber', SortDirection::Ascending)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getSingleColumnResult();
+
+        return $numbers === [] ? null : (int) $numbers[0];
+    }
+
+    public function findPayeeNumberOutsideImport(RegisterImport $import): ?int
+    {
+        $numbers = $this
+            ->createQueryBuilder('m')
+            ->select('m.memberNumber')
+            ->join('m.payer', 'p')
+            ->where('p.registerImport = :import')
+            ->andWhere('m.registerImport IS NULL OR m.registerImport <> :import')
+            ->setParameter('import', $import)
+            ->orderBy('m.memberNumber', SortDirection::Ascending)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getSingleColumnResult();
+
+        return $numbers === [] ? null : (int) $numbers[0];
     }
 }

@@ -1,0 +1,37 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <div class="columns">
+            <div class="column is-8">
+                {{ form_start(form) }}
+                {{ form_errors(form) }}
+                {{ form_row(form.file) }}
+                <div class="field mt-5">
+                    <button type="submit" class="button is-primary">
+                        <span class="icon"><i class="fa fa-file-import"></i></span>
+                        <span>{{ 'association_admin_import.button_upload'|trans }}</span>
+                    </button>
+                </div>
+                {{ form_end(form) }}
+            </div>
+            <div class="column is-4">
+                <div class="box has-background-info-light">
+                    <h2 class="title is-6">{{ 'association_admin_import.info_heading'|trans }}</h2>
+                    <div class="content is-small">
+                        <p>{{ 'association_admin_import.info_upload'|trans }}</p>
+                        <p>{{ 'association_admin_import.info_sources'|trans }}</p>
+                        <p>{{ 'association_admin_import.info_limits'|trans({'%rows%': maxRows}) }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="title is-6 mt-5">{{ 'association_admin_import.heading_log'|trans }}</h2>
+        {% include '@Association/admin/import/_log.html.twig' with {'imports': imports, 'linked': true} only %}
+    </div>
+{% endblock %}

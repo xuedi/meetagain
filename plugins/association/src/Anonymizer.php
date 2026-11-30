@@ -31,6 +31,7 @@ readonly class Anonymizer implements AnonymizerInterface
             ),
             Claim::columns('plg_association_privacy_notice', rewritten: ['published_by'], kept: ['locale', 'body', 'checksum']),
             Claim::columns('plg_association_register_export', rewritten: ['exporter_name'], cleared: ['reason'], kept: ['fields']),
+            Claim::columns('plg_association_register_import', rewritten: ['importer_name', 'file_name'], kept: ['profile', 'checksum', 'created_type_ids']),
             Claim::columns('plg_association_bylaws', kept: ['label', 'parameters']),
             Claim::columns('plg_association_membership_type', kept: ['name']),
             Claim::columns('plg_association_office', kept: ['name', 'access']),
@@ -64,10 +65,20 @@ readonly class Anonymizer implements AnonymizerInterface
             'exporter_name' => "CASE WHEN exporter_name = '' THEN '' ELSE CONCAT('Exporter ', id) END",
         ]);
         $this->scrubber->clear('plg_association_register_export', 'reason');
+        $imports = $this->scrubber->rewrite('plg_association_register_import', [
+            'importer_name' => "CASE WHEN importer_name = '' THEN '' ELSE CONCAT('Importer ', id) END",
+            'file_name' => "CONCAT('register-', id)",
+        ]);
         $this->scrubber->empty('plg_association_claim');
         $this->scrubber->empty('plg_association_invitation');
         $bulletins = $this->scrubber->fill('plg_association_bulletin', 'title', 'body');
 
-        $context->report(sprintf('register members: %d, bulletin texts: %d, export log rows: %d', $members, $bulletins, $exports));
+        $context->report(sprintf(
+            'register members: %d, bulletin texts: %d, export log rows: %d, import log rows: %d',
+            $members,
+            $bulletins,
+            $exports,
+            $imports,
+        ));
     }
 }

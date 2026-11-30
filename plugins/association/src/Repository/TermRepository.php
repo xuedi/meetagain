@@ -11,6 +11,7 @@ use Plugin\Association\Entity\Member;
 use Plugin\Association\Entity\Office;
 use Plugin\Association\Entity\OfficeAccess;
 use Plugin\Association\Entity\Organization;
+use Plugin\Association\Entity\RegisterImport;
 use Plugin\Association\Entity\Term;
 use SortDirection;
 
@@ -137,5 +138,21 @@ class TermRepository extends ServiceEntityRepository
             ->join('t.member', 'm')
             ->where('o.organization = :organization')
             ->setParameter('organization', $organization);
+    }
+
+    public function findMemberNumberInImport(RegisterImport $import): ?int
+    {
+        $numbers = $this
+            ->createQueryBuilder('t')
+            ->select('m.memberNumber')
+            ->join('t.member', 'm')
+            ->where('m.registerImport = :import')
+            ->setParameter('import', $import)
+            ->orderBy('m.memberNumber', SortDirection::Ascending)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getSingleColumnResult();
+
+        return $numbers === [] ? null : (int) $numbers[0];
     }
 }

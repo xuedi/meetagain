@@ -20,6 +20,7 @@ final readonly class ExpiryTask implements TaskInterface
         private ClaimRepository $claims,
         private InvitationRepository $invitations,
         private RegisterService $register,
+        private ImportService $imports,
         private ClockInterface $clock,
     ) {}
 
@@ -38,7 +39,7 @@ final readonly class ExpiryTask implements TaskInterface
     #[Override]
     public function getDescription(): string
     {
-        return 'Deletes expired requests to link a register entry to an account, and pseudonymises former members whose retention period has ended. Daily, claims and invitations past their lifetime are removed, and a former member past the end of the retention period keeps only number, dates, type and terms.';
+        return 'Deletes expired requests to link a register entry to an account, abandoned register imports, and pseudonymises former members whose retention period has ended. Daily, claims and invitations past their lifetime are removed, an uploaded register file the board never confirmed is deleted once its time limit has passed, and a former member past the end of the retention period keeps only number, dates, type and terms.';
     }
 
     #[Override]
@@ -48,12 +49,14 @@ final readonly class ExpiryTask implements TaskInterface
             $now = $this->clock->now();
             $claims = $this->claims->deleteExpired($now);
             $invitations = $this->invitations->deleteExpired($now);
+            $stashes = $this->imports->sweepExpired();
             $pseudonymised = $this->register->pseudonymiseExpired();
 
             return new Result(Status::ok, sprintf(
-                '%d claims and %d invitations deleted, %d former members pseudonymised',
+                '%d claims, %d invitations and %d import files deleted, %d former members pseudonymised',
                 $claims,
                 $invitations,
+                $stashes,
                 $pseudonymised,
             ));
         } catch (Throwable $exception) {

@@ -36,5 +36,9 @@
                 {% endfor %}
             </tbody>
         </table>
+
+        <h2 class="title is-6 mt-5">{{ 'association_admin_privacy.heading_imports'|trans }}</h2>
+        <p class="has-text-grey mb-4">{{ 'association_admin_privacy.info_imports'|trans }}</p>
+        {% include '@Association/admin/import/_log.html.twig' with {'imports': imports, 'linked': is_granted('association.register')} only %}
     </div>
 {% endblock %}

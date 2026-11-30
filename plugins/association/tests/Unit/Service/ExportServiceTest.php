@@ -54,6 +54,31 @@ class ExportServiceTest extends TestCase
         );
     }
 
+    public function testACellThatASpreadsheetWouldRunAsAFormulaIsPrefixedWithAnApostrophe(): void
+    {
+        // Arrange
+        $organization = new Organization('7', new DateTimeImmutable('2020-01-01'));
+        $member = $this->member($organization, 1, '=HYPERLINK("http://x")', '@SUM(A1)');
+        $member->setEmail("\tmail@example.org");
+        $member->setPhone('+49 40 123');
+        $register = $this->createStub(RegisterService::class);
+        $register->method('today')->willReturn(new DateTimeImmutable('2026-11-30'));
+        $service = new ExportService(
+            $this->createStub(RegisterExportRepository::class),
+            $register,
+            new IdentityTranslator(),
+            $this->createStub(EntityManagerInterface::class),
+            new MockClock('2026-11-30'),
+        );
+
+        // Act
+        $csv = $service->csv([$member], [RegisterExport::FIELD_NAME, RegisterExport::FIELD_EMAIL, RegisterExport::FIELD_PHONE]);
+
+        // Assert
+        $lines = explode("\n", trim(substr($csv, strlen(ExportService::BOM))));
+        static::assertSame("1;\"'=HYPERLINK(\"\"http://x\"\")\";'@SUM(A1);\"'\tmail@example.org\";\"'+49 40 123\"", $lines[1]);
+    }
+
     private function member(Organization $organization, int $number, string $firstName, string $lastName): Member
     {
         $member = new Member($organization, $number, new DateTimeImmutable('2020-01-01'));

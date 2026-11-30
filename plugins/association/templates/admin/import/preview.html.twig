@@ -1,0 +1,82 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        {% set rejected = report.rejected %}
+        <p class="mb-4" id="import-summary">
+            {{ 'association_admin_import.summary'|trans({
+                '%valid%': report.valid|length,
+                '%rejected%': rejected|length,
+                '%pseudonymised%': report.pseudonymisedCount,
+                '%types%': typesCreated,
+            }) }}
+            {% if report.formerLeftOut > 0 %}
+                {{ 'association_admin_import.summary_former_left_out'|trans({'%count%': report.formerLeftOut}) }}
+            {% endif %}
+        </p>
+
+        {% if report.droppedColumns is not empty %}
+            <p class="has-text-grey mb-4" id="import-dropped">
+                {{ 'association_admin_import.info_dropped'|trans }}
+                {% for column in report.droppedColumns %}<span class="tag is-light">{{ column }}</span> {% endfor %}
+            </p>
+        {% endif %}
+
+        {% if rejected is not empty %}
+            <h2 class="title is-6">{{ 'association_admin_import.heading_rejected'|trans({'%count%': rejected|length}) }}</h2>
+            <table class="table is-fullwidth" id="import-rejected">
+                <thead>
+                    <tr>
+                        <th>{{ 'association_admin_import.col_row'|trans }}</th>
+                        <th>{{ 'association_admin_import.col_number'|trans }}</th>
+                        <th>{{ 'association_admin_import.col_name'|trans }}</th>
+                        <th>{{ 'association_admin_import.col_findings'|trans }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for candidate in rejected %}
+                        <tr>
+                            <td>{{ candidate.row }}</td>
+                            <td>{{ candidate.member.memberNumber ?: '-' }}</td>
+                            <td>{{ candidate.member.displayName ?: '-' }}</td>
+                            <td>
+                                {% for error in candidate.errors %}<span class="has-text-danger">{{ error|trans }}</span>{% if not loop.last %}<br>{% endif %}{% endfor %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+
+        {% if noted is not empty %}
+            <h2 class="title is-6">{{ 'association_admin_import.heading_noted'|trans({'%count%': report.noted|length}) }}</h2>
+            <table class="table is-fullwidth" id="import-noted">
+                <thead>
+                    <tr>
+                        <th>{{ 'association_admin_import.col_row'|trans }}</th>
+                        <th>{{ 'association_admin_import.col_number'|trans }}</th>
+                        <th>{{ 'association_admin_import.col_name'|trans }}</th>
+                        <th>{{ 'association_admin_import.col_findings'|trans }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for candidate in noted %}
+                        <tr>
+                            <td>{{ candidate.row }}</td>
+                            <td>{{ candidate.member.memberNumber }}</td>
+                            <td>{{ candidate.member.displayName }}</td>
+                            <td>
+                                {% for warning in candidate.warnings %}<span class="has-text-warning-dark">{{ warning|trans }}</span><br>{% endfor %}
+                                {% if candidate.pseudonymise %}<span class="has-text-grey">{{ 'association_admin_import.finding_pseudonymised'|trans }}</span>{% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </div>
+{% endblock %}

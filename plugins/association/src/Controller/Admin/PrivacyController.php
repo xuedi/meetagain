@@ -15,6 +15,7 @@ use Plugin\Association\Form\PrivacyType;
 use Plugin\Association\Security\RegisterChecker;
 use Plugin\Association\Service\BylawsService;
 use Plugin\Association\Service\ExportService;
+use Plugin\Association\Service\ImportService;
 use Plugin\Association\Service\OrganizationService;
 use Plugin\Association\Service\PrivacyService;
 use Plugin\Association\Service\RegisterService;
@@ -40,6 +41,7 @@ final class PrivacyController extends AbstractTabController implements AdminNavi
         private readonly OrganizationService $organizations,
         private readonly PrivacyService $privacy,
         private readonly ExportService $exports,
+        private readonly ImportService $imports,
         private readonly RegisterService $register,
         private readonly BylawsService $bylaws,
     ) {
@@ -183,11 +185,13 @@ final class PrivacyController extends AbstractTabController implements AdminNavi
     #[Route('/exports', name: 'app_admin_association_privacy_exports', methods: ['GET'])]
     public function exports(): Response
     {
-        $log = $this->exports->logOf($this->requireOrganization());
+        $organization = $this->requireOrganization();
+        $log = $this->exports->logOf($organization);
 
         return $this->render('@Association/admin/privacy/exports.html.twig', [
             'active' => self::ACTIVE,
             'exports' => $log,
+            'imports' => $this->imports->logOf($organization),
             'adminTabs' => $this->getTabs(),
             'adminTop' => new AdminTop(info: [new AdminTopInfoHtml(sprintf(
                 '<strong>%d</strong>&nbsp;%s',

@@ -84,6 +84,10 @@ class Member
     #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
     private ?DateTimeImmutable $pseudonymisedOn = null;
 
+    #[ORM\ManyToOne(targetEntity: RegisterImport::class)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?RegisterImport $registerImport = null;
+
     #[ORM\Column]
     private DateTimeImmutable $createdAt;
 
@@ -355,5 +359,15 @@ class Member
     public function getCreatedAt(): DateTimeImmutable
     {
         return $this->createdAt;
+    }
+
+    public function getRegisterImport(): ?RegisterImport
+    {
+        return $this->registerImport;
+    }
+
+    public function setRegisterImport(?RegisterImport $registerImport): void
+    {
+        $this->registerImport = $registerImport;
     }
 }

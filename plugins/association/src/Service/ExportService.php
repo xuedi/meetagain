@@ -18,6 +18,8 @@ readonly class ExportService
     public const string DELIMITER = ';';
     public const int REASON_MAX_LENGTH = 500;
 
+    private const string FORMULA_START = '/^[=+\-@\t\r]/';
+
     public function __construct(
         private RegisterExportRepository $exports,
         private RegisterService $register,
@@ -157,10 +159,15 @@ readonly class ExportService
         ];
         $row = [];
         foreach ($this->columns($fields) as $column) {
-            $row[] = $values[$column];
+            $row[] = $this->guard($values[$column]);
         }
 
         return $row;
+    }
+
+    private function guard(string $value): string
+    {
+        return preg_match(self::FORMULA_START, $value) === 1 ? "'" . $value : $value;
     }
 
     /**

@@ -244,6 +244,11 @@ final class RegisterController extends AbstractTabController implements AdminNav
                 target: $this->generateUrl('app_admin_association_register_export'),
                 icon: 'file-export',
             );
+            $actions[] = new AdminTopActionButton(
+                label: $this->translator->trans('association_admin_register.button_import'),
+                target: $this->generateUrl('app_admin_association_import'),
+                icon: 'file-import',
+            );
         }
         $actions[] = new AdminTopActionButton(
             label: $this->translator->trans('association_admin_register.button_claims', ['%count%' => $openClaims]),

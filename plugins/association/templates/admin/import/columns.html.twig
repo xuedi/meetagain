@@ -1,0 +1,44 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <p class="has-text-grey mb-4">{{ 'association_admin_import.info_columns'|trans({'%count%': rowCount}) }}</p>
+
+        {{ form_start(form) }}
+        {{ form_errors(form) }}
+        <table class="table is-fullwidth">
+            <thead>
+                <tr>
+                    <th>{{ 'association_admin_import.col_column'|trans }}</th>
+                    <th>{{ 'association_admin_import.col_samples'|trans }}</th>
+                    <th>{{ 'association_admin_import.col_field'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for index, name in header %}
+                    {% set field = form['column_' ~ index] %}
+                    <tr>
+                        <td><strong>{{ name ?: '-' }}</strong></td>
+                        <td class="has-text-grey">{{ samples[index]|join(', ') ?: '-' }}</td>
+                        <td>
+                            <div class="select is-small">{{ form_widget(field) }}</div>
+                            {{ form_errors(field) }}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {{ form_row(form.include_former) }}
+        <div class="field mt-5">
+            <button type="submit" class="button is-primary">
+                <span class="icon"><i class="fa fa-arrow-right"></i></span>
+                <span>{{ 'association_admin_import.button_next'|trans }}</span>
+            </button>
+        </div>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

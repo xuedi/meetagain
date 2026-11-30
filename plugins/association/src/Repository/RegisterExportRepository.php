@@ -8,6 +8,7 @@ use Doctrine\Persistence\ManagerRegistry;
 use Plugin\Association\Entity\Member;
 use Plugin\Association\Entity\Organization;
 use Plugin\Association\Entity\RegisterExport;
+use Plugin\Association\Entity\RegisterImport;
 use SortDirection;
 
 /**
@@ -59,5 +60,21 @@ class RegisterExportRepository extends ServiceEntityRepository
             ->addOrderBy('e.id', SortDirection::Ascending)
             ->getQuery()
             ->getResult();
+    }
+
+    public function findRequesterNumberInImport(RegisterImport $import): ?int
+    {
+        $numbers = $this
+            ->createQueryBuilder('e')
+            ->select('r.memberNumber')
+            ->join('e.requester', 'r')
+            ->where('r.registerImport = :import')
+            ->setParameter('import', $import)
+            ->orderBy('r.memberNumber', SortDirection::Ascending)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getSingleColumnResult();
+
+        return $numbers === [] ? null : (int) $numbers[0];
     }
 }

@@ -25,6 +25,8 @@ class RegisterChanged extends MessageAbstract
     public const string PUBLICATION_CONSENT_GIVEN = 'publication_consent_given';
     public const string PUBLICATION_CONSENT_WITHDRAWN = 'publication_consent_withdrawn';
     public const string PSEUDONYMISED = 'pseudonymised';
+    public const string IMPORTED = 'imported';
+    public const string IMPORT_UNDONE = 'import_undone';
 
     private const array CHANGES = [
         self::RECORDED,
@@ -43,6 +45,8 @@ class RegisterChanged extends MessageAbstract
         self::PUBLICATION_CONSENT_GIVEN,
         self::PUBLICATION_CONSENT_WITHDRAWN,
         self::PSEUDONYMISED,
+        self::IMPORTED,
+        self::IMPORT_UNDONE,
     ];
 
     public function getType(): string

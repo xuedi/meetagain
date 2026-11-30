@@ -1,0 +1,9 @@
+Member number,First name,Last name,Email,Phone,Street,House number,Postal code,City,Membership type,Joined on,Notice received on,Exit on,Exit reason,Payer number,Photo consent,Listing consent
+12,Marion,Dahl,marion.dahl@example.org,,Mühlenkamp,17,22303,Hamburg,Adults,1987-01-15,2019-09-01,2019-12-31,,,,
+19,Sabine,Petersen,sabine.petersen@example.org,040 2271900,Hofweg,108,22085,Hamburg,Family,1999-09-01,,,,,yes,2023-03-01
+20,Andreas,Kowalski,andreas.kowalski@example.org,,Pestalozzistraße,121,22305,Hamburg,Family,2003-01-15,,,,,no,
+27,Jan,Ehlers,jan.ehlers@example.org,,Weidestraße,72,22083,Hamburg,Adults,2010-02-01,2026-09-12,2026-12-31,,,,
+32,Dennis,Krause,dennis.krause@example.org,,Elsastraße,137,22083,Hamburg,Adults,2014-03-01,,2019-06-30,expelled,,,
+34,Lena,Kowalski,,,Pestalozzistraße,121,22305,Hamburg,Youth,2014-09-01,,,,20,yes,
+42,Jannik,Petersen,,,Hofweg,108,22085,Hamburg,Youth,2016-09-01,,,,19,2024-05-01,
+43,Tim,Kowalski,,,Pestalozzistraße,121,22305,Hamburg,Youth,2017-01-15,,,,20,,

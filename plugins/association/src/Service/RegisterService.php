@@ -448,9 +448,14 @@ readonly class RegisterService
 
     public function logChange(Member $member, string $change, ?User $actor): void
     {
+        $this->logChangeFor((int) $member->getId(), $member->getMemberNumber(), $change, $actor);
+    }
+
+    public function logChangeFor(int $memberId, int $memberNumber, string $change, ?User $actor): void
+    {
         $this->activity->log(RegisterChanged::TYPE, $actor, [
-            'member_id' => $member->getId(),
-            'member_number' => $member->getMemberNumber(),
+            'member_id' => $memberId,
+            'member_number' => $memberNumber,
             'change' => $change,
         ]);
     }
