@@ -14,11 +14,13 @@
         {{ form_row(form.registerNumber) }}
         {{ form_row(form.jurisdiction) }}
 
-        <div class="field mt-5">
-            <button type="submit" class="button is-primary">
-                <span>{{ 'association_admin_organization.button_save'|trans }}</span>
-            </button>
-        </div>
+        {% if is_granted('association.register') %}
+            <div class="field mt-5">
+                <button type="submit" class="button is-primary">
+                    <span>{{ 'association_admin_organization.button_save'|trans }}</span>
+                </button>
+            </div>
+        {% endif %}
 
         {{ form_end(form) }}
     </div>

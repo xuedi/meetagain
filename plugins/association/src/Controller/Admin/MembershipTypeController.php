@@ -24,7 +24,7 @@ use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/admin/association/types')]
-#[IsGranted(RegisterChecker::ATTRIBUTE)]
+#[IsGranted(RegisterChecker::READ_ATTRIBUTE)]
 final class MembershipTypeController extends AbstractTabController implements AdminNavigationInterface, AdminTabsInterface
 {
     public function __construct(
@@ -44,25 +44,20 @@ final class MembershipTypeController extends AbstractTabController implements Ad
         }
 
         $types = $this->types->all($organization);
+        $counts = $this->types->memberCounts($organization);
+        $top = $this->listTop(count($types));
 
         return $this->render('@Association/admin/types/list.html.twig', [
             'active' => self::ACTIVE,
             'types' => $types,
-            'counts' => $this->types->memberCounts($organization),
+            'counts' => $counts,
             'adminTabs' => $this->getTabs(),
-            'adminTop' => new AdminTop(info: [new AdminTopInfoHtml(sprintf(
-                '<strong>%d</strong>&nbsp;%s',
-                count($types),
-                htmlspecialchars($this->translator->trans('association_admin_types.summary_total')),
-            ))], actions: [new AdminTopActionButton(
-                label: $this->translator->trans('association_admin_types.button_new'),
-                target: $this->generateUrl('app_admin_association_types_new'),
-                icon: 'plus',
-            )]),
+            'adminTop' => $top,
         ]);
     }
 
     #[Route('/new', name: 'app_admin_association_types_new', methods: ['GET', 'POST'])]
+    #[IsGranted(RegisterChecker::ATTRIBUTE)]
     public function new(Request $request): Response
     {
         $organization = $this->organizations->current();
@@ -80,6 +75,7 @@ final class MembershipTypeController extends AbstractTabController implements Ad
     }
 
     #[Route('/{id}/delete', name: 'app_admin_association_types_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[IsGranted(RegisterChecker::ATTRIBUTE)]
     public function delete(Request $request, int $id): Response
     {
         $type = $this->requireType($id);
@@ -94,9 +90,29 @@ final class MembershipTypeController extends AbstractTabController implements Ad
         return $this->redirectToRoute('app_admin_association_types');
     }
 
+    private function listTop(int $typeCount): AdminTop
+    {
+        $info = [new AdminTopInfoHtml(sprintf(
+            '<strong>%d</strong>&nbsp;%s',
+            $typeCount,
+            htmlspecialchars($this->translator->trans('association_admin_types.summary_total')),
+        ))];
+
+        $actions = [];
+        if ($this->isGranted(RegisterChecker::ATTRIBUTE)) {
+            $actions[] = new AdminTopActionButton(
+                label: $this->translator->trans('association_admin_types.button_new'),
+                target: $this->generateUrl('app_admin_association_types_new'),
+                icon: 'plus',
+            );
+        }
+
+        return new AdminTop(info: $info, actions: $actions);
+    }
+
     private function form(Request $request, MembershipType $type): Response
     {
-        $form = $this->buildForm($type);
+        $form = $this->buildForm($type, $this->mayManage($request));
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -120,10 +136,10 @@ final class MembershipTypeController extends AbstractTabController implements Ad
         ]);
     }
 
-    private function buildForm(MembershipType $type): FormInterface
+    private function buildForm(MembershipType $type, bool $mayManage): FormInterface
     {
         return $this
-            ->createFormBuilder($type, ['data_class' => MembershipType::class])
+            ->createFormBuilder($type, ['data_class' => MembershipType::class, 'disabled' => !$mayManage])
             ->add('name', TextType::class, [
                 'label' => 'association_admin_types.field_name',
                 'constraints' => [new NotBlank(), new Length(max: 191)],

@@ -5,10 +5,12 @@ namespace Plugin\Association\Form;
 use Override;
 use Plugin\Association\Entity\Bylaws;
 use Plugin\Association\Jurisdiction\Parameters;
+use Plugin\Association\Jurisdiction\Representation;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
+use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -26,6 +28,9 @@ final class BylawsType extends AbstractType
     private const string FIELD_END_OF_YEAR = 'endOfBusinessYearOnly';
     private const string FIELD_START_MONTH = 'businessYearStartMonth';
     private const string FIELD_START_DAY = 'businessYearStartDay';
+    private const string FIELD_REPRESENTATION = 'representation';
+    private const string FIELD_JOINT_SIGNATORIES = 'jointSignatories';
+    private const string FIELD_TERM_HOLDOVER = 'termHoldover';
 
     #[Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
@@ -78,6 +83,30 @@ final class BylawsType extends AbstractType
                 'data' => $parameters->businessYearStartDay,
                 'attr' => ['min' => 1, 'max' => 31],
                 'constraints' => [new NotNull()],
+            ])
+            ->add(self::FIELD_REPRESENTATION, EnumType::class, [
+                'label' => 'association_admin_bylaws.field_representation',
+                'help' => 'association_admin_bylaws.help_representation',
+                'class' => Representation::class,
+                'choice_label' => static fn(Representation $representation): string => $representation->label(),
+                'mapped' => false,
+                'data' => $parameters->representation,
+                'constraints' => [new NotNull()],
+            ])
+            ->add(self::FIELD_JOINT_SIGNATORIES, IntegerType::class, [
+                'label' => 'association_admin_bylaws.field_joint_signatories',
+                'help' => 'association_admin_bylaws.help_joint_signatories',
+                'mapped' => false,
+                'data' => $parameters->jointSignatories,
+                'attr' => ['min' => 2],
+                'constraints' => [new NotNull()],
+            ])
+            ->add(self::FIELD_TERM_HOLDOVER, CheckboxType::class, [
+                'label' => 'association_admin_bylaws.field_term_holdover',
+                'help' => 'association_admin_bylaws.help_term_holdover',
+                'mapped' => false,
+                'required' => false,
+                'data' => $parameters->termHoldover,
             ]);
     }
 
@@ -96,7 +125,17 @@ final class BylawsType extends AbstractType
             endOfBusinessYearOnly: (bool) $form->get(self::FIELD_END_OF_YEAR)->getData(),
             businessYearStartMonth: (int) $form->get(self::FIELD_START_MONTH)->getData(),
             businessYearStartDay: (int) $form->get(self::FIELD_START_DAY)->getData(),
+            representation: $this->representation($form),
+            jointSignatories: (int) $form->get(self::FIELD_JOINT_SIGNATORIES)->getData(),
+            termHoldover: (bool) $form->get(self::FIELD_TERM_HOLDOVER)->getData(),
         );
+    }
+
+    private function representation(FormInterface $form): Representation
+    {
+        $representation = $form->get(self::FIELD_REPRESENTATION)->getData();
+
+        return $representation instanceof Representation ? $representation : Representation::Majority;
     }
 
     /**

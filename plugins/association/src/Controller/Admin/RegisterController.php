@@ -12,9 +12,12 @@ use App\Admin\Top\AdminTop;
 use App\Admin\Top\Infos\AdminTopInfoHtml;
 use App\Entity\User;
 use Plugin\Association\Entity\Member;
+use Plugin\Association\Entity\Term;
+use Plugin\Association\Entity\TermState;
 use Plugin\Association\Form\MemberType;
 use Plugin\Association\Security\RegisterChecker;
 use Plugin\Association\Service\MembershipTypeService;
+use Plugin\Association\Service\OfficeService;
 use Plugin\Association\Service\OrganizationService;
 use Plugin\Association\Service\RegisterService;
 use Symfony\Component\Form\FormError;
@@ -25,7 +28,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/admin/association/register')]
-#[IsGranted(RegisterChecker::ATTRIBUTE)]
+#[IsGranted(RegisterChecker::READ_ATTRIBUTE)]
 final class RegisterController extends AbstractTabController implements AdminNavigationInterface, AdminTabsInterface
 {
     public const string VIEW_FORMER = 'former';
@@ -35,6 +38,7 @@ final class RegisterController extends AbstractTabController implements AdminNav
         private readonly OrganizationService $organizations,
         private readonly RegisterService $register,
         private readonly MembershipTypeService $types,
+        private readonly OfficeService $offices,
     ) {
         parent::__construct($translator, 'register');
     }
@@ -50,7 +54,7 @@ final class RegisterController extends AbstractTabController implements AdminNav
         $current = $this->register->current($organization);
         $former = $this->register->former($organization);
         $showFormer = $request->query->get('view') === self::VIEW_FORMER;
-        $viewLabel = $this->translator->trans($showFormer ? 'association_admin_register.view_former' : 'association_admin_register.view_current');
+        $top = $this->listTop(count($current), count($former), $showFormer);
 
         return $this->render('@Association/admin/register/list.html.twig', [
             'active' => self::ACTIVE,
@@ -58,39 +62,12 @@ final class RegisterController extends AbstractTabController implements AdminNav
             'showFormer' => $showFormer,
             'today' => $this->register->today(),
             'adminTabs' => $this->getTabs(),
-            'adminTop' => new AdminTop(info: [new AdminTopInfoHtml(sprintf(
-                '<strong>%d</strong>&nbsp;%s',
-                count($current),
-                htmlspecialchars($this->translator->trans('association_admin_register.summary_current')),
-            ))], actions: [
-                new AdminTopActionButton(
-                    label: $this->translator->trans('association_admin_register.button_new'),
-                    target: $this->generateUrl('app_admin_association_register_new'),
-                    icon: 'plus',
-                ),
-                new AdminTopActionDropdown(
-                    label: $this->translator->trans('association_admin_register.view_filter_label', ['%view%' => $viewLabel]),
-                    options: [
-                        new AdminTopActionDropdownOption(
-                            label: $this->translator->trans('association_admin_register.view_current'),
-                            target: $this->generateUrl('app_admin_association_register'),
-                            isActive: !$showFormer,
-                            count: count($current),
-                        ),
-                        new AdminTopActionDropdownOption(
-                            label: $this->translator->trans('association_admin_register.view_former'),
-                            target: $this->generateUrl('app_admin_association_register', ['view' => self::VIEW_FORMER]),
-                            isActive: $showFormer,
-                            count: count($former),
-                        ),
-                    ],
-                    icon: 'filter',
-                ),
-            ]),
+            'adminTop' => $top,
         ]);
     }
 
     #[Route('/new', name: 'app_admin_association_register_new', methods: ['GET', 'POST'])]
+    #[IsGranted(RegisterChecker::ATTRIBUTE)]
     public function new(Request $request): Response
     {
         $organization = $this->organizations->current();
@@ -118,6 +95,7 @@ final class RegisterController extends AbstractTabController implements AdminNav
         $form = $this->createForm(MemberType::class, $member, [
             'types' => $this->types->choosable($member->getOrganization(), $member->getMembershipType()),
             'payers' => $this->register->payerChoices($member),
+            'disabled' => !$this->mayManage($request),
         ]);
         $form->handleRequest($request);
 
@@ -139,10 +117,63 @@ final class RegisterController extends AbstractTabController implements AdminNav
             'form' => $form,
             'member' => $member,
             'payees' => $this->register->payees($member),
+            'terms' => $this->termsWithStates($member),
             'today' => $this->register->today(),
             'adminTabs' => $this->getTabs(),
             'adminTop' => $this->top($member),
         ]);
+    }
+
+    /**
+     * @return list<array{term: Term, state: TermState}>
+     */
+    private function termsWithStates(Member $member): array
+    {
+        $terms = [];
+        foreach ($this->offices->termsOf($member) as $term) {
+            $terms[] = ['term' => $term, 'state' => $this->offices->state($term)];
+        }
+
+        return $terms;
+    }
+
+    private function listTop(int $currentCount, int $formerCount, bool $showFormer): AdminTop
+    {
+        $info = [new AdminTopInfoHtml(sprintf(
+            '<strong>%d</strong>&nbsp;%s',
+            $currentCount,
+            htmlspecialchars($this->translator->trans('association_admin_register.summary_current')),
+        ))];
+
+        $actions = [];
+        if ($this->isGranted(RegisterChecker::ATTRIBUTE)) {
+            $actions[] = new AdminTopActionButton(
+                label: $this->translator->trans('association_admin_register.button_new'),
+                target: $this->generateUrl('app_admin_association_register_new'),
+                icon: 'plus',
+            );
+        }
+        $viewLabel = $this->translator->trans($showFormer ? 'association_admin_register.view_former' : 'association_admin_register.view_current');
+        $actions[] = new AdminTopActionDropdown(
+            label: $this->translator->trans('association_admin_register.view_filter_label', ['%view%' => $viewLabel]),
+            options: [
+                new AdminTopActionDropdownOption(
+                    label: $this->translator->trans('association_admin_register.view_current'),
+                    target: $this->generateUrl('app_admin_association_register'),
+                    isActive: !$showFormer,
+                    count: $currentCount,
+                ),
+                new AdminTopActionDropdownOption(
+                    label: $this->translator->trans('association_admin_register.view_former'),
+                    target: $this->generateUrl('app_admin_association_register', ['view' => self::VIEW_FORMER]),
+                    isActive: $showFormer,
+                    count: $formerCount,
+                ),
+            ],
+            icon: 'filter',
+        );
+
+        return new AdminTop(info: $info, actions: $actions);
     }
 
     private function top(Member $member): AdminTop
@@ -158,6 +189,14 @@ final class RegisterController extends AbstractTabController implements AdminNav
                 '<strong>%s</strong>',
                 htmlspecialchars($this->translator->trans('association_admin_register.page_title_new')),
             ))], actions: [$back]);
+        }
+
+        $info = [
+            new AdminTopInfoHtml(sprintf('<strong>%d&nbsp;%s</strong>', $member->getMemberNumber(), htmlspecialchars($member->getDisplayName()))),
+            new AdminTopInfoHtml($this->stateTag($member)),
+        ];
+        if (!$this->isGranted(RegisterChecker::ATTRIBUTE)) {
+            return new AdminTop(info: $info, actions: [$back]);
         }
 
         $actions = [];
@@ -199,10 +238,7 @@ final class RegisterController extends AbstractTabController implements AdminNav
             );
         $actions[] = $back;
 
-        return new AdminTop(info: [
-            new AdminTopInfoHtml(sprintf('<strong>%d&nbsp;%s</strong>', $member->getMemberNumber(), htmlspecialchars($member->getDisplayName()))),
-            new AdminTopInfoHtml($this->stateTag($member)),
-        ], actions: $actions);
+        return new AdminTop(info: $info, actions: $actions);
     }
 
     private function stateTag(Member $member): string

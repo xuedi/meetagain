@@ -6,19 +6,22 @@ use App\Entity\User;
 use App\Service\Member\DataSectionInterface;
 use Override;
 use Plugin\Association\Entity\Member;
+use Plugin\Association\Entity\Term;
 use Plugin\Association\Repository\MemberRepository;
+use Plugin\Association\Repository\TermRepository;
 
 readonly class MemberDataSection implements DataSectionInterface
 {
     public function __construct(
         private MemberRepository $members,
+        private TermRepository $terms,
     ) {}
 
     #[Override]
     public function export(User $user): array
     {
         return [
-            'association_memberships' => array_map(static fn(Member $member): array => [
+            'association_memberships' => array_map(fn(Member $member): array => [
                 'association' => $member->getOrganization()->getName(),
                 'member_number' => $member->getMemberNumber(),
                 'first_name' => $member->getFirstName(),
@@ -34,6 +37,13 @@ readonly class MemberDataSection implements DataSectionInterface
                 'exit_on' => $member->getExitOn()?->format('Y-m-d'),
                 'exit_reason' => $member->getExitReason()?->value,
                 'paid_by' => $member->getPayer()?->getDisplayName(),
+                'offices' => array_map(static fn(Term $term): array => [
+                    'office' => $term->getOffice()->getName(),
+                    'starts_on' => $term->getStartsOn()->format('Y-m-d'),
+                    'planned_end_on' => $term->getPlannedEndOn()?->format('Y-m-d'),
+                    'ended_on' => $term->getEndedOn()?->format('Y-m-d'),
+                    'end_reason' => $term->getEndReason()?->value,
+                ], $this->terms->findForMember($member)),
             ], $this->members->findForUser($user)),
         ];
     }

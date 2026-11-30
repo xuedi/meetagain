@@ -18,12 +18,18 @@ use Plugin\Association\Entity\Bylaws;
 use Plugin\Association\Entity\ExitReason;
 use Plugin\Association\Entity\Member;
 use Plugin\Association\Entity\MembershipType;
+use Plugin\Association\Entity\Office;
+use Plugin\Association\Entity\OfficeAccess;
 use Plugin\Association\Entity\Organization;
+use Plugin\Association\Entity\Term;
+use Plugin\Association\Entity\TermEndReason;
 use Plugin\Association\Jurisdiction\Parameters;
 use Plugin\Association\Kernel;
 use Plugin\Association\Repository\MemberRepository;
+use Plugin\Association\Repository\TermRepository;
 use Plugin\Association\Service\BylawsService;
 use Plugin\Association\Service\MembershipTypeService;
+use Plugin\Association\Service\OfficeService;
 use Plugin\Association\Service\OrganizationService;
 use Plugin\Association\Service\ScopePurger;
 
@@ -34,6 +40,8 @@ readonly class RegisterSection implements PluginSectionInterface
     public const string KIND_TYPES = 'association_membership_types';
     public const string KIND_MEMBERS = 'association_members';
     public const string KIND_ACCOUNT_LINKS = 'association_account_links';
+    public const string KIND_OFFICES = 'association_offices';
+    public const string KIND_TERMS = 'association_terms';
 
     private const string DATE = '!Y-m-d';
 
@@ -42,6 +50,8 @@ readonly class RegisterSection implements PluginSectionInterface
         private BylawsService $bylaws,
         private MembershipTypeService $types,
         private MemberRepository $members,
+        private OfficeService $offices,
+        private TermRepository $terms,
         private ScopePurger $purger,
         private Resolver $resolver,
         private EntityManagerInterface $em,
@@ -74,6 +84,8 @@ readonly class RegisterSection implements PluginSectionInterface
             self::KIND_TYPES => 'association_portability.kind_membership_types',
             self::KIND_MEMBERS => 'association_portability.kind_members',
             self::KIND_ACCOUNT_LINKS => 'association_portability.kind_account_links',
+            self::KIND_OFFICES => 'association_portability.kind_offices',
+            self::KIND_TERMS => 'association_portability.kind_terms',
         ];
     }
 
@@ -108,6 +120,26 @@ readonly class RegisterSection implements PluginSectionInterface
                 'created_at' => $type->getCreatedAt()->format(DateTimeInterface::ATOM),
             ], $this->typesById($organization)),
             'members' => array_map(fn(Member $member): array => $this->memberRow($member, $scope), $this->members->findForOrganization($organization)),
+            'offices' => array_map(static fn(Office $office): array => [
+                'ref' => $office->getId(),
+                'name' => $office->getName(),
+                'seats' => $office->getSeats(),
+                'board' => $office->isBoard(),
+                'access' => $office->getAccess()->value,
+                'term_years' => $office->getTermYears(),
+                'position' => $office->getPosition(),
+                'archived' => $office->isArchived(),
+                'created_at' => $office->getCreatedAt()->format(DateTimeInterface::ATOM),
+            ], $this->offices->all($organization)),
+            'terms' => array_map(static fn(Term $term): array => [
+                'office_ref' => $term->getOffice()->getId(),
+                'member_ref' => $term->getMember()->getId(),
+                'starts_on' => $term->getStartsOn()->format('Y-m-d'),
+                'planned_end_on' => $term->getPlannedEndOn()?->format('Y-m-d'),
+                'ended_on' => $term->getEndedOn()?->format('Y-m-d'),
+                'end_reason' => $term->getEndReason()?->value,
+                'created_at' => $term->getCreatedAt()->format(DateTimeInterface::ATOM),
+            ], $this->terms->findForOrganization($organization)),
         ];
     }
 
@@ -154,6 +186,13 @@ readonly class RegisterSection implements PluginSectionInterface
             if ($payer !== null && $payer !== $member && $payer->getPayer() === null) {
                 $member->setPayer($payer);
             }
+        }
+
+        foreach ($this->rowsOf($rows, 'offices') as $row) {
+            $this->importOffice($row, $organization, $context);
+        }
+        foreach ($this->rowsOf($rows, 'terms') as $row) {
+            $this->importTerm($row, $context);
         }
     }
 
@@ -255,6 +294,77 @@ readonly class RegisterSection implements PluginSectionInterface
         $this->em->persist($type);
         $context->mapRef(MembershipType::class, $ref, $type);
         $context->count(self::KIND_TYPES, Outcome::Created);
+    }
+
+    /**
+     * @param array<array-key, mixed> $row
+     */
+    private function importOffice(array $row, Organization $organization, ImportContext $context): void
+    {
+        $name = (string) ($row['name'] ?? '');
+        $ref = $row['ref'] ?? null;
+        if ($name === '' || !is_int($ref) && !is_string($ref)) {
+            $context->count(self::KIND_OFFICES, Outcome::Dropped);
+
+            return;
+        }
+
+        foreach ($organization->getId() === null ? [] : $this->offices->all($organization) as $office) {
+            if ($office->getName() === $name) {
+                $context->mapRef(Office::class, $ref, $office);
+                $context->count(self::KIND_OFFICES, Outcome::Matched);
+
+                return;
+            }
+        }
+
+        $office = new Office($organization, $this->timestamp($row['created_at'] ?? null));
+        $office->setName($name);
+        $office->setSeats(max(1, (int) ($row['seats'] ?? 1)));
+        $office->setBoard((bool) ($row['board'] ?? false));
+        $office->setAccess(OfficeAccess::tryFrom((string) ($row['access'] ?? '')) ?? OfficeAccess::None);
+        $termYears = $row['term_years'] ?? null;
+        $office->setTermYears(is_int($termYears) && $termYears > 0 ? $termYears : null);
+        $office->setPosition((int) ($row['position'] ?? 0));
+        $office->setArchived((bool) ($row['archived'] ?? false));
+        $this->em->persist($office);
+        $context->mapRef(Office::class, $ref, $office);
+        $context->count(self::KIND_OFFICES, Outcome::Created);
+    }
+
+    /**
+     * @param array<array-key, mixed> $row
+     */
+    private function importTerm(array $row, ImportContext $context): void
+    {
+        $office = $context->resolveRef(Office::class, $row['office_ref'] ?? null);
+        $member = $context->resolveRef(Member::class, $row['member_ref'] ?? null);
+        $startsOn = $this->date($row['starts_on'] ?? null);
+        if ($office === null || $member === null || $startsOn === null) {
+            $context->count(self::KIND_TERMS, Outcome::Dropped);
+
+            return;
+        }
+
+        if ($office->getId() !== null && $member->getId() !== null) {
+            foreach ($this->offices->terms($office) as $existing) {
+                if ($existing->getMember() === $member && $existing->getStartsOn()->format('Y-m-d') === $startsOn->format('Y-m-d')) {
+                    $context->count(self::KIND_TERMS, Outcome::Matched);
+
+                    return;
+                }
+            }
+        }
+
+        $term = new Term($office, $member, $startsOn, $this->timestamp($row['created_at'] ?? null));
+        $term->setPlannedEndOn($this->date($row['planned_end_on'] ?? null));
+        $endedOn = $this->date($row['ended_on'] ?? null);
+        $reason = TermEndReason::tryFrom((string) ($row['end_reason'] ?? ''));
+        if ($endedOn !== null && $reason !== null) {
+            $term->end($endedOn, $reason);
+        }
+        $this->em->persist($term);
+        $context->count(self::KIND_TERMS, Outcome::Created);
     }
 
     /**

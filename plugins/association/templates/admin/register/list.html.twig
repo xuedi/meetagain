@@ -16,9 +16,11 @@
                     <th>{{ showFormer ? 'association_admin_register.col_exit_on'|trans : 'association_admin_register.col_state'|trans }}</th>
                     <th>{{ 'association_admin_register.col_paid_by'|trans }}</th>
                     <th>
-                        <a href="{{ path('app_admin_association_register_new') }}" title="{{ 'association_admin_register.button_new'|trans }}">
-                            <span class="icon"><i class="fa fa-plus"></i></span>
-                        </a>
+                        {% if is_granted('association.register') %}
+                            <a href="{{ path('app_admin_association_register_new') }}" title="{{ 'association_admin_register.button_new'|trans }}">
+                                <span class="icon"><i class="fa fa-plus"></i></span>
+                            </a>
+                        {% endif %}
                     </th>
                 </tr>
             </thead>

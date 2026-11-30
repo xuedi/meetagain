@@ -19,7 +19,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/admin/association/organization')]
-#[IsGranted(RegisterChecker::ATTRIBUTE)]
+#[IsGranted(RegisterChecker::READ_ATTRIBUTE)]
 final class OrganizationController extends AbstractTabController implements AdminNavigationInterface, AdminTabsInterface
 {
     public function __construct(
@@ -35,7 +35,7 @@ final class OrganizationController extends AbstractTabController implements Admi
     {
         $organization = $this->organizations->currentOrNew();
 
-        $form = $this->createForm(OrganizationType::class, $organization);
+        $form = $this->createForm(OrganizationType::class, $organization, ['disabled' => !$this->mayManage($request)]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {

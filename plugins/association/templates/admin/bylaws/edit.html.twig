@@ -24,11 +24,20 @@
             <div class="column">{{ form_row(form.businessYearStartDay) }}</div>
         </div>
 
-        <div class="field mt-5">
-            <button type="submit" class="button is-primary">
-                <span>{{ 'association_admin_bylaws.button_save'|trans }}</span>
-            </button>
+        <div class="columns">
+            <div class="column">{{ form_row(form.representation) }}</div>
+            <div class="column">{{ form_row(form.jointSignatories) }}</div>
         </div>
+        <p class="has-text-grey mb-4">{{ 'association_admin_bylaws.info_representation_limits'|trans }}</p>
+        {{ form_row(form.termHoldover) }}
+
+        {% if is_granted('association.register') %}
+            <div class="field mt-5">
+                <button type="submit" class="button is-primary">
+                    <span>{{ 'association_admin_bylaws.button_save'|trans }}</span>
+                </button>
+            </div>
+        {% endif %}
 
         {{ form_end(form) }}
     </div>

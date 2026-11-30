@@ -6,6 +6,7 @@ use DateTimeImmutable;
 use Override;
 use Plugin\Association\Jurisdiction\NoticeCalendar;
 use Plugin\Association\Jurisdiction\Parameters;
+use Plugin\Association\Jurisdiction\Representation;
 use Plugin\Association\Jurisdiction\RulebookInterface;
 use Symfony\Component\Translation\TranslatableMessage;
 
@@ -34,7 +35,15 @@ final readonly class German implements RulebookInterface
     #[Override]
     public function defaults(): Parameters
     {
-        return new Parameters(noticeMonths: 0, endOfBusinessYearOnly: false, businessYearStartMonth: 1, businessYearStartDay: 1);
+        return new Parameters(
+            noticeMonths: 0,
+            endOfBusinessYearOnly: false,
+            businessYearStartMonth: 1,
+            businessYearStartDay: 1,
+            representation: Representation::Majority,
+            jointSignatories: 2,
+            termHoldover: false,
+        );
     }
 
     #[Override]

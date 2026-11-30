@@ -7,6 +7,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Plugin\Association\Jurisdiction\NoticeCalendar;
 use Plugin\Association\Jurisdiction\Parameters;
+use Plugin\Association\Jurisdiction\Representation;
 use Plugin\Association\Jurisdiction\Rulebook\German;
 
 class GermanTest extends TestCase
@@ -14,16 +15,28 @@ class GermanTest extends TestCase
     /** @return iterable<string, array{string, Parameters, string}> */
     public static function exitProvider(): iterable
     {
-        yield 'no bylaws rule leaves on receipt' => ['2026-05-14', new Parameters(0, false, 1, 1), '2026-05-14'];
-        yield 'a notice period ends on the same day number' => ['2026-05-14', new Parameters(3, false, 1, 1), '2026-08-14'];
-        yield 'a notice period ending in a shorter month ends on its last day' => ['2026-11-30', new Parameters(3, false, 1, 1), '2027-02-28'];
-        yield 'end of business year with no notice period' => ['2026-05-14', new Parameters(0, true, 1, 1), '2026-12-31'];
-        yield 'notice and end of year, received in time' => ['2026-09-30', new Parameters(3, true, 1, 1), '2026-12-31'];
-        yield 'notice and end of year, received a day late' => ['2026-10-01', new Parameters(3, true, 1, 1), '2027-12-31'];
-        yield 'a business year starting in July' => ['2026-02-10', new Parameters(0, true, 7, 1), '2026-06-30'];
-        yield 'a business year starting in July, notice crossing it' => ['2026-05-10', new Parameters(2, true, 7, 1), '2027-06-30'];
-        yield 'notice received on the last day of the business year' => ['2026-12-31', new Parameters(0, true, 1, 1), '2026-12-31'];
-        yield 'the statutory maximum notice' => ['2026-01-15', new Parameters(24, false, 1, 1), '2028-01-15'];
+        yield 'no bylaws rule leaves on receipt' => ['2026-05-14', new Parameters(0, false, 1, 1, Representation::Majority, 2, false), '2026-05-14'];
+        yield 'a notice period ends on the same day number' => ['2026-05-14', new Parameters(3, false, 1, 1, Representation::Majority, 2, false), '2026-08-14'];
+        yield 'a notice period ending in a shorter month ends on its last day' => [
+            '2026-11-30',
+            new Parameters(3, false, 1, 1, Representation::Majority, 2, false),
+            '2027-02-28',
+        ];
+        yield 'end of business year with no notice period' => ['2026-05-14', new Parameters(0, true, 1, 1, Representation::Majority, 2, false), '2026-12-31'];
+        yield 'notice and end of year, received in time' => ['2026-09-30', new Parameters(3, true, 1, 1, Representation::Majority, 2, false), '2026-12-31'];
+        yield 'notice and end of year, received a day late' => ['2026-10-01', new Parameters(3, true, 1, 1, Representation::Majority, 2, false), '2027-12-31'];
+        yield 'a business year starting in July' => ['2026-02-10', new Parameters(0, true, 7, 1, Representation::Majority, 2, false), '2026-06-30'];
+        yield 'a business year starting in July, notice crossing it' => [
+            '2026-05-10',
+            new Parameters(2, true, 7, 1, Representation::Majority, 2, false),
+            '2027-06-30',
+        ];
+        yield 'notice received on the last day of the business year' => [
+            '2026-12-31',
+            new Parameters(0, true, 1, 1, Representation::Majority, 2, false),
+            '2026-12-31',
+        ];
+        yield 'the statutory maximum notice' => ['2026-01-15', new Parameters(24, false, 1, 1, Representation::Majority, 2, false), '2028-01-15'];
     }
 
     #[DataProvider('exitProvider')]
@@ -45,8 +58,8 @@ class GermanTest extends TestCase
         $rulebook = new German(new NoticeCalendar());
 
         // Act
-        $atCap = $rulebook->violations(new Parameters(German::MAXIMUM_NOTICE_MONTHS, false, 1, 1));
-        $overCap = $rulebook->violations(new Parameters(German::MAXIMUM_NOTICE_MONTHS + 1, false, 1, 1));
+        $atCap = $rulebook->violations(new Parameters(German::MAXIMUM_NOTICE_MONTHS, false, 1, 1, Representation::Majority, 2, false));
+        $overCap = $rulebook->violations(new Parameters(German::MAXIMUM_NOTICE_MONTHS + 1, false, 1, 1, Representation::Majority, 2, false));
 
         // Assert
         static::assertSame([], $atCap);
@@ -70,7 +83,7 @@ class GermanTest extends TestCase
     public function testABusinessYearMustStartOnADayEveryYearHas(int $month, int $day, bool $valid): void
     {
         // Arrange
-        $parameters = new Parameters(0, true, $month, $day);
+        $parameters = new Parameters(0, true, $month, $day, Representation::Majority, 2, false);
 
         // Act
         $violations = $parameters->violations();

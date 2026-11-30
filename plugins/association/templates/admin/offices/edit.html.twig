@@ -1,0 +1,86 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        {{ form_start(form) }}
+        {{ form_errors(form) }}
+        {{ form_row(form.name) }}
+        <div class="columns">
+            <div class="column">{{ form_row(form.access) }}</div>
+            <div class="column">{{ form_row(form.seats) }}</div>
+            <div class="column">{{ form_row(form.termYears) }}</div>
+            <div class="column">{{ form_row(form.position) }}</div>
+        </div>
+        {{ form_row(form.board) }}
+        {{ form_row(form.archived) }}
+
+        {% if is_granted('association.register') %}
+            <div class="field mt-5">
+                <button type="submit" class="button is-primary">
+                    <span>{{ 'association_admin_offices.button_save'|trans }}</span>
+                </button>
+            </div>
+        {% endif %}
+        {{ form_end(form) }}
+
+        {% if office.id %}
+            <h2 class="title is-5 mt-6">{{ 'association_admin_offices.title_terms'|trans }}</h2>
+            <table class="table is-fullwidth" id="terms">
+                <thead>
+                    <tr>
+                        <th>{{ 'association_admin_offices.col_holder'|trans }}</th>
+                        <th>{{ 'association_admin_offices.col_starts_on'|trans }}</th>
+                        <th>{{ 'association_admin_offices.col_planned_end_on'|trans }}</th>
+                        <th>{{ 'association_admin_offices.col_ended_on'|trans }}</th>
+                        <th>{{ 'association_admin_offices.col_state'|trans }}</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for term in terms %}
+                        {% set state = states[term.id] %}
+                        <tr>
+                            <td>
+                                <a href="{{ path('app_admin_association_register_edit', {'id': term.member.id}) }}">{{ term.member.memberNumber }} - {{ term.member.displayName }}</a>
+                            </td>
+                            <td>{{ term.startsOn|date('Y-m-d') }}</td>
+                            <td>{{ term.plannedEndOn ? term.plannedEndOn|date('Y-m-d') : '-' }}</td>
+                            <td>
+                                {% if term.endedOn %}
+                                    {{ term.endedOn|date('Y-m-d') }}
+                                    <span class="tag is-light">{{ term.endReason.label|trans }}</span>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td><span class="tag {{ state.tagVariant }}">{{ state.label|trans }}</span></td>
+                            <td>
+                                {% if is_granted('association.register') %}
+                                    {% if mayEnd[term.id] %}
+                                        <a href="{{ path('app_admin_association_offices_term_end', {'id': term.id}) }}" title="{{ 'association_admin_offices.button_end'|trans }}">
+                                            <span class="icon"><i class="fa fa-door-open"></i></span>
+                                        </a>
+                                    {% endif %}
+                                    <a href="{{ path('app_admin_association_offices_term_delete', {'id': term.id}) }}"
+                                       class="button-as-icon"
+                                       title="{{ 'association_admin_offices.button_delete_term'|trans }}"
+                                       data-post
+                                       data-confirm="{{ 'association_admin_offices.confirm_delete_term'|trans }}"
+                                       data-csrf-token="{{ csrf_token('association_offices_term_delete' ~ term.id) }}">
+                                        <span class="icon"><i class="fa fa-trash"></i></span>
+                                    </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="6" class="has-text-grey">{{ 'association_admin_offices.empty_terms'|trans }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </div>
+{% endblock %}

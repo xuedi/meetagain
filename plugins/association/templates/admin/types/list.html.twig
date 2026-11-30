@@ -12,9 +12,11 @@
                     <th>{{ 'association_admin_types.col_name'|trans }}</th>
                     <th>{{ 'association_admin_types.col_members'|trans }}</th>
                     <th>
-                        <a href="{{ path('app_admin_association_types_new') }}" title="{{ 'association_admin_types.button_new'|trans }}">
-                            <span class="icon"><i class="fa fa-plus"></i></span>
-                        </a>
+                        {% if is_granted('association.register') %}
+                            <a href="{{ path('app_admin_association_types_new') }}" title="{{ 'association_admin_types.button_new'|trans }}">
+                                <span class="icon"><i class="fa fa-plus"></i></span>
+                            </a>
+                        {% endif %}
                     </th>
                 </tr>
             </thead>
@@ -31,7 +33,7 @@
                             <a href="{{ path('app_admin_association_types_edit', {'id': type.id}) }}" title="{{ 'association_admin_types.button_edit'|trans }}">
                                 <span class="icon"><i class="fa fa-edit"></i></span>
                             </a>
-                            {% if members == 0 %}
+                            {% if members == 0 and is_granted('association.register') %}
                                 <form method="post" action="{{ path('app_admin_association_types_delete', {'id': type.id}) }}" class="is-inline">
                                     <input type="hidden" name="_token" value="{{ csrf_token('association_types_delete' ~ type.id) }}">
                                     <button type="submit" class="button-as-icon" title="{{ 'global.button_delete'|trans }}">

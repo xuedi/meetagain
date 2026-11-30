@@ -15,6 +15,16 @@
             {% if member.user %}
                 <p class="has-text-grey mb-2">{{ 'association_admin_register.info_linked'|trans({'%account%': member.user.name}) }}</p>
             {% endif %}
+            {% if terms is not empty %}
+                <p class="has-text-grey mb-2" id="member-terms">
+                    {{ 'association_admin_register.info_offices'|trans }}
+                    {% for entry in terms %}
+                        <a href="{{ path('app_admin_association_offices_edit', {'id': entry.term.office.id}) }}">{{ entry.term.office.name }}</a>
+                        ({{ entry.term.startsOn|date('Y-m-d') }})
+                        <span class="tag {{ entry.state.tagVariant }}">{{ entry.state.label|trans }}</span>{% if not loop.last %}, {% endif %}
+                    {% endfor %}
+                </p>
+            {% endif %}
             {% if payees is not empty %}
                 <p class="has-text-grey mb-2">
                     {{ 'association_admin_register.info_pays_for'|trans }}
@@ -48,11 +58,13 @@
         </div>
         {{ form_row(form.payer) }}
 
-        <div class="field mt-5">
-            <button type="submit" class="button is-primary">
-                <span>{{ 'association_admin_register.button_save'|trans }}</span>
-            </button>
-        </div>
+        {% if is_granted('association.register') %}
+            <div class="field mt-5">
+                <button type="submit" class="button is-primary">
+                    <span>{{ 'association_admin_register.button_save'|trans }}</span>
+                </button>
+            </div>
+        {% endif %}
         {{ form_end(form) }}
     </div>
 {% endblock %}

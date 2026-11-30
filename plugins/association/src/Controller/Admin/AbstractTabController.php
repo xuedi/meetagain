@@ -8,6 +8,7 @@ use App\Admin\Tabs\AdminTab;
 use App\Admin\Tabs\AdminTabs;
 use Plugin\Association\Security\RegisterChecker;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 abstract class AbstractTabController extends AbstractController
@@ -24,7 +25,12 @@ abstract class AbstractTabController extends AbstractController
         return new AdminNavigationConfig(
             section: 'association_admin.section',
             links: [
-                new AdminLink(label: 'association_admin.menu', route: 'app_admin_association_register', active: self::ACTIVE, role: RegisterChecker::ATTRIBUTE),
+                new AdminLink(
+                    label: 'association_admin.menu',
+                    route: 'app_admin_association_register',
+                    active: self::ACTIVE,
+                    role: RegisterChecker::READ_ATTRIBUTE,
+                ),
             ],
             sectionPriority: 60,
         );
@@ -38,6 +44,12 @@ abstract class AbstractTabController extends AbstractController
                 target: $this->generateUrl('app_admin_association_register'),
                 icon: 'address-book',
                 isActive: $this->activeTab === 'register',
+            ),
+            new AdminTab(
+                label: $this->translator->trans('association_admin.tab_offices'),
+                target: $this->generateUrl('app_admin_association_offices'),
+                icon: 'user-tie',
+                isActive: $this->activeTab === 'offices',
             ),
             new AdminTab(
                 label: $this->translator->trans('association_admin.tab_types'),
@@ -58,5 +70,14 @@ abstract class AbstractTabController extends AbstractController
                 isActive: $this->activeTab === 'organization',
             ),
         ]);
+    }
+
+    protected function mayManage(Request $request): bool
+    {
+        if ($request->isMethod('POST')) {
+            $this->denyAccessUnlessGranted(RegisterChecker::ATTRIBUTE);
+        }
+
+        return $this->isGranted(RegisterChecker::ATTRIBUTE);
     }
 }

@@ -10,6 +10,7 @@ use Plugin\Association\Entity\Organization;
 use Plugin\Association\Jurisdiction\NoticeCalendar;
 use Plugin\Association\Jurisdiction\Parameters;
 use Plugin\Association\Jurisdiction\Registry;
+use Plugin\Association\Jurisdiction\Representation;
 use Plugin\Association\Jurisdiction\Rulebook\German;
 use Plugin\Association\Jurisdiction\Rulebook\Neutral;
 use Plugin\Association\Repository\BylawsRepository;
@@ -65,8 +66,8 @@ class BylawsServiceTest extends TestCase
     public function testTheExitDateReadsTheVersionInForceOnTheDayNoticeIsReceived(): void
     {
         // Arrange
-        $old = $this->version(1, '2020-03-01', '2020-05-01', new Parameters(0, false, 1, 1));
-        $new = $this->version(2, '2026-03-01', '2026-06-01', new Parameters(3, true, 1, 1));
+        $old = $this->version(1, '2020-03-01', '2020-05-01', new Parameters(0, false, 1, 1, Representation::Majority, 2, false));
+        $new = $this->version(2, '2026-03-01', '2026-06-01', new Parameters(3, true, 1, 1, Representation::Majority, 2, false));
         $service = $this->service([$old, $new]);
 
         // Act
@@ -109,7 +110,11 @@ class BylawsServiceTest extends TestCase
 
     private function version(int $id, string $adoptedOn, ?string $inForceOn, ?Parameters $parameters = null): Bylaws
     {
-        $version = new Bylaws($this->organization, $parameters ?? new Parameters(0, false, 1, 1), new DateTimeImmutable($adoptedOn));
+        $version = new Bylaws(
+            $this->organization,
+            $parameters ?? new Parameters(0, false, 1, 1, Representation::Majority, 2, false),
+            new DateTimeImmutable($adoptedOn),
+        );
         $version->setInForceOn($inForceOn === null ? null : new DateTimeImmutable($inForceOn));
         new ReflectionProperty(Bylaws::class, 'id')->setValue($version, $id);
 

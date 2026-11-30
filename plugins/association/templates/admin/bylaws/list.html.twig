@@ -14,9 +14,11 @@
                     <th>{{ 'association_admin_bylaws.col_in_force_on'|trans }}</th>
                     <th>{{ 'association_admin_bylaws.col_leaving'|trans }}</th>
                     <th>
-                        <a href="{{ path('app_admin_association_bylaws_new') }}" title="{{ 'association_admin_bylaws.button_new'|trans }}">
-                            <span class="icon"><i class="fa fa-plus"></i></span>
-                        </a>
+                        {% if is_granted('association.register') %}
+                            <a href="{{ path('app_admin_association_bylaws_new') }}" title="{{ 'association_admin_bylaws.button_new'|trans }}">
+                                <span class="icon"><i class="fa fa-plus"></i></span>
+                            </a>
+                        {% endif %}
                     </th>
                 </tr>
             </thead>

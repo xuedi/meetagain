@@ -4047,7 +4047,10 @@
                     "notice_months": 0,
                     "end_of_business_year_only": true,
                     "business_year_start_month": 1,
-                    "business_year_start_day": 1
+                    "business_year_start_day": 1,
+                    "representation": "majority",
+                    "joint_signatories": 2,
+                    "term_holdover": false
                 },
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4059,7 +4062,10 @@
                     "notice_months": 3,
                     "end_of_business_year_only": true,
                     "business_year_start_month": 1,
-                    "business_year_start_day": 1
+                    "business_year_start_day": 1,
+                    "representation": "majority",
+                    "joint_signatories": 2,
+                    "term_holdover": false
                 },
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4071,7 +4077,10 @@
                     "notice_months": 3,
                     "end_of_business_year_only": true,
                     "business_year_start_month": 1,
-                    "business_year_start_day": 1
+                    "business_year_start_day": 1,
+                    "representation": "joint",
+                    "joint_signatories": 2,
+                    "term_holdover": true
                 },
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4083,7 +4092,10 @@
                     "notice_months": 3,
                     "end_of_business_year_only": true,
                     "business_year_start_month": 1,
-                    "business_year_start_day": 1
+                    "business_year_start_day": 1,
+                    "representation": "joint",
+                    "joint_signatories": 2,
+                    "term_holdover": true
                 },
                 "created_at": "2025-11-10T00:00:00+01:00"
             }
@@ -6380,6 +6392,166 @@
                 "payer_ref": null,
                 "account": null,
                 "created_at": "2025-03-31T00:00:00+02:00"
+            }
+        ],
+        "offices": [
+            {
+                "ref": 5,
+                "name": "1. Vorsitzender",
+                "seats": 1,
+                "board": true,
+                "access": "manage",
+                "term_years": 3,
+                "position": 1,
+                "archived": false,
+                "created_at": "2025-03-31T00:00:00+02:00"
+            },
+            {
+                "ref": 6,
+                "name": "2. Vorsitzende",
+                "seats": 1,
+                "board": true,
+                "access": "manage",
+                "term_years": 3,
+                "position": 2,
+                "archived": false,
+                "created_at": "2025-03-31T00:00:00+02:00"
+            },
+            {
+                "ref": 7,
+                "name": "Kassenwart",
+                "seats": 1,
+                "board": true,
+                "access": "manage",
+                "term_years": 3,
+                "position": 3,
+                "archived": false,
+                "created_at": "2025-03-31T00:00:00+02:00"
+            },
+            {
+                "ref": 8,
+                "name": "Jugendwartin",
+                "seats": 1,
+                "board": false,
+                "access": "none",
+                "term_years": 2,
+                "position": 4,
+                "archived": false,
+                "created_at": "2025-03-31T00:00:00+02:00"
+            },
+            {
+                "ref": 9,
+                "name": "Beisitzer",
+                "seats": 2,
+                "board": false,
+                "access": "none",
+                "term_years": 2,
+                "position": 5,
+                "archived": false,
+                "created_at": "2025-03-31T00:00:00+02:00"
+            },
+            {
+                "ref": 10,
+                "name": "Kassenprüfer",
+                "seats": 2,
+                "board": false,
+                "access": "read",
+                "term_years": 2,
+                "position": 6,
+                "archived": false,
+                "created_at": "2025-03-31T00:00:00+02:00"
+            }
+        ],
+        "terms": [
+            {
+                "office_ref": 5,
+                "member_ref": 20,
+                "starts_on": "2018-03-16",
+                "planned_end_on": "2021-03-19",
+                "ended_on": "2021-03-18",
+                "end_reason": "succeeded",
+                "created_at": "2025-03-31T00:00:00+02:00"
+            },
+            {
+                "office_ref": 5,
+                "member_ref": 34,
+                "starts_on": "2021-03-19",
+                "planned_end_on": "2024-03-15",
+                "ended_on": "2024-03-14",
+                "end_reason": "succeeded",
+                "created_at": "2025-03-31T00:00:00+02:00"
+            },
+            {
+                "office_ref": 6,
+                "member_ref": 31,
+                "starts_on": "2023-03-17",
+                "planned_end_on": "2026-03-20",
+                "ended_on": null,
+                "end_reason": null,
+                "created_at": "2025-03-31T00:00:00+02:00"
+            },
+            {
+                "office_ref": 5,
+                "member_ref": 34,
+                "starts_on": "2024-03-15",
+                "planned_end_on": "2027-03-19",
+                "ended_on": null,
+                "end_reason": null,
+                "created_at": "2025-03-31T00:00:00+02:00"
+            },
+            {
+                "office_ref": 7,
+                "member_ref": 38,
+                "starts_on": "2024-03-15",
+                "planned_end_on": "2027-03-19",
+                "ended_on": null,
+                "end_reason": null,
+                "created_at": "2025-03-31T00:00:00+02:00"
+            },
+            {
+                "office_ref": 8,
+                "member_ref": 49,
+                "starts_on": "2025-03-21",
+                "planned_end_on": "2027-03-19",
+                "ended_on": null,
+                "end_reason": null,
+                "created_at": "2025-03-31T00:00:00+02:00"
+            },
+            {
+                "office_ref": 9,
+                "member_ref": 42,
+                "starts_on": "2025-03-21",
+                "planned_end_on": "2027-03-19",
+                "ended_on": null,
+                "end_reason": null,
+                "created_at": "2025-03-31T00:00:00+02:00"
+            },
+            {
+                "office_ref": 10,
+                "member_ref": 56,
+                "starts_on": "2025-03-21",
+                "planned_end_on": "2027-03-19",
+                "ended_on": null,
+                "end_reason": null,
+                "created_at": "2025-03-31T00:00:00+02:00"
+            },
+            {
+                "office_ref": 10,
+                "member_ref": 16,
+                "starts_on": "2025-03-21",
+                "planned_end_on": "2027-03-19",
+                "ended_on": null,
+                "end_reason": null,
+                "created_at": "2025-03-31T00:00:00+02:00"
+            },
+            {
+                "office_ref": 9,
+                "member_ref": 47,
+                "starts_on": "2027-01-01",
+                "planned_end_on": "2027-03-19",
+                "ended_on": null,
+                "end_reason": null,
+                "created_at": "2025-11-10T00:00:00+01:00"
             }
         ]
     },

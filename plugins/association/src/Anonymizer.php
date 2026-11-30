@@ -27,6 +27,8 @@ readonly class Anonymizer implements AnonymizerInterface
             Claim::columns('plg_association_organization', kept: ['scope_id', 'name', 'seat', 'register_court', 'register_number', 'jurisdiction']),
             Claim::columns('plg_association_bylaws', kept: ['label', 'parameters']),
             Claim::columns('plg_association_membership_type', kept: ['name']),
+            Claim::columns('plg_association_office', kept: ['name', 'access']),
+            Claim::columns('plg_association_term', kept: ['end_reason']),
             Claim::columns('plg_association_member', rewritten: ['first_name', 'last_name', 'email'], cleared: ['phone', 'street', 'postal_code', 'city']),
         ];
     }
