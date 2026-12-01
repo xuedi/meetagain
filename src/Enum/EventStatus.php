@@ -10,6 +10,14 @@ enum EventStatus: string
     case Published = 'published';
     case Locked = 'locked';
 
+    public const array VISIBLE = [self::Published, self::Locked];
+
+    /** @return list<string> */
+    public static function visibleValues(): array
+    {
+        return array_map(static fn(self $status): string => $status->value, self::VISIBLE);
+    }
+
     public static function getChoices(TranslatorInterface $translator): array
     {
         return [

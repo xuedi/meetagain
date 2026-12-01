@@ -178,6 +178,7 @@ admin_system_config:
     intro: '全站设置：身份、发件人、页脚以及开关项。'
     heading_website_settings: '网站设置'
     heading_footer_columns: '页脚列标题'
+    help_footer_columns: '留空则显示该语言的标准标题。'
     heading_on_off_settings: '开关设置'
     flash_saved: '设置已保存'
     option_show_town_hall: '显示市政厅'

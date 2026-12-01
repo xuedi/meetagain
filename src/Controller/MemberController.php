@@ -10,6 +10,7 @@ use App\Filter\Member\ModerationFilterInterface;
 use App\Service\Media\ImageLocationService;
 use App\Service\Media\ImageService;
 use App\Service\Member\BlockingService;
+use App\Service\Member\DirectoryCaptionProviderInterface;
 use App\Service\Member\FriendshipService;
 use App\Service\Member\UserService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -34,6 +35,7 @@ final class MemberController extends AbstractController
 
     /**
      * @param iterable<ModerationFilterInterface> $moderationFilters
+     * @param iterable<DirectoryCaptionProviderInterface> $captionProviders
      */
     public function __construct(
         private readonly UserService $userService,
@@ -46,6 +48,8 @@ final class MemberController extends AbstractController
         private readonly DirectoryInterface $directory,
         #[AutowireIterator(ModerationFilterInterface::class)]
         private readonly iterable $moderationFilters,
+        #[AutowireIterator(DirectoryCaptionProviderInterface::class)]
+        private readonly iterable $captionProviders,
     ) {}
 
     #[Route('/{page}', name: self::ROUTE_MEMBER)]
@@ -75,6 +79,7 @@ final class MemberController extends AbstractController
                 'pageSize' => self::PAGE_SIZE,
                 'pageCurrent' => $page,
                 'pageTotal' => ceil($userTotal / self::PAGE_SIZE),
+                'caption' => $this->directoryCaption(),
             ],
             $response,
         );
@@ -198,6 +203,18 @@ final class MemberController extends AbstractController
         }
 
         return $user;
+    }
+
+    private function directoryCaption(): ?string
+    {
+        foreach ($this->captionProviders as $provider) {
+            $caption = $provider->getDirectoryCaptionHtml();
+            if ($caption !== null) {
+                return $caption;
+            }
+        }
+
+        return null;
     }
 
     private function publicCity(User $member, string $locale): ?CityView

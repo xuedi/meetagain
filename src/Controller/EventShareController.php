@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Event;
 use App\Filter\Event\EventFilterService;
+use App\Security\Permission\Attribute\PermissionAttribute;
 use App\Service\Event\EventService;
 use App\Service\Event\ShareService;
 use Symfony\Component\HttpFoundation\Request;
@@ -91,7 +92,7 @@ final class EventShareController extends AbstractController
         }
 
         $event = $this->eventService->findOneForDetails($id);
-        if (!$event instanceof Event) {
+        if (!$event instanceof Event || !$this->isGranted(PermissionAttribute::EVENT_VIEW, $event)) {
             throw $this->createNotFoundException();
         }
 

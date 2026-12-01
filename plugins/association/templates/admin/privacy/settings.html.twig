@@ -1,0 +1,60 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <div class="columns">
+            <div class="column is-8">
+                <p class="mb-2" id="privacy-retention">
+                    {% if retentionYears is null %}
+                        <span class="has-text-warning-dark">{{ 'association_admin_privacy.info_retention_none'|trans }}</span>
+                    {% elseif ownRetention %}
+                        {{ 'association_admin_privacy.info_retention_own'|trans({'%years%': retentionYears}) }}
+                    {% else %}
+                        {{ 'association_admin_privacy.info_retention_rulebook'|trans({'%years%': retentionYears}) }}
+                    {% endif %}
+                </p>
+                <p class="mb-2" id="privacy-notice-state">
+                    {% if notice %}
+                        {{ 'association_admin_privacy.info_notice'|trans({'%version%': notice.version, '%date%': notice.publishedOn|date('Y-m-d')}) }}
+                    {% else %}
+                        <span class="has-text-warning-dark">{{ 'association_admin_privacy.info_notice_none'|trans }}</span>
+                    {% endif %}
+                </p>
+                <p class="mb-4 {{ withoutNotice > 0 ? 'has-text-warning-dark' : 'has-text-grey' }}" id="privacy-without-notice">{{ 'association_admin_privacy.info_without_notice'|trans({'%count%': withoutNotice}) }}</p>
+
+                {{ form_start(form) }}
+                {{ form_errors(form) }}
+                {{ form_row(form.privacyContact) }}
+                {{ form_row(form.dataProtectionOfficer) }}
+                {{ form_row(form.recipients) }}
+                {{ form_row(form.technicalMeasures) }}
+                <div class="columns">
+                    <div class="column is-one-third">{{ form_row(form.formerRetentionYears) }}</div>
+                </div>
+
+                {% if is_granted('association.register') %}
+                    <div class="field mt-5">
+                        <button type="submit" class="button is-primary">
+                            <span>{{ 'association_admin_privacy.button_save'|trans }}</span>
+                        </button>
+                    </div>
+                {% endif %}
+                {{ form_end(form) }}
+            </div>
+
+            <div class="column is-4">
+                <div class="box has-background-info-light">
+                    <h2 class="title is-6">{{ 'association_admin_privacy.info_heading'|trans }}</h2>
+                    <div class="content is-small">
+                        <p>{{ 'association_admin_privacy.info_responsible'|trans }}</p>
+                        <p>{{ 'association_admin_privacy.info_rulebook'|trans({'%years%': rulebookRetention ?? '-'}) }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

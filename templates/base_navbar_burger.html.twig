@@ -18,7 +18,7 @@
             <details data-action="nav-more-open" class="navbar-burger-submenu">
                 <summary>{{ 'chrome.menu_more'|trans }}</summary>
                 <aside class="menu pl-3 mt-2">
-                    <p class="menu-label">{{ get_footer_column_title('col2') ?: ('chrome.footer_col_platform' | trans) }}</p>
+                    <p class="menu-label">{{ get_footer_column_title('col2') }}</p>
                     <ul class="menu-list">
                         {% for menu in get_menu('col2') %}
                             {% if menu.slug != 'index' %}
@@ -29,7 +29,7 @@
                             <li><a href="{{ link.slug }}"{% if link.slug starts with 'http' %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ link.name | trans }}</a></li>
                         {% endfor %}
                     </ul>
-                    <p class="menu-label">{{ get_footer_column_title('col4') ?: ('chrome.footer_col_legal' | trans) }}</p>
+                    <p class="menu-label">{{ get_footer_column_title('col4') }}</p>
                     <ul class="menu-list">
                         {% for menu in get_menu('col4') %}
                             {% if menu.slug != 'index' %}

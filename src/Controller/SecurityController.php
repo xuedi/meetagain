@@ -24,6 +24,7 @@ use App\Service\Config\ConfigService;
 use App\Service\Member\ConsentService;
 use App\Service\Member\PasswordResetService;
 use App\Service\Member\RegistrationApprovalProviderInterface;
+use App\Service\Member\SignedInRedirectProviderInterface;
 use App\Service\Member\UserService;
 use App\Service\Security\LoginGuard;
 use App\Service\Security\SecurityService;
@@ -81,13 +82,18 @@ final class SecurityController extends AbstractController
         private readonly KernelRequestSubscriber $jumpBack,
     ) {}
 
+    /** @param iterable<SignedInRedirectProviderInterface> $signedInRedirectProviders */
     #[Route(path: '/login', name: self::LOGIN_ROUTE, defaults: [LoginAttemptSubscriber::ROUTE_DEFAULT => true])]
-    public function login(Request $request): Response
+    public function login(Request $request, #[AutowireIterator(SignedInRedirectProviderInterface::class)] iterable $signedInRedirectProviders): Response
     {
         $error = $this->authenticationUtils->getLastAuthenticationError();
         $lastUsername = $this->authenticationUtils->getLastUsername();
 
         $target = $this->loginTarget($request);
+        $user = $this->getUser();
+        if ($user instanceof User) {
+            return $this->redirect($this->signedInRedirectPath($signedInRedirectProviders, $user, $target));
+        }
 
         return $this->render('security/login.html.twig', [
             'redirectPath' => $target ?? $this->generateUrl('app_profile'),
@@ -126,9 +132,21 @@ final class SecurityController extends AbstractController
         return $response;
     }
 
+    /** @param iterable<SignedInRedirectProviderInterface> $signedInRedirectProviders */
     #[Route('/register', name: 'app_register')]
-    public function register(Request $request, EntityManagerInterface $em): Response
-    {
+    public function register(
+        Request $request,
+        EntityManagerInterface $em,
+        #[AutowireIterator(SignedInRedirectProviderInterface::class)]
+        iterable $signedInRedirectProviders,
+    ): Response {
+        $signedInUser = $this->getUser();
+        if ($signedInUser instanceof User) {
+            $target = $this->sameHostPath($request->query->get('redirect'));
+
+            return $this->redirect($this->signedInRedirectPath($signedInRedirectProviders, $signedInUser, $target));
+        }
+
         $user = new User();
         $form = $this->createForm(RegistrationType::class, $user);
         $form->handleRequest($request);
@@ -340,6 +358,19 @@ final class SecurityController extends AbstractController
             'ip' => $request->getClientIp() ?? '',
             'user_agent' => mb_substr((string) $request->headers->get('User-Agent'), 0, self::USER_AGENT_MAX),
         ];
+    }
+
+    /** @param iterable<SignedInRedirectProviderInterface> $providers */
+    private function signedInRedirectPath(iterable $providers, User $user, ?string $target): string
+    {
+        foreach ($providers as $provider) {
+            $path = $provider->redirectPath($user);
+            if ($path !== null) {
+                return $path;
+            }
+        }
+
+        return $target ?? $this->generateUrl('app_profile');
     }
 
     private function loginTarget(Request $request): ?string

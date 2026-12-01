@@ -1,0 +1,44 @@
+<table class="table is-fullwidth" id="import-log">
+    <thead>
+        <tr>
+            <th>{{ 'association_admin_import.col_imported_at'|trans }}</th>
+            <th>{{ 'association_admin_import.col_importer'|trans }}</th>
+            <th>{{ 'association_admin_import.col_file'|trans }}</th>
+            <th>{{ 'association_admin_import.col_source'|trans }}</th>
+            <th>{{ 'association_admin_import.col_created'|trans }}</th>
+            <th>{{ 'association_admin_import.col_skipped'|trans }}</th>
+            <th>{{ 'association_admin_import.col_pseudonymised'|trans }}</th>
+            <th>{{ 'association_admin_import.col_state'|trans }}</th>
+            {% if linked %}<th></th>{% endif %}
+        </tr>
+    </thead>
+    <tbody>
+        {% for import in imports %}
+            <tr>
+                <td>{{ import.importedAt|date('Y-m-d H:i') }}</td>
+                <td>{{ import.importerName ?: '-' }}</td>
+                <td>{{ import.fileName }}</td>
+                <td><span class="tag is-light">{{ ('association_admin_import.profile_' ~ import.profile)|trans }}</span></td>
+                <td>{{ import.createdCount }}</td>
+                <td>{{ import.skippedCount }}</td>
+                <td>{{ import.pseudonymisedCount }}</td>
+                <td>
+                    {% if import.undoneAt %}
+                        <span class="tag is-light">{{ 'association_admin_import.state_undone'|trans({'%date%': import.undoneAt|date('Y-m-d H:i')}) }}</span>
+                    {% else %}
+                        <span class="tag is-success">{{ 'association_admin_import.state_imported'|trans }}</span>
+                    {% endif %}
+                </td>
+                {% if linked %}
+                    <td>
+                        <a href="{{ path('app_admin_association_import_show', {'batch': import.id}) }}" title="{{ 'association_admin_import.button_show'|trans }}">
+                            <span class="icon"><i class="fa fa-magnifying-glass"></i></span>
+                        </a>
+                    </td>
+                {% endif %}
+            </tr>
+        {% else %}
+            <tr><td colspan="{{ linked ? 9 : 8 }}" class="has-text-grey">{{ 'association_admin_import.log_empty'|trans }}</td></tr>
+        {% endfor %}
+    </tbody>
+</table>

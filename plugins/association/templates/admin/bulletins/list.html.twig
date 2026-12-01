@@ -1,0 +1,56 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <p class="has-text-grey mb-4">{{ 'association_admin_bulletins.info_list'|trans }}</p>
+
+        <table id="filteredTable" class="table is-fullwidth">
+            <thead>
+                <tr>
+                    <th>{{ 'association_admin_bulletins.col_published_on'|trans }}</th>
+                    <th>{{ 'association_admin_bulletins.col_title'|trans }}</th>
+                    <th>{{ 'association_admin_bulletins.col_kind'|trans }}</th>
+                    <th>
+                        {% if is_granted('association.register') %}
+                            <a href="{{ path('app_admin_association_bulletins_new') }}" title="{{ 'association_admin_bulletins.button_new'|trans }}">
+                                <span class="icon"><i class="fa fa-plus"></i></span>
+                            </a>
+                        {% endif %}
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for bulletin in bulletins %}
+                    <tr>
+                        <td>{{ bulletin.publishedOn|date('Y-m-d') }}</td>
+                        <td>{{ bulletin.title }}</td>
+                        <td>
+                            <span class="tag is-light">{{ bulletin.kind.label|trans }}</span>
+                            {% if bulletin.heldOn %}{{ bulletin.heldOn|date('Y-m-d') }}{% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ path('app_admin_association_bulletins_edit', {'id': bulletin.id}) }}" title="{{ 'association_admin_bulletins.button_edit'|trans }}">
+                                <span class="icon"><i class="fa fa-edit"></i></span>
+                            </a>
+                            {% if is_granted('association.register') %}
+                                <form method="post" action="{{ path('app_admin_association_bulletins_delete', {'id': bulletin.id}) }}" class="is-inline">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('association_bulletins_delete' ~ bulletin.id) }}">
+                                    <button type="submit" class="button-as-icon" title="{{ 'global.button_delete'|trans }}">
+                                        <span class="icon"><i class="fa fa-trash"></i></span>
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="4" class="has-text-grey">{{ 'association_admin_bulletins.empty'|trans }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+{% endblock %}

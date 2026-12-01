@@ -89,7 +89,8 @@ not make it raw there. Subjects are never escaped.
 
 A stored row must exist before an identifier can be queued. The seed - the `email-template-seed` action on the
 Maintenance page or `app:email-templates:seed` - creates the missing ones in every enabled language, and with its
-overwrite flag resets every translation to the shipped default, discarding admin edits. Editing a default on disk does
+overwrite flag resets every translation to the shipped default, discarding admin edits. The seed reads the providers
+of switched-off plugins too, so a plugin switched on later finds its templates stored. Editing a default on disk does
 not otherwise reach an existing install; `TemplatesInterface` holds the calls that carry a changed default or a newly
 enabled language into stored templates.
 

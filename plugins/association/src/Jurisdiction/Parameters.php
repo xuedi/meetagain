@@ -1,0 +1,72 @@
+<?php declare(strict_types=1);
+
+namespace Plugin\Association\Jurisdiction;
+
+use Symfony\Component\Translation\TranslatableMessage;
+
+final readonly class Parameters
+{
+    private const array DAYS_IN_MONTH = [1 => 31, 2 => 28, 3 => 31, 4 => 30, 5 => 31, 6 => 30, 7 => 31, 8 => 31, 9 => 30, 10 => 31, 11 => 30, 12 => 31];
+
+    public function __construct(
+        public int $noticeMonths,
+        public bool $endOfBusinessYearOnly,
+        public int $businessYearStartMonth,
+        public int $businessYearStartDay,
+        public Representation $representation,
+        public int $jointSignatories,
+        public bool $termHoldover,
+    ) {}
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    public static function fromArray(array $data, self $defaults): self
+    {
+        return new self(
+            noticeMonths: (int) ($data['notice_months'] ?? $defaults->noticeMonths),
+            endOfBusinessYearOnly: (bool) ($data['end_of_business_year_only'] ?? $defaults->endOfBusinessYearOnly),
+            businessYearStartMonth: (int) ($data['business_year_start_month'] ?? $defaults->businessYearStartMonth),
+            businessYearStartDay: (int) ($data['business_year_start_day'] ?? $defaults->businessYearStartDay),
+            representation: Representation::tryFrom((string) ($data['representation'] ?? '')) ?? $defaults->representation,
+            jointSignatories: (int) ($data['joint_signatories'] ?? $defaults->jointSignatories),
+            termHoldover: (bool) ($data['term_holdover'] ?? $defaults->termHoldover),
+        );
+    }
+
+    /**
+     * @return array{notice_months: int, end_of_business_year_only: bool, business_year_start_month: int, business_year_start_day: int, representation: string, joint_signatories: int, term_holdover: bool}
+     */
+    public function toArray(): array
+    {
+        return [
+            'notice_months' => $this->noticeMonths,
+            'end_of_business_year_only' => $this->endOfBusinessYearOnly,
+            'business_year_start_month' => $this->businessYearStartMonth,
+            'business_year_start_day' => $this->businessYearStartDay,
+            'representation' => $this->representation->value,
+            'joint_signatories' => $this->jointSignatories,
+            'term_holdover' => $this->termHoldover,
+        ];
+    }
+
+    /**
+     * @return list<TranslatableMessage>
+     */
+    public function violations(): array
+    {
+        $violations = [];
+        if ($this->noticeMonths < 0) {
+            $violations[] = new TranslatableMessage('association_admin_bylaws.violation_notice_negative');
+        }
+        $daysInMonth = self::DAYS_IN_MONTH[$this->businessYearStartMonth] ?? null;
+        if ($daysInMonth === null || $this->businessYearStartDay < 1 || $this->businessYearStartDay > $daysInMonth) {
+            $violations[] = new TranslatableMessage('association_admin_bylaws.violation_business_year_start');
+        }
+        if ($this->representation === Representation::Joint && $this->jointSignatories < 2) {
+            $violations[] = new TranslatableMessage('association_admin_bylaws.violation_joint_signatories');
+        }
+
+        return $violations;
+    }
+}

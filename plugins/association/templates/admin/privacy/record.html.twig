@@ -1,0 +1,54 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <div class="content" id="privacy-record">
+            <h2>{{ 'association_admin_privacy.record_title'|trans({'%name%': organization.name}) }}</h2>
+            <p class="has-text-grey">{{ 'association_admin_privacy.info_as_of'|trans({'%date%': today|date('Y-m-d')}) }}</p>
+
+            <table class="table is-fullwidth">
+                <tbody>
+                    <tr>
+                        <th>{{ 'association_admin_privacy.record_controller'|trans }}</th>
+                        <td>
+                            {{ organization.name }}
+                            {% if organization.seat %}<br>{{ organization.seat }}{% endif %}
+                            {% if organization.registerCourt and organization.registerNumber %}<br>{{ organization.registerCourt }}, {{ organization.registerNumber }}{% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>{{ 'association_admin_privacy.field_privacy_contact'|trans }}</th>
+                        <td>{{ organization.privacyContact ? organization.privacyContact|nl2br : 'association_admin_privacy.record_board'|trans }}</td>
+                    </tr>
+                    <tr>
+                        <th>{{ 'association_admin_privacy.field_data_protection_officer'|trans }}</th>
+                        <td>{{ organization.dataProtectionOfficer ? organization.dataProtectionOfficer|nl2br : '-' }}</td>
+                    </tr>
+                    <tr>
+                        <th>{{ 'association_admin_privacy.field_technical_measures'|trans }}</th>
+                        <td>{{ organization.technicalMeasures ? organization.technicalMeasures|nl2br : '-' }}</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            {% for activity in activities %}
+                <h3 class="privacy-record-activity">{{ loop.index }}. {{ activity.nameKey|trans }}</h3>
+                <table class="table is-fullwidth">
+                    <tbody>
+                        <tr><th>{{ 'association_admin_privacy.record_purpose'|trans }}</th><td>{{ activity.purposeKey|trans }}</td></tr>
+                        <tr><th>{{ 'association_admin_privacy.record_basis'|trans }}</th><td>{{ activity.basis.label|trans }}</td></tr>
+                        <tr><th>{{ 'association_admin_privacy.record_subjects'|trans }}</th><td>{{ activity.subjectsKey|trans }}</td></tr>
+                        <tr><th>{{ 'association_admin_privacy.record_categories'|trans }}</th><td>{{ activity.categoriesKey|trans }}</td></tr>
+                        <tr><th>{{ 'association_admin_privacy.record_recipients'|trans }}</th><td>{{ organization.recipients ? organization.recipients|nl2br : 'association_admin_privacy.record_recipients_none'|trans }}</td></tr>
+                        <tr><th>{{ 'association_admin_privacy.record_retention'|trans }}</th><td>{{ activity.retentionKey|trans({'%retention%': (retentionYears is null ? 'association_privacy.retention_open'|trans : 'association_privacy.retention_years'|trans({'%years%': retentionYears}))}) }}</td></tr>
+                        <tr><th>{{ 'association_admin_privacy.record_measures'|trans }}</th><td>{{ organization.technicalMeasures ? organization.technicalMeasures|nl2br : '-' }}</td></tr>
+                    </tbody>
+                </table>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}

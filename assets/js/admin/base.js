@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', function () {
             flatpickr(el, {
                 wrap: true,
                 enableTime: enableTime,
-                dateFormat: enableTime ? 'Y-m-d H:i' : dateFormat,
+                dateFormat: el.dataset.dateFormat || (enableTime ? 'Y-m-d H:i' : dateFormat),
                 time_24hr: true,
                 locale: locale
             });

@@ -1,0 +1,23 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        {{ form_start(form) }}
+        {{ form_errors(form) }}
+        <div class="columns">
+            <div class="column">{{ form_row(form.exitOn) }}</div>
+            <div class="column">{{ form_row(form.reason) }}</div>
+        </div>
+
+        <div class="field mt-5">
+            <button type="submit" class="button is-primary">
+                <span>{{ 'association_admin_register.button_confirm_exit'|trans }}</span>
+            </button>
+        </div>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

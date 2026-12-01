@@ -6,6 +6,7 @@ use App\Service\Config\ConfigService;
 use App\Service\Media\ImageAttributionService;
 use App\Service\Media\SiteIconResolver;
 use App\Service\Media\SiteLogoResolver;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Extension\RuntimeExtensionInterface;
 
 final readonly class ConfigRuntime implements RuntimeExtensionInterface
@@ -15,6 +16,7 @@ final readonly class ConfigRuntime implements RuntimeExtensionInterface
         private SiteLogoResolver $siteLogoResolver,
         private SiteIconResolver $siteIconResolver,
         private ImageAttributionService $imageAttributionService,
+        private TranslatorInterface $translator,
     ) {}
 
     public function getDateFormat(): string
@@ -29,7 +31,9 @@ final readonly class ConfigRuntime implements RuntimeExtensionInterface
 
     public function getFooterColumnTitle(string $column): string
     {
-        return $this->configService->getFooterColumnTitle($column);
+        $title = $this->configService->getFooterColumnTitle($column, $this->translator->getLocale());
+
+        return $title !== '' ? $title : $this->translator->trans(ConfigService::FOOTER_COLUMN_DEFAULTS[$column]);
     }
 
     /**

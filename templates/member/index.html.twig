@@ -6,7 +6,16 @@
 {% block body %}
     <section class="section">
         <div class="container">
-            <h1 class="title is-3">{{ 'member.page_title' | trans }}</h1>
+            {% if caption %}
+                <div class="level is-align-items-flex-start mb-5">
+                    <div class="level-left">
+                        <h1 class="title is-3">{{ 'member.page_title' | trans }}</h1>
+                    </div>
+                    <div class="level-right has-text-right-tablet">{{ caption|raw }}</div>
+                </div>
+            {% else %}
+                <h1 class="title is-3">{{ 'member.page_title' | trans }}</h1>
+            {% endif %}
 
             <div class="columns is-mobile is-multiline">
                 {% for user in users %}

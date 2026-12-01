@@ -27,7 +27,14 @@ readonly class ConfigService
         'send_upcoming_digest',
         'tdm_reservation',
     ];
-    private const array FOOTER_COLUMN_KEYS = ['footer_col1_title', 'footer_col2_title', 'footer_col3_title', 'footer_col4_title'];
+    public const array FOOTER_COLUMN_DEFAULTS = [
+        'col1' => 'chrome.footer_col_help',
+        'col2' => 'chrome.footer_col_platform',
+        'col3' => 'chrome.footer_col_social',
+        'col4' => 'chrome.footer_col_legal',
+    ];
+
+    private const string FOOTER_TITLE_KEY_PATTERN = '/^footer_col[1-4]_title_[a-z]{2,3}$/';
 
     public function __construct(
         private ConfigRepository $repo,
@@ -197,9 +204,16 @@ readonly class ConfigService
         return $value;
     }
 
-    public function getFooterColumnTitle(string $column): string
+    public function footerTitleKey(string $column, string $locale): string
     {
-        return $this->appState->getMany(self::FOOTER_COLUMN_KEYS)['footer_' . $column . '_title'] ?? '';
+        return sprintf('footer_%s_title_%s', $column, $locale);
+    }
+
+    public function getFooterColumnTitle(string $column, string $locale): string
+    {
+        $keys = array_map(fn(string $each): string => $this->footerTitleKey($each, $locale), array_keys(self::FOOTER_COLUMN_DEFAULTS));
+
+        return $this->appState->getMany($keys)[$this->footerTitleKey($column, $locale)] ?? '';
     }
 
     public function saveForm(array $formData): void
@@ -210,10 +224,11 @@ readonly class ConfigService
         $this->setString('email_sender_mail', $formData['senderEmail']);
         $this->setInt('system_user_id', $formData['systemUser']);
         $this->setString('date_format', $formData['dateFormat']);
-        $this->appState->set('footer_col1_title', $formData['footerCol1Title'] ?? '');
-        $this->appState->set('footer_col2_title', $formData['footerCol2Title'] ?? '');
-        $this->appState->set('footer_col3_title', $formData['footerCol3Title'] ?? '');
-        $this->appState->set('footer_col4_title', $formData['footerCol4Title'] ?? '');
+        foreach ($formData as $field => $value) {
+            if (preg_match(self::FOOTER_TITLE_KEY_PATTERN, (string) $field) === 1) {
+                $this->appState->set((string) $field, trim((string) $value));
+            }
+        }
     }
 
     public function saveSeoForm(array $formData): void

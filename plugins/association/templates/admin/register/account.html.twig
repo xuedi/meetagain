@@ -1,0 +1,46 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <p class="has-text-grey mb-4">{{ 'association_admin_register.info_account_search'|trans }}</p>
+
+        <form method="get" action="{{ path('app_admin_association_register_account', {'id': member.id}) }}" class="mb-5">
+            <div class="field has-addons">
+                <div class="control is-expanded">
+                    <input class="input" type="search" name="q" value="{{ search }}" placeholder="{{ 'association_admin_register.field_account_search'|trans }}">
+                </div>
+                <div class="control">
+                    <button type="submit" class="button" title="{{ 'association_admin_register.button_search'|trans }}">
+                        <span class="icon"><i class="fa fa-magnifying-glass"></i></span>
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        {% if search != '' %}
+            <table class="table is-fullwidth">
+                <tbody>
+                    {% for candidate in candidates %}
+                        <tr>
+                            <td>{{ candidate.name }}</td>
+                            <td>
+                                <form method="post" action="{{ path('app_admin_association_register_link', {'id': member.id, 'userId': candidate.id}) }}" class="is-inline">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('association_register_link' ~ member.id ~ '_' ~ candidate.id) }}">
+                                    <button type="submit" class="button-as-icon" title="{{ 'association_admin_register.button_link'|trans }}">
+                                        <span class="icon"><i class="fa fa-link"></i></span>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td class="has-text-grey">{{ 'association_admin_register.empty_candidates'|trans }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </div>
+{% endblock %}

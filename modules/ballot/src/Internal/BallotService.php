@@ -4,6 +4,7 @@ namespace Module\Ballot\Internal;
 
 use App\Entity\User;
 use DateTimeImmutable;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use DomainException;
 use InvalidArgumentException;
@@ -83,8 +84,12 @@ final readonly class BallotService implements BallotInterface
             throw new DomainException('This member may not vote on this ballot.');
         }
 
-        $this->withdrawVotes($ballot, $userId);
-        $this->recordVotes($ballot, $userId, $this->selectionFor($ballot, $candidateKeys));
+        $selection = $this->selectionFor($ballot, $candidateKeys);
+        $this->entityManager->wrapInTransaction(function () use ($ballot, $userId, $selection): void {
+            $this->entityManager->lock($ballot, LockMode::PESSIMISTIC_WRITE);
+            $this->withdrawVotes($ballot, $userId);
+            $this->recordVotes($ballot, $userId, $selection);
+        });
     }
 
     #[Override]

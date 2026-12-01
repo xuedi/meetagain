@@ -10,7 +10,6 @@ readonly class LinkCollection
      * @param list<Link>                $leadingNavLinks      rendered before all other navbar-start entries
      * @param list<Link>                $navLinks
      * @param array<string, list<Link>> $footerLinks         keyed by column name
-     * @param array<string, string>     $footerColumnTitles  keyed by column name
      * @param list<Link>                $profileDropdownLinks
      * @param list<Link>                $profileConfigLinks   action-button links rendered on /profile/config
      * @param list<string>              $navbarPillsHtml      pre-rendered HTML fragments injected next to the user dropdown
@@ -19,7 +18,6 @@ readonly class LinkCollection
         private array $leadingNavLinks = [],
         private array $navLinks = [],
         private array $footerLinks = [],
-        private array $footerColumnTitles = [],
         private array $profileDropdownLinks = [],
         private array $profileConfigLinks = [],
         private array $navbarPillsHtml = [],
@@ -48,11 +46,6 @@ readonly class LinkCollection
         return $this->footerLinks[$column] ?? [];
     }
 
-    public function getFooterColumnTitle(string $column): ?string
-    {
-        return $this->footerColumnTitles[$column] ?? null;
-    }
-
     /** @return list<Link> */
     public function getProfileDropdownLinks(): array
     {
@@ -68,29 +61,13 @@ readonly class LinkCollection
     /** @param list<Link> $links */
     public function withLeadingNavLinks(array $links): self
     {
-        return new self(
-            $links,
-            $this->navLinks,
-            $this->footerLinks,
-            $this->footerColumnTitles,
-            $this->profileDropdownLinks,
-            $this->profileConfigLinks,
-            $this->navbarPillsHtml,
-        );
+        return new self($links, $this->navLinks, $this->footerLinks, $this->profileDropdownLinks, $this->profileConfigLinks, $this->navbarPillsHtml);
     }
 
     /** @param list<Link> $links */
     public function withNavLinks(array $links): self
     {
-        return new self(
-            $this->leadingNavLinks,
-            $links,
-            $this->footerLinks,
-            $this->footerColumnTitles,
-            $this->profileDropdownLinks,
-            $this->profileConfigLinks,
-            $this->navbarPillsHtml,
-        );
+        return new self($this->leadingNavLinks, $links, $this->footerLinks, $this->profileDropdownLinks, $this->profileConfigLinks, $this->navbarPillsHtml);
     }
 
     /** @param list<Link> $links */
@@ -99,59 +76,19 @@ readonly class LinkCollection
         $footerLinks = $this->footerLinks;
         $footerLinks[$column] = $links;
 
-        return new self(
-            $this->leadingNavLinks,
-            $this->navLinks,
-            $footerLinks,
-            $this->footerColumnTitles,
-            $this->profileDropdownLinks,
-            $this->profileConfigLinks,
-            $this->navbarPillsHtml,
-        );
-    }
-
-    public function withFooterColumnTitle(string $column, string $title): self
-    {
-        $titles = $this->footerColumnTitles;
-        $titles[$column] = $title;
-
-        return new self(
-            $this->leadingNavLinks,
-            $this->navLinks,
-            $this->footerLinks,
-            $titles,
-            $this->profileDropdownLinks,
-            $this->profileConfigLinks,
-            $this->navbarPillsHtml,
-        );
+        return new self($this->leadingNavLinks, $this->navLinks, $footerLinks, $this->profileDropdownLinks, $this->profileConfigLinks, $this->navbarPillsHtml);
     }
 
     /** @param list<Link> $links */
     public function withProfileDropdownLinks(array $links): self
     {
-        return new self(
-            $this->leadingNavLinks,
-            $this->navLinks,
-            $this->footerLinks,
-            $this->footerColumnTitles,
-            $links,
-            $this->profileConfigLinks,
-            $this->navbarPillsHtml,
-        );
+        return new self($this->leadingNavLinks, $this->navLinks, $this->footerLinks, $links, $this->profileConfigLinks, $this->navbarPillsHtml);
     }
 
     /** @param list<Link> $links */
     public function withProfileConfigLinks(array $links): self
     {
-        return new self(
-            $this->leadingNavLinks,
-            $this->navLinks,
-            $this->footerLinks,
-            $this->footerColumnTitles,
-            $this->profileDropdownLinks,
-            $links,
-            $this->navbarPillsHtml,
-        );
+        return new self($this->leadingNavLinks, $this->navLinks, $this->footerLinks, $this->profileDropdownLinks, $links, $this->navbarPillsHtml);
     }
 
     /** @return list<string> */
@@ -163,14 +100,6 @@ readonly class LinkCollection
     /** @param list<string> $html */
     public function withNavbarPillsHtml(array $html): self
     {
-        return new self(
-            $this->leadingNavLinks,
-            $this->navLinks,
-            $this->footerLinks,
-            $this->footerColumnTitles,
-            $this->profileDropdownLinks,
-            $this->profileConfigLinks,
-            $html,
-        );
+        return new self($this->leadingNavLinks, $this->navLinks, $this->footerLinks, $this->profileDropdownLinks, $this->profileConfigLinks, $html);
     }
 }

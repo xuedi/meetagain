@@ -1,0 +1,277 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ organization.name }}{% endblock %}
+
+{% block body %}
+<section class="section">
+    <div class="container">
+        <div class="mb-5" id="association-header">
+            <h1 class="title">{{ organization.name }}</h1>
+            <p class="subtitle is-6 has-text-grey">
+                {% if organization.seat %}{{ organization.seat }}{% endif %}
+                {% if organization.registerCourt and organization.registerNumber %}
+                    {% if organization.seat %} - {% endif %}{{ 'association_membership.label_register'|trans({'%court%': organization.registerCourt, '%number%': organization.registerNumber}) }}
+                {% endif %}
+            </p>
+            <p>
+                <span class="icon"><i class="fa fa-scroll"></i></span>
+                {% if bylaws.inForce %}
+                    {{ 'association_membership.bylaws_in_force'|trans({'%label%': bylaws.inForce.label, '%date%': bylaws.inForce.inForceOn|date('Y-m-d')}) }}
+                {% else %}
+                    {{ 'association_membership.bylaws_none'|trans }}
+                {% endif %}
+                {% if bylaws.pending %}
+                    <span class="tag is-warning ml-2" id="association-bylaws-pending">{{ 'association_membership.bylaws_pending'|trans({'%date%': bylaws.pending.adoptedOn|date('Y-m-d')}) }}</span>
+                {% endif %}
+            </p>
+            {% if isBoard %}
+                <p class="is-size-7 mt-2" id="association-board-links">
+                    <a href="{{ path('app_admin_association_register') }}">{{ 'association_membership.link_admin_register'|trans }}</a>
+                    - <a href="{{ path('app_admin_association_offices') }}">{{ 'association_membership.link_admin_offices'|trans }}</a>
+                    - <a href="{{ path('app_admin_association_bulletins') }}">{{ 'association_membership.link_admin_bulletins'|trans }}</a>
+                </p>
+            {% endif %}
+        </div>
+
+        <div class="columns">
+            <div class="column is-7">
+                {% if member %}
+                    <div class="box" id="membership-summary">
+                        <h2 class="title is-5">{{ 'association_membership.title_linked'|trans }}</h2>
+                        <table class="table is-fullwidth">
+                            <tbody>
+                                <tr>
+                                    <th>{{ 'association_membership.label_number'|trans }}</th>
+                                    <td>{{ member.memberNumber }}</td>
+                                </tr>
+                                <tr>
+                                    <th>{{ 'association_membership.label_name'|trans }}</th>
+                                    <td>{{ member.displayName }}</td>
+                                </tr>
+                                <tr>
+                                    <th>{{ 'association_membership.label_type'|trans }}</th>
+                                    <td>{{ member.membershipType ? member.membershipType.name : '-' }}</td>
+                                </tr>
+                                <tr>
+                                    <th>{{ 'association_membership.label_joined_on'|trans }}</th>
+                                    <td>{{ member.joinedOn|date('Y-m-d') }}</td>
+                                </tr>
+                                <tr>
+                                    <th>{{ 'association_membership.label_state'|trans }}</th>
+                                    <td>
+                                        {% if member.leaving(today) %}
+                                            <span class="tag is-warning">{{ 'association_membership.state_leaving'|trans({'%date%': member.exitOn|date('Y-m-d')}) }}</span>
+                                        {% elseif member.former(today) %}
+                                            <span class="tag is-light">{{ 'association_membership.state_former'|trans({'%date%': member.exitOn|date('Y-m-d')}) }}</span>
+                                        {% else %}
+                                            <span class="tag is-success">{{ 'association_membership.state_active'|trans }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% if not member.former(today) %}
+                                    <tr id="membership-listing">
+                                        <th>{{ 'association_membership.label_listing'|trans }}</th>
+                                        <td>
+                                            {% if member.listed %}
+                                                {{ 'association_membership.listing_on'|trans({'%date%': member.listingConsentOn|date('Y-m-d')}) }}
+                                            {% else %}
+                                                {{ 'association_membership.listing_off'|trans }}
+                                            {% endif %}
+                                            <br><a href="{{ path('app_profile_config') }}" class="is-size-7">{{ 'association_membership.listing_change'|trans }}</a>
+                                        </td>
+                                    </tr>
+                                    <tr id="membership-consents">
+                                        <th>{{ 'association_membership.label_consents'|trans }}</th>
+                                        <td>
+                                            {{ 'association_membership.consent_photos'|trans }}: {{ (consents.photos ?? false) ? 'association_membership.consent_given'|trans : 'association_membership.consent_not_given'|trans }}
+                                            <br>{{ 'association_membership.consent_publication'|trans }}: {{ (consents.publication ?? false) ? 'association_membership.consent_given'|trans : 'association_membership.consent_not_given'|trans }}
+                                            <br><a href="{{ path('app_profile_config') }}" class="is-size-7">{{ 'association_membership.listing_change'|trans }}</a>
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                                {% if terms is not empty %}
+                                    <tr>
+                                        <th>{{ 'association_membership.label_offices'|trans }}</th>
+                                        <td>
+                                            {% for entry in terms %}
+                                                {{ entry.term.office.name }}
+                                                <span class="tag {{ entry.state.tagVariant }}">{{ entry.state.label|trans }}</span>{% if not loop.last %}<br>{% endif %}
+                                            {% endfor %}
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                {% elseif claim %}
+                    <article class="message {{ claim.open ? 'is-info' : 'is-warning' }}" id="membership-claim">
+                        <div class="message-body">
+                            {% if claim.open %}
+                                <p class="mb-3">{{ 'association_membership.claim_open'|trans({'%date%': claim.createdAt|date('Y-m-d'), '%name%': claim.displayName}) }}</p>
+                                <form method="post" action="{{ path('app_association_claim_withdraw') }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('association_claim_withdraw') }}">
+                                    <button type="submit" class="button is-small">{{ 'association_membership.button_withdraw'|trans }}</button>
+                                </form>
+                            {% else %}
+                                <p>{{ 'association_membership.claim_declined'|trans({'%date%': claim.expiresAt|date('Y-m-d')}) }}</p>
+                            {% endif %}
+                        </div>
+                    </article>
+                {% elseif form %}
+                    <article class="message" id="membership-claim-form">
+                        <div class="message-header">
+                            <p>{{ 'association_membership.title_claim'|trans }}</p>
+                        </div>
+                        <div class="message-body">
+                            {{ form_start(form) }}
+                            {{ form_errors(form) }}
+                            <div class="columns">
+                                <div class="column">{{ form_row(form.firstName) }}</div>
+                                <div class="column">{{ form_row(form.lastName) }}</div>
+                            </div>
+                            {{ form_row(form.memberNumber) }}
+                            {{ form_row(form.note) }}
+                            {% if notice %}
+                                <p class="is-size-7 mb-3" id="membership-claim-privacy">{{ 'association_membership.claim_privacy'|trans }} <a href="{{ path('app_association_privacy') }}">{{ 'association_membership.link_privacy'|trans }}</a></p>
+                            {% endif %}
+                            <button type="submit" class="button is-primary">{{ 'association_membership.button_claim'|trans }}</button>
+                            {{ form_end(form) }}
+                        </div>
+                    </article>
+                {% else %}
+                    <p class="has-text-grey mb-5" id="membership-not-eligible">{{ 'association_membership.info_not_eligible'|trans }}</p>
+                {% endif %}
+
+                {% if membersArea %}
+                    {% if meetingReport %}
+                        <div class="box" id="association-meeting-report">
+                            <p class="heading">{{ 'association_membership.title_meeting'|trans({'%date%': (meetingReport.heldOn ?? meetingReport.publishedOn)|date('Y-m-d')}) }}</p>
+                            <h2 class="title is-5">{{ meetingReport.title }}</h2>
+                            <div class="content">{{ meetingReport.body|safe_message }}</div>
+                        </div>
+                    {% endif %}
+
+                    <div class="box" id="association-timeline">
+                        <h2 class="title is-5">{{ 'association_membership.title_timeline'|trans }}</h2>
+                        {% for entry in timeline %}
+                            <article class="media">
+                                <div class="media-left">
+                                    <span class="icon has-text-grey"><i class="fa fa-{{ entry.icon }}"></i></span>
+                                </div>
+                                <div class="media-content">
+                                    <p class="is-size-7 has-text-grey">{{ entry.date|date('Y-m-d') }}</p>
+                                    {% if entry.bulletin %}
+                                        <details>
+                                            <summary><strong>{{ entry.message|trans }}</strong> <span class="is-size-7">{{ 'association_membership.timeline_read_more'|trans }}</span></summary>
+                                            <div class="content mt-2">{{ entry.bulletin.body|safe_message }}</div>
+                                        </details>
+                                    {% else %}
+                                        <p>{{ entry.message|trans }}</p>
+                                    {% endif %}
+                                </div>
+                            </article>
+                        {% else %}
+                            <p class="has-text-grey">{{ 'association_membership.timeline_empty'|trans }}</p>
+                        {% endfor %}
+                    </div>
+
+                    <div class="box" id="association-directory">
+                        <h2 class="title is-5">{{ 'association_membership.title_directory'|trans }}</h2>
+                        {% if directory.listed is empty %}
+                            <p class="has-text-grey">{{ 'association_membership.directory_empty'|trans }}</p>
+                        {% else %}
+                            <div class="columns is-multiline is-mobile">
+                                {% for entry in directory.listed %}
+                                    <div class="column is-6-mobile is-4-tablet">
+                                        {% if entry.profileId %}
+                                            <a href="{{ path('app_member_view', {'id': entry.profileId}) }}">{{ entry.member.displayName }}</a>
+                                        {% else %}
+                                            {{ entry.member.displayName }}
+                                        {% endif %}
+                                        <br><span class="is-size-7 has-text-grey">{{ 'association_membership.directory_since'|trans({'%year%': entry.member.joinedOn|date('Y')}) }}</span>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        {% if directory.unlisted > 0 %}
+                            <p class="is-size-7 has-text-grey mt-3">{{ 'association_membership.directory_unlisted'|trans({'%count%': directory.unlisted}) }}</p>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <p class="has-text-grey" id="association-members-area-locked">{{ 'association_membership.info_members_area'|trans }}</p>
+                {% endif %}
+            </div>
+
+            <div class="column is-5">
+                <div class="box" id="association-board">
+                    <h2 class="title is-5">{{ 'association_membership.title_board'|trans }}</h2>
+                    {% if holders is empty %}
+                        <p class="has-text-grey">{{ 'association_membership.board_empty'|trans }}</p>
+                    {% else %}
+                        <table class="table is-fullwidth">
+                            <tbody>
+                                {% for term in holders %}
+                                    <tr>
+                                        <th>
+                                            {{ term.office.name }}
+                                            {% if term.office.board %}<span class="tag is-light">{{ 'association_membership.tag_board'|trans }}</span>{% endif %}
+                                        </th>
+                                        <td>
+                                            {{ term.member.displayName }}
+                                            <br><span class="is-size-7 has-text-grey">{{ 'association_membership.board_since'|trans({'%date%': term.startsOn|date('Y-m-d')}) }}</span>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        {% if representation %}
+                            <p class="is-size-7 has-text-grey">{{ representation|trans }}</p>
+                        {% endif %}
+                    {% endif %}
+                </div>
+
+                <div class="box" id="association-figures">
+                    <h2 class="title is-5">{{ 'association_membership.title_figures'|trans }}</h2>
+                    <table class="table is-fullwidth">
+                        <tbody>
+                            <tr>
+                                <th>{{ 'association_membership.figure_members'|trans }}</th>
+                                <td class="has-text-right">{{ figures.members }}</td>
+                            </tr>
+                            <tr>
+                                <th>{{ 'association_membership.figure_joined'|trans({'%year%': today|date('Y')}) }}</th>
+                                <td class="has-text-right">{{ figures.joinedThisYear }}</td>
+                            </tr>
+                            {% for type in figures.byType %}
+                                <tr>
+                                    <td>{{ type.name ?? 'association_membership.figure_type_none'|trans }}</td>
+                                    <td class="has-text-right">{{ type.count }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="box has-background-info-light">
+                    <h2 class="title is-5">{{ 'association_membership.info_heading'|trans }}</h2>
+                    <div class="content">
+                        <p>{{ 'association_membership.info_register'|trans }}</p>
+                        <ul>
+                            <li>{{ 'association_membership.info_visible_all'|trans }}</li>
+                            <li>{{ 'association_membership.info_visible_members'|trans }}</li>
+                            <li>{{ 'association_membership.info_never'|trans }}</li>
+                        </ul>
+                        {% if form or claim %}
+                            <p>{{ 'association_membership.info_privacy'|trans }}</p>
+                        {% endif %}
+                        {% if notice %}
+                            <p id="association-privacy-link"><a href="{{ path('app_association_privacy') }}">{{ 'association_membership.link_privacy'|trans }}</a></p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

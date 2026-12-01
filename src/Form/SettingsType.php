@@ -4,6 +4,7 @@ namespace App\Form;
 
 use App\Repository\UserRepository;
 use App\Service\Config\ConfigService;
+use App\Service\Config\LanguageService;
 use Override;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -12,12 +13,15 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\Email;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 class SettingsType extends AbstractType
 {
     public function __construct(
         private readonly ConfigService $configService,
         private readonly UserRepository $userRepo,
+        private readonly LanguageService $languageService,
+        private readonly TranslatorInterface $translator,
     ) {}
 
     #[Override]
@@ -64,27 +68,18 @@ class SettingsType extends AbstractType
                     '30/12/2025 14:30 (UK)' => 'd/m/Y H:i',
                     '12/30/2025 02:30 PM (US)' => 'm/d/Y h:i A',
                 ],
-            ])
-            ->add('footerCol1Title', TextType::class, [
-                'label' => 'admin_system_config.field_footer_col1',
-                'required' => false,
-                'data' => $this->configService->getFooterColumnTitle('col1'),
-            ])
-            ->add('footerCol2Title', TextType::class, [
-                'label' => 'admin_system_config.field_footer_col2',
-                'required' => false,
-                'data' => $this->configService->getFooterColumnTitle('col2'),
-            ])
-            ->add('footerCol3Title', TextType::class, [
-                'label' => 'admin_system_config.field_footer_col3',
-                'required' => false,
-                'data' => $this->configService->getFooterColumnTitle('col3'),
-            ])
-            ->add('footerCol4Title', TextType::class, [
-                'label' => 'admin_system_config.field_footer_col4',
-                'required' => false,
-                'data' => $this->configService->getFooterColumnTitle('col4'),
             ]);
+
+        foreach ($this->languageService->getEnabledCodes() as $locale) {
+            foreach (ConfigService::FOOTER_COLUMN_DEFAULTS as $column => $defaultKey) {
+                $builder->add($this->configService->footerTitleKey($column, $locale), TextType::class, [
+                    'label' => false,
+                    'required' => false,
+                    'data' => $this->configService->getFooterColumnTitle($column, $locale),
+                    'attr' => ['placeholder' => $this->translator->trans($defaultKey, [], null, $locale)],
+                ]);
+            }
+        }
     }
 
     #[Override]

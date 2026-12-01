@@ -2,6 +2,7 @@
 
 namespace Module\Email\Internal;
 
+use App\DependencyInjection\SeesInactivePlugins;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Module\Email\Contract\TemplateProviderInterface;
@@ -12,6 +13,7 @@ use Module\Email\Internal\Repository\EmailTemplateRepository;
 use RuntimeException;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 
+#[SeesInactivePlugins]
 class EmailTemplateService implements TemplatesInterface
 {
     private const string DEFAULT_LANGUAGE = 'en';

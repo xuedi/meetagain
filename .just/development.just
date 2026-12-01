@@ -81,6 +81,7 @@ devFreshDatabase:
 [private]
 devFreshDatabaseSteps:
     {{JUST}} devResetDatabase
+    {{JUST}} app cache:pool:clear --all -q
     {{JUST}} appMigrate
     {{PHP}} php bin/console app:install:seed -q
     {{PHP}} php bin/console app:data-hotfix:baseline -q

@@ -29,7 +29,6 @@ readonly class PublicationService
 
     private const string PLUGIN_KEY = 'fediverse';
     private const string EVENT_ROUTE = 'app_event_details';
-    private const array PUBLIC_STATUSES = [EventStatus::Published, EventStatus::Locked];
 
     public function __construct(
         private EventRepository $events,
@@ -135,7 +134,7 @@ readonly class PublicationService
     private function draft(Event $event): ?array
     {
         $isPublic =
-            in_array($event->getStatus(), self::PUBLIC_STATUSES, true)
+            in_array($event->getStatus(), EventStatus::VISIBLE, true)
             && in_array(self::PLUGIN_KEY, $this->pluginService->getActiveList(), true)
             && $this->eventFilter->isEventAccessible((int) $event->getId())
             && !$this->noindex->shouldNoindex($this->pageRequest($event));

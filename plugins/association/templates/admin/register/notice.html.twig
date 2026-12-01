@@ -1,0 +1,33 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <p class="has-text-grey mb-4">{{ 'association_admin_register.info_notice_form'|trans }}</p>
+
+        {{ form_start(form) }}
+        {{ form_errors(form) }}
+        {{ form_row(form.receivedOn) }}
+
+        {% if exitOn %}
+            <p class="mb-4" id="computed-exit">{{ 'association_admin_register.info_computed_exit'|trans({'%exit%': exitOn|date('Y-m-d')}) }}</p>
+        {% endif %}
+
+        <div class="field is-grouped mt-5">
+            <div class="control">
+                <button type="submit" name="{{ field_name(form.preview) }}" class="button">{{ 'association_admin_register.button_preview'|trans }}</button>
+            </div>
+            {% if exitOn %}
+                <div class="control">
+                    <button type="submit" name="{{ field_name(form.confirm) }}" class="button is-primary">{{ 'association_admin_register.button_confirm_notice'|trans }}</button>
+                </div>
+            {% endif %}
+            {% do form.preview.setRendered() %}
+            {% do form.confirm.setRendered() %}
+        </div>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

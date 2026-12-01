@@ -1,0 +1,78 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        {% if representation %}
+            <p class="mb-2" id="representation">{{ representation|trans }}</p>
+        {% endif %}
+        {% for warning in warnings %}
+            <p class="has-text-warning-dark mb-2">{{ warning|trans }}</p>
+        {% endfor %}
+        <p class="has-text-grey mb-4">{{ 'association_admin_offices.info_holders'|trans }}</p>
+
+        <table id="filteredTable" class="table is-fullwidth">
+            <thead>
+                <tr>
+                    <th>{{ 'association_admin_offices.col_name'|trans }}</th>
+                    <th>{{ 'association_admin_offices.col_holders'|trans }}</th>
+                    <th>{{ 'association_admin_offices.col_access'|trans }}</th>
+                    <th>{{ 'association_admin_offices.col_term_years'|trans }}</th>
+                    <th>
+                        {% if is_granted('association.register') %}
+                            <a href="{{ path('app_admin_association_offices_new') }}" title="{{ 'association_admin_offices.button_new'|trans }}">
+                                <span class="icon"><i class="fa fa-plus"></i></span>
+                            </a>
+                        {% endif %}
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for office in offices %}
+                    {% set officeHolders = holders[office.id] ?? [] %}
+                    <tr>
+                        <td>
+                            {{ office.name }}
+                            {% if office.board %}<span class="tag is-light">{{ 'association_admin_offices.tag_board'|trans }}</span>{% endif %}
+                            {% if office.archived %}<span class="tag is-light">{{ 'association_admin_offices.tag_archived'|trans }}</span>{% endif %}
+                        </td>
+                        <td>
+                            {% for term in officeHolders %}
+                                {% include '@Association/_member_name.html.twig' with {'member': term.member, 'numbered': true} only %}
+                                {% if term.id in heldOver %}
+                                    <span class="tag is-warning">{{ 'association_admin_offices.state_held_over'|trans }}</span>
+                                {% endif %}
+                                {% if not loop.last %}<br>{% endif %}
+                            {% endfor %}
+                            {% if not office.archived and officeHolders|length < office.seats %}
+                                {% if officeHolders is not empty %}<br>{% endif %}
+                                <span class="tag is-warning">{{ 'association_admin_offices.tag_vacant'|trans({'%count%': office.seats - officeHolders|length}) }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ office.access.label|trans }}</td>
+                        <td>{{ office.termYears ?? '-' }}</td>
+                        <td>
+                            <a href="{{ path('app_admin_association_offices_edit', {'id': office.id}) }}" title="{{ 'association_admin_offices.button_edit'|trans }}">
+                                <span class="icon"><i class="fa fa-edit"></i></span>
+                            </a>
+                            {% if (counts[office.id] ?? 0) == 0 and is_granted('association.register') %}
+                                <form method="post" action="{{ path('app_admin_association_offices_delete', {'id': office.id}) }}" class="is-inline">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('association_offices_delete' ~ office.id) }}">
+                                    <button type="submit" class="button-as-icon" title="{{ 'global.button_delete'|trans }}">
+                                        <span class="icon"><i class="fa fa-trash"></i></span>
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5" class="has-text-grey">{{ 'association_admin_offices.empty'|trans }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+{% endblock %}

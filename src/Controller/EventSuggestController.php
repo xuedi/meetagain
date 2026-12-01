@@ -8,6 +8,7 @@ use App\Entity\Event;
 use App\Entity\User;
 use App\Event\ChangeTarget;
 use App\Form\EventSuggestionType;
+use App\Security\Permission\Attribute\PermissionAttribute;
 use App\Service\Event\EventService;
 use Module\Proposal\Contract\Change\ChangeInterface;
 use Module\Proposal\Contract\Change\FieldChange;
@@ -40,7 +41,11 @@ final class EventSuggestController extends AbstractController
     public function suggest(Request $request, int $id, #[CurrentUser] User $user): Response
     {
         $event = $this->eventService->findOneForDetails($id);
-        if (!$event instanceof Event || !$this->contributions->mayTouch(EventSection::TYPE, $user, $id)) {
+        if (
+            !$event instanceof Event
+            || !$this->isGranted(PermissionAttribute::EVENT_VIEW, $event)
+            || !$this->contributions->mayTouch(EventSection::TYPE, $user, $id)
+        ) {
             throw $this->createNotFoundException();
         }
 

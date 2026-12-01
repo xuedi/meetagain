@@ -1,0 +1,10 @@
+Mitglieds-Nr;Anrede;Titel;Vorname;Nachname;Straße;PLZ;Ort;Geburtsdatum;Telefon;Telefon Mobil;E-Mail;Eintritt Verein;Austritt Verein;Austrittsgrund;Abteilung_1;Abteilung_2;IBAN
+1;Herr;;Hinrich;Lüders;Steilshooper Straße 14;22305;Hamburg;03.03.1938;;;;02.04.1963;14.02.2024;verstorben;Ehrenmitglieder;;
+4;Herr;;Rolf;Siemers;Dehnhaide 53;22081;Hamburg;12.07.1950;;;;01.05.1971;31.12.1995;Kündigung;Senioren;;
+19;Frau;;Sabine;Petersen;Hofweg 108;22085;Hamburg;21.06.1972;040 2271900;;sabine.petersen@example.org;01.09.1999;;;Familie;Selbstverteidigung;DE89370400440532013000
+20;Herr;Dr.;Andreas;Kowalski;Pestalozzistraße 121;22305;Hamburg;02.11.1975;;0171 5550120;andreas.kowalski@example.org;15.01.2003;;;Familie;;
+22;Frau;;Sarah;Page;Wiesendamm 7;22305;Hamburg;30.09.1985;;;sarah.page@example.org;01.09.2005;;;Erwachsene;;
+34;Frau;;Lena;Kowalski;Pestalozzistraße 121;22305;Hamburg;14.03.2008;;;;01.09.2014;;;Jugend;;
+42;Herr;;Jannik;Petersen;Hofweg 108;22085;Hamburg;09.08.2009;;;;01.09.2016;;;Jugend;;
+42;Herr;;Jannik;Petersen;Hofweg 108;22085;Hamburg;09.08.2009;;;;01.09.2016;;;Selbstverteidigung;;
+43;Herr;;Tim;Kowalski;Pestalozzistraße 121;22305;Hamburg;27.05.2010;;;;15.01.2017;;;Jugend;;

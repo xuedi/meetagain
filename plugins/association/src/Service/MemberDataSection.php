@@ -1,0 +1,78 @@
+<?php declare(strict_types=1);
+
+namespace Plugin\Association\Service;
+
+use App\Entity\User;
+use App\Service\Member\DataSectionInterface;
+use Override;
+use Plugin\Association\Entity\Claim;
+use Plugin\Association\Entity\Member;
+use Plugin\Association\Entity\RegisterExport;
+use Plugin\Association\Entity\Term;
+use Plugin\Association\Repository\MemberRepository;
+use Plugin\Association\Repository\RegisterExportRepository;
+use Plugin\Association\Repository\TermRepository;
+
+readonly class MemberDataSection implements DataSectionInterface
+{
+    public function __construct(
+        private MemberRepository $members,
+        private TermRepository $terms,
+        private ClaimService $claims,
+        private RegisterExportRepository $exports,
+    ) {}
+
+    #[Override]
+    public function export(User $user): array
+    {
+        return [
+            'association_memberships' => array_map(fn(Member $member): array => [
+                'association' => $member->getOrganization()->getName(),
+                'member_number' => $member->getMemberNumber(),
+                'first_name' => $member->getFirstName(),
+                'last_name' => $member->getLastName(),
+                'email' => $member->getEmail(),
+                'phone' => $member->getPhone(),
+                'street' => $member->getStreet(),
+                'postal_code' => $member->getPostalCode(),
+                'city' => $member->getCity(),
+                'membership_type' => $member->getMembershipType()?->getName(),
+                'joined_on' => $member->getJoinedOn()->format('Y-m-d'),
+                'notice_received_on' => $member->getNoticeReceivedOn()?->format('Y-m-d'),
+                'exit_on' => $member->getExitOn()?->format('Y-m-d'),
+                'exit_reason' => $member->getExitReason()?->value,
+                'paid_by' => $member->getPayer()?->getDisplayName(),
+                'listing_consent_on' => $member->getListingConsentOn()?->format('Y-m-d'),
+                'photo_consent_on' => $member->getPhotoConsentOn()?->format('Y-m-d'),
+                'publication_consent_on' => $member->getPublicationConsentOn()?->format('Y-m-d'),
+                'privacy_notice_given_on' => $member->getPrivacyNoticeGivenOn()?->format('Y-m-d'),
+                'offices' => array_map(static fn(Term $term): array => [
+                    'office' => $term->getOffice()->getName(),
+                    'starts_on' => $term->getStartsOn()->format('Y-m-d'),
+                    'planned_end_on' => $term->getPlannedEndOn()?->format('Y-m-d'),
+                    'ended_on' => $term->getEndedOn()?->format('Y-m-d'),
+                    'end_reason' => $term->getEndReason()?->value,
+                ], $this->terms->findForMember($member)),
+            ], $this->members->findForUser($user)),
+            'association_claims' => array_map(static fn(Claim $claim): array => [
+                'association' => $claim->getOrganization()->getName(),
+                'first_name' => $claim->getFirstName(),
+                'last_name' => $claim->getLastName(),
+                'member_number' => $claim->getMemberNumber(),
+                'note' => $claim->getNote(),
+                'state' => $claim->getState()->value,
+                'created_at' => $claim->getCreatedAt()->format('Y-m-d H:i:s'),
+                'decided_at' => $claim->getDecidedAt()?->format('Y-m-d H:i:s'),
+            ], $this->claims->ofUser($user)),
+            'association_export_requests' => array_map(static fn(RegisterExport $export): array => [
+                'association' => $export->getOrganization()->getName(),
+                'member_number' => $export->getRequester()?->getMemberNumber(),
+                'exported_at' => $export->getExportedAt()->format('Y-m-d H:i:s'),
+                'purpose' => $export->getPurpose()->value,
+                'fields' => $export->getFields(),
+                'row_count' => $export->getRowCount(),
+                'reason' => $export->getReason(),
+            ], $this->exports->findRequestedByUser($user)),
+        ];
+    }
+}

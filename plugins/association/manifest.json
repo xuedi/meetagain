@@ -1,0 +1,6 @@
+{
+  "name": "Association",
+  "version": "1.0",
+  "description": "Runs a registered association: its organisation, its bylaws and its member register, with the rules of the association's jurisdiction.",
+  "icon": "landmark"
+}

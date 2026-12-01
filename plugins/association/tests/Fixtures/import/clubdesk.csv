@@ -1,0 +1,7 @@
+[Id];Nachname;Vorname;Adresse;PLZ;Ort;E-Mail;Telefon Privat;Mobil;Geburtsdatum;Eintritt;Austritt;Kategorie;Bemerkungen;[Zuletzt geändert am];[Zuletzt geändert von]
+1042;Hartmann;Gisela;Brucknerstraße 79;22083;Hamburg;gisela.hartmann@example.org;;;11.02.1950;01.02.1978;;Ehrenmitglied;Gründungsfest 2013 organisiert;12.03.2026 10:14;Vorstand
+1043;Rathjen;Uwe;Fuhlsbüttler Straße 92;22305;Hamburg;uwe.rathjen@example.org;040 6301122;;03.04.1955;01.04.1979;;Senioren;;12.03.2026 10:14;Vorstand
+1044;Wulf;Karin;Elsastraße 105;22083;Hamburg;karin.wulf@example.org;;0160 5550144;19.09.1958;01.09.1981;;Ehrenmitglied;;12.03.2026 10:14;Vorstand
+1045;Dahl;Marion;Mühlenkamp 17;22303;Hamburg;marion.dahl@example.org;;;07.01.1960;15.01.1987;31.12.2019;Erwachsene;;02.01.2020 09:00;Kassenwart
+1046;Schröder;Kevin;Hellbrookstraße 33;22305;Hamburg;kevin.schroeder@example.org;;;22.04.1988;01.04.2008;31.12.2021;Erwachsene;;03.01.2022 18:30;Kassenwart
+1047;Bäckerei Hansen;;Fuhlsbüttler Straße 140;22305;Hamburg;info@example.org;040 6305500;;;;;Sponsor;Kontakt, kein Mitglied;12.03.2026 10:14;Vorstand

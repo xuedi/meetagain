@@ -1,0 +1,58 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'association_invitation.page_title'|trans }}{% endblock %}
+
+{% block body %}
+<section class="section">
+    <div class="container">
+        <h1 class="title">{{ organization.name }}</h1>
+
+        <div class="columns">
+            <div class="column is-7">
+                {% if state == 'invalid' %}
+                    <p class="has-text-grey" id="invitation-invalid">{{ 'association_invitation.info_invalid'|trans }}</p>
+                {% elseif state == 'guest' %}
+                    <article class="message" id="invitation-guest">
+                        <div class="message-body">
+                            <p class="mb-3">{{ 'association_invitation.info_guest'|trans }}</p>
+                            <div class="buttons">
+                                <a class="button is-primary" href="{{ path('app_login', {'redirect': returnPath}) }}">{{ 'association_invitation.button_login'|trans }}</a>
+                                <a class="button" href="{{ path('app_register', {'redirect': returnPath}) }}">{{ 'association_invitation.button_register'|trans }}</a>
+                            </div>
+                        </div>
+                    </article>
+                {% elseif state == 'linked' %}
+                    <p class="has-text-grey" id="invitation-linked">
+                        {{ 'association_invitation.info_linked'|trans }}
+                        <a href="{{ path('app_association') }}">{{ 'association_invitation.link_membership'|trans }}</a>
+                    </p>
+                {% elseif state == 'outside' %}
+                    <p class="has-text-grey" id="invitation-outside">{{ 'association_invitation.info_outside'|trans }}</p>
+                {% else %}
+                    <article class="message" id="invitation-ready">
+                        <div class="message-body">
+                            <p class="mb-3">{{ 'association_invitation.info_ready'|trans({'%account%': app.user.name}) }}</p>
+                            {% if notice %}
+                                <p class="mb-3" id="invitation-privacy">{{ 'association_invitation.info_privacy'|trans }} <a href="{{ path('app_association_privacy') }}">{{ 'association_invitation.link_privacy'|trans }}</a></p>
+                            {% endif %}
+                            <form method="post" action="{{ path('app_association_invitation_accept', {'token': token}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('association_invitation_accept') }}">
+                                <button type="submit" class="button is-primary">{{ 'association_invitation.button_accept'|trans }}</button>
+                            </form>
+                        </div>
+                    </article>
+                {% endif %}
+            </div>
+
+            <div class="column is-5">
+                <div class="box has-background-info-light">
+                    <h2 class="title is-5">{{ 'association_invitation.info_heading'|trans }}</h2>
+                    <div class="content">
+                        <p>{{ 'association_invitation.info_what'|trans }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

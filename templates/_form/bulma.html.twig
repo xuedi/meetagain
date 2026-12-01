@@ -196,10 +196,22 @@
 {%- endblock datetime_widget -%}
 
 {%- block date_widget -%}
-    {%- if widget != 'single_text' -%}
-        {%- set attr = attr|merge({class: (attr.class|default('') ~ ' control is-grouped date-widget')|trim}) -%}
+    {%- if widget == 'single_text' and type|default('text') != 'date' -%}
+        <div class="field has-addons flatpickr-field" data-enable-time="false" data-date-format="Y-m-d">
+            <div class="control is-expanded">
+                {%- set attr = attr|merge({'data-input': '', placeholder: attr.placeholder|default('YYYY-MM-DD')}) -%}
+                {{- block('form_widget_simple') -}}
+            </div>
+            <div class="control">
+                <a class="button" data-toggle><span class="icon"><i class="fa fa-calendar"></i></span></a>
+            </div>
+        </div>
+    {%- else -%}
+        {%- if widget != 'single_text' -%}
+            {%- set attr = attr|merge({class: (attr.class|default('') ~ ' control is-grouped date-widget')|trim}) -%}
+        {%- endif -%}
+        {{- parent() -}}
     {%- endif -%}
-    {{- parent() -}}
 {%- endblock date_widget -%}
 
 {%- block time_widget -%}

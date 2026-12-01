@@ -27,22 +27,28 @@
 
                 <fieldset class="p-4 mb-4 mt-4 fieldset-default">
                     <legend class="px-2 has-text-weight-semibold is-size-7">{{ 'admin_system_config.heading_footer_columns'|trans }}</legend>
-                    <div class="columns mb-0">
-                        <div class="column">
-                            {{ form_row(form.footerCol1Title) }}
-                        </div>
-                        <div class="column">
-                            {{ form_row(form.footerCol2Title) }}
-                        </div>
-                    </div>
-                    <div class="columns mb-0">
-                        <div class="column">
-                            {{ form_row(form.footerCol3Title) }}
-                        </div>
-                        <div class="column">
-                            {{ form_row(form.footerCol4Title) }}
-                        </div>
-                    </div>
+                    <table class="table is-fullwidth">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>{{ 'admin_system_config.field_footer_col1'|trans }}</th>
+                                <th>{{ 'admin_system_config.field_footer_col2'|trans }}</th>
+                                <th>{{ 'admin_system_config.field_footer_col3'|trans }}</th>
+                                <th>{{ 'admin_system_config.field_footer_col4'|trans }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for locale in footerLocales %}
+                                <tr>
+                                    <th>{{ locale|upper }}</th>
+                                    {% for column in footerColumns %}
+                                        <td>{{ form_widget(form['footer_' ~ column ~ '_title_' ~ locale]) }}</td>
+                                    {% endfor %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    <p class="help">{{ 'admin_system_config.help_footer_columns'|trans }}</p>
                 </fieldset>
 
                 <button class="button is-primary">{{ 'global.button_save'|trans }}</button>

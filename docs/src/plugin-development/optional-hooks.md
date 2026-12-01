@@ -16,6 +16,7 @@ Plugins implement additional interfaces only for the capabilities they need. Eac
 | `ReservedSlugProviderInterface`                              | Reserve slugs the CMS editor must refuse to assign    | `getReservedSlugs()`                                   |
 | `HeadHtmlProviderInterface`                                  | Add markup to the document `<head>`                   | `getHeadHtml()`                                        |
 | `Footer\BarProviderInterface`                                | Add a full-width bar under the footer columns         | `getFooterBarHtml()`                                   |
+| `Member\DirectoryCaptionProviderInterface`                   | Add a caption beside the member directory headline    | `getDirectoryCaptionHtml()`                            |
 | `MemberFilterInterface`                                      | Filter which members appear in lists                  | `getUserIds()`                                         |
 | `ModerationFilterInterface`                                  | Refuse a moderation action on a member                | `mayModerate()`                                        |
 | `EventFilterFormContributorInterface`                        | Add fields to the event filter form                   | `addFields()`                                          |
@@ -36,6 +37,7 @@ Plugins implement additional interfaces only for the capabilities they need. Eac
 | `Item\Location\CityDefaultProviderInterface`                 | Pre-fill the city of a new location                   | `getDefaultCityId()`                                   |
 | `SecurityProviderInterface`                                  | Participate in live security event detection          | `observe()`, `scanRetrospective()`                     |
 | `DescriptorInterface`                                        | Add a settings section to your plugin's settings page | `getFormType()`, `createDefault()`, `applyForm()`      |
+| `ScopedDataInterface`                                        | Delete the rows you keep under a settings scope       | `purgeScope()`                                         |
 | `TaggableTypeProviderInterface`                              | Give an item type a tag vocabulary                    | `getPluginKey()`, `getTypeKey()`, `getLabelKey()`      |
 | `ReportableTypeProviderInterface`                            | Let any visitor report an item of your type           | `getItemLabel()`, `getItemPath()`                      |
 | `Tag\CreationHandlerInterface`                               | Claim a tag row the moment it is created              | `onTagCreated()`                                       |
@@ -211,7 +213,10 @@ full width.
 ```
 
 A privacy toggle on the Settings page comes from `ConfigPrivacyToggleProviderInterface`; set `hintKey` on the
-returned `ConfigPrivacyToggle` to add a line explaining it to the Privacy info box.
+returned `ConfigPrivacyToggle` to add a line explaining it to the Privacy info box, or `helpKey` (with
+`helpParameters` for its placeholders) for a grey line directly under the row, such as which part of the site the
+setting belongs to. The toggle posts only its CSRF token to `toggleUrl`; the handler flips the
+value and answers `{"newStatus": bool}` to an AJAX request, or redirects back to the Settings page otherwise.
 
 ---
 
@@ -526,6 +531,39 @@ final readonly class FooterBar implements BarProviderInterface
     public function getFooterBarHtml(): ?string
     {
         return $this->twig->render('@YourPlugin/footer_bar.html.twig');
+    }
+}
+```
+
+---
+
+### Member\DirectoryCaptionProviderInterface
+
+**Purpose:** Put a short caption to the right of the `/members` headline, for example to say whom the directory lists
+when your plugin keeps a member list of its own that visitors could mistake it for.
+
+**File:** `src/Service/Member/DirectoryCaptionProviderInterface.php`
+
+**Tag:** auto-applied by `#[AutoconfigureTag]` on the interface - just implement it, no attribute needed.
+
+**When called:** Once per directory page. The first provider that returns a string wins; return `null` to leave the
+slot to the next one. Core renders the headline alone when every provider is silent.
+
+**The output is rendered unescaped.** Render it from a Twig template, which escapes for you.
+
+```php
+namespace Plugin\YourPlugin\Member;
+
+use App\Service\Member\DirectoryCaptionProviderInterface;
+use Twig\Environment;
+
+final readonly class DirectoryCaption implements DirectoryCaptionProviderInterface
+{
+    public function __construct(private Environment $twig) {}
+
+    public function getDirectoryCaptionHtml(): ?string
+    {
+        return $this->twig->render('@YourPlugin/directory_caption.html.twig');
     }
 }
 ```
@@ -1717,6 +1755,19 @@ its own context for the duration, so the resolver, the active plugin list and an
 scope see that scope. A provider that does not know the id runs the work unchanged; compare
 `Resolver::resolveScopeId()` inside the callback with the id you passed when you need to know the scope still exists.
 See `plugins/fediverse/src/Service/AccountService.php` (`isFederating()`).
+
+### Data kept under a scope
+
+A plugin can key its own rows by the opaque scope id instead of settings alone: read
+`Resolver::resolveScopeId()` when a row is created, store it on one root row, and hang every other table off that
+row. On a standalone install the id is always null, so the plugin holds exactly one set of data.
+
+A host plugin that serves several communities from one install supplies a scope per community, and it can end one -
+when a community closes, everything kept under its scope must go. Implement
+`App\Publisher\PluginSettings\ScopedDataInterface` and delete your rows in `purgeScope(string $scopeId)`. The host
+runs every implementation through `ScopePurge`, which sees switched-off plugins too, so rows a community left behind
+after switching your plugin off are deleted as well. Make the purge idempotent, and delete children before a parent
+whose foreign keys refuse a cascade. See `plugins/association/src/Service/ScopePurger.php`.
 
 ## Item tags
 

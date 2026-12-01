@@ -1,0 +1,60 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <table id="filteredTable" class="table is-fullwidth">
+            <thead>
+                <tr>
+                    <th>{{ 'association_admin_bylaws.col_label'|trans }}</th>
+                    <th>{{ 'association_admin_bylaws.col_adopted_on'|trans }}</th>
+                    <th>{{ 'association_admin_bylaws.col_in_force_on'|trans }}</th>
+                    <th>{{ 'association_admin_bylaws.col_leaving'|trans }}</th>
+                    <th>
+                        {% if is_granted('association.register') %}
+                            <a href="{{ path('app_admin_association_bylaws_new') }}" title="{{ 'association_admin_bylaws.button_new'|trans }}">
+                                <span class="icon"><i class="fa fa-plus"></i></span>
+                            </a>
+                        {% endif %}
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for version in versions %}
+                    {% set p = parameters[version.id] %}
+                    <tr>
+                        <td>
+                            {{ version.label }}
+                            {% if version.id == inForceId %}
+                                <span class="tag is-success">{{ 'association_admin_bylaws.tag_in_force'|trans }}</span>
+                            {% elseif version.inForceOn is null %}
+                                <span class="tag is-warning">{{ 'association_admin_bylaws.tag_not_in_force'|trans }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ version.adoptedOn|date('Y-m-d') }}</td>
+                        <td>{{ version.inForceOn ? version.inForceOn|date('Y-m-d') : '-' }}</td>
+                        <td>
+                            {% if p.noticeMonths == 0 and not p.endOfBusinessYearOnly %}
+                                {{ 'association_admin_bylaws.leaving_on_receipt'|trans }}
+                            {% else %}
+                                {% if p.noticeMonths > 0 %}{{ 'association_admin_bylaws.leaving_notice'|trans({'%months%': p.noticeMonths}) }}{% endif %}
+                                {% if p.endOfBusinessYearOnly %}{{ 'association_admin_bylaws.leaving_end_of_year'|trans }}{% endif %}
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ path('app_admin_association_bylaws_edit', {'id': version.id}) }}" title="{{ 'association_admin_bylaws.button_edit'|trans }}">
+                                <span class="icon"><i class="fa fa-edit"></i></span>
+                            </a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5" class="has-text-grey">{{ 'association_admin_bylaws.empty'|trans }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+{% endblock %}

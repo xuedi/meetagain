@@ -1,0 +1,45 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        {% if refusal %}
+            <p class="has-text-grey mb-4" id="import-undo-refusal">{{ 'association_admin_import.info_undo_refused'|trans }} {{ refusal|trans }}</p>
+        {% endif %}
+
+        <div class="columns">
+            <div class="column is-8">
+                <table class="table is-fullwidth" id="import-result">
+                    <tbody>
+                        <tr><th>{{ 'association_admin_import.col_imported_at'|trans }}</th><td>{{ import.importedAt|date('Y-m-d H:i') }}</td></tr>
+                        <tr><th>{{ 'association_admin_import.col_importer'|trans }}</th><td>{{ import.importerName ?: '-' }}</td></tr>
+                        <tr><th>{{ 'association_admin_import.col_source'|trans }}</th><td>{{ ('association_admin_import.profile_' ~ import.profile)|trans }}</td></tr>
+                        <tr><th>{{ 'association_admin_import.col_checksum'|trans }}</th><td><code>{{ import.checksum }}</code></td></tr>
+                        <tr><th>{{ 'association_admin_import.col_created'|trans }}</th><td data-count="created">{{ import.createdCount }}</td></tr>
+                        <tr><th>{{ 'association_admin_import.col_skipped'|trans }}</th><td data-count="skipped">{{ import.skippedCount }}</td></tr>
+                        <tr><th>{{ 'association_admin_import.col_pseudonymised'|trans }}</th><td data-count="pseudonymised">{{ import.pseudonymisedCount }}</td></tr>
+                        <tr><th>{{ 'association_admin_import.col_types_created'|trans }}</th><td data-count="types">{{ import.createdTypeIds|length }}</td></tr>
+                    </tbody>
+                </table>
+                {% if not import.undoneAt %}
+                    <a class="button" href="{{ path('app_admin_association_register') }}">
+                        <span class="icon"><i class="fa fa-address-book"></i></span>
+                        <span>{{ 'association_admin_import.button_register'|trans }}</span>
+                    </a>
+                {% endif %}
+            </div>
+            <div class="column is-4">
+                <div class="box has-background-info-light">
+                    <h2 class="title is-6">{{ 'association_admin_import.info_heading'|trans }}</h2>
+                    <div class="content is-small">
+                        <p>{{ 'association_admin_import.info_result'|trans }}</p>
+                        <p>{{ 'association_admin_import.info_undo'|trans }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

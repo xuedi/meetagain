@@ -155,6 +155,36 @@ class RecurringEventExtensionTest extends TestCase
         }
     }
 
+    public function testExtendKeepsTheDaySpanOfAMultiDayEvent(): void
+    {
+        // Arrange
+        $series = $this->makeSeries(9, EventInterval::Custom, 'FREQ=YEARLY;BYMONTH=6;BYDAY=2SA');
+        $template = $this->makeFutureEvent(1, '2026-06-13 09:00', '2026-06-14 16:00');
+        [$service, $createdEvents] = $this->createExtensionService($series, $template);
+
+        // Act
+        $service->extentRecurringEvents();
+
+        // Assert
+        $first = $createdEvents()[0];
+        static::assertSame('2027-06-12 09:00', $first->getStart()->format('Y-m-d H:i'));
+        static::assertSame('2027-06-13 16:00', $first->getStop()?->format('Y-m-d H:i'));
+    }
+
+    public function testExtendKeepsAStopPastMidnightOnTheNextDay(): void
+    {
+        // Arrange
+        $series = $this->makeSeries(9, EventInterval::Weekly);
+        $template = $this->makeFutureEvent(1, '2026-06-19 22:00', '2026-06-20 02:00');
+        [$service, $createdEvents] = $this->createExtensionService($series, $template);
+
+        // Act
+        $service->extentRecurringEvents();
+
+        // Assert
+        static::assertSame('2026-06-27 02:00', $createdEvents()[0]->getStop()?->format('Y-m-d H:i'));
+    }
+
     public function testExtendCreatesAnOccurrenceFallingLaterToday(): void
     {
         // Arrange

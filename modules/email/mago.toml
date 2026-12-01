@@ -23,6 +23,7 @@ permit = [
     "App\\Service\\Config\\ConfigService",                             # mailer address and the delivery-sync toggle
     "App\\Theme\\Colors",                                              # the theme accent for the layout snapshot
     "App\\Service\\Config\\LanguageService",                           # enabled locales for the template editor, seeding and the scheduled sweep
+    "App\\DependencyInjection\\SeesInactivePlugins",                    # seeding stores the templates of switched-off plugins, so switching one on finds its mail ready
     "League\\Flysystem\\**",                                           # a stored attachment is read from the application's private storage
     "Doctrine\\**",
     "Symfony\\**",
@@ -47,6 +48,7 @@ permit = [
     "App\\Service\\Config\\ConfigService",                             # mailer address and the delivery-sync toggle
     "App\\Theme\\Colors",                                              # the theme accent for the layout snapshot
     "App\\Service\\Config\\LanguageService",                           # enabled locales for the template editor, seeding and the scheduled sweep
+    "App\\DependencyInjection\\SeesInactivePlugins",                    # seeding stores the templates of switched-off plugins, so switching one on finds its mail ready
     "League\\Flysystem\\**",                                           # a stored attachment is read from the application's private storage
     "PHPUnit\\**",
     "Tests\\Module\\**",                                               # the shared module test harness: ModuleKernel and Members
