@@ -2,6 +2,7 @@
 
 namespace Plugin\Photos\Service;
 
+use App\Item\AdminFilterService;
 use App\Item\FilterService;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
@@ -30,6 +31,7 @@ readonly class ContestService implements PageProviderInterface
         private PhotoRepository $photoRepo,
         private ConfigService $configService,
         private FilterService $itemFilter,
+        private AdminFilterService $adminItemFilter,
         private BallotInterface $ballots,
         private TranslatorInterface $translator,
         private EntityManagerInterface $em,
@@ -101,6 +103,18 @@ readonly class ContestService implements PageProviderInterface
     public function getFinishedContests(?int $viewerUserId = null): array
     {
         return array_values(array_filter($this->contests($viewerUserId), static fn(BallotView $contest): bool => $contest->status === BallotStatus::Settled));
+    }
+
+    public function managesContest(): bool
+    {
+        $managed = $this->adminItemFilter->getAllowedItemIds(PhotoService::ITEM_TYPE);
+        if ($managed === null) {
+            return true;
+        }
+
+        $shown = $this->allowedIds();
+
+        return $shown !== null && array_diff($shown, $managed) === [];
     }
 
     public function start(int $createdBy): int

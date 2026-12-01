@@ -39,7 +39,7 @@ final class ContestController extends AbstractController
             'itemType' => PhotoService::ITEM_TYPE,
             'winners' => $this->winners($viewerId),
             'queued' => count($this->contestService->getQueuedIds()),
-            'canStart' => $this->isGranted('ROLE_STEWARD'),
+            'canStart' => $this->isGranted('ROLE_STEWARD') && $this->contestService->managesContest(),
             'breadcrumbs' => $breadcrumbBuilder->build('app_photos_photolist', 'photos.menu_main', $this->translator->trans('photos_contest.page_title')),
         ]);
     }
@@ -50,6 +50,9 @@ final class ContestController extends AbstractController
     {
         $this->denyUnlessLive();
         $this->denyUnlessTokenValid($request, 'app_plugin_photos_contest_start');
+        if (!$this->contestService->managesContest()) {
+            throw $this->createAccessDeniedException();
+        }
 
         try {
             $this->contestService->start((int) $this->getAuthedUser()->getId());
