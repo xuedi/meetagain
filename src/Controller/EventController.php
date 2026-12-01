@@ -25,6 +25,7 @@ use App\Filter\Event\EventFilterService;
 use App\Form\EventFilterType;
 use App\Form\EventGeoFilterContributor;
 use App\Item\AttachControlBuilder;
+use App\Publisher\PageHeading\PageHeadingProviderInterface;
 use App\Security\Permission\Attribute\PermissionAttribute;
 use App\Service\Config\SiteNameResolver;
 use App\Service\Event\CalendarFeedService;
@@ -42,6 +43,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class EventController extends AbstractController
 {
@@ -66,12 +68,15 @@ final class EventController extends AbstractController
         private readonly ContributionRegistry $contributionRegistry,
         private readonly SuggestionInterface $suggestions,
         private readonly SiteNameResolver $siteNameResolver,
+        private readonly TranslatorInterface $translator,
         #[AutowireIterator(FeaturedEventProviderInterface::class)]
         private readonly iterable $featuredEventProviders = [],
         #[AutowireIterator(AdminEntryProviderInterface::class)]
         private readonly iterable $adminEntryProviders = [],
         #[AutowireIterator(DirectEditFilterInterface::class)]
         private readonly iterable $directEditFilters = [],
+        #[AutowireIterator(PageHeadingProviderInterface::class)]
+        private readonly iterable $pageHeadingProviders = [],
     ) {}
 
     #[Route('/events', name: self::ROUTE_EVENT)]
@@ -100,6 +105,9 @@ final class EventController extends AbstractController
                 'structuredList' => $structuredList,
                 'filter' => $form,
                 'time' => $time,
+                'heading' => $time === EventTimeFilter::Future
+                    ? $this->pageHeading('events', $time->headingKey())
+                    : $this->translator->trans($time->headingKey()),
                 'titlePlace' => $this->siteNameResolver->resolvePlace($locale),
                 'hasFeatured' => $this->getFeaturedEvents($allowedEventIds, $locale) !== [],
                 'editLinks' => $this->editLinks(array_merge(...array_column($structuredList, 'events'))),
@@ -207,6 +215,7 @@ final class EventController extends AbstractController
         return $this->render(
             'events/featured.html.twig',
             [
+                'heading' => $this->pageHeading('featured_events', 'events.featured_heading'),
                 'featured' => $this->getFeaturedEvents($allowedEventIds, $locale),
                 'last' => $this->eventService->getPastEvents(3, $allowedEventIds, $locale),
             ],
@@ -291,6 +300,18 @@ final class EventController extends AbstractController
         $this->activityService->log(AdminEventEdited::TYPE, $this->getAuthedUser(), ['event_id' => $event->getId()]);
 
         return $this->redirectToRoute('app_event_details', ['id' => $event->getId()]);
+    }
+
+    private function pageHeading(string $context, string $fallbackKey): string
+    {
+        foreach ($this->pageHeadingProviders as $provider) {
+            $value = $provider->getPageHeading($context);
+            if ($value !== null && $value !== '') {
+                return $value;
+            }
+        }
+
+        return $this->translator->trans($fallbackKey);
     }
 
     /**
