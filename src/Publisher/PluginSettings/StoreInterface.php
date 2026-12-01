@@ -20,6 +20,13 @@ interface StoreInterface
 
     public function save(string $key, object $data, ?string $scopeId): void;
 
+    /**
+     * Every scope this store holds a record for under the key, null standing for the global record.
+     *
+     * @return list<?string>
+     */
+    public function storedScopeIds(string $key): array;
+
     /** Higher wins when several stores support the same (key, scopeId). */
     public function getPriority(): int;
 }

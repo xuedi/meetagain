@@ -291,5 +291,5 @@ films_notifications:
     open_poll_vote: 'Films: Abstimmen in der laufenden Abstimmung'
 
 films_admin_secretbox:
-    consumer_settings: 'Films API-Schlussel'
+    consumer_settings: 'Films API-Schlüssel'
 

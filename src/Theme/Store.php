@@ -42,6 +42,25 @@ final readonly class Store implements StoreInterface
     }
 
     #[Override]
+    public function storedScopeIds(string $key): array
+    {
+        if ($key !== Descriptor::KEY) {
+            return [];
+        }
+
+        $scopeIds = [];
+        foreach ($this->stores as $store) {
+            foreach ($store->storedScopeIds($key) as $scopeId) {
+                if (!in_array($scopeId, $scopeIds, true)) {
+                    $scopeIds[] = $scopeId;
+                }
+            }
+        }
+
+        return $scopeIds;
+    }
+
+    #[Override]
     public function getPriority(): int
     {
         return 100;

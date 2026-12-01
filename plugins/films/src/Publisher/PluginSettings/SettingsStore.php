@@ -34,6 +34,11 @@ final readonly class SettingsStore implements StoreInterface
         $this->settingsService->save($global);
     }
 
+    public function storedScopeIds(string $key): array
+    {
+        return $key === 'films' && $this->settingsService->hasGlobal() ? [null] : [];
+    }
+
     public function getPriority(): int
     {
         return 0;

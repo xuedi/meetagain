@@ -1729,6 +1729,21 @@ See
 `plugins/films/src/Publisher/PluginSettings/SettingsDescriptor.php` (descriptor) and
 `SettingsStore.php` (custom store keeping an entity + encrypted key) for a working reference.
 
+A custom store also implements `storedScopeIds($key)`: the scopes it holds a record for under that key, `null` for
+the global record (`[null]` for a global-only store that has one). Without it, nothing outside a request can find
+your records.
+
+### Keeping secrets in settings
+
+Store an API key or token as `SecretBox` ciphertext inside your data object, and name the `toArray()` keys that hold
+it by implementing `SecretKeysInterface` on the data object. Those fields are left out of every export, and
+`app:secretbox:rotate` re-encrypts them under a new `APP_SECRET_BOX_KEY` on every store and scope, so your plugin
+needs no rotation code. To list the secret on `/admin/system/secretbox`, add a `SecretBoxConsumerInterface` whose
+`count()` returns `Secrets::count('my_plugin')` and whose `reencrypt()` returns zero counts; see
+`plugins/boardgames/src/Security/TokenConsumer.php`. A secret kept outside your settings - in your own table - is
+re-encrypted by that consumer's `reencrypt()` instead: a value `SecretBox::reencrypt()` returns null for is already
+current, and with `$write` false nothing is stored. See `plugins/fediverse/src/Security/PrivateKeyConsumer.php`.
+
 A key a developer keeps in the gitignored `.env.local` makes a good runtime fallback: the films and board games plugins
 read `TMDB_API_KEY`, `OMDB_API_KEY` and `BGG_API_TOKEN` whenever their settings store no key, so a local key survives
 every database reset. A key or lookup source saved on the settings page always wins. See
