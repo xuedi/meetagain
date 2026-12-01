@@ -26,7 +26,7 @@
                             <span>{{ 'glossary.button_new'|trans }}</span>
                         </a>
                     </div>
-                {% elseif is_granted('ROLE_USER') %}
+                {% elseif canSuggest %}
                     <div class="level-right">
                         <a data-action="glossary-suggest-click" href="{{ path('app_contribution_suggest', {type: 'glossary'}) }}" class="button is-link">
                             <span class="icon"><i class="fa fa-plus"></i></span>

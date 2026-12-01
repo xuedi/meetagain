@@ -2,6 +2,9 @@
 
 namespace Plugin\Glossary\Tests\Unit\Suggestion;
 
+use App\Contribution\ScopeFilterService;
+use App\Entity\User;
+use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
 use Plugin\Glossary\Entity\Glossary;
 use Plugin\Glossary\Service\ConfigService;
@@ -98,10 +101,18 @@ class GlossaryTargetTest extends TestCase
         self::assertSame(['你好', 'Hello.', 'Hallo.'], $plain);
     }
 
+    public function testCanProposeFollowsTheScopeChainAndARole(): void
+    {
+        // Act & Assert
+        self::assertTrue($this->target()->canPropose(5));
+        self::assertFalse($this->target(proposing: false)->canPropose(5));
+        self::assertFalse($this->target(granted: false)->canPropose(5));
+    }
+
     /**
      * @param list<string> $duplicates
      */
-    private function target(array $duplicates = [], bool $secondaryEnabled = true): GlossaryTarget
+    private function target(array $duplicates = [], bool $secondaryEnabled = true, bool $proposing = true, bool $granted = true): GlossaryTarget
     {
         $service = $this->createStub(GlossaryService::class);
         $service->method('isDuplicatePhrase')->willReturnCallback(static fn(string $phrase): bool => in_array($phrase, $duplicates, true));
@@ -118,11 +129,17 @@ class GlossaryTargetTest extends TestCase
         $configService->method('getConfig')->willReturn($config);
 
         $security = $this->createStub(Security::class);
-        $security->method('isGranted')->willReturn(true);
+        $security->method('isGranted')->willReturn($granted);
 
         $translator = $this->createStub(TranslatorInterface::class);
         $translator->method('trans')->willReturnArgument(0);
 
-        return new GlossaryTarget($service, $configService, $security, $translator);
+        $em = $this->createStub(EntityManagerInterface::class);
+        $em->method('find')->willReturn(new User());
+
+        $scope = $this->createStub(ScopeFilterService::class);
+        $scope->method('allowsProposing')->willReturn($proposing);
+
+        return new GlossaryTarget($em, $scope, $service, $configService, $security, $translator);
     }
 }

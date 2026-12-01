@@ -43,6 +43,17 @@ readonly class ScopeFilterService
         return $this->narrow($type, [$id], $user) !== [];
     }
 
+    public function allowsProposing(string $type, User $user): bool
+    {
+        foreach ($this->sorted() as $filter) {
+            if ($filter->allowsProposing($type, $user) === false) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     /**
      * @return list<ScopeFilterInterface>
      */

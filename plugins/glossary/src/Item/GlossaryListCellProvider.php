@@ -2,12 +2,15 @@
 
 namespace Plugin\Glossary\Item;
 
+use App\Contribution\ScopeFilterService;
+use App\Entity\User;
 use App\Enum\ItemViewType;
 use App\Item\ListCellProviderInterface;
 use App\Item\ListProviderInterface;
 use App\Item\Tag\TagService;
 use Module\Proposal\Contract\Change\ChangeInterface;
 use Override;
+use Plugin\Glossary\Contribution\GlossarySection;
 use Plugin\Glossary\Entity\Glossary;
 use Plugin\Glossary\Service\ConfigService;
 use Plugin\Glossary\Service\GlossaryService;
@@ -35,6 +38,12 @@ final class GlossaryListCellProvider implements ListCellProviderInterface, ListP
     /** @var array<int, int>|null */
     private ?array $pendingProposalIds = null;
 
+    /** @var array<int, true> */
+    private array $correctable = [];
+
+    /** @var array<int, true> */
+    private array $correctableChecked = [];
+
     public function __construct(
         private readonly GlossaryService $glossaryService,
         private readonly ConfigService $configService,
@@ -43,6 +52,7 @@ final class GlossaryListCellProvider implements ListCellProviderInterface, ListP
         private readonly ChangeInterface $changeProposalService,
         private readonly Security $security,
         private readonly RequestStack $requestStack,
+        private readonly ScopeFilterService $scope,
     ) {}
 
     #[Override]
@@ -73,6 +83,7 @@ final class GlossaryListCellProvider implements ListCellProviderInterface, ListP
             'hasTags' => $this->hasTags(),
             'tagLabels' => $this->tagLabelsFor($itemId),
             'hasPendingProposal' => isset($this->pendingProposalIds()[$itemId]),
+            'mayCorrect' => $this->mayCorrect($itemId),
         ]);
     }
 
@@ -184,6 +195,24 @@ final class GlossaryListCellProvider implements ListCellProviderInterface, ListP
         return $this->pendingProposalIds ??= array_flip($this->changeProposalService->pendingTargetIds(GlossaryTaggableTypeProvider::ITEM_TYPE));
     }
 
+    private function mayCorrect(int $itemId): bool
+    {
+        $user = $this->security->getUser();
+        if (!$user instanceof User) {
+            return false;
+        }
+
+        if (!isset($this->correctableChecked[$itemId])) {
+            $itemIds = array_values(array_unique([...$this->listedIds, $itemId]));
+            foreach ($this->scope->narrow(GlossarySection::TYPE, $itemIds, $user) as $id) {
+                $this->correctable[(int) $id] = true;
+            }
+            $this->correctableChecked += array_fill_keys($itemIds, true);
+        }
+
+        return isset($this->correctable[$itemId]);
+    }
+
     /** @return array<int, Glossary> */
     private function entries(): array
     {
@@ -212,5 +241,7 @@ final class GlossaryListCellProvider implements ListCellProviderInterface, ListP
         $this->tagLabels = [];
         $this->tagLabelsLoaded = [];
         $this->pendingProposalIds = null;
+        $this->correctable = [];
+        $this->correctableChecked = [];
     }
 }

@@ -21,4 +21,9 @@ interface ScopeFilterInterface
      * @return list<int|string>|null null = no opinion, [] = block all, [id, ...] = the reachable subset
      */
     public function narrowContributableIds(string $type, array $ids, User $user): ?array;
+
+    /**
+     * Whether the member may propose a new row of this type in the current request: null = no opinion, false = refuse.
+     */
+    public function allowsProposing(string $type, User $user): ?bool;
 }

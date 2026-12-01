@@ -8,14 +8,14 @@
     in its branch - and renders as a dimmed span instead of a link when that number is zero. Renders
     nothing when the type has no tags.
 
-    The header row carries a pencil for any logged-in visitor - to the steward's editor, or to the
-    tag suggestion form - with the pending-proposal count as a badge for reviewers. It lives
+    The header row carries a pencil - to the steward's editor, or to the tag suggestion form for a
+    visitor who may propose there - with the pending-proposal count as a badge for reviewers. It lives
     inside the swapped fragment, so it survives a facet click.
 
     Used in:    _components/item/sidebar.html.twig, App\Controller\ItemController::listFragment
     Parameters:
         - itemType (string, required) -- registry key of the item type (e.g. 'dish')
-    Depends on: item_tag_rows(), item_tag_pending(), item_facet_current(),
+    Depends on: item_tag_rows(), item_tag_pending(), item_tag_may_propose(), item_facet_current(),
                 item_facet_url(), item_facet_counts() (ItemTagExtension); item_list_url()
                 (ItemListExtension); _components/item/tag_indent.html.twig; the app_item_tags route
                 for a steward, the tag suggestion form for everyone else;
@@ -46,8 +46,8 @@
                 {% if activeCount > 0 %}
                     <a data-action="item-filter-clear-click" data-action-place="sidebar" href="{{ baseUrl }}" class="is-size-7" rel="nofollow" data-item-facet>{{ 'item.facet_clear'|trans }}</a>
                 {% endif %}
-                {% if is_granted('ROLE_USER') %}
-                    {% set isSteward = is_granted('ROLE_STEWARD') %}
+                {% set isSteward = is_granted('ROLE_STEWARD') %}
+                {% if isSteward or item_tag_may_propose(itemType) %}
                     {% set pendingCount = isSteward ? item_tag_pending(itemType) : 0 %}
                     {% set tagPageUrl = isSteward
                         ? path('app_item_tags', {itemType: itemType})

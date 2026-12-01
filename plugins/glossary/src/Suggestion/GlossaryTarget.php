@@ -2,9 +2,13 @@
 
 namespace Plugin\Glossary\Suggestion;
 
+use App\Contribution\ScopeFilterService;
+use App\Entity\User;
+use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use Module\Proposal\Contract\Suggestion\TargetProviderInterface;
 use Override;
+use Plugin\Glossary\Contribution\GlossarySection;
 use Plugin\Glossary\Entity\Glossary;
 use Plugin\Glossary\Form\GlossaryType;
 use Plugin\Glossary\Item\GlossaryTaggableTypeProvider;
@@ -19,6 +23,8 @@ final readonly class GlossaryTarget implements TargetProviderInterface
     public const string TARGET_TYPE = GlossaryTaggableTypeProvider::ITEM_TYPE;
 
     public function __construct(
+        private EntityManagerInterface $em,
+        private ScopeFilterService $scope,
         private GlossaryService $service,
         private ConfigService $configService,
         private Security $security,
@@ -121,7 +127,9 @@ final readonly class GlossaryTarget implements TargetProviderInterface
     #[Override]
     public function canPropose(int $userId): bool
     {
-        return $this->security->isGranted('ROLE_USER');
+        $user = $this->em->find(User::class, $userId);
+
+        return $user instanceof User && $this->security->isGranted('ROLE_USER') && $this->scope->allowsProposing(GlossarySection::TYPE, $user);
     }
 
     #[Override]

@@ -2,8 +2,11 @@
 
 namespace App\Item\Tag;
 
+use App\Contribution\ScopeFilterService;
 use App\Contribution\TagSection;
 use App\Entity\ItemTag;
+use App\Entity\User;
+use Doctrine\ORM\EntityManagerInterface;
 use Module\Proposal\Contract\Change\PlaceBoundTargetInterface;
 use Module\Proposal\Contract\Change\TargetFamilyInterface;
 use Module\Proposal\Contract\Change\TargetProviderInterface;
@@ -29,6 +32,8 @@ final readonly class ChangeTarget implements TargetProviderInterface, TargetFami
         private RouterInterface $router,
         private RequestStack $requestStack,
         private TranslatorInterface $translator,
+        private EntityManagerInterface $em,
+        private ScopeFilterService $scope,
         private string $itemType = '',
     ) {}
 
@@ -60,6 +65,8 @@ final readonly class ChangeTarget implements TargetProviderInterface, TargetFami
             $this->router,
             $this->requestStack,
             $this->translator,
+            $this->em,
+            $this->scope,
             (string) $this->typeKeyOf($targetType),
         );
     }
@@ -136,7 +143,14 @@ final readonly class ChangeTarget implements TargetProviderInterface, TargetFami
     #[Override]
     public function canPropose(int $userId, int $targetId): bool
     {
-        return $this->security->isGranted('ROLE_USER') && $this->registry->has($this->itemType);
+        $user = $this->em->find(User::class, $userId);
+
+        return (
+            $user instanceof User
+            && $this->security->isGranted('ROLE_USER')
+            && $this->registry->has($this->itemType)
+            && $this->scope->allowsProposing(TagSection::TYPE, $user)
+        );
     }
 
     #[Override]

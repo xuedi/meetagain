@@ -2,6 +2,8 @@
 
 namespace App\Item\Location;
 
+use App\Contribution\LocationSection;
+use App\Contribution\ScopeFilterService;
 use App\Entity\Location;
 use App\Entity\User;
 use App\EntityActionDispatcher;
@@ -27,6 +29,7 @@ final readonly class SuggestionTarget implements TargetProviderInterface
         private LocationRepository $repo,
         private AdminLocationListFilterService $filterService,
         private EntityActionDispatcher $entityActionDispatcher,
+        private ScopeFilterService $scope,
         private Security $security,
         private TranslatorInterface $translator,
     ) {}
@@ -120,7 +123,9 @@ final readonly class SuggestionTarget implements TargetProviderInterface
     #[Override]
     public function canPropose(int $userId): bool
     {
-        return $this->security->isGranted('ROLE_USER');
+        $user = $this->em->find(User::class, $userId);
+
+        return $user instanceof User && $this->security->isGranted('ROLE_USER') && $this->scope->allowsProposing(LocationSection::TYPE, $user);
     }
 
     #[Override]

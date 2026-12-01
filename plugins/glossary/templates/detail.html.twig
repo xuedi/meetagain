@@ -55,7 +55,7 @@
                                 <span class="icon"><i class="fa fa-edit"></i></span>
                                 <span>{{ 'glossary.button_edit'|trans }}</span>
                             </a>
-                        {% elseif is_granted('ROLE_USER') %}
+                        {% elseif canCorrect %}
                             <a data-action="glossary-correct-click" href="{{ path('app_contribution_correct', {type: 'glossary', id: entry.id}) }}" class="button is-small">
                                 <span class="icon"><i class="fa fa-edit"></i></span>
                                 <span>{{ 'glossary.button_suggest_change'|trans }}</span>

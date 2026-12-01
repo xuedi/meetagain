@@ -70,6 +70,11 @@ class LocationSectionTest extends TestCase
             {
                 return $this->allows ? $ids : [];
             }
+
+            public function allowsProposing(string $type, User $user): ?bool
+            {
+                return null;
+            }
         };
     }
 }

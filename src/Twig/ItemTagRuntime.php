@@ -2,10 +2,14 @@
 
 namespace App\Twig;
 
+use App\Contribution\Registry;
+use App\Contribution\TagSection;
+use App\Entity\User;
 use App\Item\Tag\ChangeTarget;
 use App\Item\Tag\TagService;
 use App\Item\Tag\TypeRegistry;
 use Module\Proposal\Contract\Change\ChangeInterface;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Twig\Extension\RuntimeExtensionInterface;
 
@@ -16,6 +20,8 @@ final readonly class ItemTagRuntime implements RuntimeExtensionInterface
         private TypeRegistry $registry,
         private RequestStack $requestStack,
         private ChangeInterface $changeProposals,
+        private Registry $contributions,
+        private Security $security,
     ) {}
 
     /** @return list<string> */
@@ -43,6 +49,13 @@ final readonly class ItemTagRuntime implements RuntimeExtensionInterface
         }
 
         return $this->changeProposals->countPending(ChangeTarget::TYPE_PREFIX . $itemType);
+    }
+
+    public function mayPropose(string $itemType): bool
+    {
+        $user = $this->security->getUser();
+
+        return $user instanceof User && $this->contributions->mayTouch(TagSection::TYPE, $user, $itemType);
     }
 
     private function locale(): ?string
