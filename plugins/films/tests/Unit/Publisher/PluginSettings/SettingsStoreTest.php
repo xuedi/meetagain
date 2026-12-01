@@ -47,4 +47,23 @@ final class SettingsStoreTest extends TestCase
         // Assert
         static::assertSame(ExternalSource::Manual, $global->getAdapter());
     }
+
+    public function testItListsTheGlobalRecordOnlyOnceOneIsStored(): void
+    {
+        // Arrange
+        $stored = $this->createStub(SettingsService::class);
+        $stored->method('hasGlobal')->willReturn(true);
+        $empty = $this->createStub(SettingsService::class);
+        $empty->method('hasGlobal')->willReturn(false);
+
+        // Act
+        $films = new SettingsStore($stored)->storedScopeIds('films');
+        $otherKey = new SettingsStore($stored)->storedScopeIds('books');
+        $nothing = new SettingsStore($empty)->storedScopeIds('films');
+
+        // Assert
+        static::assertSame([null], $films);
+        static::assertSame([], $otherKey);
+        static::assertSame([], $nothing);
+    }
 }

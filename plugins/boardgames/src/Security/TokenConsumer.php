@@ -2,15 +2,15 @@
 
 namespace Plugin\Boardgames\Security;
 
-use App\Publisher\PluginSettings\Resolver;
+use App\Publisher\PluginSettings\Secrets;
+use App\Service\Security\SecretBox;
 use App\Service\Security\SecretBoxConsumerInterface;
 use Override;
-use Plugin\Boardgames\ValueObject\Config;
 
 final readonly class TokenConsumer implements SecretBoxConsumerInterface
 {
     public function __construct(
-        private Resolver $resolver,
+        private Secrets $secrets,
     ) {}
 
     #[Override]
@@ -22,8 +22,12 @@ final readonly class TokenConsumer implements SecretBoxConsumerInterface
     #[Override]
     public function count(): int
     {
-        $global = $this->resolver->resolveStore('boardgames', null)?->load('boardgames', null);
+        return $this->secrets->count('boardgames');
+    }
 
-        return $global instanceof Config && $global->getEncryptedBggToken() !== null ? 1 : 0;
+    #[Override]
+    public function reencrypt(SecretBox $from, SecretBox $to, bool $write): array
+    {
+        return ['reencrypted' => 0, 'current' => 0];
     }
 }

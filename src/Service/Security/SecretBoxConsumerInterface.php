@@ -16,4 +16,13 @@ interface SecretBoxConsumerInterface
 
     /** Number of currently stored encrypted records for this subsystem. */
     public function count(): int;
+
+    /**
+     * Moves every value the subsystem stores outside plugin settings from $from to $to. A value that already opens
+     * under $to is counted as current and left alone; one that opens under neither throws SecretBoxException.
+     * Without $write nothing is stored.
+     *
+     * @return array{reencrypted: int, current: int}
+     */
+    public function reencrypt(SecretBox $from, SecretBox $to, bool $write): array;
 }

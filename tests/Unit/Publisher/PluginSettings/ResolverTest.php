@@ -147,6 +147,11 @@ class ResolverTest extends TestCase
 
             public function save(string $key, object $data, ?string $scopeId): void {}
 
+            public function storedScopeIds(string $key): array
+            {
+                return [];
+            }
+
             public function getPriority(): int
             {
                 return $this->priority;

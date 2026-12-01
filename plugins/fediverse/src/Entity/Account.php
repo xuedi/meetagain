@@ -83,6 +83,13 @@ class Account
         return $this->encryptedPrivateKey;
     }
 
+    public function setEncryptedPrivateKey(string $encryptedPrivateKey): static
+    {
+        $this->encryptedPrivateKey = $encryptedPrivateKey;
+
+        return $this;
+    }
+
     public function getCreatedAt(): DateTimeImmutable
     {
         return $this->createdAt;

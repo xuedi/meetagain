@@ -77,6 +77,24 @@ class StoreTest extends TestCase
         static::assertFalse($cache->hasItem('eight'));
     }
 
+    public function testItListsTheScopesItsStoresHoldForTheThemeKeyOnly(): void
+    {
+        // Arrange
+        $scoped = $this->store(scoped: true);
+        $global = $this->store(scoped: false);
+        $store = new Store([$scoped, $global], new TagAwareAdapter(new ArrayAdapter()));
+        $store->save(Descriptor::KEY, Config::fromArray([]), '7');
+        $store->save(Descriptor::KEY, Config::fromArray([]), null);
+
+        // Act
+        $theme = $store->storedScopeIds(Descriptor::KEY);
+        $other = $store->storedScopeIds('books');
+
+        // Assert
+        static::assertSame(['7', null], $theme);
+        static::assertSame([], $other);
+    }
+
     private function warm(TagAwareAdapter $cache, Store $store, string $key, ?string $scopeId): void
     {
         $cache->get($key, static function (ItemInterface $item) use ($store, $scopeId): string {
@@ -110,6 +128,16 @@ class StoreTest extends TestCase
             public function save(string $key, object $data, ?string $scopeId): void
             {
                 $this->records[$scopeId ?? 'global'] = $data;
+            }
+
+            public function storedScopeIds(string $key): array
+            {
+                $scopeIds = [];
+                foreach (array_keys($this->records) as $scope) {
+                    $scopeIds[] = $scope === 'global' ? null : (string) $scope;
+                }
+
+                return $scopeIds;
             }
 
             public function getPriority(): int

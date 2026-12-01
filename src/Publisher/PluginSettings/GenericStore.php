@@ -47,6 +47,11 @@ readonly class GenericStore implements StoreInterface
         $this->em->flush();
     }
 
+    public function storedScopeIds(string $key): array
+    {
+        return $this->repository->findOneByPluginKey($key) === null ? [] : [null];
+    }
+
     public function getPriority(): int
     {
         return -100;

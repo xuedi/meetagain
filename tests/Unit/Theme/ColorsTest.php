@@ -206,6 +206,11 @@ class ColorsTest extends TestCase
                 $this->records[$scopeId ?? 'global'] = $data;
             }
 
+            public function storedScopeIds(string $key): array
+            {
+                return [];
+            }
+
             public function getPriority(): int
             {
                 return 0;

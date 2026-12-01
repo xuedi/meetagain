@@ -20,6 +20,11 @@ readonly class SettingsService
         return $this->settingsRepository->findGlobal() ?? new Settings();
     }
 
+    public function hasGlobal(): bool
+    {
+        return $this->settingsRepository->findGlobal() !== null;
+    }
+
     public function save(Settings $settings): void
     {
         $this->em->persist($settings);

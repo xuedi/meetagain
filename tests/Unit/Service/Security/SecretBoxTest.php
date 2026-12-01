@@ -111,4 +111,41 @@ class SecretBoxTest extends TestCase
         // Act / Assert
         static::assertContains('ZQu5U3lD+Cz9mAC8RBXM0G39yDGZ1dYdxP7B5fkB7kc=', SecretBox::PUBLISHED_KEYS);
     }
+
+    public function testReencryptMovesAValueFromTheOldKey(): void
+    {
+        // Arrange
+        $old = new SecretBox(base64_encode(str_repeat('B', SODIUM_CRYPTO_SECRETBOX_KEYBYTES)));
+        $encoded = $old->encrypt('rotated secret');
+
+        // Act
+        $moved = $this->secretBox->reencrypt($old, $encoded);
+
+        // Assert
+        static::assertNotNull($moved);
+        static::assertSame('rotated secret', $this->secretBox->decrypt($moved));
+    }
+
+    public function testReencryptLeavesAValueAlreadyUnderTheKey(): void
+    {
+        // Arrange
+        $old = new SecretBox(base64_encode(str_repeat('B', SODIUM_CRYPTO_SECRETBOX_KEYBYTES)));
+
+        // Act
+        $moved = $this->secretBox->reencrypt($old, $this->secretBox->encrypt('current'));
+
+        // Assert
+        static::assertNull($moved);
+    }
+
+    public function testReencryptThrowsForAValueUnderNeitherKey(): void
+    {
+        // Arrange
+        $old = new SecretBox(base64_encode(str_repeat('B', SODIUM_CRYPTO_SECRETBOX_KEYBYTES)));
+        $unrelated = new SecretBox(base64_encode(str_repeat('C', SODIUM_CRYPTO_SECRETBOX_KEYBYTES)));
+
+        // Act / Assert
+        $this->expectException(SecretBoxException::class);
+        $this->secretBox->reencrypt($old, $unrelated->encrypt('lost'));
+    }
 }
