@@ -36,7 +36,7 @@ final class ChangeController extends AbstractController
         }
 
         $proposals = $this->service->pendingFor($targetType, $targetId);
-        $canReview = $this->service->canReviewTarget($targetType, $targetId, $user);
+        $canReview = $this->service->canReviewTarget($targetType, $targetId, (int) $user->getId());
         $ballots = $this->fieldBallots->unresolvedByField($targetType, $targetId, (int) $user->getId());
         $cards = [];
         $isProposerOfAny = false;
@@ -168,7 +168,7 @@ final class ChangeController extends AbstractController
             throw $this->createAccessDeniedException('Invalid CSRF token.');
         }
 
-        if (!$this->service->canReviewTarget($targetType, $targetId, $user)) {
+        if (!$this->service->canReviewTarget($targetType, $targetId, (int) $user->getId())) {
             throw $this->createAccessDeniedException();
         }
     }

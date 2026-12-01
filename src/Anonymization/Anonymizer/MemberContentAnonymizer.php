@@ -34,7 +34,7 @@ readonly class MemberContentAnonymizer implements AnonymizerInterface
             Claim::columns('moderation_report', rewritten: ['subject_label', 'excerpt', 'remarks', 'resolution_note'], kept: ['subject_type']),
             Claim::columns('item_report', rewritten: ['explanation', 'notifier_name', 'notifier_email'], kept: ['item_type', 'item_label', 'locale']),
             Claim::columns('image_report', rewritten: ['remarks']),
-            Claim::columns('mod_proposal_change', rewritten: ['reason'], kept: ['target_type', 'changes', 'requested_scope']),
+            Claim::columns('mod_proposal_change', rewritten: ['reason'], kept: ['target_type', 'changes', 'requested_scope', 'place']),
             Claim::emptied('account_deletion_feedback'),
         ];
     }

@@ -1,12 +1,12 @@
 <?php declare(strict_types=1);
 
-namespace Module\Proposal\Contract\Suggestion;
+namespace Module\Proposal\Contract;
 
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
 /**
- * Remembers where a suggestion was made and replays that place when it is reviewed. The key is opaque to the
- * module; with no implementation, or a null key, suggestions are reviewed and created in the reviewer's own context.
+ * Remembers where a proposal was made; a suggestion replays that place when it is reviewed. The key is opaque to
+ * the module; with no implementation, or a null key, proposals are reviewed in the reviewer's own context.
  */
 #[AutoconfigureTag]
 interface ScopeProviderInterface

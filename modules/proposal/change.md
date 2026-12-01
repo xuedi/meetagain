@@ -55,6 +55,15 @@ Per-context enforcement lives in `canPropose()` / `canReview()` plus target visi
 target through a context-filtered service returns a null label for a target the current context cannot see, and the
 UI 404s on a null label.
 
+## A place-bound proposal is reviewed only where it was made
+
+Every proposal stores the place it was made in, captured through the shared `ScopeProviderInterface` ([README.md](README.md)).
+Most targets already name their owner, so the place is only enforced where a provider opts in with
+`Change\PlaceBoundTargetInterface`: a proposal on a place-bound target whose place differs from the current one is
+left out of every pending list and count, and refused on apply, deny and ballot confirm. A proposal without a place
+stays visible everywhere. The tag vocabulary is the reference: its new-tag target points at no tag, so the place is
+what keeps a new tag where it was proposed.
+
 ## A reviewer works on the diff page or in the hub
 
 - **The diff page** (`app_review_proposals`) shows per-field before and after with apply and deny for reviewers and
@@ -129,7 +138,8 @@ they choose.
 
 `exportPending()` hands out the pending proposals of the given target types as `Change\View`s, and `restore()` writes a
 `Change\PortableChange` back as pending, skipping permission checks, validation and activity, and returns its new
-id. Archive sections and fixtures are their callers; an importer remaps proposal references by those ids.
+id. Archive sections and fixtures are their callers; an importer remaps proposal references by those ids. An archive
+carries no place, since a place key means nothing on another instance: `restore()` captures the importing one.
 
 ## Becoming a consumer
 

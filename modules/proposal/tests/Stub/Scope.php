@@ -1,8 +1,8 @@
 <?php declare(strict_types=1);
 
-namespace Module\Proposal\Tests\Stub\Suggestion;
+namespace Module\Proposal\Tests\Stub;
 
-use Module\Proposal\Contract\Suggestion\ScopeProviderInterface;
+use Module\Proposal\Contract\ScopeProviderInterface;
 use Override;
 
 final class Scope implements ScopeProviderInterface

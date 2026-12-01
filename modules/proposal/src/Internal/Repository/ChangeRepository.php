@@ -29,6 +29,20 @@ class ChangeRepository extends ServiceEntityRepository
     }
 
     /** @return Change[] */
+    public function findPendingForTargetType(string $targetType): array
+    {
+        return $this
+            ->createQueryBuilder('cp')
+            ->where('cp.status = :status')
+            ->andWhere('cp.targetType = :targetType')
+            ->setParameter('status', Status::Pending)
+            ->setParameter('targetType', $targetType)
+            ->orderBy('cp.createdAt', SortDirection::Ascending)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /** @return Change[] */
     public function findPendingForTarget(string $targetType, int $targetId): array
     {
         return $this
