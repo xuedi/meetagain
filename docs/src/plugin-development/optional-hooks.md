@@ -15,6 +15,7 @@ Plugins implement additional interfaces only for the capabilities they need. Eac
 | `CmsFilterInterface`                                         | Control which CMS pages are visible                   | `getCmsPageSlugs()`                                    |
 | `ReservedSlugProviderInterface`                              | Reserve slugs the CMS editor must refuse to assign    | `getReservedSlugs()`                                   |
 | `HeadHtmlProviderInterface`                                  | Add markup to the document `<head>`                   | `getHeadHtml()`                                        |
+| `Publisher\PageHeading\PageHeadingProviderInterface`         | Replace the heading of a core list page               | `getPageHeading()`                                     |
 | `Footer\BarProviderInterface`                                | Add a full-width bar under the footer columns         | `getFooterBarHtml()`                                   |
 | `Member\DirectoryCaptionProviderInterface`                   | Add a caption beside the member directory headline    | `getDirectoryCaptionHtml()`                            |
 | `MemberFilterInterface`                                      | Filter which members appear in lists                  | `getUserIds()`                                         |
