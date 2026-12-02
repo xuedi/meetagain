@@ -10,8 +10,12 @@ use PhpParser\Node\Expr\MethodCall;
 use PhpParser\NodeFinder;
 use PhpParser\ParserFactory;
 
-$allowlistFile = $root . '/tests/config/get-routes-allowlist.php';
-$allowlist = file_exists($allowlistFile) ? (require $allowlistFile) : [];
+$allowlist = [];
+foreach ([$root . '/tests/config/get-routes-allowlist.php', ...(glob($root . '/plugins/*/tests/config/get-routes-allowlist.php') ?: [])] as $allowlistFile) {
+    if (file_exists($allowlistFile)) {
+        $allowlist = [...$allowlist, ...require $allowlistFile];
+    }
+}
 
 $mutationMethodNames = ['flush', 'persist', 'remove', 'dispatch', 'send'];
 
@@ -213,5 +217,5 @@ foreach ($violations as $violation) {
 }
 echo PHP_EOL;
 echo 'See architecture/security/get-routes.md for the rule and allowed exceptions.' . PHP_EOL;
-echo 'Add allowlist entries to tests/config/get-routes-allowlist.php only for documented exceptions.' . PHP_EOL;
+echo 'Add allowlist entries to tests/config/get-routes-allowlist.php (or a plugin\'s own) only for documented exceptions.' . PHP_EOL;
 exit(1);
