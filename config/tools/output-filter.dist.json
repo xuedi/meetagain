@@ -57,8 +57,7 @@
                 "rm -rf public/assets/ public/media/",
                 "PHP php bin/console sass:build",
                 "PHP php bin/console asset-map:compile",
-                "PHP php bin/console app:media:compile",
-                "PHP purgecss --config assets/purgecss.config.js"
+                "PHP php bin/console app:media:compile"
             ]
         },
         {
