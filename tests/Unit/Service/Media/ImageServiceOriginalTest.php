@@ -21,8 +21,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Symfony\Component\Lock\LockFactory;
-use Symfony\Component\Lock\Store\InMemoryStore;
 
 final class ImageServiceOriginalTest extends TestCase
 {
@@ -46,14 +44,13 @@ final class ImageServiceOriginalTest extends TestCase
 
         // Assert
         $stored = new Imagick();
-        $stored->readImageBlob($this->imageStorage->read(sha1($raw) . '.jpg'));
-        static::assertSame(sha1($raw), $image?->getHash());
+        $stored->readImageBlob($this->imageStorage->read($image?->getHash() . '.jpg'));
         static::assertSame([], $stored->getImageProperties('exif:GPS*'));
         static::assertSame([], $stored->getImageProfiles('*', false));
         static::assertSame([20, 40], [$stored->getImageWidth(), $stored->getImageHeight()]);
         static::assertContains($stored->getImageOrientation(), [Imagick::ORIENTATION_UNDEFINED, Imagick::ORIENTATION_TOPLEFT]);
         static::assertGreaterThan(0.5, $stored->getImagePixelColor(10, 5)->getColorValue(Imagick::COLOR_RED));
-        static::assertSame(strlen($this->imageStorage->read(sha1($raw) . '.jpg')), $image?->getSize());
+        static::assertSame(strlen($this->imageStorage->read($image?->getHash() . '.jpg')), $image?->getSize());
     }
 
     public function testUploadKeepsTheColourProfileOfAStrippedOriginal(): void
@@ -65,11 +62,11 @@ final class ImageServiceOriginalTest extends TestCase
         $subject = $this->createService(imageRepo: $this->emptyImageRepo());
 
         // Act
-        $subject->upload($this->jpegUpload($raw), $this->storedUser(), ImageType::PluginPhotosPhoto);
+        $image = $subject->upload($this->jpegUpload($raw), $this->storedUser(), ImageType::PluginPhotosPhoto);
 
         // Assert
         $stored = new Imagick();
-        $stored->readImageBlob($this->imageStorage->read(sha1($raw) . '.jpg'));
+        $stored->readImageBlob($this->imageStorage->read($image?->getHash() . '.jpg'));
         static::assertSame(['icc'], array_values($stored->getImageProfiles('*', false)));
     }
 
@@ -133,7 +130,6 @@ final class ImageServiceOriginalTest extends TestCase
             $this->createStub(LoggerInterface::class),
             $this->createStub(ImageLocationService::class),
             $this->createStub(ImageLocationRepository::class),
-            new LockFactory(new InMemoryStore()),
             new MetadataStripper(),
         );
     }

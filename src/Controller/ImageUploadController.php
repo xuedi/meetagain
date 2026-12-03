@@ -22,7 +22,6 @@ use App\Service\Cms\CmsBlockService;
 use App\Service\Media\AvatarService;
 use App\Service\Media\ImageLocationService;
 use App\Service\Media\ImageService;
-use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Exception;
 use RuntimeException;
@@ -208,9 +207,6 @@ final class ImageUploadController extends AbstractController
             return false;
         }
 
-        $image->setUploader($this->getAuthedUser());
-        $image->setUpdatedAt(new DateTimeImmutable());
-        $this->em->persist($image);
         $this->imageService->createThumbnails($image, $imageType);
         $this->em->flush();
         $this->entityActionDispatcher->dispatch(EntityAction::CreateImage, $image->getId());

@@ -196,6 +196,18 @@ class PhotoRepository extends ServiceEntityRepository
         return $qb->getQuery()->getOneOrNullResult();
     }
 
+    public function findOneByImageName(string $name): ?Photo
+    {
+        return $this
+            ->createQueryBuilder('p')
+            ->innerJoin('p.image', 'i')
+            ->andWhere('i.hash = :name')
+            ->setParameter('name', $name)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
     private function withRelations(QueryBuilder $qb): QueryBuilder
     {
         return $qb->addSelect('i', 't')->leftJoin('p.image', 'i')->leftJoin('p.translations', 't');

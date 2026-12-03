@@ -191,6 +191,16 @@ readonly class MemberSection implements PluginSectionInterface
             return null;
         }
 
+        $archivedName = $context->archivedImageName($row['image_file'] ?? null);
+        $isInGallery =
+            $archivedName !== null
+            && array_any($dish->getGalleryImages()->toArray(), static fn(DishImage $existing): bool => $existing->getImage()?->getHash() === $archivedName);
+        if ($isInGallery) {
+            $context->count(self::KIND_GALLERY, Outcome::Matched);
+
+            return null;
+        }
+
         $image = $context->importImage(
             $row['image_file'] ?? null,
             ImageType::PluginDishesPreview,
@@ -198,13 +208,6 @@ readonly class MemberSection implements PluginSectionInterface
         );
         if (!$image instanceof Image) {
             $context->count(self::KIND_GALLERY, Outcome::Dropped);
-
-            return null;
-        }
-
-        $isInGallery = array_any($dish->getGalleryImages()->toArray(), static fn(DishImage $existing): bool => $existing->getImage() === $image);
-        if ($isInGallery) {
-            $context->count(self::KIND_GALLERY, Outcome::Matched);
 
             return null;
         }

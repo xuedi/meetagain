@@ -115,16 +115,18 @@ readonly class PhotoContributor implements ContributorInterface, UploadsInterfac
         $imageLocations = [];
 
         foreach ($rows as $row) {
-            $uploader = $context->resolveCreatedUser($row['uploader_email'] ?? null) ?? $context->getSystemUser();
-            $image = $context->importImage($this->nullableString($row['image'] ?? null), ImageType::PluginPhotosPhoto, $uploader);
-            if (!$image instanceof Image) {
-                continue;
-            }
-
-            $stored = $image->getId() === null ? null : $this->photoRepo->findOneBy(['image' => $image]);
+            $imagePath = $this->nullableString($row['image'] ?? null);
+            $archivedName = $context->archivedImageName($imagePath);
+            $stored = $archivedName === null ? null : $this->photoRepo->findOneByImageName($archivedName);
             if ($stored instanceof Photo) {
                 $refToPhoto[(int) ($row['ref'] ?? 0)] = $stored;
                 ++$matched;
+                continue;
+            }
+
+            $uploader = $context->resolveCreatedUser($row['uploader_email'] ?? null) ?? $context->getSystemUser();
+            $image = $context->importImage($imagePath, ImageType::PluginPhotosPhoto, $uploader);
+            if (!$image instanceof Image) {
                 continue;
             }
 

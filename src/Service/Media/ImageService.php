@@ -23,7 +23,6 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Mime\MimeTypes;
 
 readonly class ImageService
@@ -66,7 +65,6 @@ readonly class ImageService
         private LoggerInterface $logger,
         private ImageLocationService $imageLocationService,
         private ImageLocationRepository $imageLocationRepo,
-        private LockFactory $lockFactory,
         private MetadataStripper $metadataStripper,
     ) {}
 
@@ -124,19 +122,10 @@ readonly class ImageService
         return $exceeds;
     }
 
-    public function upload(UploadedFile $imageData, User $user, ImageType $type): ?Image
+    public function upload(UploadedFile $imageData, User $user, ImageType $type, ?string $name = null): ?Image
     {
         if ($this->exceedsPixelBound($imageData->getPathname())) {
             throw new RuntimeException('The uploaded image has too many pixels.');
-        }
-
-        $hash = sha1($imageData->getContent());
-        $image = $this->imageRepo->findOneBy(['hash' => $hash]);
-        if ($image !== null) {
-            $image->setUpdatedAt(new DateTimeImmutable());
-            $this->entityManager->persist($image);
-
-            return $image;
         }
 
         $mimeType = $this->detectMimeType($imageData);
@@ -144,7 +133,9 @@ readonly class ImageService
         $content = $this->metadataStripper->strip((string) $imageData->getContent());
 
         $image = new Image();
-        $image->setHash($hash);
+        if ($name !== null) {
+            $image->setHash($name);
+        }
         $image->setMimeType($mimeType);
         $image->setExtension($extension);
         $image->setType($type);
@@ -152,29 +143,10 @@ readonly class ImageService
         $image->setCreatedAt(new DateTimeImmutable());
         $image->setUploader($user);
 
-        if ($user->getId() === null) {
-            $this->imageStorage->write($this->sourceKey($image), $content);
-            $this->entityManager->persist($image);
-
-            return $image;
-        }
-
-        $lock = $this->lockFactory->createLock('image.hash.' . $hash);
-        $lock->acquire(true);
-        try {
-            $stored = $this->imageRepo->findOneBy(['hash' => $hash]);
-            if ($stored !== null) {
-                $stored->setUpdatedAt(new DateTimeImmutable());
-                $this->entityManager->persist($stored);
-
-                return $stored;
-            }
-
-            $this->imageStorage->write($this->sourceKey($image), $content);
-            $this->entityManager->persist($image);
+        $this->imageStorage->write($this->sourceKey($image), $content);
+        $this->entityManager->persist($image);
+        if ($user->getId() !== null) {
             $this->entityManager->flush();
-        } finally {
-            $lock->release();
         }
 
         return $image;
@@ -234,14 +206,12 @@ readonly class ImageService
         foreach ($images as $image) {
             $id = (int) $image->getId();
             $content = $this->placeholderPng($id, $image->getType());
-            $hash = sha1($content);
             $oldHash = (string) $image->getHash();
             $oldSource = $this->sourceKey($image);
 
-            $this->imageStorage->write($hash . '.png', $content);
-            $this->imageRepo->replaceFile($id, $hash, 'image/png', 'png', strlen($content));
-
-            if ($oldSource !== $hash . '.png') {
+            $this->imageStorage->write($oldHash . '.png', $content);
+            $this->imageRepo->replaceFile($id, $oldHash, 'image/png', 'png', strlen($content));
+            if ($oldSource !== $oldHash . '.png') {
                 $this->imageStorage->delete($oldSource);
             }
             foreach ($this->usedTypes($image, $typesByImageId) as $type) {

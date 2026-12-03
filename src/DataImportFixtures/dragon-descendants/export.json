@@ -68,7 +68,7 @@
                 "navLink": true
             }
         },
-        "logo_file": "images/e1e0db56f64760f209bab36c57bd7cfe4482ad50.png"
+        "logo_file": "images/2b41f659bbee2cc8bbf0d35952dcb3eb8c688909.png"
     },
     "locations": [
         {
@@ -91,7 +91,7 @@
             "bio": "✨ Adventurer at heart, I explore the great outdoors and capture moments through photography. 🎨 On weekends, you can find me painting or whipping up new recipes! #NatureLover #CreativeSoul",
             "public": true,
             "city_geoname_id": null,
-            "image_file": "images/c79532c476e00a2400292babd40d98ac7dff9997.jpg"
+            "image_file": "images/0829a1216f6ad181f355672444354bf2146222fd.jpg"
         },
         {
             "email": "Demi.Wilkinson@example.org",
@@ -101,7 +101,7 @@
             "bio": "✨ Adventurer at heart, I explore the great outdoors and capture moments through photography. 🎨 On weekends, you can find me painting or whipping up new recipes! #NatureLover #CreativeSoul",
             "public": true,
             "city_geoname_id": null,
-            "image_file": "images/b6b859060d93009c9b742ad6608501d73e67166c.jpg"
+            "image_file": "images/59ee68ab0657c1eac53f720cf54529b9a250cc15.jpg"
         },
         {
             "email": "Kate.Morrison@example.org",
@@ -111,7 +111,7 @@
             "bio": "In the delicate crunch of every cookie lies a harmony of flavors that awakens my senses and brings solace to my soul. My passion for cookies transcends mere indulgence; it is an art form that celebrates life's sweetest moments. #CookieLover #SweetObsessions",
             "public": true,
             "city_geoname_id": null,
-            "image_file": "images/527282946faef1b7c4efbd61fb4be58f0f84fc73.jpg"
+            "image_file": "images/bbcba0a64ce0bb558cc7fe4b747edde3ddf46817.jpg"
         },
         {
             "email": "Phoenix.Baker@example.org",
@@ -121,7 +121,7 @@
             "bio": "Adventure seeker with a passion for painting and hiking. Catch me exploring the great outdoors or getting lost in colors! #Wanderlust #ArtLover 🎨⛰️",
             "public": true,
             "city_geoname_id": null,
-            "image_file": "images/da483b78e3e3bfd30953876637bcdaf2fe97ef89.jpg"
+            "image_file": "images/320a308bea65a6269f6781cfa2fd97d7c881f038.jpg"
         }
     ],
     "hosts": [
@@ -173,7 +173,7 @@
             ],
             "external_rsvp": 0,
             "creator_email": "Crystal.Liu@example.org",
-            "image_file": "images/532959ec2e4aa6efb8304465773efba1dda7b4c1.jpg"
+            "image_file": "images/931dd8aa97a2e0e987121dd65808ac66d173cbf6.jpg"
         },
         {
             "ref": 94,
@@ -202,7 +202,7 @@
             ],
             "external_rsvp": 0,
             "creator_email": "Demi.Wilkinson@example.org",
-            "image_file": "images/fad86562bb480707e113b92c29ae5597b86ae2c4.jpg"
+            "image_file": "images/2817b36c58d4b2a2249c3a5d30f8dbd1618cc8fa.jpg"
         },
         {
             "ref": 95,
@@ -231,7 +231,7 @@
             ],
             "external_rsvp": 0,
             "creator_email": "Crystal.Liu@example.org",
-            "image_file": "images/532959ec2e4aa6efb8304465773efba1dda7b4c1.jpg"
+            "image_file": "images/931dd8aa97a2e0e987121dd65808ac66d173cbf6.jpg"
         },
         {
             "ref": 96,
@@ -260,7 +260,7 @@
             ],
             "external_rsvp": 0,
             "creator_email": "Crystal.Liu@example.org",
-            "image_file": "images/532959ec2e4aa6efb8304465773efba1dda7b4c1.jpg"
+            "image_file": "images/931dd8aa97a2e0e987121dd65808ac66d173cbf6.jpg"
         },
         {
             "ref": 97,
@@ -289,7 +289,7 @@
             ],
             "external_rsvp": 0,
             "creator_email": "Crystal.Liu@example.org",
-            "image_file": "images/532959ec2e4aa6efb8304465773efba1dda7b4c1.jpg"
+            "image_file": "images/931dd8aa97a2e0e987121dd65808ac66d173cbf6.jpg"
         },
         {
             "ref": 98,
@@ -318,7 +318,7 @@
             ],
             "external_rsvp": 0,
             "creator_email": "Crystal.Liu@example.org",
-            "image_file": "images/532959ec2e4aa6efb8304465773efba1dda7b4c1.jpg"
+            "image_file": "images/931dd8aa97a2e0e987121dd65808ac66d173cbf6.jpg"
         },
         {
             "ref": 99,
@@ -347,7 +347,7 @@
             ],
             "external_rsvp": 0,
             "creator_email": "Crystal.Liu@example.org",
-            "image_file": "images/532959ec2e4aa6efb8304465773efba1dda7b4c1.jpg"
+            "image_file": "images/931dd8aa97a2e0e987121dd65808ac66d173cbf6.jpg"
         },
         {
             "ref": 100,
@@ -376,7 +376,7 @@
             ],
             "external_rsvp": 0,
             "creator_email": "Crystal.Liu@example.org",
-            "image_file": "images/532959ec2e4aa6efb8304465773efba1dda7b4c1.jpg"
+            "image_file": "images/931dd8aa97a2e0e987121dd65808ac66d173cbf6.jpg"
         },
         {
             "ref": 101,
@@ -405,7 +405,7 @@
             ],
             "external_rsvp": 0,
             "creator_email": "Demi.Wilkinson@example.org",
-            "image_file": "images/fad86562bb480707e113b92c29ae5597b86ae2c4.jpg"
+            "image_file": "images/2817b36c58d4b2a2249c3a5d30f8dbd1618cc8fa.jpg"
         },
         {
             "ref": 102,
@@ -434,7 +434,7 @@
             ],
             "external_rsvp": 0,
             "creator_email": "Demi.Wilkinson@example.org",
-            "image_file": "images/fad86562bb480707e113b92c29ae5597b86ae2c4.jpg"
+            "image_file": "images/2817b36c58d4b2a2249c3a5d30f8dbd1618cc8fa.jpg"
         },
         {
             "ref": 103,
@@ -463,7 +463,7 @@
             ],
             "external_rsvp": 0,
             "creator_email": "Demi.Wilkinson@example.org",
-            "image_file": "images/fad86562bb480707e113b92c29ae5597b86ae2c4.jpg"
+            "image_file": "images/2817b36c58d4b2a2249c3a5d30f8dbd1618cc8fa.jpg"
         },
         {
             "ref": 104,
@@ -492,7 +492,7 @@
             ],
             "external_rsvp": 0,
             "creator_email": "Demi.Wilkinson@example.org",
-            "image_file": "images/fad86562bb480707e113b92c29ae5597b86ae2c4.jpg"
+            "image_file": "images/2817b36c58d4b2a2249c3a5d30f8dbd1618cc8fa.jpg"
         }
     ],
     "rsvps": [
@@ -4722,12 +4722,12 @@
     "wishlist": [],
     "ballots": [],
     "images": {
-        "images/532959ec2e4aa6efb8304465773efba1dda7b4c1.jpg": {
-            "attribution": "Nazareth College from Rochester, NY, USA, CC BY 2.0, via Wikimedia Commons",
+        "images/2817b36c58d4b2a2249c3a5d30f8dbd1618cc8fa.jpg": {
+            "attribution": "Liming Huang, CC BY-SA 4.0, via Wikimedia Commons",
             "attribution_not_required": false
         },
-        "images/fad86562bb480707e113b92c29ae5597b86ae2c4.jpg": {
-            "attribution": "Liming Huang, CC BY-SA 4.0, via Wikimedia Commons",
+        "images/931dd8aa97a2e0e987121dd65808ac66d173cbf6.jpg": {
+            "attribution": "Nazareth College from Rochester, NY, USA, CC BY 2.0, via Wikimedia Commons",
             "attribution_not_required": false
         }
     }

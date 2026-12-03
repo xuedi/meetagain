@@ -50,6 +50,41 @@ final class ImportContextTest extends TestCase
         static::assertSame($member, $imported?->getUploader());
     }
 
+    public function testTheSameArchivePathTwiceInOneImportGivesOneImage(): void
+    {
+        // Arrange
+        $systemUser = new User();
+        $image = new Image()->setUploader($systemUser);
+        $imageImporter = $this->createMock(ImageImporter::class);
+        $imageImporter->expects($this->once())->method('import')->willReturn($image);
+        $context = $this->subject($imageImporter, $systemUser);
+
+        // Act
+        $first = $context->importImage('images/a.jpg', ImageType::EventTeaser);
+        $second = $context->importImage('images/a.jpg', ImageType::EventTeaser);
+
+        // Assert
+        static::assertSame($image, $first);
+        static::assertSame($image, $second);
+    }
+
+    public function testAnImageTheCleanImportReleasedComesBackForItsArchivedName(): void
+    {
+        // Arrange
+        $systemUser = new User();
+        $released = new Image()->setUploader($systemUser);
+        $imageImporter = $this->createMock(ImageImporter::class);
+        $imageImporter->method('archivedName')->willReturn((string) $released->getHash());
+        $imageImporter->expects($this->never())->method('import');
+        $context = new ImportContext($imageImporter, $this->archiveDir, $systemUser, releasedImages: [(string) $released->getHash() => $released]);
+
+        // Act
+        $imported = $context->importImage('images/a.jpg', ImageType::EventTeaser);
+
+        // Assert
+        static::assertSame($released, $imported);
+    }
+
     public function testAnImageWithARealUploaderKeepsIt(): void
     {
         // Arrange

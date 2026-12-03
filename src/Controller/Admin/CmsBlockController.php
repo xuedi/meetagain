@@ -24,7 +24,6 @@ use App\Service\Cms\CmsBlockService;
 use App\Service\Cms\CmsService;
 use App\Service\Media\ImageLocationService;
 use App\Service\Media\ImageService;
-use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -313,10 +312,6 @@ final class CmsBlockController extends AbstractController
                 }
 
                 $image = $this->imageService->upload($file, $user, ImageType::CmsCardImage);
-                $image->setUploader($user);
-                $image->setUpdatedAt(new DateTimeImmutable());
-                $this->em->persist($image);
-                $this->em->flush();
                 $this->imageService->createThumbnails($image, ImageType::CmsCardImage);
 
                 $json = $block->getJson();
@@ -412,10 +407,6 @@ final class CmsBlockController extends AbstractController
                     continue;
                 }
                 $image = $this->imageService->upload($file, $user, ImageType::CmsGallery);
-                $image->setUploader($user);
-                $image->setUpdatedAt(new DateTimeImmutable());
-                $this->em->persist($image);
-                $this->em->flush();
                 $this->imageService->createThumbnails($image, ImageType::CmsGallery);
 
                 $json = $block->getJson();

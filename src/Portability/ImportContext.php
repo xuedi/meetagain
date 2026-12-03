@@ -24,9 +24,13 @@ class ImportContext
     /** @var array<int, true> */
     private array $matchedUsers = [];
 
+    /** @var array<string, Image> */
+    private array $importedImages = [];
+
     /**
      * @param array<string, array{attribution?: string|null, attribution_not_required?: bool}> $imageAttributions
      * @param array<array-key, mixed> $archive
+     * @param array<string, Image> $releasedImages
      */
     public function __construct(
         private readonly ImageImporter $imageImporter,
@@ -35,6 +39,7 @@ class ImportContext
         private readonly array $imageAttributions = [],
         private readonly array $archive = [],
         private readonly bool $dryRun = false,
+        private readonly array $releasedImages = [],
     ) {}
 
     public function importImage(mixed $archiveRelativePath, ImageType $type, ?User $uploader = null): ?Image
@@ -43,26 +48,41 @@ class ImportContext
             return null;
         }
 
+        if (isset($this->importedImages[$archiveRelativePath])) {
+            return $this->creditUploader($this->importedImages[$archiveRelativePath], $uploader);
+        }
+
+        $released = $this->releasedImages[(string) $this->archivedImageName($archiveRelativePath)] ?? null;
+        if ($released instanceof Image) {
+            $this->importedImages[$archiveRelativePath] = $released;
+
+            return $this->creditUploader($released, $uploader);
+        }
+
         $imagePath = $this->resolveArchivePath($archiveRelativePath);
 
         $attribution = $this->imageAttributions[$archiveRelativePath] ?? [];
-        $credited = $uploader instanceof User && !$this->isMatchedUser($uploader) ? $uploader : null;
 
         $image = $this->imageImporter->import(
             $imagePath,
             $type,
-            $credited ?? $this->systemUser,
+            $this->creditable($uploader) ?? $this->systemUser,
             $attribution['attribution'] ?? null,
             $attribution['attribution_not_required'] ?? false,
             !$this->dryRun,
         );
-
-        $isUncredited = $image?->getUploader() === $this->systemUser;
-        if ($credited !== null && $isUncredited) {
-            $image?->setUploader($credited);
+        if (!$image instanceof Image) {
+            return null;
         }
 
-        return $image;
+        $this->importedImages[$archiveRelativePath] = $image;
+
+        return $this->creditUploader($image, $uploader);
+    }
+
+    public function archivedImageName(mixed $archiveRelativePath): ?string
+    {
+        return is_string($archiveRelativePath) && $archiveRelativePath !== '' ? $this->imageImporter->archivedName($archiveRelativePath) : null;
     }
 
     public function getSystemUser(): User
@@ -200,5 +220,20 @@ class ImportContext
         }
 
         return $path;
+    }
+
+    private function creditable(?User $uploader): ?User
+    {
+        return $uploader instanceof User && !$this->isMatchedUser($uploader) ? $uploader : null;
+    }
+
+    private function creditUploader(Image $image, ?User $uploader): Image
+    {
+        $credited = $this->creditable($uploader);
+        if ($credited !== null && $image->getUploader() === $this->systemUser) {
+            $image->setUploader($credited);
+        }
+
+        return $image;
     }
 }

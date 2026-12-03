@@ -43,60 +43,6 @@ class ImageImporterTest extends TestCase
         static::assertNull($result);
     }
 
-    public function testReturnsExistingImageWhenHashAlreadyPersisted(): void
-    {
-        // Arrange
-        $existing = new Image();
-        $fs = $this->createStub(ExtendedFilesystem::class);
-        $fs->method('fileExists')->willReturn(true);
-        $fs->method('getFileContents')->willReturn('fake-image-bytes');
-
-        $imageRepo = $this->createStub(EntityRepository::class);
-        $imageRepo->method('findOneBy')->willReturn($existing);
-
-        $em = $this->createStub(EntityManagerInterface::class);
-        $em->method('getRepository')->willReturn($imageRepo);
-
-        $importer = $this->buildImporter($fs, $em);
-
-        // Act
-        $result = $importer->import('/source.png', ImageType::EventUpload, new User());
-
-        // Assert
-        static::assertSame($existing, $result);
-    }
-
-    public function testReusesAnImageAnEarlierRowOfTheSameImportCreated(): void
-    {
-        // Arrange
-        $bytes = 'shared-avatar-bytes';
-        $pending = new Image();
-        $pending->setHash(sha1($bytes));
-
-        $fs = $this->createStub(ExtendedFilesystem::class);
-        $fs->method('fileExists')->willReturn(true);
-        $fs->method('getFileContents')->willReturn($bytes);
-
-        $imageRepo = $this->createStub(EntityRepository::class);
-        $imageRepo->method('findOneBy')->willReturn(null);
-
-        $unitOfWork = $this->createStub(UnitOfWork::class);
-        $unitOfWork->method('getScheduledEntityInsertions')->willReturn([new User(), $pending]);
-
-        $em = $this->createStub(EntityManagerInterface::class);
-        $em->method('getRepository')->willReturn($imageRepo);
-        $em->method('getUnitOfWork')->willReturn($unitOfWork);
-
-        $importer = $this->buildImporter($fs, $em);
-
-        // Act
-        $result = $importer->import('/users/second-copy.png', ImageType::ProfilePicture, new User());
-
-        // Assert
-        static::assertSame($pending, $result);
-        static::assertSame([], iterator_to_array($this->images->listContents('')));
-    }
-
     public function testReturnsNullWhenExtensionIsEmpty(): void
     {
         // Arrange
@@ -123,18 +69,13 @@ class ImageImporterTest extends TestCase
     {
         // Arrange
         $bytes = $this->pngBytes();
-        $expectedHash = sha1($bytes);
         $persisted = null;
 
         $fs = $this->createStub(ExtendedFilesystem::class);
         $fs->method('fileExists')->willReturn(true);
         $fs->method('getFileContents')->willReturn($bytes);
 
-        $imageRepo = $this->createStub(EntityRepository::class);
-        $imageRepo->method('findOneBy')->willReturn(null);
-
-        $em = $this->createStub(EntityManagerInterface::class);
-        $em->method('getRepository')->willReturn($imageRepo);
+        $em = $this->emptyEntityManager();
         $em->method('persist')->willReturnCallback(static function (object $entity) use (&$persisted): void {
             if ($entity instanceof Image) {
                 $persisted = $entity;
@@ -148,11 +89,11 @@ class ImageImporterTest extends TestCase
 
         // Assert
         static::assertNotNull($result);
-        static::assertSame($expectedHash, $result->getHash());
+        static::assertMatchesRegularExpression('/^[0-9a-f]{40}$/', (string) $result->getHash());
         static::assertSame('png', $result->getExtension());
         static::assertSame(strlen($bytes), $result->getSize());
         static::assertSame($result, $persisted);
-        static::assertSame($bytes, $this->images->read($expectedHash . '.png'));
+        static::assertSame($bytes, $this->images->read($result->getHash() . '.png'));
     }
 
     public function testANewImageCarriesTheArchivedAttribution(): void
@@ -198,6 +139,34 @@ class ImageImporterTest extends TestCase
         static::assertSame($hash, $image?->getHash());
         static::assertSame([], $stored->getImageProperties('exif:GPS*'));
         static::assertSame([20, 40], [$stored->getImageWidth(), $stored->getImageHeight()]);
+    }
+
+    public function testAnArchivedNameAStoredImageHoldsBecomesANewImageWithAFreshName(): void
+    {
+        // Arrange
+        $archivedName = str_repeat('cd', 20);
+        $stored = new Image();
+        $stored->setHash($archivedName);
+        $fs = $this->createStub(ExtendedFilesystem::class);
+        $fs->method('fileExists')->willReturn(true);
+        $fs->method('getFileContents')->willReturn($this->pngBytes());
+        $imageRepo = $this->createStub(EntityRepository::class);
+        $imageRepo->method('findOneBy')->willReturn($stored);
+        $unitOfWork = $this->createStub(UnitOfWork::class);
+        $unitOfWork->method('getScheduledEntityInsertions')->willReturn([]);
+        $em = $this->createStub(EntityManagerInterface::class);
+        $em->method('getRepository')->willReturn($imageRepo);
+        $em->method('getUnitOfWork')->willReturn($unitOfWork);
+
+        // Act
+        $image = $this->buildImporter($fs, $em)->import('/images/' . $archivedName . '.png', ImageType::EventTeaser, new User());
+
+        // Assert
+        static::assertInstanceOf(Image::class, $image);
+        static::assertNotSame($stored, $image);
+        static::assertMatchesRegularExpression('/^[0-9a-f]{40}$/', (string) $image->getHash());
+        static::assertNotSame($archivedName, $image->getHash());
+        static::assertTrue($this->images->fileExists($image->getHash() . '.png'));
     }
 
     public function testAFileImagickCannotDecodeIsSkipped(): void

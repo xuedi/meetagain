@@ -215,6 +215,13 @@ readonly class SiteSettings
 
     private function applyLogo(mixed $logoFile, ImportContext $context): void
     {
+        $currentId = $this->configService->getSiteLogoId();
+        $current = $currentId === null ? null : $this->imageRepository->find($currentId);
+        $archivedName = $context->archivedImageName($logoFile);
+        if ($archivedName !== null && $archivedName === $current?->getHash()) {
+            return;
+        }
+
         $logo = $context->importImage($logoFile, ImageType::SiteLogo);
         if (!$logo instanceof Image) {
             return;

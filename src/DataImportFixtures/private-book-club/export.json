@@ -39,7 +39,7 @@
                 "navLink": true
             }
         },
-        "logo_file": "images/a9f1440f5b3767daa7735bb42b430b904fb90b16.png"
+        "logo_file": "images/3c74e9cc636fd38d0d65a2dbf2505d30f455d43b.png"
     },
     "locations": [
         {
@@ -72,7 +72,7 @@
             "bio": "Adventure seeker by day, crafting wizard by night! When I'm not doodling my dreams, you'll catch me hiking or whipping up some delicious treats! 🌟🏞️ #Wanderlust #CreativeSoul",
             "public": true,
             "city_geoname_id": null,
-            "image_file": "images/a9f1ba959d132b402a90d1882e82c3f90513d724.jpg"
+            "image_file": "images/a5c9f5daabfcde2f3d4c331224481ba7b2628f21.jpg"
         },
         {
             "email": "Florence.Shaw@example.org",
@@ -82,7 +82,7 @@
             "bio": "Passionate about turning words into bridges, I thrive on the magic of languages at work! 💼✨ Let's connect through communication! #LanguageLover #WorkJoy",
             "public": true,
             "city_geoname_id": null,
-            "image_file": "images/99df1febf5ee4ef8decd9763ed9c703deba4a973.jpg"
+            "image_file": "images/6c16c09ea4ad6522ce52dbe1b6738bebcb5898b6.jpg"
         },
         {
             "email": "Freya.Browning@example.org",
@@ -92,7 +92,7 @@
             "bio": "Passionate about bridging cultures through the power of language, I thrive in environments where communication flourishes. Work is a canvas, and languages are the vibrant hues that bring it to life. #LanguageLover #CulturalConnector",
             "public": true,
             "city_geoname_id": null,
-            "image_file": "images/32f8037274694041c189b3c18fa01a1a40324d4c.jpg"
+            "image_file": "images/2556a5ad58d3b96ba28884e25e2f75c5c68b4579.jpg"
         },
         {
             "email": "Genevieve.Mclean@example.org",
@@ -102,7 +102,7 @@
             "bio": "In the delicate crunch of every cookie lies a harmony of flavors that awakens my senses and brings solace to my soul. My passion for cookies transcends mere indulgence; it is an art form that celebrates life's sweetest moments. #CookieLover #SweetObsessions",
             "public": true,
             "city_geoname_id": null,
-            "image_file": "images/2a255be71539e0a6bca544b14ffd918bf015e63a.jpg"
+            "image_file": "images/9bd852827b2c035286246d07a169be11829aea3f.jpg"
         },
         {
             "email": "Kaden.Scott@example.org",
@@ -112,7 +112,7 @@
             "bio": "Passionate about bridging cultures through the magic of languages, I thrive in diverse workplaces where every conversation is an adventure! 🌍✨ #LanguageLover #WorkLifeJoy",
             "public": true,
             "city_geoname_id": null,
-            "image_file": "images/4825416464c7733ef269200a90c2ed5c6cd3a1e7.jpg"
+            "image_file": "images/45a49ae2e6f95e60c99f6d09fa5d4f37d4d6d4c3.jpg"
         }
     ],
     "hosts": [
@@ -169,7 +169,7 @@
             ],
             "external_rsvp": 0,
             "creator_email": "Kaden.Scott@example.org",
-            "image_file": "images/4541a48762e31be642a163464ddadd7ec2cbd823.jpg"
+            "image_file": "images/40e1ba6e1d4c69faf087236bfdbbfd4f88054083.jpg"
         },
         {
             "ref": 24,
@@ -198,7 +198,7 @@
             ],
             "external_rsvp": 0,
             "creator_email": "Elisa.Nishikawa@example.org",
-            "image_file": "images/230972623d21a33de1574f265e9b927af39c2a60.jpg"
+            "image_file": "images/052b7c4f1455ccbdbea1658b22ce8bfaba359d3f.jpg"
         },
         {
             "ref": 25,
@@ -227,7 +227,7 @@
             ],
             "external_rsvp": 0,
             "creator_email": "Kaden.Scott@example.org",
-            "image_file": "images/4541a48762e31be642a163464ddadd7ec2cbd823.jpg"
+            "image_file": "images/40e1ba6e1d4c69faf087236bfdbbfd4f88054083.jpg"
         },
         {
             "ref": 26,
@@ -256,7 +256,7 @@
             ],
             "external_rsvp": 0,
             "creator_email": "Kaden.Scott@example.org",
-            "image_file": "images/4541a48762e31be642a163464ddadd7ec2cbd823.jpg"
+            "image_file": "images/40e1ba6e1d4c69faf087236bfdbbfd4f88054083.jpg"
         },
         {
             "ref": 27,
@@ -285,7 +285,7 @@
             ],
             "external_rsvp": 0,
             "creator_email": "Kaden.Scott@example.org",
-            "image_file": "images/4541a48762e31be642a163464ddadd7ec2cbd823.jpg"
+            "image_file": "images/40e1ba6e1d4c69faf087236bfdbbfd4f88054083.jpg"
         },
         {
             "ref": 28,
@@ -314,7 +314,7 @@
             ],
             "external_rsvp": 0,
             "creator_email": "Kaden.Scott@example.org",
-            "image_file": "images/4541a48762e31be642a163464ddadd7ec2cbd823.jpg"
+            "image_file": "images/40e1ba6e1d4c69faf087236bfdbbfd4f88054083.jpg"
         },
         {
             "ref": 29,
@@ -343,7 +343,7 @@
             ],
             "external_rsvp": 0,
             "creator_email": "Kaden.Scott@example.org",
-            "image_file": "images/4541a48762e31be642a163464ddadd7ec2cbd823.jpg"
+            "image_file": "images/40e1ba6e1d4c69faf087236bfdbbfd4f88054083.jpg"
         },
         {
             "ref": 30,
@@ -372,7 +372,7 @@
             ],
             "external_rsvp": 0,
             "creator_email": "Kaden.Scott@example.org",
-            "image_file": "images/4541a48762e31be642a163464ddadd7ec2cbd823.jpg"
+            "image_file": "images/40e1ba6e1d4c69faf087236bfdbbfd4f88054083.jpg"
         },
         {
             "ref": 31,
@@ -401,7 +401,7 @@
             ],
             "external_rsvp": 0,
             "creator_email": "Elisa.Nishikawa@example.org",
-            "image_file": "images/230972623d21a33de1574f265e9b927af39c2a60.jpg"
+            "image_file": "images/052b7c4f1455ccbdbea1658b22ce8bfaba359d3f.jpg"
         },
         {
             "ref": 32,
@@ -430,7 +430,7 @@
             ],
             "external_rsvp": 0,
             "creator_email": "Elisa.Nishikawa@example.org",
-            "image_file": "images/230972623d21a33de1574f265e9b927af39c2a60.jpg"
+            "image_file": "images/052b7c4f1455ccbdbea1658b22ce8bfaba359d3f.jpg"
         },
         {
             "ref": 33,
@@ -459,7 +459,7 @@
             ],
             "external_rsvp": 0,
             "creator_email": "Elisa.Nishikawa@example.org",
-            "image_file": "images/230972623d21a33de1574f265e9b927af39c2a60.jpg"
+            "image_file": "images/052b7c4f1455ccbdbea1658b22ce8bfaba359d3f.jpg"
         },
         {
             "ref": 34,
@@ -488,7 +488,7 @@
             ],
             "external_rsvp": 0,
             "creator_email": "Elisa.Nishikawa@example.org",
-            "image_file": "images/230972623d21a33de1574f265e9b927af39c2a60.jpg"
+            "image_file": "images/052b7c4f1455ccbdbea1658b22ce8bfaba359d3f.jpg"
         },
         {
             "ref": 35,
@@ -517,7 +517,7 @@
             ],
             "external_rsvp": 0,
             "creator_email": "Elisa.Nishikawa@example.org",
-            "image_file": "images/230972623d21a33de1574f265e9b927af39c2a60.jpg"
+            "image_file": "images/052b7c4f1455ccbdbea1658b22ce8bfaba359d3f.jpg"
         }
     ],
     "rsvps": [
@@ -589,7 +589,7 @@
                         "buttonText": "Join Us",
                         "color": "#6B4226"
                     },
-                    "image_file": "images/2f0309cb7d77f0f1628200daa11fa1a2d86b2373.jpg"
+                    "image_file": "images/62236bca7083a60ea67015801dd8ee1fdc6a0fb6.jpg"
                 },
                 {
                     "language": "de",
@@ -603,7 +603,7 @@
                         "buttonText": "Mitmachen",
                         "color": "#6B4226"
                     },
-                    "image_file": "images/2f0309cb7d77f0f1628200daa11fa1a2d86b2373.jpg"
+                    "image_file": "images/fce15400fade392f54918f51a5db72c4179cca40.jpg"
                 },
                 {
                     "language": "en",
@@ -766,7 +766,7 @@
                     "description": "Between life and death there is a library, and within it, the books let you try the lives you could have lived.",
                     "page_count": 304,
                     "published_year": 2020,
-                    "cover_image": "images/def5b3143a65e695c165fa3d9c5336cba05708be.jpg"
+                    "cover_image": "images/8910f1b81abe258905596b4be6ab7fd84c97edcf.jpg"
                 },
                 {
                     "ref": 2,
@@ -776,7 +776,7 @@
                     "description": "An artificial friend observes the world from a shop window and, later, a family, asking what it means to love.",
                     "page_count": 320,
                     "published_year": 2021,
-                    "cover_image": "images/bbe3809513fbb05bacd00f1e06a077b0b9055bb9.jpg"
+                    "cover_image": "images/802a104d142027d8b1864ee76b48dcc571e542fd.jpg"
                 },
                 {
                     "ref": 3,
@@ -786,7 +786,7 @@
                     "description": "A man lives in an endless house of halls and tides, keeping a careful journal of its statues and its one other inhabitant.",
                     "page_count": 272,
                     "published_year": 2020,
-                    "cover_image": "images/d2bf060f93de660d81ad483389bcea595393f12d.jpg"
+                    "cover_image": "images/a3f1ace731eae5a46100134cce8050cbf98ba386.jpg"
                 },
                 {
                     "ref": 4,
@@ -796,7 +796,7 @@
                     "description": "Two identical twin sisters run away from a small southern town and choose to live in two very different worlds.",
                     "page_count": 352,
                     "published_year": 2020,
-                    "cover_image": "images/3fdc65f6bcdf5844b43b4432a458c2ebf23c3e27.jpg"
+                    "cover_image": "images/b7079688e7e83dbff8702d8fa6b9d1d1f016acc7.jpg"
                 },
                 {
                     "ref": 5,
@@ -806,7 +806,7 @@
                     "description": "A lone astronaut wakes with no memory aboard a ship that is humanity's last hope, and has to piece together why.",
                     "page_count": 496,
                     "published_year": 2021,
-                    "cover_image": "images/4e64b44b937386f1a19eb08ac4d7721f300379bb.jpg"
+                    "cover_image": "images/a38efe85d241fb05dad9c0cc4cf06848eef35858.jpg"
                 },
                 {
                     "ref": 6,
@@ -816,7 +816,7 @@
                     "description": "Two teenagers from the same Irish town circle each other through school, university and everything they cannot say.",
                     "page_count": 266,
                     "published_year": 2018,
-                    "cover_image": "images/432bc437d9171f16a358e1778171cc67e9cd8770.jpg"
+                    "cover_image": "images/a3ed167930578d8bdcb3e3c51d79da24ff14ea8c.jpg"
                 },
                 {
                     "ref": 7,
@@ -826,7 +826,7 @@
                     "description": "The witch of Aiaia tells her own story, from an unwanted daughter of the sun to a woman who chooses her exile.",
                     "page_count": 336,
                     "published_year": 2018,
-                    "cover_image": "images/5f95ece69bc57fa117a7ab7b2e2bc818b2987e5b.jpg"
+                    "cover_image": "images/47982380c316bca456c8c8714fc834357d250ab8.jpg"
                 },
                 {
                     "ref": 8,
@@ -836,7 +836,7 @@
                     "description": "A coal merchant in a small Irish town discovers what the convent keeps behind its walls, and what silence costs.",
                     "page_count": 116,
                     "published_year": 2021,
-                    "cover_image": "images/526c27e8f5105563f0866482fd29a53c1fc578b2.jpg"
+                    "cover_image": "images/34f547ac20cc6c32b92814b5c86ac3c568bc64e9.jpg"
                 },
                 {
                     "ref": 9,
@@ -846,7 +846,7 @@
                     "description": "Two friends build video games together for thirty years, and find that collaboration is its own kind of love.",
                     "page_count": 496,
                     "published_year": 2022,
-                    "cover_image": "images/89a6a6f3829ab09c818b6731367b059c6af23246.jpg"
+                    "cover_image": "images/0dfa77c80c0ce9ebb3c26b6dab5c635ba779afa7.jpg"
                 },
                 {
                     "ref": 10,
@@ -856,7 +856,7 @@
                     "description": "A chemist pushed out of the laboratory ends up hosting a cookery show, and teaches the country rather more than recipes.",
                     "page_count": 400,
                     "published_year": 2022,
-                    "cover_image": "images/9cd82ea85a1fb44d3ba7179e4459281b689fdc4d.jpg"
+                    "cover_image": "images/90716efcfe43ffcb82ce9505bd70c3bc458f64a9.jpg"
                 },
                 {
                     "ref": 11,
@@ -866,7 +866,7 @@
                     "description": "A boy born in a single-wide trailer in Appalachia narrates his own Dickensian run through foster care and addiction.",
                     "page_count": 560,
                     "published_year": 2022,
-                    "cover_image": "images/da932ef19beadebe5e7289aa12ea91e70676ccbd.jpg"
+                    "cover_image": "images/c287397ba6a549a288abe0da85da55099ae8992d.jpg"
                 },
                 {
                     "ref": 12,
@@ -876,7 +876,7 @@
                     "description": "Four accounts of the same New York fortune disagree with one another, and the disagreement is the point.",
                     "page_count": 416,
                     "published_year": 2022,
-                    "cover_image": "images/c60ed0fd4df25068494fa9cc3a8fe6493849aad4.jpg"
+                    "cover_image": "images/169e73c9465b00930739fbb402f3691348e9e83d.jpg"
                 },
                 {
                     "ref": 13,
@@ -886,7 +886,7 @@
                     "description": "Four friends make their way in New York, and one of them carries a past he will not describe.",
                     "page_count": 720,
                     "published_year": 2015,
-                    "cover_image": "images/93b4fb351361b8f3d290ffc9a50e430d9ceac59c.jpg"
+                    "cover_image": "images/a52b940cff17c3ee044136372ade9b30621f5e76.jpg"
                 },
                 {
                     "ref": 14,
@@ -896,7 +896,7 @@
                     "description": "Twelve mostly black British women, across a century, whose lives turn out to touch at the edges.",
                     "page_count": 464,
                     "published_year": 2019,
-                    "cover_image": "images/df5f5f332ba445c5737dd40c9f04e5c47f064acf.jpg"
+                    "cover_image": "images/f414274c99e31b79b310fec32798db3511b8a9e8.jpg"
                 },
                 {
                     "ref": 15,
@@ -906,7 +906,7 @@
                     "description": "A glover's son leaves for London, a boy dies in Stratford, and a play is written four years later.",
                     "page_count": 384,
                     "published_year": 2020,
-                    "cover_image": "images/311d00b2b1b55ba910a554bfc325c293aee4a3b7.jpg"
+                    "cover_image": "images/c29de8743555ca50f79f9ca6d6a4bc47a71da780.jpg"
                 },
                 {
                     "ref": 16,
@@ -2363,11 +2363,11 @@
     "wishlist": [],
     "ballots": [],
     "images": {
-        "images/230972623d21a33de1574f265e9b927af39c2a60.jpg": {
+        "images/052b7c4f1455ccbdbea1658b22ce8bfaba359d3f.jpg": {
             "attribution": "Asturio Cantabrio, CC BY-SA 4.0, via Wikimedia Commons",
             "attribution_not_required": false
         },
-        "images/4541a48762e31be642a163464ddadd7ec2cbd823.jpg": {
+        "images/40e1ba6e1d4c69faf087236bfdbbfd4f88054083.jpg": {
             "attribution": "Alea, CC BY-SA 4.0, via Wikimedia Commons",
             "attribution_not_required": false
         }
