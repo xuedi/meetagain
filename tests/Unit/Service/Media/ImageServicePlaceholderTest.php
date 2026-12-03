@@ -17,8 +17,6 @@ use League\Flysystem\InMemory\InMemoryFilesystemAdapter;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionProperty;
-use Symfony\Component\Lock\LockFactory;
-use Symfony\Component\Lock\Store\InMemoryStore;
 
 class ImageServicePlaceholderTest extends TestCase
 {
@@ -52,7 +50,7 @@ class ImageServicePlaceholderTest extends TestCase
         $content = $this->images->read($hash . '.png');
         self::assertSame(1, $count);
         self::assertSame([7, 'image/png', 'png', strlen($content)], [$id, $mimeType, $extension, $size]);
-        self::assertSame(sha1($content), $hash);
+        self::assertSame('old', $hash);
         self::assertSame([800, 600], array_slice((array) getimagesizefromstring($content), 0, 2));
         self::assertFalse($this->images->fileExists('old.jpg'));
         self::assertFalse($this->thumbnails->fileExists('old_400x300.webp'));
@@ -63,6 +61,7 @@ class ImageServicePlaceholderTest extends TestCase
     public function testEveryImageGetsAPlaceholderOfItsOwn(): void
     {
         // Arrange
+        $this->images->write('second.png', 'a member photo');
         $subject = $this->createService();
 
         // Act
@@ -70,6 +69,7 @@ class ImageServicePlaceholderTest extends TestCase
 
         // Assert
         self::assertNotSame($this->replaced[0][1], $this->replaced[1][1]);
+        self::assertNotSame('a member photo', $this->images->read('second.png'));
     }
 
     private function image(int $id, string $hash, string $extension): Image
@@ -106,7 +106,6 @@ class ImageServicePlaceholderTest extends TestCase
             $this->createStub(LoggerInterface::class),
             $this->createStub(ImageLocationService::class),
             $locations,
-            new LockFactory(new InMemoryStore()),
             new MetadataStripper(),
         );
     }

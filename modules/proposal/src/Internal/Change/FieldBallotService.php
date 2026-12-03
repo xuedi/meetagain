@@ -242,7 +242,7 @@ final readonly class FieldBallotService implements SettlementListenerInterface
     {
         foreach ([$outcome->settledByUserId, $outcome->openedByUserId] as $userId) {
             $candidate = $userId === null ? null : $this->em->find(User::class, $userId);
-            if ($candidate instanceof User && $this->proposals->canReviewTarget($subject->type, $subject->id, $candidate)) {
+            if ($candidate instanceof User && $this->proposals->canReviewTarget($subject->type, $subject->id, (int) $candidate->getId())) {
                 return $candidate;
             }
         }

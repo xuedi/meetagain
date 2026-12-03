@@ -4,6 +4,7 @@ namespace Module\Proposal\Tests\Stub\Suggestion;
 
 use InvalidArgumentException;
 use Module\Proposal\Contract\Suggestion\TargetProviderInterface;
+use Module\Proposal\Tests\Stub\Scope;
 use Override;
 
 class Target implements TargetProviderInterface

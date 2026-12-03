@@ -92,10 +92,14 @@ final class ItemTagController extends AbstractController
     private function pendingCards(string $targetType): array
     {
         $user = $this->getUser();
-        $userId = $user instanceof User ? $user->getId() : null;
+        $userId = $user instanceof User ? (int) $user->getId() : null;
 
         $cards = [];
         foreach ($this->changeProposals->pendingTargetIds($targetType) as $targetId) {
+            if ($userId === null || !$this->changeProposals->canReviewTarget($targetType, $targetId, $userId)) {
+                continue;
+            }
+
             foreach ($this->changeProposals->pendingFor($targetType, $targetId) as $proposal) {
                 $cards[] = [
                     'proposal' => $proposal,

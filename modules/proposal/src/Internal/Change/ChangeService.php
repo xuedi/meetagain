@@ -10,10 +10,12 @@ use InvalidArgumentException;
 use Module\Proposal\Contract\Change\ChangeInterface;
 use Module\Proposal\Contract\Change\FieldChange;
 use Module\Proposal\Contract\Change\FieldResolution;
+use Module\Proposal\Contract\Change\PlaceBoundTargetInterface;
 use Module\Proposal\Contract\Change\PortableChange;
 use Module\Proposal\Contract\Change\ScopedTargetInterface;
 use Module\Proposal\Contract\Change\TargetProviderInterface;
 use Module\Proposal\Contract\Change\View;
+use Module\Proposal\Contract\ScopeProviderInterface;
 use Module\Proposal\Contract\Status;
 use Module\Proposal\Internal\Activity\Change\Applied;
 use Module\Proposal\Internal\Activity\Change\Created;
@@ -22,15 +24,21 @@ use Module\Proposal\Internal\ChangeException;
 use Module\Proposal\Internal\Entity\Change;
 use Module\Proposal\Internal\Repository\ChangeRepository;
 use Override;
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
 readonly class ChangeService implements ChangeInterface
 {
+    /**
+     * @param iterable<ScopeProviderInterface> $scopeProviders
+     */
     public function __construct(
         private EntityManagerInterface $em,
         private ChangeRepository $repo,
         private Registry $registry,
         private ActivityService $activityService,
+        #[AutowireIterator(ScopeProviderInterface::class)]
+        private iterable $scopeProviders = [],
     ) {}
 
     #[Override]
@@ -55,6 +63,7 @@ readonly class ChangeService implements ChangeInterface
         $proposal->setChanges($changed);
         $proposal->setReason($this->normalizedReason($reason));
         $proposal->setRequestedScope($this->offeredScope($provider, $targetId, $requestedScope));
+        $proposal->setPlace($this->currentPlace());
 
         $this->em->persist($proposal);
         $this->em->flush();
@@ -183,6 +192,12 @@ readonly class ChangeService implements ChangeInterface
         $this->repo->removeForTarget($targetType, $targetId);
     }
 
+    #[Override]
+    public function removeForPlace(string $place): void
+    {
+        $this->em->createQuery(sprintf('DELETE %s c WHERE c.place = :place', Change::class))->execute(['place' => $place]);
+    }
+
     public function get(int $id): ?Change
     {
         return $this->repo->find($id);
@@ -199,25 +214,44 @@ readonly class ChangeService implements ChangeInterface
     /** @return list<Change> */
     public function pendingForTarget(string $targetType, int $targetId): array
     {
-        return $this->repo->findPendingForTarget($targetType, $targetId);
+        return $this->visibleHere($this->repo->findPendingForTarget($targetType, $targetId));
     }
 
     #[Override]
     public function pendingFor(string $targetType, int $targetId): array
     {
-        return array_map($this->view(...), $this->repo->findPendingForTarget($targetType, $targetId));
+        return array_map($this->view(...), $this->pendingForTarget($targetType, $targetId));
     }
 
     #[Override]
     public function pendingTargetIds(string $targetType): array
     {
-        return $this->repo->pendingTargetIds($targetType);
+        if (!$this->isPlaceBoundType($targetType)) {
+            return $this->repo->pendingTargetIds($targetType);
+        }
+
+        $ids = [];
+        foreach ($this->visibleHere($this->repo->findPendingForTargetType($targetType)) as $proposal) {
+            $ids[$proposal->getTargetId()] = $proposal->getTargetId();
+        }
+
+        return array_values($ids);
     }
 
     #[Override]
     public function countPending(string $targetType, ?int $targetId = null): int
     {
-        return $targetId === null ? $this->repo->countPendingForTargetType($targetType) : $this->repo->countPendingForTarget($targetType, $targetId);
+        if ($targetId !== null) {
+            return $this->isPlaceBoundType($targetType)
+                ? count($this->pendingForTarget($targetType, $targetId))
+                : $this->repo->countPendingForTarget($targetType, $targetId);
+        }
+
+        if (!$this->isPlaceBoundType($targetType)) {
+            return $this->repo->countPendingForTargetType($targetType);
+        }
+
+        return count($this->visibleHere($this->repo->findPendingForTargetType($targetType)));
     }
 
     #[Override]
@@ -241,6 +275,7 @@ readonly class ChangeService implements ChangeInterface
         $proposal->setCreatedAt($change->createdAt);
         $proposal->setReason($this->normalizedReason($change->reason));
         $proposal->setRequestedScope($change->requestedScope);
+        $proposal->setPlace($change->place ?? $this->currentPlace());
 
         $this->em->persist($proposal);
         $this->em->flush();
@@ -273,7 +308,7 @@ readonly class ChangeService implements ChangeInterface
     public function pendingReviewableBy(User $user): array
     {
         $reviewable = [];
-        foreach ($this->repo->findPending() as $proposal) {
+        foreach ($this->visibleHere($this->repo->findPending()) as $proposal) {
             if ($proposal->isProposedBy($user)) {
                 continue;
             }
@@ -299,11 +334,12 @@ readonly class ChangeService implements ChangeInterface
         return $provider !== null && $provider->canPropose((int) $user->getId(), $targetId);
     }
 
-    public function canReviewTarget(string $targetType, int $targetId, User $user): bool
+    #[Override]
+    public function canReviewTarget(string $targetType, int $targetId, int $userId): bool
     {
         $provider = $this->registry->providerFor($targetType);
 
-        return $provider !== null && $provider->canReview((int) $user->getId(), $targetId);
+        return $provider !== null && $provider->canReview($userId, $targetId);
     }
 
     public function targetLabel(string $targetType, int $targetId): ?string
@@ -379,11 +415,57 @@ readonly class ChangeService implements ChangeInterface
     private function reviewableProvider(Change $proposal, User $reviewer): TargetProviderInterface
     {
         $provider = $this->providerFor($proposal->getTargetType());
-        if (!$provider->canReview((int) $reviewer->getId(), $proposal->getTargetId())) {
+        $mayReview = $provider->canReview((int) $reviewer->getId(), $proposal->getTargetId());
+        $isElsewhere = $this->isElsewhere($proposal, $this->currentPlace());
+        if (!$mayReview || $isElsewhere) {
             throw new AccessDeniedException('Not allowed to review changes to this target.');
         }
 
         return $provider;
+    }
+
+    /**
+     * @param iterable<Change> $proposals
+     * @return list<Change>
+     */
+    private function visibleHere(iterable $proposals): array
+    {
+        $place = $this->currentPlace();
+        $visible = [];
+        foreach ($proposals as $proposal) {
+            if ($this->isElsewhere($proposal, $place)) {
+                continue;
+            }
+
+            $visible[] = $proposal;
+        }
+
+        return $visible;
+    }
+
+    private function isElsewhere(Change $proposal, ?string $place): bool
+    {
+        if ($proposal->getPlace() === null || $proposal->getPlace() === $place) {
+            return false;
+        }
+
+        $provider = $this->registry->providerFor($proposal->getTargetType());
+
+        return $provider instanceof PlaceBoundTargetInterface && $provider->isPlaceBound($proposal->getTargetId());
+    }
+
+    private function isPlaceBoundType(string $targetType): bool
+    {
+        return $this->registry->providerFor($targetType) instanceof PlaceBoundTargetInterface;
+    }
+
+    private function currentPlace(): ?string
+    {
+        foreach ($this->scopeProviders as $provider) {
+            return $provider->capture();
+        }
+
+        return null;
     }
 
     private function ensureNotOwn(Change $proposal, User $reviewer): void

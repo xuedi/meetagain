@@ -18,7 +18,6 @@ use App\Repository\ImageRepository;
 use App\Repository\UserRepository;
 use App\Service\Cms\AnnouncementService;
 use App\Service\Config\ConfigService;
-use App\Service\Http\RequestHostResolver;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
 use Module\Email\Contract\TemplatesInterface;
@@ -40,7 +39,6 @@ class AnnouncementServiceTest extends TestCase
             configService: $this->createStub(ConfigService::class),
             templates: $this->createStub(TemplatesInterface::class),
             announcementEmail: $this->createStub(AnnouncementEmail::class),
-            hostResolver: $this->createStub(RequestHostResolver::class),
             audience: new AudienceFilterService([]),
             announcementRepo: $this->createStub(AnnouncementRepository::class),
             imageRepo: $this->createStub(ImageRepository::class),
@@ -67,7 +65,6 @@ class AnnouncementServiceTest extends TestCase
             configService: $this->createStub(ConfigService::class),
             templates: $this->createStub(TemplatesInterface::class),
             announcementEmail: $this->createStub(AnnouncementEmail::class),
-            hostResolver: $this->createStub(RequestHostResolver::class),
             audience: new AudienceFilterService([]),
             announcementRepo: $this->createStub(AnnouncementRepository::class),
             imageRepo: $this->createStub(ImageRepository::class),
@@ -140,7 +137,6 @@ class AnnouncementServiceTest extends TestCase
             configService: $configService,
             templates: $this->createStub(TemplatesInterface::class),
             announcementEmail: $announcementEmailMock,
-            hostResolver: $this->createStub(RequestHostResolver::class),
             audience: new AudienceFilterService([]),
             announcementRepo: $this->createStub(AnnouncementRepository::class),
             imageRepo: $this->createStub(ImageRepository::class),
@@ -151,6 +147,52 @@ class AnnouncementServiceTest extends TestCase
 
         // Assert
         static::assertSame(2, $result);
+    }
+
+    public function testTheMailedLinkUsesTheConfiguredHost(): void
+    {
+        // Arrange
+        $cmsPage = $this->createStub(Cms::class);
+        $cmsPage->method('getPageTitle')->willReturn('Test Title');
+        $cmsPage->method('getBlocks')->willReturn(new ArrayCollection());
+        $announcement = $this->createStub(Announcement::class);
+        $announcement->method('isDraft')->willReturn(true);
+        $announcement->method('getCmsPage')->willReturn($cmsPage);
+        $announcement->method('getLinkHash')->willReturn('abc123');
+        $notificationSettings = $this->createStub(NotificationSettings::class);
+        $notificationSettings->method('isActive')->willReturn(true);
+        $subscriber = $this->createStub(User::class);
+        $subscriber->method('getLocale')->willReturn('en');
+        $subscriber->method('getNotificationSettings')->willReturn($notificationSettings);
+        $userRepo = $this->createStub(UserRepository::class);
+        $userRepo->method('findAnnouncementSubscribers')->willReturn([$subscriber]);
+        $configService = $this->createStub(ConfigService::class);
+        $configService->method('getHost')->willReturn('https://platform.example.org/');
+        $mailedUrls = [];
+        $announcementEmail = $this->createStub(AnnouncementEmail::class);
+        $announcementEmail
+            ->method('send')
+            ->willReturnCallback(static function (array $context) use (&$mailedUrls): int {
+                $mailedUrls[] = $context['announcementUrl'];
+
+                return 1;
+            });
+        $subject = new AnnouncementService(
+            em: $this->createStub(EntityManagerInterface::class),
+            userRepo: $userRepo,
+            configService: $configService,
+            templates: $this->createStub(TemplatesInterface::class),
+            announcementEmail: $announcementEmail,
+            audience: new AudienceFilterService([]),
+            announcementRepo: $this->createStub(AnnouncementRepository::class),
+            imageRepo: $this->createStub(ImageRepository::class),
+        );
+
+        // Act
+        $subject->send($announcement);
+
+        // Assert
+        static::assertSame(['https://platform.example.org/en/announcement/abc123'], $mailedUrls);
     }
 
     public function testSendFiltersOutUsersWithDisabledNotifications(): void
@@ -198,7 +240,6 @@ class AnnouncementServiceTest extends TestCase
             configService: $configService,
             templates: $this->createStub(TemplatesInterface::class),
             announcementEmail: $announcementEmailMock,
-            hostResolver: $this->createStub(RequestHostResolver::class),
             audience: new AudienceFilterService([]),
             announcementRepo: $this->createStub(AnnouncementRepository::class),
             imageRepo: $this->createStub(ImageRepository::class),
@@ -246,7 +287,6 @@ class AnnouncementServiceTest extends TestCase
             configService: $this->createStub(ConfigService::class),
             templates: $this->createStub(TemplatesInterface::class),
             announcementEmail: $announcementEmail,
-            hostResolver: $this->createStub(RequestHostResolver::class),
             audience: new AudienceFilterService([]),
             announcementRepo: $this->createStub(AnnouncementRepository::class),
             imageRepo: $this->createStub(ImageRepository::class),
@@ -289,7 +329,6 @@ class AnnouncementServiceTest extends TestCase
             configService: $configService,
             templates: $this->createStub(TemplatesInterface::class),
             announcementEmail: $this->createStub(AnnouncementEmail::class),
-            hostResolver: $this->createStub(RequestHostResolver::class),
             audience: new AudienceFilterService([]),
             announcementRepo: $this->createStub(AnnouncementRepository::class),
             imageRepo: $this->createStub(ImageRepository::class),
@@ -301,7 +340,7 @@ class AnnouncementServiceTest extends TestCase
         // Assert
         static::assertSame('Preview Title', $result['title']);
         static::assertStringContainsString('Preview content', $result['content']);
-        static::assertSame('https://example.com/announcement/abc123hash', $result['announcementUrl']);
+        static::assertSame('https://example.com/en/announcement/abc123hash', $result['announcementUrl']);
         static::assertSame('User', $result['username']);
         static::assertSame('https://example.com', $result['host']);
         static::assertSame('en', $result['lang']);
@@ -325,7 +364,6 @@ class AnnouncementServiceTest extends TestCase
             configService: $configService,
             templates: $this->createStub(TemplatesInterface::class),
             announcementEmail: $this->createStub(AnnouncementEmail::class),
-            hostResolver: $this->createStub(RequestHostResolver::class),
             audience: new AudienceFilterService([]),
             announcementRepo: $this->createStub(AnnouncementRepository::class),
             imageRepo: $this->createStub(ImageRepository::class),
@@ -335,7 +373,7 @@ class AnnouncementServiceTest extends TestCase
         $result = $subject->getPreviewContext($announcement, 'en');
 
         // Assert
-        static::assertSame('https://example.com/announcement/preview-42', $result['announcementUrl']);
+        static::assertSame('https://example.com/en/announcement/preview-42', $result['announcementUrl']);
     }
 
     public function testGetPreviewContextHandlesMissingCmsPage(): void
@@ -356,7 +394,6 @@ class AnnouncementServiceTest extends TestCase
             configService: $configService,
             templates: $this->createStub(TemplatesInterface::class),
             announcementEmail: $this->createStub(AnnouncementEmail::class),
-            hostResolver: $this->createStub(RequestHostResolver::class),
             audience: new AudienceFilterService([]),
             announcementRepo: $this->createStub(AnnouncementRepository::class),
             imageRepo: $this->createStub(ImageRepository::class),
@@ -401,7 +438,6 @@ class AnnouncementServiceTest extends TestCase
             configService: $configService,
             templates: $templates,
             announcementEmail: $this->createStub(AnnouncementEmail::class),
-            hostResolver: $this->createStub(RequestHostResolver::class),
             audience: new AudienceFilterService([]),
             announcementRepo: $this->createStub(AnnouncementRepository::class),
             imageRepo: $this->createStub(ImageRepository::class),
@@ -452,7 +488,6 @@ class AnnouncementServiceTest extends TestCase
             configService: $configService,
             templates: $this->createStub(TemplatesInterface::class),
             announcementEmail: $this->createStub(AnnouncementEmail::class),
-            hostResolver: $this->createStub(RequestHostResolver::class),
             audience: new AudienceFilterService([]),
             announcementRepo: $this->createStub(AnnouncementRepository::class),
             imageRepo: $imageRepoStub,
@@ -502,7 +537,6 @@ class AnnouncementServiceTest extends TestCase
             configService: $configService,
             templates: $this->createStub(TemplatesInterface::class),
             announcementEmail: $this->createStub(AnnouncementEmail::class),
-            hostResolver: $this->createStub(RequestHostResolver::class),
             audience: new AudienceFilterService([]),
             announcementRepo: $this->createStub(AnnouncementRepository::class),
             imageRepo: $this->createStub(ImageRepository::class),
@@ -545,7 +579,6 @@ class AnnouncementServiceTest extends TestCase
             configService: $configService,
             templates: $this->createStub(TemplatesInterface::class),
             announcementEmail: $this->createStub(AnnouncementEmail::class),
-            hostResolver: $this->createStub(RequestHostResolver::class),
             audience: new AudienceFilterService([]),
             announcementRepo: $this->createStub(AnnouncementRepository::class),
             imageRepo: $this->createStub(ImageRepository::class),
@@ -623,7 +656,6 @@ class AnnouncementServiceTest extends TestCase
             configService: $configService,
             templates: $this->createStub(TemplatesInterface::class),
             announcementEmail: $this->createStub(AnnouncementEmail::class),
-            hostResolver: $this->createStub(RequestHostResolver::class),
             audience: new AudienceFilterService([]),
             announcementRepo: $this->createStub(AnnouncementRepository::class),
             imageRepo: $this->createStub(ImageRepository::class),

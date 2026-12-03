@@ -5,8 +5,10 @@ namespace Module\Proposal\Tests\Unit\Internal\Change;
 use App\Activity\ActivityService;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
+use Generator;
 use InvalidArgumentException;
 use Module\Proposal\Contract\Change\FieldChange;
+use Module\Proposal\Contract\Change\PlaceBoundTargetInterface;
 use Module\Proposal\Contract\Change\TargetProviderInterface;
 use Module\Proposal\Contract\Status;
 use Module\Proposal\Internal\Activity\Change\Applied;
@@ -16,6 +18,8 @@ use Module\Proposal\Internal\Change\ChangeService;
 use Module\Proposal\Internal\Change\Registry;
 use Module\Proposal\Internal\Entity\Change;
 use Module\Proposal\Internal\Repository\ChangeRepository;
+use Module\Proposal\Tests\Stub\Scope;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
@@ -291,20 +295,125 @@ class ChangeServiceTest extends TestCase
         self::assertSame([$reviewable], $result);
     }
 
+    public function testProposeCapturesThePlace(): void
+    {
+        // Arrange
+        $proposal = null;
+        $em = $this->createStub(EntityManagerInterface::class);
+        $em->method('find')->willReturn($this->user(5));
+        $em->method('persist')->willReturnCallback(static function (Change $persisted) use (&$proposal): void {
+            $proposal = $persisted;
+        });
+        $service = $this->makeService($em, provider: $this->provider(), place: 'A');
+
+        // Act
+        $service->propose('glossary', 1, 5, [new FieldChange('phrase', 'old', 'new')]);
+
+        // Assert
+        self::assertInstanceOf(Change::class, $proposal);
+        self::assertSame('A', $proposal->getPlace());
+    }
+
+    /**
+     * @return Generator<string, array{bool, ?string, ?string, bool}>
+     */
+    public static function placeVisibilityCases(): Generator
+    {
+        yield 'place-bound, seen in its own place' => [true, 'A', 'A', true];
+        yield 'place-bound, hidden in another place' => [true, 'A', 'B', false];
+        yield 'place-bound, hidden outside any place' => [true, 'A', null, false];
+        yield 'place-bound without a place, seen everywhere' => [true, null, 'B', true];
+        yield 'not place-bound, seen in another place' => [false, 'A', 'B', true];
+    }
+
+    #[DataProvider('placeVisibilityCases')]
+    public function testPendingListsAndCountsHonourThePlaceOfAPlaceBoundProposal(
+        bool $placeBound,
+        ?string $madeIn,
+        ?string $viewedIn,
+        bool $expectedVisible,
+    ): void {
+        // Arrange
+        $proposal = $this->proposal([new FieldChange('phrase', 'old', 'new')]);
+        $proposal->setPlace($madeIn);
+        $repo = $this->createStub(ChangeRepository::class);
+        $repo->method('findPendingForTarget')->willReturn([$proposal]);
+        $repo->method('findPendingForTargetType')->willReturn([$proposal]);
+        $repo->method('pendingTargetIds')->willReturn([1]);
+        $repo->method('countPendingForTargetType')->willReturn(1);
+        $service = $this->makeService(provider: $this->placeBoundProvider($placeBound), repo: $repo, place: $viewedIn);
+
+        // Act
+        $pending = $service->pendingFor('glossary', 1);
+        $targetIds = $service->pendingTargetIds('glossary');
+        $count = $service->countPending('glossary');
+
+        // Assert
+        self::assertCount($expectedVisible ? 1 : 0, $pending);
+        self::assertSame($expectedVisible ? [1] : [], $targetIds);
+        self::assertSame($expectedVisible ? 1 : 0, $count);
+    }
+
+    public function testPendingReviewableByLeavesOutAPlaceBoundProposalOfAnotherPlace(): void
+    {
+        // Arrange
+        $proposal = $this->proposal([new FieldChange('phrase', 'old', 'new')]);
+        $proposal->setPlace('A');
+        $repo = $this->createStub(ChangeRepository::class);
+        $repo->method('findPending')->willReturn([$proposal]);
+        $service = $this->makeService(provider: $this->placeBoundProvider(true), repo: $repo, place: 'B');
+
+        // Act
+        $result = $service->pendingReviewableBy($this->user(9));
+
+        // Assert
+        self::assertSame([], $result);
+    }
+
+    public function testApprovingAPlaceBoundProposalOfAnotherPlaceIsDenied(): void
+    {
+        // Arrange
+        $proposal = $this->proposal([new FieldChange('phrase', 'old', 'new')]);
+        $proposal->setPlace('A');
+        $service = $this->makeService(provider: $this->placeBoundProvider(true), place: 'B');
+
+        // Assert
+        $this->expectException(AccessDeniedException::class);
+
+        // Act
+        $service->approveAll($proposal, $this->user(9));
+    }
+
     private function makeService(
         ?EntityManagerInterface $em = null,
         ?ActivityService $activity = null,
         ?TargetProviderInterface $provider = null,
+        ?ChangeRepository $repo = null,
+        ?string $place = null,
     ): ChangeService {
         $registry = $this->createStub(Registry::class);
         $registry->method('providerFor')->willReturn($provider);
+        $scope = new Scope();
+        $scope->current = $place;
 
         return new ChangeService(
             $em ?? $this->createStub(EntityManagerInterface::class),
-            $this->createStub(ChangeRepository::class),
+            $repo ?? $this->createStub(ChangeRepository::class),
             $registry,
             $activity ?? $this->createStub(ActivityService::class),
+            [$scope],
         );
+    }
+
+    private function placeBoundProvider(bool $placeBound): TargetProviderInterface
+    {
+        $provider = $this->createStubForIntersectionOfInterfaces([TargetProviderInterface::class, PlaceBoundTargetInterface::class]);
+        $provider->method('canReview')->willReturn(true);
+        $provider->method('validate')->willReturn(null);
+        $provider->method('getTargetLabel')->willReturn('entry');
+        $provider->method('isPlaceBound')->willReturn($placeBound);
+
+        return $provider;
     }
 
     private function provider(bool $canPropose = true, bool $canReview = true): TargetProviderInterface&Stub

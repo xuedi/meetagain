@@ -28,8 +28,6 @@ use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Symfony\Component\Lock\LockFactory;
-use Symfony\Component\Lock\Store\InMemoryStore;
 
 class ImageServiceTest extends TestCase
 {
@@ -62,7 +60,6 @@ class ImageServiceTest extends TestCase
             $logger ?? $this->createStub(LoggerInterface::class),
             $this->createStub(ImageLocationService::class),
             $imageLocationRepo ?? $this->createStub(ImageLocationRepository::class),
-            new LockFactory(new InMemoryStore()),
             new MetadataStripper(),
         );
     }
@@ -89,133 +86,70 @@ class ImageServiceTest extends TestCase
         return $image;
     }
 
-    public function testAnUploadThatLosesTheInsertRaceReturnsTheStoredRow(): void
+    public function testTwoUploadsOfTheSameBytesGiveTwoImagesWithTheirOwnFiles(): void
     {
         // Arrange
-        $stored = $this->createStub(Image::class);
-        $imageRepo = $this->createStub(ImageRepository::class);
-        $imageRepo->method('findOneBy')->willReturn(null, $stored);
-        $uploadedFile = $this->createStub(UploadedFile::class);
-        $uploadedFile->method('getContent')->willReturn($this->imageBytes('raced'));
-        $uploadedFile->method('getMimeType')->willReturn('image/png');
-        $uploadedFile->method('guessExtension')->willReturn('png');
-        $uploadedFile->method('getSize')->willReturn(1);
-        $subject = $this->createService(imageRepo: $imageRepo);
+        $bytes = $this->imageBytes('twice');
+        $subject = $this->createService();
 
         // Act
-        $result = $subject->upload($uploadedFile, $this->storedUser(), ImageType::ProfilePicture);
+        $first = $subject->upload($this->uploadedFile($bytes), $this->storedUser(), ImageType::CmsBlock);
+        $second = $subject->upload($this->uploadedFile($bytes), $this->storedUser(), ImageType::CmsBlock);
 
         // Assert
-        static::assertSame($stored, $result);
+        static::assertNotSame($first, $second);
+        static::assertMatchesRegularExpression('/^[0-9a-f]{40}$/', (string) $first?->getHash());
+        static::assertMatchesRegularExpression('/^[0-9a-f]{40}$/', (string) $second?->getHash());
+        static::assertNotSame($first?->getHash(), $second?->getHash());
+        static::assertCount(2, $this->imageStorage->listContents('', true)->toArray());
     }
 
-    public function testAnUploadThatLosesTheInsertRaceWritesNoFile(): void
+    public function testAnUploadGivenANameIsStoredUnderIt(): void
     {
         // Arrange
-        $imageRepo = $this->createStub(ImageRepository::class);
-        $imageRepo->method('findOneBy')->willReturn(null, $this->createStub(Image::class));
-        $uploadedFile = $this->createStub(UploadedFile::class);
-        $uploadedFile->method('getContent')->willReturn($this->imageBytes('raced'));
-        $uploadedFile->method('getMimeType')->willReturn('image/png');
-        $uploadedFile->method('guessExtension')->willReturn('png');
-        $uploadedFile->method('getSize')->willReturn(1);
-        $subject = $this->createService(imageRepo: $imageRepo);
+        $name = str_repeat('e7', 20);
+        $subject = $this->createService();
 
         // Act
-        $subject->upload($uploadedFile, $this->storedUser(), ImageType::ProfilePicture);
+        $image = $subject->upload($this->uploadedFile($this->imageBytes('named')), $this->storedUser(), ImageType::CmsBlock, $name);
 
         // Assert
-        static::assertSame([], $this->imageStorage->listContents('', true)->toArray());
+        static::assertSame($name, $image?->getHash());
+        static::assertTrue($this->imageStorage->fileExists($name . '.png'));
     }
 
     public function testAnUploaderNotYetStoredLeavesTheInsertToTheCallersFlush(): void
     {
         // Arrange
-        $imageRepo = $this->createStub(ImageRepository::class);
-        $imageRepo->method('findOneBy')->willReturn(null);
         $entityManager = $this->createMock(EntityManagerInterface::class);
+        $entityManager->expects($this->once())->method('persist');
         $entityManager->expects($this->never())->method('flush');
-        $uploadedFile = $this->createStub(UploadedFile::class);
-        $uploadedFile->method('getContent')->willReturn($this->imageBytes('fixture'));
-        $uploadedFile->method('getMimeType')->willReturn('image/png');
-        $uploadedFile->method('guessExtension')->willReturn('png');
-        $uploadedFile->method('getSize')->willReturn(1);
-        $subject = $this->createService(imageRepo: $imageRepo, entityManager: $entityManager);
+        $subject = $this->createService(entityManager: $entityManager);
 
         // Act
-        $result = $subject->upload($uploadedFile, $this->createStub(User::class), ImageType::ProfilePicture);
+        $result = $subject->upload($this->uploadedFile($this->imageBytes('fixture')), $this->createStub(User::class), ImageType::ProfilePicture);
 
         // Assert
-        static::assertSame(sha1($this->imageBytes('fixture')), $result?->getHash());
-    }
-
-    public function testUploadExistingImage(): void
-    {
-        // Arrange
-        $imageContent = 'test image content';
-        $hash = sha1($imageContent);
-        $user = $this->createStub(User::class);
-        $type = ImageType::ProfilePicture;
-
-        // Arrange
-        $existingImage = $this->createMock(Image::class);
-        $existingImage
-            ->expects($this->once())
-            ->method('setUpdatedAt')
-            ->with(static::callback(static fn($date) => $date instanceof DateTimeImmutable));
-
-        // Arrange
-        $imageRepoMock = $this->createMock(ImageRepository::class);
-        $imageRepoMock->expects($this->once())->method('findOneBy')->with(['hash' => $hash])->willReturn($existingImage);
-
-        // Arrange
-        $entityManagerMock = $this->createMock(EntityManagerInterface::class);
-        $entityManagerMock->expects($this->once())->method('persist')->with($existingImage);
-
-        // Arrange
-        $uploadedFile = $this->createStub(UploadedFile::class);
-        $uploadedFile->method('getContent')->willReturn($imageContent);
-
-        $subject = $this->createService(imageRepo: $imageRepoMock, entityManager: $entityManagerMock);
-
-        // Act
-        $result = $subject->upload($uploadedFile, $user, $type);
-
-        // Assert
-        static::assertSame($existingImage, $result);
+        static::assertInstanceOf(Image::class, $result);
+        static::assertTrue($this->imageStorage->fileExists($result->getHash() . '.png'));
     }
 
     public function testUploadNewImage(): void
     {
         // Arrange
         $imageContent = $this->imageBytes('new');
-        $hash = sha1($imageContent);
-        $mimeType = 'image/png';
-        $extension = 'png';
         $user = $this->storedUser();
         $type = ImageType::ProfilePicture;
-
-        // Arrange
         $imageRepoMock = $this->createMock(ImageRepository::class);
-        $imageRepoMock->expects($this->exactly(2))->method('findOneBy')->with(['hash' => $hash])->willReturn(null);
-
-        // Arrange
-        $uploadedFile = $this->createStub(UploadedFile::class);
-        $uploadedFile->method('getContent')->willReturn($imageContent);
-        $uploadedFile->method('getMimeType')->willReturn($mimeType);
-        $uploadedFile->method('guessExtension')->willReturn($extension);
-        $uploadedFile->method('getSize')->willReturn(12345);
-
-        // Arrange
+        $imageRepoMock->expects($this->never())->method('findOneBy');
         $entityManagerMock = $this->createMock(EntityManagerInterface::class);
         $entityManagerMock
             ->expects($this->once())
             ->method('persist')
             ->with(static::callback(
                 static fn(Image $image) => (
-                    $image->getHash() === $hash
-                    && $image->getMimeType() === $mimeType
-                    && $image->getExtension() === $extension
+                    $image->getMimeType() === 'image/png'
+                    && $image->getExtension() === 'png'
                     && $image->getType() === $type
                     && $image->getSize() === strlen($imageContent)
                     && $image->getUploader() === $user
@@ -223,15 +157,14 @@ class ImageServiceTest extends TestCase
                 ),
             ));
         $entityManagerMock->expects($this->once())->method('flush');
-
         $subject = $this->createService(imageRepo: $imageRepoMock, entityManager: $entityManagerMock);
 
         // Act
-        $result = $subject->upload($uploadedFile, $user, $type);
+        $result = $subject->upload($this->uploadedFile($imageContent), $user, $type);
 
         // Assert
         static::assertInstanceOf(Image::class, $result);
-        static::assertSame($imageContent, $this->imageStorage->read($hash . '.' . $extension));
+        static::assertSame($imageContent, $this->imageStorage->read($result->getHash() . '.png'));
     }
 
     public function testCreateThumbnails(): void
@@ -249,7 +182,6 @@ class ImageServiceTest extends TestCase
                 $this->createStub(LoggerInterface::class),
                 $this->createStub(ImageLocationService::class),
                 $this->createStub(ImageLocationRepository::class),
-                new LockFactory(new InMemoryStore()),
                 new MetadataStripper(),
             ])
             ->onlyMethods(['createThumbnails'])
@@ -286,7 +218,6 @@ class ImageServiceTest extends TestCase
                 $this->createStub(LoggerInterface::class),
                 $this->createStub(ImageLocationService::class),
                 $this->createStub(ImageLocationRepository::class),
-                new LockFactory(new InMemoryStore()),
                 new MetadataStripper(),
             ])
             ->onlyMethods(['rotateThumbNail'])
@@ -346,7 +277,6 @@ class ImageServiceTest extends TestCase
                 $this->createStub(LoggerInterface::class),
                 $this->createStub(ImageLocationService::class),
                 $this->createStub(ImageLocationRepository::class),
-                new LockFactory(new InMemoryStore()),
                 new MetadataStripper(),
             ])
             ->onlyMethods(['getObsoleteThumbnails'])
@@ -590,7 +520,6 @@ class ImageServiceTest extends TestCase
                 $this->createStub(LoggerInterface::class),
                 $this->createStub(ImageLocationService::class),
                 $this->createStub(ImageLocationRepository::class),
-                new LockFactory(new InMemoryStore()),
                 new MetadataStripper(),
             ])
             ->onlyMethods(['getObsoleteThumbnails'])
@@ -801,7 +730,6 @@ class ImageServiceTest extends TestCase
             $this->createStub(LoggerInterface::class),
             $locationService,
             $this->createStub(ImageLocationRepository::class),
-            new LockFactory(new InMemoryStore()),
             new MetadataStripper(),
         );
 
@@ -1052,6 +980,17 @@ class ImageServiceTest extends TestCase
         $imagick->pingImageBlob($this->thumbnailStorage->read($name . '.webp'));
 
         return [$imagick->getImageWidth(), $imagick->getImageHeight()];
+    }
+
+    private function uploadedFile(string $bytes): UploadedFile
+    {
+        $file = $this->createStub(UploadedFile::class);
+        $file->method('getContent')->willReturn($bytes);
+        $file->method('getMimeType')->willReturn('image/png');
+        $file->method('guessExtension')->willReturn('png');
+        $file->method('getSize')->willReturn(strlen($bytes));
+
+        return $file;
     }
 
     private function storedUser(): User

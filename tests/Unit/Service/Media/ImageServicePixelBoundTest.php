@@ -18,8 +18,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Symfony\Component\Lock\LockFactory;
-use Symfony\Component\Lock\Store\InMemoryStore;
 
 class ImageServicePixelBoundTest extends TestCase
 {
@@ -86,7 +84,6 @@ class ImageServicePixelBoundTest extends TestCase
             $this->createStub(LoggerInterface::class),
             $this->createStub(ImageLocationService::class),
             $this->createStub(ImageLocationRepository::class),
-            new LockFactory(new InMemoryStore()),
             new MetadataStripper(),
         );
     }

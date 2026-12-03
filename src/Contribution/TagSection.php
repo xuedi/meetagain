@@ -14,6 +14,7 @@ readonly class TagSection implements TargetProviderInterface
     public function __construct(
         private TypeRegistry $types,
         private Security $security,
+        private ScopeFilterService $scope,
     ) {}
 
     #[Override]
@@ -31,6 +32,6 @@ readonly class TagSection implements TargetProviderInterface
     #[Override]
     public function mayTouch(User $user, int|string $id): bool
     {
-        return !$this->security->isGranted('ROLE_STEWARD') && $this->types->has((string) $id);
+        return !$this->security->isGranted('ROLE_STEWARD') && $this->types->has((string) $id) && $this->scope->allowsProposing(self::TYPE, $user);
     }
 }

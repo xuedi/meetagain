@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Contribution;
 
+use App\Contribution\ScopeFilterService;
 use App\Contribution\TagSection;
 use App\Entity\User;
 use App\Item\Tag\TypeRegistry;
@@ -37,10 +38,19 @@ class TagSectionTest extends TestCase
         self::assertFalse($section->mayTouch(new User(), 'film'));
     }
 
+    public function testAMemberTheScopeChainRefusesCannotTouchTheVocabulary(): void
+    {
+        // Arrange
+        $section = $this->section(['film' => 'item.type_films'], proposing: false);
+
+        // Act & Assert
+        self::assertFalse($section->mayTouch(new User(), 'film'));
+    }
+
     /**
      * @param array<string, string> $types type key => label key
      */
-    private function section(array $types, bool $isSteward = false): TagSection
+    private function section(array $types, bool $isSteward = false, bool $proposing = true): TagSection
     {
         $registry = $this->createStub(TypeRegistry::class);
         $registry->method('has')->willReturnCallback(static fn(string $typeKey): bool => isset($types[$typeKey]));
@@ -48,6 +58,9 @@ class TagSectionTest extends TestCase
         $security = $this->createStub(Security::class);
         $security->method('isGranted')->willReturn($isSteward);
 
-        return new TagSection($registry, $security);
+        $scope = $this->createStub(ScopeFilterService::class);
+        $scope->method('allowsProposing')->willReturn($proposing);
+
+        return new TagSection($registry, $security, $scope);
     }
 }

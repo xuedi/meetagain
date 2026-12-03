@@ -108,11 +108,15 @@ readonly class Importer
 
         $sections = $this->activeSections();
         $walk = function () use ($directory, $data, $site, $sections, $cleanFor, $dryRun, $systemUser): ImportContext {
+            $released = [];
             if ($cleanFor instanceof User) {
+                $locatedBefore = $this->locatedImageIds();
                 $this->purge($sections, new PurgeContext($cleanFor, $systemUser));
+                $this->em->flush();
+                $released = $this->releasedImages($locatedBefore);
             }
 
-            $context = new ImportContext($this->imageImporter, $directory, $systemUser, $this->readAttributions($data), $data, $dryRun);
+            $context = new ImportContext($this->imageImporter, $directory, $systemUser, $this->readAttributions($data), $data, $dryRun, $released);
             foreach ($sections as $section) {
                 $rows = $data[$section->getKey()] ?? [];
                 $section->import(is_array($rows) ? $rows : [], $context);
@@ -205,6 +209,21 @@ readonly class Importer
         $this->imageLocationService->discover();
 
         return array_keys($this->imageLocationService->countPerImageId());
+    }
+
+    /**
+     * @param list<int> $locatedBefore
+     * @return array<string, Image>
+     */
+    private function releasedImages(array $locatedBefore): array
+    {
+        $released = array_values(array_diff($locatedBefore, $this->locatedImageIds()));
+        $byName = [];
+        foreach ($released === [] ? [] : $this->imageRepository->findBy(['id' => $released]) as $image) {
+            $byName[(string) $image->getHash()] = $image;
+        }
+
+        return $byName;
     }
 
     /**

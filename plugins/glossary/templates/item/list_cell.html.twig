@@ -32,7 +32,7 @@
                 <a class="has-text-danger" href="{{ path('app_plugin_glossary_delete_view', {id: entry.id}) }}">
                     <i class="fa fa-trash"></i>
                 </a>
-            {% else %}
+            {% elseif mayCorrect %}
                 <a href="{{ path('app_contribution_correct', {type: 'glossary', id: entry.id}) }}">
                     <i class="fas fa-edit"></i>
                 </a>

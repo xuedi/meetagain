@@ -17,5 +17,6 @@ final readonly class PortableChange
         public DateTimeImmutable $createdAt,
         public ?string $reason = null,
         public ?string $requestedScope = null,
+        public ?string $place = null,
     ) {}
 }

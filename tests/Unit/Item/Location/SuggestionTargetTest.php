@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Item\Location;
 
+use App\Contribution\ScopeFilterService;
 use App\Entity\Location;
 use App\Entity\User;
 use App\EntityActionDispatcher;
@@ -110,9 +111,26 @@ class SuggestionTargetTest extends TestCase
         self::assertNotNull($draft->getCreatedAt());
     }
 
-    /** @param list<Location> $visible */
-    private function makeTarget(array $visible = [], ?EntityActionDispatcher $dispatcher = null, ?EntityManagerInterface $em = null): SuggestionTarget
+    public function testCanProposeFollowsTheScopeChainAndARole(): void
     {
+        // Arrange
+        $em = $this->createStub(EntityManagerInterface::class);
+        $em->method('find')->willReturn(new User());
+
+        // Act & Assert
+        self::assertTrue($this->makeTarget(em: $em)->canPropose(5));
+        self::assertFalse($this->makeTarget(em: $em, proposing: false)->canPropose(5));
+        self::assertFalse($this->makeTarget(em: $em, granted: false)->canPropose(5));
+    }
+
+    /** @param list<Location> $visible */
+    private function makeTarget(
+        array $visible = [],
+        ?EntityActionDispatcher $dispatcher = null,
+        ?EntityManagerInterface $em = null,
+        bool $proposing = true,
+        bool $granted = true,
+    ): SuggestionTarget {
         $repo = $this->createStub(LocationRepository::class);
         $repo->method('findAllForAdmin')->willReturn($visible);
 
@@ -122,12 +140,19 @@ class SuggestionTargetTest extends TestCase
         $translator = $this->createStub(TranslatorInterface::class);
         $translator->method('trans')->willReturnArgument(0);
 
+        $scope = $this->createStub(ScopeFilterService::class);
+        $scope->method('allowsProposing')->willReturn($proposing);
+
+        $security = $this->createStub(Security::class);
+        $security->method('isGranted')->willReturn($granted);
+
         return new SuggestionTarget(
             $em ?? $this->createStub(EntityManagerInterface::class),
             $repo,
             $filterService,
             $dispatcher ?? $this->createStub(EntityActionDispatcher::class),
-            $this->createStub(Security::class),
+            $scope,
+            $security,
             $translator,
         );
     }

@@ -378,7 +378,7 @@ final class ImporterTest extends TestCase
         // Arrange
         $this->zipPath = $this->archive(['format' => Exporter::FORMAT]);
         $locations = $this->createStub(ImageLocationService::class);
-        $locations->method('countPerImageId')->willReturnOnConsecutiveCalls([7 => 1, 8 => 1], [8 => 1]);
+        $locations->method('countPerImageId')->willReturnOnConsecutiveCalls([7 => 1, 8 => 1], [7 => 1, 8 => 1], [7 => 1, 8 => 1], [8 => 1]);
         $detached = new Image();
         $images = $this->createStub(ImageRepository::class);
         $images->method('find')->willReturnCallback(static fn(int $id): ?Image => $id === 7 ? $detached : new Image());
@@ -417,7 +417,7 @@ final class ImporterTest extends TestCase
         $this->importer([], imageLocationService: $locations)->import($this->zipPath, cleanFor: new User());
 
         // Assert
-        static::assertSame(['discover', 'snapshot', 'discover', 'snapshot'], $calls);
+        static::assertSame(['discover', 'snapshot', 'discover', 'snapshot', 'discover', 'snapshot', 'discover', 'snapshot'], $calls);
     }
 
     public function testRemoveDirectoryIsNoOpWhenPathIsNotADirectory(): void

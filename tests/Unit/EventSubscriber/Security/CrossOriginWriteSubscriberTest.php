@@ -94,6 +94,43 @@ class CrossOriginWriteSubscriberTest extends TestCase
         static::assertTrue(true);
     }
 
+    #[DataProvider('encodedAdminPathProvider')]
+    public function testRefusesACrossOriginWriteToAnEncodedAdminPath(string $path): void
+    {
+        // Arrange
+        $event = $this->makeEvent($path, 'POST', ['Origin' => 'https://neighbour.example.org']);
+
+        // Act & Assert
+        $this->expectException(AccessDeniedHttpException::class);
+        $this->makeSubject()->onKernelController($event);
+    }
+
+    public static function encodedAdminPathProvider(): iterable
+    {
+        yield 'an encoded admin segment' => ['/en/%61dmin/member/delete/7'];
+        yield 'an encoded locale segment' => ['/%65n/admin/member/delete/7'];
+    }
+
+    public function testAllowsASameOriginWriteToAnEncodedAdminPath(): void
+    {
+        // Arrange
+        $event = $this->makeEvent('/en/%61dmin/member/delete/7', 'POST', ['Origin' => self::HOST]);
+
+        // Act & Assert
+        $this->makeSubject()->onKernelController($event);
+        static::assertTrue(true);
+    }
+
+    public function testIgnoresANonAdminWriteWithAnEncodedCharacter(): void
+    {
+        // Arrange
+        $event = $this->makeEvent('/en/profile/caf%C3%A9/admin', 'POST', ['Origin' => 'https://neighbour.example.org']);
+
+        // Act & Assert
+        $this->makeSubject()->onKernelController($event);
+        static::assertTrue(true);
+    }
+
     public function testIgnoresASubRequest(): void
     {
         // Arrange

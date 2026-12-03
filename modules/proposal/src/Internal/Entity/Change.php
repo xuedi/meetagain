@@ -16,6 +16,7 @@ use Module\Proposal\Internal\Repository\ChangeRepository;
 #[ORM\Table(name: 'mod_proposal_change')]
 #[ORM\Index(name: 'idx_change_proposal_target', columns: ['target_type', 'target_id'])]
 #[ORM\Index(name: 'idx_change_proposal_status', columns: ['status'])]
+#[ORM\Index(name: 'idx_change_proposal_place', columns: ['place'])]
 class Change
 {
     #[ORM\Id]
@@ -49,6 +50,9 @@ class Change
 
     #[ORM\Column(length: 50, nullable: true)]
     private ?string $requestedScope = null;
+
+    #[ORM\Column(length: 64, nullable: true)]
+    private ?string $place = null;
 
     #[ORM\Column]
     private DateTimeImmutable $createdAt;
@@ -209,6 +213,18 @@ class Change
     public function setRequestedScope(?string $requestedScope): static
     {
         $this->requestedScope = $requestedScope;
+
+        return $this;
+    }
+
+    public function getPlace(): ?string
+    {
+        return $this->place;
+    }
+
+    public function setPlace(?string $place): static
+    {
+        $this->place = $place;
 
         return $this;
     }

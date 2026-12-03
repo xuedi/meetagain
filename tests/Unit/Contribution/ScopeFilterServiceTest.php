@@ -96,18 +96,55 @@ class ScopeFilterServiceTest extends TestCase
         self::assertSame(['high', 'low'], $order);
     }
 
+    public function testProposingIsAllowedWhenEveryFilterAbstains(): void
+    {
+        // Arrange
+        $service = new ScopeFilterService([$this->filter(null, proposing: null), $this->filter(null, proposing: null)]);
+
+        // Act
+        $allowed = $service->allowsProposing('location', new User());
+
+        // Assert
+        self::assertTrue($allowed);
+    }
+
+    public function testOneRefusingFilterRefusesProposing(): void
+    {
+        // Arrange
+        $service = new ScopeFilterService([$this->filter(null, proposing: true), $this->filter(null, proposing: false)]);
+
+        // Act
+        $allowed = $service->allowsProposing('location', new User());
+
+        // Assert
+        self::assertFalse($allowed);
+    }
+
+    public function testAnAllowingFilterAllowsProposing(): void
+    {
+        // Arrange
+        $service = new ScopeFilterService([$this->filter(null, proposing: true)]);
+
+        // Act
+        $allowed = $service->allowsProposing('location', new User());
+
+        // Assert
+        self::assertTrue($allowed);
+    }
+
     /**
      * @param list<int>|null $visible
      */
-    private function filter(?array $visible, ?string $onlyType = null): ScopeFilterInterface
+    private function filter(?array $visible, ?string $onlyType = null, ?bool $proposing = null): ScopeFilterInterface
     {
-        return new class($visible, $onlyType) implements ScopeFilterInterface {
+        return new class($visible, $onlyType, $proposing) implements ScopeFilterInterface {
             /**
              * @param list<int>|null $visible
              */
             public function __construct(
                 private readonly ?array $visible,
                 private readonly ?string $onlyType,
+                private readonly ?bool $proposing,
             ) {}
 
             public function getPriority(): int
@@ -122,6 +159,11 @@ class ScopeFilterServiceTest extends TestCase
                 }
 
                 return $this->visible;
+            }
+
+            public function allowsProposing(string $type, User $user): ?bool
+            {
+                return $this->proposing;
             }
         };
     }
@@ -150,6 +192,11 @@ class ScopeFilterServiceTest extends TestCase
             {
                 $this->order[] = $this->name;
 
+                return null;
+            }
+
+            public function allowsProposing(string $type, User $user): ?bool
+            {
                 return null;
             }
         };

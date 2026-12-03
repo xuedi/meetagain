@@ -15,6 +15,7 @@ use Module\Proposal\Internal\ChangeException;
 use Module\Proposal\Internal\Entity\Change;
 use Module\Proposal\Tests\Stub\Change\FamilyTarget;
 use Module\Proposal\Tests\Stub\Change\Target;
+use Module\Proposal\Tests\Stub\Scope;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Tests\Module\Members;
@@ -197,6 +198,43 @@ final class LifecycleTest extends KernelTestCase
         self::assertSame([], $this->changes()->exportPending([]));
     }
 
+    public function testRestoreKeepsAGivenPlaceAndCapturesTheCurrentOneOtherwise(): void
+    {
+        // Arrange
+        self::bootKernel();
+        $proposerId = (int) $this->members()->member('Proposer')->getId();
+        $this->scope()->current = 'here';
+
+        // Act
+        $given = $this->changes()->restore(
+            new PortableChange(Target::TYPE, 9, $proposerId, [new FieldChange('name', 'a', 'b')], new DateTimeImmutable(), place: 'there'),
+        );
+        $captured = $this->changes()->restore(new PortableChange(Target::TYPE, 9, $proposerId, [new FieldChange('name', 'a', 'c')], new DateTimeImmutable()));
+
+        // Assert
+        self::assertSame('there', $this->stored($given)->getPlace());
+        self::assertSame('here', $this->stored($captured)->getPlace());
+    }
+
+    public function testRemoveForPlaceDeletesOnlyThatPlacesProposals(): void
+    {
+        // Arrange
+        self::bootKernel();
+        $proposerId = (int) $this->members()->member('Proposer')->getId();
+        $this->scope()->current = 'here';
+        $here = (int) $this->changes()->propose(Target::TYPE, 7, $proposerId, [new FieldChange('name', 'a', 'b')]);
+        $this->scope()->current = 'there';
+        $there = (int) $this->changes()->propose(Target::TYPE, 7, $proposerId, [new FieldChange('name', 'a', 'c')]);
+
+        // Act
+        $this->changes()->removeForPlace('here');
+
+        // Assert
+        $this->em()->clear();
+        self::assertNull($this->service()->get($here));
+        self::assertNotNull($this->service()->get($there));
+    }
+
     public function testTheReasonAndAnOfferedScopeAreStoredAndAnUnofferedScopeIsNot(): void
     {
         // Arrange
@@ -317,6 +355,11 @@ final class LifecycleTest extends KernelTestCase
     private function service(): ChangeService
     {
         return self::getContainer()->get(ChangeService::class);
+    }
+
+    private function scope(): Scope
+    {
+        return self::getContainer()->get(Scope::class);
     }
 
     private function target(): Target

@@ -66,7 +66,7 @@ without that exemption it would be silently dropped, because the empty string is
 
 ## The contract
 
-The seams are `Suggestion\TargetProviderInterface` (one per target type) and `Suggestion\ScopeProviderInterface`
+The seams are `Suggestion\TargetProviderInterface` (one per target type) and the shared `ScopeProviderInterface`
 (first registered, at most one); [README.md](README.md) maps them beside the change seams.
 
 `Suggestion\SuggestionInterface` is the facade: the provider for a type, propose, a member's pending suggestions, find, and

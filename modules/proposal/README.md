@@ -40,10 +40,11 @@ made suggestible and changeable independently; core's venue implements both, thr
 | Chain shape                   | Seam                                 | Answers                                            |
 |-------------------------------|--------------------------------------|----------------------------------------------------|
 | one per target type, union    | `Suggestion\TargetProviderInterface` | how a type is proposed into existence and created  |
-| first registered, at most one | `Suggestion\ScopeProviderInterface`  | where a suggestion was made, and running there     |
+| first registered, at most one | `ScopeProviderInterface`             | where a proposal was made, and running there       |
 | one per target type, union    | `Change\TargetProviderInterface`     | how a field of a row is labelled, checked, written |
 | family fallback               | `Change\TargetFamilyInterface`       | one provider serving every type of a family        |
 | optional, on a change target  | `Change\ScopedTargetInterface`       | a wider apply that also writes further rows        |
+| optional, on a change target  | `Change\PlaceBoundTargetInterface`   | targets reviewed only where they were proposed     |
 
 Each tool has its own facade, `Suggestion\SuggestionInterface` and `Change\ChangeInterface`, its own `View` and its
 own `Portable*` value object for fixtures and archives. Both speak in user ids; neither returns an entity.
@@ -60,8 +61,9 @@ member's own pending changes with it. It reads a `Change\View` plus the rows the
   `App\Item\Location\SuggestionTarget`. Details in suggestion.md.
 - **A type becomes changeable** with `Change\TargetProviderInterface`; reference
   `plugins/glossary/src/Review/GlossaryChangeTarget.php`. Details in change.md.
-- **A place travels with a suggestion** through `Suggestion\ScopeProviderInterface`. The same key lets a caller drop
-  every suggestion made in one place, `SuggestionInterface::removeForScope()`.
+- **A place travels with every proposal** through `ScopeProviderInterface`, shared by both tools. The same key lets a
+  caller drop everything made in one place: `SuggestionInterface::removeForScope()` and
+  `ChangeInterface::removeForPlace()`.
 
 ## Traps
 

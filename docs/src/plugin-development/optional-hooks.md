@@ -1940,7 +1940,7 @@ public function importItems(array $rows, ImportContext $context): ImportResult;
    your plugin usable in any deployment. Emit one row per item, each carrying
    `'ref' => $item->getId()`. The rest of the row is yours; nothing outside your plugin reads it. Write every image
    through `$images->addImage($image)` and store the returned archive path (or `null` when the file is gone). Core
-   stores each image once, named by its content hash, together with its attribution. `allItemIds()` returns the id of
+   stores each image once, named by its image's file name, together with its attribution. `allItemIds()` returns the id of
    every item of your type; the whole-instance export (`app:export`) hands those back to `exportItems()`.
 2. **Import.** Rebuild your entities from the rows, using
    `$context->importImage($row['preview_image'], ImageType::PluginDishesPreview)` for images and
@@ -1952,7 +1952,8 @@ public function importItems(array $rows, ImportContext $context): ImportResult;
    ISBN, an external id, a phrase - and on a hit return the **existing** item's id for that `ref` and count it as
    `matched` instead of `created`. A type with no natural key (a dish)
    always creates, like events do. Where a unique column exists this is mandatory: without it a second import throws
-   instead of merging.
+   instead of merging. Import the item's image only on a miss: `importImage()` creates a new image on every call
+   (one per archive path within an import), so calling it for a matched item leaves a stray copy.
 4. **Do not dispatch `ItemAction`.** An import is not a user action, and the handlers behind those actions (activity
    log, notifications) must stay quiet.
 

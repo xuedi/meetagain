@@ -12,6 +12,8 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity]
 class Image
 {
+    private const int NAME_BYTES = 20;
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -60,6 +62,11 @@ class Image
 
     #[ORM\Column(nullable: true, enumType: ImageReportReason::class)]
     private ?ImageReportReason $reported = null;
+
+    public function __construct()
+    {
+        $this->hash = bin2hex(random_bytes(self::NAME_BYTES));
+    }
 
     public function getId(): ?int
     {

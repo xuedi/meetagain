@@ -9,7 +9,6 @@ use App\Entity\User;
 use App\EntityActionDispatcher;
 use App\Enum\EntityAction;
 use App\Enum\ImageType;
-use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
@@ -32,9 +31,6 @@ final readonly class AvatarService
             return null;
         }
 
-        $image->setUploader($user);
-        $image->setUpdatedAt(new DateTimeImmutable());
-        $this->em->persist($image);
         $this->imageService->createThumbnails($image, ImageType::ProfilePicture);
         $this->em->flush();
         $this->entityActionDispatcher->dispatch(EntityAction::CreateImage, $image->getId());

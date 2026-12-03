@@ -16,6 +16,7 @@ final class ItemTagExtension extends AbstractExtension
             new TwigFunction('item_tag_choices', [ItemTagRuntime::class, 'tagChoices']),
             new TwigFunction('item_tag_rows', [ItemTagRuntime::class, 'tagRows']),
             new TwigFunction('item_tag_pending', [ItemTagRuntime::class, 'pendingCount']),
+            new TwigFunction('item_tag_may_propose', [ItemTagRuntime::class, 'mayPropose']),
         ];
     }
 }

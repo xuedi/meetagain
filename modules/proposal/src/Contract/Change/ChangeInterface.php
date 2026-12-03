@@ -26,13 +26,21 @@ interface ChangeInterface
 
     public function removeForTarget(string $targetType, int $targetId): void;
 
+    /** Deletes every proposal made in this place, whatever its status, notifying nobody. */
+    public function removeForPlace(string $place): void;
+
+    public function canReviewTarget(string $targetType, int $targetId, int $userId): bool;
+
     /**
      * @param list<string> $targetTypes
      * @return list<View>
      */
     public function exportPending(array $targetTypes): array;
 
-    /** Stores a pending proposal as given, without permission checks, validation or activity. */
+    /**
+     * Stores a pending proposal as given, without permission checks, validation or activity. Without a place, the
+     * current one is captured.
+     */
     public function restore(PortableChange $change): int;
 
     /** The id of a stored proposal with the same target, proposer and creation time, whatever its status. */

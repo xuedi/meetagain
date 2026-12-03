@@ -219,6 +219,21 @@ final class ChangeProposalsSectionTest extends SectionTestCase
         static::assertSame(0, $this->onlyRestored()->targetId);
     }
 
+    public function testAnImportedProposalCarriesNoPlaceSoTheImportingOneIsCaptured(): void
+    {
+        // Arrange
+        $context = $this->context();
+        $context->mapRef(User::class, 'member@example.org', new User());
+        $row = $this->tagRow(0, ['child_en_1' => ['before' => null, 'after' => 'Desserts']]);
+        $row['place'] = '7';
+
+        // Act
+        $this->section()->import([$row], $context);
+
+        // Assert
+        static::assertNull($this->onlyRestored()->place);
+    }
+
     public function testATagTypeNotTaggableHereIsSkipped(): void
     {
         // Arrange

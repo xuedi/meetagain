@@ -17,7 +17,7 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
 
 readonly class ImageImporter
 {
-    private const string HASH_STEM = '/^[0-9a-f]{40}$/';
+    private const string NAME_PATTERN = '/^[0-9a-f]{40}$/';
 
     public function __construct(
         private EntityManagerInterface $em,
@@ -41,14 +41,6 @@ readonly class ImageImporter
         }
 
         $content = (string) $this->fs->getFileContents($imagePath);
-        $stem = strtolower(pathinfo($imagePath, PATHINFO_FILENAME));
-        $hash = preg_match(self::HASH_STEM, $stem) === 1 ? $stem : sha1($content);
-
-        $existing = $this->em->getRepository(Image::class)->findOneBy(['hash' => $hash]) ?? $this->findPendingImage($hash);
-        if ($existing !== null) {
-            return $existing;
-        }
-
         $extension = strtolower(pathinfo($imagePath, PATHINFO_EXTENSION));
         if ($extension === '') {
             return null;
@@ -56,6 +48,12 @@ readonly class ImageImporter
 
         $finfo = new finfo(FILEINFO_MIME_TYPE);
         $mimeType = $finfo->buffer($content) ?: 'application/octet-stream';
+
+        $image = new Image();
+        $archivedName = $this->archivedName($imagePath);
+        if ($archivedName !== null && !$this->isNameTaken($archivedName)) {
+            $image->setHash($archivedName);
+        }
 
         if ($store) {
             try {
@@ -68,14 +66,9 @@ readonly class ImageImporter
 
                 return null;
             }
-            $key = $hash . '.' . $extension;
-            if (!$this->imageStorage->fileExists($key)) {
-                $this->imageStorage->write($key, $content);
-            }
+            $this->imageStorage->write($image->getHash() . '.' . $extension, $content);
         }
 
-        $image = new Image();
-        $image->setHash($hash);
         $image->setExtension($extension);
         $image->setMimeType($mimeType);
         $image->setSize(strlen($content));
@@ -90,14 +83,21 @@ readonly class ImageImporter
         return $image;
     }
 
-    private function findPendingImage(string $hash): ?Image
+    public function archivedName(string $imagePath): ?string
+    {
+        $stem = strtolower(pathinfo($imagePath, PATHINFO_FILENAME));
+
+        return preg_match(self::NAME_PATTERN, $stem) === 1 ? $stem : null;
+    }
+
+    private function isNameTaken(string $name): bool
     {
         foreach ($this->em->getUnitOfWork()->getScheduledEntityInsertions() as $entity) {
-            if ($entity instanceof Image && $entity->getHash() === $hash) {
-                return $entity;
+            if ($entity instanceof Image && $entity->getHash() === $name) {
+                return true;
             }
         }
 
-        return null;
+        return $this->em->getRepository(Image::class)->findOneBy(['hash' => $name]) !== null;
     }
 }

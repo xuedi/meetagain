@@ -2,8 +2,12 @@
 
 namespace App\Item\Tag;
 
+use App\Contribution\ScopeFilterService;
 use App\Contribution\TagSection;
 use App\Entity\ItemTag;
+use App\Entity\User;
+use Doctrine\ORM\EntityManagerInterface;
+use Module\Proposal\Contract\Change\PlaceBoundTargetInterface;
 use Module\Proposal\Contract\Change\TargetFamilyInterface;
 use Module\Proposal\Contract\Change\TargetProviderInterface;
 use Override;
@@ -12,7 +16,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-final readonly class ChangeTarget implements TargetProviderInterface, TargetFamilyInterface
+final readonly class ChangeTarget implements TargetProviderInterface, TargetFamilyInterface, PlaceBoundTargetInterface
 {
     public const string TYPE_PREFIX = 'item_tag_';
     public const int VOCABULARY_TARGET = 0;
@@ -28,6 +32,8 @@ final readonly class ChangeTarget implements TargetProviderInterface, TargetFami
         private RouterInterface $router,
         private RequestStack $requestStack,
         private TranslatorInterface $translator,
+        private EntityManagerInterface $em,
+        private ScopeFilterService $scope,
         private string $itemType = '',
     ) {}
 
@@ -59,6 +65,8 @@ final readonly class ChangeTarget implements TargetProviderInterface, TargetFami
             $this->router,
             $this->requestStack,
             $this->translator,
+            $this->em,
+            $this->scope,
             (string) $this->typeKeyOf($targetType),
         );
     }
@@ -135,7 +143,14 @@ final readonly class ChangeTarget implements TargetProviderInterface, TargetFami
     #[Override]
     public function canPropose(int $userId, int $targetId): bool
     {
-        return $this->security->isGranted('ROLE_USER') && $this->registry->has($this->itemType);
+        $user = $this->em->find(User::class, $userId);
+
+        return (
+            $user instanceof User
+            && $this->security->isGranted('ROLE_USER')
+            && $this->registry->has($this->itemType)
+            && $this->scope->allowsProposing(TagSection::TYPE, $user)
+        );
     }
 
     #[Override]
@@ -146,6 +161,12 @@ final readonly class ChangeTarget implements TargetProviderInterface, TargetFami
         }
 
         return $targetId === self::VOCABULARY_TARGET || $this->tag($targetId) !== null;
+    }
+
+    #[Override]
+    public function isPlaceBound(int $targetId): bool
+    {
+        return $targetId === self::VOCABULARY_TARGET;
     }
 
     #[Override]

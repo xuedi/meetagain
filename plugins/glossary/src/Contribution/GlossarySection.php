@@ -4,6 +4,7 @@ namespace Plugin\Glossary\Contribution;
 
 use App\Contribution\Draft;
 use App\Contribution\RowFormInterface;
+use App\Contribution\ScopeFilterService;
 use App\Entity\User;
 use App\Item\Tag\AssignmentFormHelper;
 use Module\Proposal\Contract\Change\FieldChange;
@@ -22,6 +23,7 @@ readonly class GlossarySection implements RowFormInterface
     public function __construct(
         private GlossaryService $service,
         private AssignmentFormHelper $assignmentFormHelper,
+        private ScopeFilterService $scope,
     ) {}
 
     #[Override]
@@ -39,7 +41,9 @@ readonly class GlossarySection implements RowFormInterface
     #[Override]
     public function mayTouch(User $user, int|string $id): bool
     {
-        return $this->service->get((int) $id) instanceof Glossary;
+        $id = (int) $id;
+
+        return $this->service->get($id) instanceof Glossary && $this->scope->allows(self::TYPE, $id, $user);
     }
 
     #[Override]

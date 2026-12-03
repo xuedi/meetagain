@@ -52,7 +52,7 @@ names the member who owns the group in the archive.
 
 ### What an archive is
 
-Each directory is an unpacked MeetAgain export: `export.json` plus `images/<sha1>.<ext>`. The same data
+Each directory is an unpacked MeetAgain export: `export.json` plus `images/<name>.<ext>`. The same data
 always exports to the same bytes, so a change to an archive in a pull request is a real change to the demo
 data.
 

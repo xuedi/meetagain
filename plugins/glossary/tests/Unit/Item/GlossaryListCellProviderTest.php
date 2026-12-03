@@ -2,6 +2,7 @@
 
 namespace Plugin\Glossary\Tests\Unit\Item;
 
+use App\Contribution\ScopeFilterService;
 use App\Entity\ItemTag;
 use App\Item\Tag\TagService;
 use DateTimeImmutable;
@@ -39,6 +40,7 @@ class GlossaryListCellProviderTest extends TestCase
                 'viewMode' => null,
                 'tagLabels' => [],
                 'hasPendingProposal' => false,
+                'mayCorrect' => false,
             ])
             ->willReturn('<td>你好</td>');
 
@@ -168,6 +170,7 @@ class GlossaryListCellProviderTest extends TestCase
             $proposals ?? $this->createStub(ChangeInterface::class),
             $security ?? $this->createStub(Security::class),
             $requestStack,
+            new ScopeFilterService([]),
         );
     }
 

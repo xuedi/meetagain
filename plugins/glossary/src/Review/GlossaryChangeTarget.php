@@ -2,9 +2,13 @@
 
 namespace Plugin\Glossary\Review;
 
+use App\Contribution\Registry;
+use App\Entity\User;
 use App\Item\Tag\TagService;
+use Doctrine\ORM\EntityManagerInterface;
 use Module\Proposal\Contract\Change\TargetProviderInterface;
 use Override;
+use Plugin\Glossary\Contribution\GlossarySection;
 use Plugin\Glossary\Item\GlossaryTaggableTypeProvider;
 use Plugin\Glossary\Service\ConfigService;
 use Plugin\Glossary\Service\GlossaryService;
@@ -21,6 +25,8 @@ final readonly class GlossaryChangeTarget implements TargetProviderInterface
     public const string DEFINITION_PREFIX = 'definition_';
 
     public function __construct(
+        private EntityManagerInterface $em,
+        private Registry $contributions,
         private GlossaryService $service,
         private ConfigService $configService,
         private TagService $tagService,
@@ -105,7 +111,9 @@ final readonly class GlossaryChangeTarget implements TargetProviderInterface
     #[Override]
     public function canPropose(int $userId, int $targetId): bool
     {
-        return $this->security->isGranted('ROLE_USER') && $this->service->get($targetId) !== null;
+        $user = $this->em->find(User::class, $userId);
+
+        return $user instanceof User && $this->security->isGranted('ROLE_USER') && $this->contributions->mayTouch(GlossarySection::TYPE, $user, $targetId);
     }
 
     #[Override]

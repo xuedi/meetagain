@@ -2,6 +2,7 @@
 
 namespace Plugin\Glossary\Tests\Unit\Controller;
 
+use App\Contribution\Registry;
 use App\Item\ListRegistry;
 use App\Service\Config\ConfigService;
 use App\Service\Seo\BreadcrumbBuilder;
@@ -33,7 +34,14 @@ class IndexControllerTest extends TestCase
         $this->expectException(NotFoundHttpException::class);
 
         // Act
-        $controller->detail(3, $registry, $this->breadcrumbBuilder(), $this->createStub(TrainerService::class), $this->createStub(ProgressService::class));
+        $controller->detail(
+            3,
+            $registry,
+            $this->breadcrumbBuilder(),
+            $this->createStub(TrainerService::class),
+            $this->createStub(ProgressService::class),
+            $this->createStub(Registry::class),
+        );
     }
 
     private function breadcrumbBuilder(): BreadcrumbBuilder

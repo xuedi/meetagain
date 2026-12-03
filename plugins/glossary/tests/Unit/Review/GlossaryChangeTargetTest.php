@@ -2,8 +2,11 @@
 
 namespace Plugin\Glossary\Tests\Unit\Review;
 
+use App\Contribution\Registry;
 use App\Entity\ItemTag;
+use App\Entity\User;
 use App\Item\Tag\TagService;
+use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Plugin\Glossary\Entity\Glossary;
@@ -74,14 +77,14 @@ class GlossaryChangeTargetTest extends TestCase
         self::assertSame('glossary.label_definition_in', $target->getFieldLabel('definition_de'));
     }
 
-    public function testCanProposeRequiresAVisibleEntryAndARole(): void
+    public function testCanProposeFollowsTheCorrectionFormRuleAndARole(): void
     {
         // Arrange
         $userId = 5;
 
         // Act & Assert
         self::assertTrue($this->makeTarget(entry: new Glossary())->canPropose($userId, 1));
-        self::assertFalse($this->makeTarget(entry: null)->canPropose($userId, 1));
+        self::assertFalse($this->makeTarget(entry: new Glossary(), touchable: false)->canPropose($userId, 1));
         self::assertFalse($this->makeTarget(entry: new Glossary(), granted: false)->canPropose($userId, 1));
     }
 
@@ -131,6 +134,7 @@ class GlossaryChangeTargetTest extends TestCase
         bool $managed = true,
         ?TagService $tagService = null,
         ?GlossaryService $service = null,
+        bool $touchable = true,
     ): GlossaryChangeTarget {
         if ($service === null) {
             $service = $this->createStub(GlossaryService::class);
@@ -161,7 +165,15 @@ class GlossaryChangeTargetTest extends TestCase
         $translator = $this->createStub(TranslatorInterface::class);
         $translator->method('trans')->willReturnArgument(0);
 
+        $em = $this->createStub(EntityManagerInterface::class);
+        $em->method('find')->willReturn(new User());
+
+        $contributions = $this->createStub(Registry::class);
+        $contributions->method('mayTouch')->willReturn($touchable);
+
         return new GlossaryChangeTarget(
+            $em,
+            $contributions,
             $service,
             $configService,
             $tagService ?? $this->tagServiceWith($slang),
