@@ -164,6 +164,7 @@ fn scan_stdin(rules: &Rules) -> ExitCode {
 fn main() -> ExitCode {
     let staged_only = std::env::args().any(|a| a == "--staged");
     let from_stdin = std::env::args().any(|a| a == "--stdin");
+    let require_words = std::env::args().any(|a| a == "--require-words");
     let config = toolconfig::Config::load_or_exit("leak-guard");
     let scope = Scope::from_config(&config);
     let rules = match Rules::from_config(&config) {
@@ -177,6 +178,11 @@ fn main() -> ExitCode {
             return ExitCode::from(2);
         }
     };
+
+    if require_words && rules.words.is_empty() {
+        eprintln!("--require-words: no WORDS are configured; config/tools/leak-guard.local is missing or sets none");
+        return ExitCode::from(2);
+    }
 
     if from_stdin {
         return scan_stdin(&rules);
