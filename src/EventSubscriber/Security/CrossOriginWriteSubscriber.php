@@ -60,7 +60,7 @@ readonly class CrossOriginWriteSubscriber implements EventSubscriberInterface
 
     private function isAdminPath(Request $request): bool
     {
-        $path = $request->getPathInfo();
+        $path = rawurldecode($request->getPathInfo());
 
         $locale = $request->attributes->get('_locale');
         if (is_string($locale) && $locale !== '' && str_starts_with($path, '/' . $locale . '/')) {
