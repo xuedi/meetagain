@@ -3,9 +3,7 @@
   "extends": [
     "config:best-practices"
   ],
-  "dependencyDashboard": {
-    "enabled": false
-  },
+  "dependencyDashboard": false,
   "lockFileMaintenance": {
     "enabled": false
   },
