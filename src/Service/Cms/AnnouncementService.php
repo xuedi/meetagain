@@ -17,7 +17,6 @@ use App\Repository\AnnouncementRepository;
 use App\Repository\ImageRepository;
 use App\Repository\UserRepository;
 use App\Service\Config\ConfigService;
-use App\Service\Http\RequestHostResolver;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Module\Email\Contract\TemplatesInterface;
@@ -31,7 +30,6 @@ readonly class AnnouncementService
         private ConfigService $configService,
         private TemplatesInterface $templates,
         private AnnouncementEmail $announcementEmail,
-        private RequestHostResolver $hostResolver,
         private AudienceFilterService $audience,
         private AnnouncementRepository $announcementRepo,
         private ImageRepository $imageRepo,
@@ -70,14 +68,12 @@ readonly class AnnouncementService
 
         $subscribers = $this->getAnnouncementSubscribers();
         $recipientCount = 0;
-        $announcementUrl = $this->hostResolver->getSchemeAndHost() . '/announcement/' . $announcement->getLinkHash();
-
         foreach ($subscribers as $subscriber) {
             $renderedContent = $this->renderContent($cmsPage, $subscriber->getLocale());
             $recipientCount += $this->announcementEmail->send([
                 'user' => $subscriber,
                 'renderedContent' => $renderedContent,
-                'announcementUrl' => $announcementUrl,
+                'announcementUrl' => $this->announcementUrl((string) $announcement->getLinkHash(), $subscriber->getLocale()),
             ], flush: false);
         }
 
@@ -101,7 +97,7 @@ readonly class AnnouncementService
         return [
             'title' => $renderedContent['title'],
             'content' => $renderedContent['content'],
-            'announcementUrl' => $this->configService->getHost() . '/announcement/' . $linkHash,
+            'announcementUrl' => $this->announcementUrl($linkHash, $locale),
             'username' => 'User',
             'host' => $this->configService->getHost(),
             'lang' => $locale,
@@ -121,6 +117,11 @@ readonly class AnnouncementService
         $subscribers = $this->audience->installationWideAudience($this->userRepo->findAnnouncementSubscribers());
 
         return array_filter($subscribers, static fn(User $user) => $user->getNotificationSettings()->isActive('announcements'));
+    }
+
+    private function announcementUrl(string $hash, string $locale): string
+    {
+        return sprintf('%s/%s/announcement/%s', rtrim($this->configService->getHost(), '/'), $locale, $hash);
     }
 
     private function generateLinkHash(): string

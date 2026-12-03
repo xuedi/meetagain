@@ -47,7 +47,7 @@ readonly class AnnouncementEmail extends EmailAbstract
             'context' => [
                 'title' => $sample->announcementTitle,
                 'content' => $sample->announcementBody,
-                'announcementUrl' => $sample->host . '/announcement/9f4c1ab7d20e5361',
+                'announcementUrl' => $sample->host . '/' . $locale . '/announcement/9f4c1ab7d20e5361',
                 'username' => $sample->recipientName,
                 'host' => $sample->host,
                 'lang' => $locale,
