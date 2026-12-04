@@ -29,6 +29,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     protected ?int $id = null;
 
     public const int NAME_MAX_LENGTH = 32;
+    public const int PASSWORD_MIN_LENGTH = 5;
     public const string ERASED_EMAIL_DOMAIN = 'erased.invalid';
     public const string CONFIRMATION_LINK_LIFETIME = '+5 days';
 

@@ -74,11 +74,27 @@ class ImageAttributionFilterServiceTest extends TestCase
         static::assertSame([], $result);
     }
 
-    private function filter(int $priority, ?array $ids): ImageAttributionFilterInterface
+    public function testTheCacheScopeJoinsEveryFilterInPriorityOrder(): void
+    {
+        // Arrange
+        $service = new ImageAttributionFilterService([
+            $this->filter(50, null, 'low'),
+            $this->filter(100, null, 'high'),
+        ]);
+
+        // Act
+        $scope = $service->getCacheScope();
+
+        // Assert
+        static::assertSame('high|low', $scope);
+    }
+
+    private function filter(int $priority, ?array $ids, string $scope = ''): ImageAttributionFilterInterface
     {
         $filter = $this->createStub(ImageAttributionFilterInterface::class);
         $filter->method('getPriority')->willReturn($priority);
         $filter->method('getVisibleImageIdFilter')->willReturn($ids);
+        $filter->method('getCacheScope')->willReturn($scope);
 
         return $filter;
     }

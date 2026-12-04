@@ -3,9 +3,7 @@
   "extends": [
     "config:best-practices"
   ],
-  "dependencyDashboard": {
-    "enabled": false
-  },
+  "dependencyDashboard": false,
   "lockFileMaintenance": {
     "enabled": false
   },
@@ -18,6 +16,13 @@
       "matchStrings": ["[A-Z_]+_IMAGE=(?<depName>[^:\\s]+):(?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[a-f0-9]+)"],
       "datasourceTemplate": "docker",
       "versioningTemplate": "regex:^v?(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^docker/(php|release)/Dockerfile$/"],
+      "matchStrings": ["ARG DART_SASS_VERSION=(?<currentValue>\\S+)"],
+      "depNameTemplate": "sass/dart-sass",
+      "datasourceTemplate": "github-releases"
     }
   ],
   "packageRules": [

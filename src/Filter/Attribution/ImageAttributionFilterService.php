@@ -45,6 +45,16 @@ readonly class ImageAttributionFilterService
         return $resultSet;
     }
 
+    public function getCacheScope(): string
+    {
+        $scopes = [];
+        foreach ($this->getSortedFilters() as $filter) {
+            $scopes[] = $filter->getCacheScope();
+        }
+
+        return implode('|', $scopes);
+    }
+
     /**
      * @return array<ImageAttributionFilterInterface>
      */

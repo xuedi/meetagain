@@ -26,7 +26,7 @@ class ChangePassword extends AbstractType
             'attr' => ['autocomplete' => 'new-password'],
             'constraints' => [
                 new NotBlank(message: 'security.validator_password_blank'),
-                new Length(min: 5, minMessage: 'security.validator_password_min'),
+                new Length(min: User::PASSWORD_MIN_LENGTH, minMessage: 'security.validator_password_min'),
             ],
         ]);
     }

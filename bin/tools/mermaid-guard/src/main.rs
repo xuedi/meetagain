@@ -172,7 +172,10 @@ fn lint_labels(file: &str, line: &str, line_num: usize) -> Vec<LintError> {
         let opener_idx = i;
 
         let mut content_start = opener_idx + 1;
-        while content_start < n && chars[content_start] == c {
+        while content_start < n
+            && (chars[content_start] == c
+                || (c == '[' && matches!(chars[content_start], '(' | '/' | '\\')))
+        {
             content_start += 1;
         }
 
@@ -493,6 +496,23 @@ mod tests {
     fn accepts_unquoted_label_without_quotes() {
         let errs = lint_labels("test.md", r#"    A[plain text] --> B[other]"#, 5);
         assert!(errs.is_empty());
+    }
+
+    #[test]
+    fn accepts_quoted_labels_inside_bracket_shapes() {
+        for line in [
+            r#"    X --> L[("Export log<br/>survives the exporter's account")]"#,
+            r#"    A[/"input"/] --> B[\"output"\]"#,
+            r#"    C[["subroutine"]]"#,
+        ] {
+            assert!(lint_labels("test.md", line, 5).is_empty(), "{line}");
+        }
+    }
+
+    #[test]
+    fn flags_unquoted_cylinder_with_double_quote() {
+        let errs = lint_labels("test.md", r#"    L[(say "hi")]"#, 5);
+        assert_eq!(errs.len(), 1);
     }
 
     #[test]

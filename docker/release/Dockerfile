@@ -50,20 +50,15 @@ RUN echo 'memory_limit=1G' > "$PHP_INI_DIR/conf.d/zz-build.ini"
 
 COPY --from=composer:2.11.2@sha256:5bcb28b8d0edc4091125f8218f9d088f998bdfc843f8fbb9a4beb4dcd8625684 /usr/bin/composer /usr/local/bin/composer
 
+# A version bump needs the new tarball's sha256 below, or the build fails.
 ARG DART_SASS_VERSION=1.86.3
+ARG DART_SASS_SHA256=ec1dc6db6c21b71013cc1783e54e05fd67b36c1a254482d694e97a8ba1d36571
 RUN set -eux; \
-    curl -fsSL "https://github.com/sass/dart-sass/releases/download/${DART_SASS_VERSION}/dart-sass-${DART_SASS_VERSION}-linux-x64.tar.gz" \
-      | tar xz -C /usr/local/ \
-    && ln -s /usr/local/dart-sass/sass /usr/local/bin/sass
-
-RUN set -eux; \
-    curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
-    && apt-get install -y --no-install-recommends nodejs \
-    && rm -rf /var/lib/apt/lists/*
-
-ARG PURGECSS_VERSION=6.0.0
-RUN npm install -g --ignore-scripts purgecss@${PURGECSS_VERSION} \
-    && npm cache clean --force
+    curl -fsSL -o /tmp/dart-sass.tar.gz "https://github.com/sass/dart-sass/releases/download/${DART_SASS_VERSION}/dart-sass-${DART_SASS_VERSION}-linux-x64.tar.gz"; \
+    echo "${DART_SASS_SHA256}  /tmp/dart-sass.tar.gz" | sha256sum -c -; \
+    tar xz -C /usr/local/ -f /tmp/dart-sass.tar.gz; \
+    rm /tmp/dart-sass.tar.gz; \
+    ln -s /usr/local/dart-sass/sass /usr/local/bin/sass
 
 ENV APP_ENV=prod \
     APP_DEBUG=0 \
@@ -92,10 +87,9 @@ RUN set -eux; \
     php bin/console asset-map:compile; \
     php bin/console assets:install public; \
     php bin/console app:media:compile; \
-    purgecss --config assets/purgecss.config.js; \
     php bin/console cache:warmup; \
     rm -f .env .env.dist .env.local .env.local.php .env.test; \
-    rm -rf var/log var/tmp node_modules bin/dart-sass
+    rm -rf var/log var/tmp bin/dart-sass
 
 COPY source/docker/release/env.local.php .env.local.php
 

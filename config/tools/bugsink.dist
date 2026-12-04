@@ -1,12 +1,12 @@
 # Read-only client for the deployment's error tracker.
 #
-# BUGTRACKER_URL and BUGTRACKER_TOKEN identify a private instance, so both are empty here -
-# supply them through the gitignored config/tools/bugsink.local overlay.
+# BUGTRACKER_URL (an HTTPS endpoint) and BUGTRACKER_TOKEN are empty here - supply them through
+# the gitignored config/tools/bugsink.local overlay.
 
 BUGTRACKER_URL=
 BUGTRACKER_TOKEN=
 
-# PEM paths of a TLS client certificate, for a URL behind a proxy that demands one. Set both or neither.
+# PEM paths of a TLS client certificate, for an endpoint that requires one. Set both or neither.
 CLIENT_CERT=
 CLIENT_KEY=
 

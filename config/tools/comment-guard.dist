@@ -8,8 +8,8 @@
 # list keys (SCAN_PATHS, EXCLUDE_PATHS, ...) concatenate, scalar keys replace.
 
 # Directories to scan, relative to the current working directory (always the repo root).
-# `plugins` is included on purpose - the tool covers every bundled plugin and every private
-# plugin repo, each against its own baseline file.
+# `plugins` is included on purpose - the tool covers every plugin, each against its own
+# baseline file.
 SCAN_PATHS=src,tests,config,bin,public,plugins,modules
 
 # Path-prefix exclusions, relative to the repo root. Doctrine migrations are immutable once

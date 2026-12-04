@@ -14,7 +14,7 @@
 # first `=` is taken verbatim, so a regex may contain `=` and `,`. Findings report <name> and the
 # location only - the matched text is never echoed, or the guard would leak what it caught.
 PATTERNS=pat-token=\bmapat_[A-Za-z0-9_-]{40,}
-PATTERNS=mollie-key=\b(?:live|test)_[A-Za-z0-9_]{30,}
+PATTERNS=live-test-key=\b(?:live|test)_[A-Za-z0-9_]{30,}
 PATTERNS=private-key-pem=-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY(?: BLOCK)?-----
 PATTERNS=aws-access-key-id=\b(?:AKIA|ASIA|ABIA|ACCA)[A-Z0-9]{16}\b
 PATTERNS=sendgrid-key=\bSG\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}
@@ -46,11 +46,10 @@ WORDS_EXCLUDE_PATHS=
 # govern what else is skipped:
 #
 # EXCLUDE_PATHS -- directory OR file paths relative to project root, matched as a path-prefix.
-#                  Mixes generated or compiled output with individual files where a flagged
-#                  string is structurally unavoidable: legacy SQL DDL migrations that drop
-#                  tables named after a plugin, plugin-key registries, the public
-#                  AI-crawler user-agent list used by robots.txt.
-EXCLUDE_PATHS=docs/site,docs/src/plugin-development,docs/src/getting-started.md,public/bundles,public/assets,public/media,assets/vendor,tmp,migrations/Version20260129192214.php,plugins/bookclub/migrations/Version20260312120000.php,config/plugins.php,config/plugins_test.php,bin/commit-hooks,src/Controller/NonLocale/RobotsController.php
+#                  Generated or compiled output only: a path here escapes the credential
+#                  patterns too. A path the vocabulary must not apply to belongs in
+#                  WORDS_EXCLUDE_PATHS instead.
+EXCLUDE_PATHS=docs/site,public/bundles,public/assets,public/media,assets/vendor,tmp
 
 # EXCLUDE_DIRS -- directory names matched anywhere in the tree, by basename.
 #                 Use for nested directories (vendor/, var/, node_modules/) that may appear at

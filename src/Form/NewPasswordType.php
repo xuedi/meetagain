@@ -2,6 +2,7 @@
 
 namespace App\Form;
 
+use App\Entity\User;
 use Override;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
@@ -19,7 +20,7 @@ class NewPasswordType extends AbstractType
             'attr' => ['autocomplete' => 'new-password'],
             'constraints' => [
                 new NotBlank(message: 'security.validator_password_blank'),
-                new Length(min: 5, minMessage: 'security.validator_password_min'),
+                new Length(min: User::PASSWORD_MIN_LENGTH, minMessage: 'security.validator_password_min'),
             ],
         ]);
     }

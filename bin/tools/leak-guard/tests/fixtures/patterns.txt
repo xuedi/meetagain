@@ -14,7 +14,7 @@
 # report itself. The test asserts every shipped pattern appears here, so a new pattern without a
 # fixture fails the suite.
 pat-token|mapat_<>gCVAf3sHDGaqLGeQjPzn8kYuTwR1xVbNmKp0oIeUaSc|mapat_<>short
-mollie-key|live_<>7fVhP2wQmXn4RtYuIoPaSdFgHjKlZx|live_<>short
+live-test-key|live_<>7fVhP2wQmXn4RtYuIoPaSdFgHjKlZx|live_<>short
 private-key-pem|-----BEGIN RSA <>PRIVATE KEY-----|-----BEGIN <>PUBLIC KEY-----
 aws-access-key-id|AKIA<>IOSFODNN7EXAMPLE|AKIA<>TOOSHORT
 sendgrid-key|SG.<>ngeVfQFYQlKU0ufo8x5d1A.TwL2iGABf9DHoTf09kqeF8tAmbihYzrnopKc1s5cr|SG.<>ngeVfQFYQlKU0ufo8x5d1A

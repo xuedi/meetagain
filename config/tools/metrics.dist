@@ -1,16 +1,16 @@
 # Read-only client for the metrics store (any Prometheus-compatible query API).
 #
 # BACKEND=prometheus talks to the query API directly, e.g. the local VictoriaMetrics from
-# `just dockerMetricsStart`. BACKEND=grafana goes through Grafana's datasource proxy with a
-# service-account token (role Viewer), so the store itself never needs to be reachable.
-# Put a production URL and TOKEN into the gitignored config/tools/metrics.local overlay.
+# `just dockerMetricsStart`. BACKEND=grafana queries through a Grafana datasource, named by
+# DATASOURCE_UID, with TOKEN as its bearer token. Put any other URL and TOKEN into the
+# gitignored config/tools/metrics.local overlay.
 
 BACKEND=prometheus
 URL=http://localhost:8428
 TOKEN=
 DATASOURCE_UID=victoriametrics
 
-# PEM paths of a TLS client certificate, for a URL behind a proxy that demands one. Set both or neither.
+# PEM paths of a TLS client certificate, for an endpoint that requires one. Set both or neither.
 CLIENT_CERT=
 CLIENT_KEY=
 

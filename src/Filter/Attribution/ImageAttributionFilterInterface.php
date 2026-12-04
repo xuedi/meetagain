@@ -20,4 +20,9 @@ interface ImageAttributionFilterInterface
      * @return array<int>|null null = no restriction (all images), [] = none, [id,...] = whitelist
      */
     public function getVisibleImageIdFilter(): ?array;
+
+    /**
+     * Names every input the id filter depends on: two calls with the same scope return the same ids.
+     */
+    public function getCacheScope(): string;
 }
