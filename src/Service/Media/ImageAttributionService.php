@@ -6,7 +6,6 @@ use App\Entity\Image;
 use App\Filter\Attribution\ImageAttributionFilterService;
 use App\Repository\ImageRepository;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Contracts\Cache\TagAwareCacheInterface;
 use Symfony\Contracts\Service\ResetInterface;
@@ -27,7 +26,6 @@ class ImageAttributionService implements ResetInterface
         private readonly ImageAttributionFilterService $filterService,
         #[Autowire(service: 'cache.image_attribution')]
         private readonly TagAwareCacheInterface $cache,
-        private readonly RequestStack $requestStack,
     ) {}
 
     /**
@@ -40,7 +38,7 @@ class ImageAttributionService implements ResetInterface
 
     public function hasAny(): bool
     {
-        return $this->hasAny ??= $this->cache->get(self::CACHE_KEY_PREFIX . $this->scope(), function (ItemInterface $item): bool {
+        return $this->hasAny ??= $this->cache->get(self::CACHE_KEY_PREFIX . sha1($this->filterService->getCacheScope()), function (ItemInterface $item): bool {
             $item->tag(self::CACHE_TAG);
 
             return $this->imageRepository->hasAttributed($this->resolveVisibleIds());
@@ -64,11 +62,6 @@ class ImageAttributionService implements ResetInterface
         }
 
         return $this->visibleIds;
-    }
-
-    private function scope(): string
-    {
-        return sha1((string) $this->requestStack->getCurrentRequest()?->getHost());
     }
 
     public function reset(): void

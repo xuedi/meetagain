@@ -9,8 +9,6 @@ use App\Service\Media\ImageAttributionService;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Cache\Adapter\TagAwareAdapter;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Contracts\Cache\TagAwareCacheInterface;
 
 class ImageAttributionServiceTest extends TestCase
@@ -93,45 +91,39 @@ class ImageAttributionServiceTest extends TestCase
         static::assertTrue($second);
     }
 
-    public function testASecondRequestOnTheSameHostReadsTheCachedAnswer(): void
+    public function testASecondRequestInTheSameScopeReadsTheCachedAnswer(): void
     {
         // Arrange
         $repository = $this->createMock(ImageRepository::class);
         $repository->expects($this->once())->method('hasAttributed')->willReturn(true);
 
-        $filterService = $this->createStub(ImageAttributionFilterService::class);
-        $filterService->method('getVisibleImageIdFilter')->willReturn([1, 2]);
-
+        $filterService = $this->filterService([1, 2], 'club');
         $cache = $this->cache();
-        $stack = $this->stack('club.example.org');
 
         // Act
-        $first = $this->service($repository, $filterService, $cache, $stack)->hasAny();
-        $second = $this->service($repository, $filterService, $cache, $stack)->hasAny();
+        $first = $this->service($repository, $filterService, $cache)->hasAny();
+        $second = $this->service($repository, $filterService, $cache)->hasAny();
 
         // Assert
         static::assertTrue($first);
         static::assertTrue($second);
     }
 
-    public function testAnotherHostGetsItsOwnAnswer(): void
+    public function testAnotherScopeOnTheSameHostGetsItsOwnAnswer(): void
     {
         // Arrange
         $repository = $this->createMock(ImageRepository::class);
         $repository->expects($this->exactly(2))->method('hasAttributed')->willReturnOnConsecutiveCalls(true, false);
 
-        $filterService = $this->createStub(ImageAttributionFilterService::class);
-        $filterService->method('getVisibleImageIdFilter')->willReturn([1, 2]);
-
         $cache = $this->cache();
 
         // Act
-        $onClub = $this->service($repository, $filterService, $cache, $this->stack('club.example.org'))->hasAny();
-        $onOther = $this->service($repository, $filterService, $cache, $this->stack('other.example.org'))->hasAny();
+        $inClub = $this->service($repository, $this->filterService([1, 2], 'club'), $cache)->hasAny();
+        $inOther = $this->service($repository, $this->filterService([3], 'other'), $cache)->hasAny();
 
         // Assert
-        static::assertTrue($onClub);
-        static::assertFalse($onOther);
+        static::assertTrue($inClub);
+        static::assertFalse($inOther);
     }
 
     public function testInvalidatingMakesTheNextRequestAskAgain(): void
@@ -140,18 +132,15 @@ class ImageAttributionServiceTest extends TestCase
         $repository = $this->createMock(ImageRepository::class);
         $repository->expects($this->exactly(2))->method('hasAttributed')->willReturnOnConsecutiveCalls(false, true);
 
-        $filterService = $this->createStub(ImageAttributionFilterService::class);
-        $filterService->method('getVisibleImageIdFilter')->willReturn([1, 2]);
-
+        $filterService = $this->filterService([1, 2], 'club');
         $cache = $this->cache();
-        $stack = $this->stack('club.example.org');
 
-        $before = $this->service($repository, $filterService, $cache, $stack);
+        $before = $this->service($repository, $filterService, $cache);
         $before->hasAny();
 
         // Act
         $before->invalidate();
-        $after = $this->service($repository, $filterService, $cache, $stack)->hasAny();
+        $after = $this->service($repository, $filterService, $cache)->hasAny();
 
         // Assert
         static::assertTrue($after);
@@ -161,21 +150,24 @@ class ImageAttributionServiceTest extends TestCase
         ImageRepository $repository,
         ImageAttributionFilterService $filterService,
         ?TagAwareCacheInterface $cache = null,
-        ?RequestStack $stack = null,
     ): ImageAttributionService {
-        return new ImageAttributionService($repository, $filterService, $cache ?? $this->cache(), $stack ?? $this->stack('club.example.org'));
+        return new ImageAttributionService($repository, $filterService, $cache ?? $this->cache());
+    }
+
+    /**
+     * @param array<int>|null $visibleIds
+     */
+    private function filterService(?array $visibleIds, string $scope): ImageAttributionFilterService
+    {
+        $filterService = $this->createStub(ImageAttributionFilterService::class);
+        $filterService->method('getVisibleImageIdFilter')->willReturn($visibleIds);
+        $filterService->method('getCacheScope')->willReturn($scope);
+
+        return $filterService;
     }
 
     private function cache(): TagAwareCacheInterface
     {
         return new TagAwareAdapter(new ArrayAdapter());
-    }
-
-    private function stack(string $host): RequestStack
-    {
-        $stack = new RequestStack();
-        $stack->push(Request::create('https://' . $host . '/en/login'));
-
-        return $stack;
     }
 }

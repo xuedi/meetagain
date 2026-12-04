@@ -31,7 +31,7 @@ Plugins implement additional interfaces only for the capabilities they need. Eac
 | `WellKnownProviderInterface`                                 | Serve a document under `/.well-known/`                | `getSuffix()`, `getPriority()`, `provide()`            |
 | `UrlOwnerProviderInterface`                                  | Name the host that owns a route                       | `getOwnerHost()`                                       |
 | `FollowerEventNotificationFilterInterface`                   | Drop follower-RSVP email recipients per event         | `isFollowerAllowed()`                                  |
-| `ImageAttributionFilterInterface`                            | Narrow which attributed images `/attributions` shows  | `getVisibleImageIdFilter()`                            |
+| `ImageAttributionFilterInterface`                            | Narrow which attributed images `/attributions` shows  | `getVisibleImageIdFilter()`, `getCacheScope()`         |
 | `DataHotfixInterface`                                        | Ship a one-off data repair that runs once per DB      | `getIdentifier()`, `execute()`                         |
 | `Module\Task\Contract\TaskInterface`                         | Run periodic work on a cron cadence                   | `getIdentifier()`, `getCadence()`, `run()`             |
 | `Module\Task\Contract\ActionInterface`                       | Offer an admin-started job on the Maintenance page    | `getParameters()`, `run()`                             |
