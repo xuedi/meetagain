@@ -48,7 +48,7 @@ FROM runtime AS builder
 
 RUN echo 'memory_limit=1G' > "$PHP_INI_DIR/conf.d/zz-build.ini"
 
-COPY --from=composer:2.11.2@sha256:5bcb28b8d0edc4091125f8218f9d088f998bdfc843f8fbb9a4beb4dcd8625684 /usr/bin/composer /usr/local/bin/composer
+COPY --from=composer:2.11.3@sha256:5b2137f112f939a92788ceb5e55f54859d9dbf467a44037cf7760bdda949f365 /usr/bin/composer /usr/local/bin/composer
 
 # A version bump needs the new tarball's sha256 below, or the build fails.
 ARG DART_SASS_VERSION=1.86.3
