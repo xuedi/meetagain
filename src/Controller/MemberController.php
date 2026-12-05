@@ -142,7 +142,7 @@ final class MemberController extends AbstractController
         $user = $this->findModeratableMember($request, 'app_member_rotate_avatar', $id);
 
         if ($user->getImage() !== null) {
-            $this->imageService->rotateThumbNail($user->getImage());
+            $this->imageService->rotate($user->getImage());
         }
 
         return $this->redirectToRoute('app_member_view', ['id' => $id]);

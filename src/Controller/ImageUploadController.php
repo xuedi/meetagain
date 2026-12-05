@@ -194,7 +194,7 @@ final class ImageUploadController extends AbstractController
         }
         $image = $this->prepare($entity, $id)['image'];
         if ($image !== null) {
-            $this->imageService->rotateThumbNail($image);
+            $this->imageService->rotate($image);
         }
 
         return $this->returnBackToImage($entity, $id);

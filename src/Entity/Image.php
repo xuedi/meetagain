@@ -12,7 +12,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity]
 class Image
 {
-    private const int NAME_BYTES = 20;
+    public const int NAME_BYTES = 20;
 
     #[ORM\Id]
     #[ORM\GeneratedValue]

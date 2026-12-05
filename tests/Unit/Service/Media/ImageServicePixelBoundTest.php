@@ -3,6 +3,7 @@
 namespace Tests\Unit\Service\Media;
 
 use App\Entity\User;
+use App\EntityActionDispatcher;
 use App\Enum\ImageType;
 use App\Repository\ImageLocationRepository;
 use App\Repository\ImageRepository;
@@ -85,6 +86,7 @@ class ImageServicePixelBoundTest extends TestCase
             $this->createStub(ImageLocationService::class),
             $this->createStub(ImageLocationRepository::class),
             new MetadataStripper(),
+            new EntityActionDispatcher([]),
         );
     }
 

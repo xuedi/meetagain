@@ -3,6 +3,7 @@
 namespace Tests\Unit\Service\Media;
 
 use App\Entity\Image;
+use App\EntityActionDispatcher;
 use App\Enum\ImageType;
 use App\Repository\ImageLocationRepository;
 use App\Repository\ImageRepository;
@@ -107,6 +108,7 @@ class ImageServicePlaceholderTest extends TestCase
             $this->createStub(ImageLocationService::class),
             $locations,
             new MetadataStripper(),
+            new EntityActionDispatcher([]),
         );
     }
 }
