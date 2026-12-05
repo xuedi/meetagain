@@ -14,6 +14,21 @@
 
                 <div class="column">
 
+                    {% if not supportRequest.isEmailVerified() %}
+                        <div class="notification is-warning" data-thread-warning>
+                            <p class="has-text-weight-semibold">{{ 'support.thread_warning_title'|trans }}</p>
+                            <p class="mt-2">{{ 'support.thread_warning_body'|trans }}</p>
+                            <div class="buttons mt-3">
+                                <button data-action="support-link-copy-click" data-action-place="warning" class="button is-small" type="button"
+                                        data-thread-copy data-copied-label="{{ 'support.thread_link_copied'|trans }}">
+                                    <span class="icon"><i class="fa fa-copy"></i></span>
+                                    <span>{{ 'support.thread_link_copy'|trans }}</span>
+                                </button>
+                                <a data-action="support-optin-click" class="button is-small" href="#support-optin">{{ 'support.thread_warning_optin'|trans }}</a>
+                            </div>
+                        </div>
+                    {% endif %}
+
                     <h1 class="title is-5">{{ 'support.thread_title'|trans }}</h1>
                     <p class="has-text-grey is-size-7">
                         {{ 'support.thread_opened_on'|trans }} {{ supportRequest.createdAt|date('Y-m-d H:i') }}
@@ -63,14 +78,14 @@
                                        value="{{ url('app_support_thread', {'token': token}) }}" data-thread-link>
                             </div>
                         </div>
-                        <button data-action="support-link-copy-click" class="button is-small" type="button"
+                        <button data-action="support-link-copy-click" data-action-place="sidebar" class="button is-small" type="button"
                                 data-thread-copy data-copied-label="{{ 'support.thread_link_copied'|trans }}">
                             <span class="icon"><i class="fa fa-copy"></i></span>
                             <span>{{ 'support.thread_link_copy'|trans }}</span>
                         </button>
                     </div>
 
-                    <div class="box mt-4">
+                    <div class="box mt-4" id="support-optin">
                         {% include 'support/_email_optin.html.twig' with {
                             'token': token,
                             'verified': supportRequest.isEmailVerified(),
