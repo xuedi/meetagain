@@ -25,6 +25,7 @@ use App\Repository\UserRepository;
 use App\Service\AppStateService;
 use App\Service\Config\ConfigService;
 use App\Service\Http\RequestHostResolver;
+use App\Service\Seo\UrlOwnerService;
 use App\Service\Support\RecipientResolver;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
@@ -222,6 +223,7 @@ final class EmailTypeBlocklistTest extends TestCase
             [],
             new AudienceFilterService([]),
             $this->createStub(TranslatorInterface::class),
+            new UrlOwnerService($this->config, []),
         );
 
         static::assertFalse($email->guardCheck([

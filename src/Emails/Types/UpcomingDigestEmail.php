@@ -18,6 +18,7 @@ use App\Repository\EventRepository;
 use App\Repository\UserRepository;
 use App\Service\AppStateService;
 use App\Service\Config\ConfigService;
+use App\Service\Seo\UrlOwnerService;
 use DateInterval;
 use DateTimeImmutable;
 use Module\Email\Contract\BlocklistInterface;
@@ -48,6 +49,7 @@ readonly class UpcomingDigestEmail extends EmailAbstract implements ScheduledEma
         private iterable $digestFilters,
         private AudienceFilterService $audience,
         private TranslatorInterface $translator,
+        private UrlOwnerService $urlOwner,
     ) {
         parent::__construct($blocklist, $samples, $mailer);
     }
@@ -237,7 +239,6 @@ readonly class UpcomingDigestEmail extends EmailAbstract implements ScheduledEma
     private function renderEventsHtml(array $events, User $user): string
     {
         $lang = $user->getLocale();
-        $host = $this->config->getHost();
         $moreInfo = htmlspecialchars($this->translator->trans('email_upcoming_events.button_more_info', [], null, $lang));
         $rsvp = htmlspecialchars($this->translator->trans('email_upcoming_events.button_rsvp', [], null, $lang));
 
@@ -246,6 +247,7 @@ readonly class UpcomingDigestEmail extends EmailAbstract implements ScheduledEma
             $title = htmlspecialchars($event->getTitle($lang));
             $location = htmlspecialchars($event->getLocation()?->getName() ?? '');
             $date = $event->getStart()->format('Y-m-d H:i');
+            $host = $this->urlOwner->getOwnerHost('app_event_details', ['id' => $event->getId()]);
             $url = sprintf('%s/%s/event/%s', $host, $lang, $event->getId());
 
             $html .= sprintf(

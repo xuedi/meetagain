@@ -96,7 +96,7 @@ class CacheInvalidationHandlerTest extends TestCase
         $handler = new CacheInvalidationHandler($cmsServiceMock);
 
         // Act
-        $handler->onEntityAction(EntityAction::UpdateImageAlt, 7);
+        $handler->onEntityAction(EntityAction::UpdateImage, 7);
 
         // Assert
     }

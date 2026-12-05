@@ -108,7 +108,7 @@ class ImageAltServiceTest extends TestCase
         $service->applyAlt($image, ['en' => 'english alt']);
 
         // Assert
-        static::assertSame([[EntityAction::UpdateImageAlt, 7]], $handler->received);
+        static::assertSame([[EntityAction::UpdateImage, 7]], $handler->received);
     }
 
     public function testFindMissingAltPageFiltersCompleteImagesAndReturnsCursorOnFullPage(): void

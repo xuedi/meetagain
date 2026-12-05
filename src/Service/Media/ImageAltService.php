@@ -81,6 +81,6 @@ readonly class ImageAltService
         $image->setUpdatedAt(new DateTimeImmutable());
         $this->entityManager->flush();
         $this->imageAltStatusCache->invalidateImage((int) $image->getId());
-        $this->entityActionDispatcher->dispatch(EntityAction::UpdateImageAlt, (int) $image->getId());
+        $this->entityActionDispatcher->dispatch(EntityAction::UpdateImage, (int) $image->getId());
     }
 }

@@ -8,9 +8,11 @@ use App\Entity\EventTranslation;
 use App\Entity\Location;
 use App\Filter\Event\EventFilterResult;
 use App\Filter\Event\EventFilterService;
+use App\Publisher\UrlOwner\UrlOwnerProviderInterface;
 use App\Repository\EventRepository;
 use App\Service\Config\ConfigService;
 use App\Service\Event\CalendarFeedService;
+use App\Service\Seo\UrlOwnerService;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
@@ -34,6 +36,25 @@ class CalendarFeedServiceTest extends TestCase
         // Assert
         self::assertStringContainsString('UID:event-7@example.org', $document);
         self::assertStringContainsString('SUMMARY:Salsa night', $document);
+    }
+
+    public function testAnEntryLinksTheHostThatOwnsTheEvent(): void
+    {
+        // Arrange
+        $owner = new class implements UrlOwnerProviderInterface {
+            public function getOwnerHost(string $route, array $parameters): ?string
+            {
+                return $route === 'app_event_details' && $parameters['id'] === 7 ? 'https://weiqi.example.org' : null;
+            }
+        };
+        $service = $this->service([$this->event(7), $this->event(8)], owners: [$owner]);
+
+        // Act
+        $document = str_replace("\r\n ", '', $service->renderFeed('example.org', 'en'));
+
+        // Assert
+        self::assertStringContainsString('URL:https://weiqi.example.org/en/event/7', $document);
+        self::assertStringContainsString('URL:https://example.org/en/event/8', $document);
     }
 
     public function testSkipsEventsWithoutATranslationInTheRequestedLocale(): void
@@ -188,18 +209,27 @@ class CalendarFeedServiceTest extends TestCase
     /**
      * @param list<Event> $events
      * @param list<int>|null $accessibleIds
+     * @param list<UrlOwnerProviderInterface> $owners
      */
-    private function service(array $events, ?array $accessibleIds = null, ?MockClock $clock = null): CalendarFeedService
+    private function service(array $events, ?array $accessibleIds = null, ?MockClock $clock = null, array $owners = []): CalendarFeedService
     {
         $filter = $this->createStub(EventFilterService::class);
         $filter->method('getEventIdFilter')->willReturn($accessibleIds === null ? EventFilterResult::noFilter() : new EventFilterResult($accessibleIds, true));
 
-        return $this->serviceWith($events, $filter, $clock);
+        return $this->serviceWith($events, $filter, $clock, owners: $owners);
     }
 
-    /** @param list<Event> $events */
-    private function serviceWith(array $events, EventFilterService $filter, ?MockClock $clock = null, ?ArrayAdapter $cache = null): CalendarFeedService
-    {
+    /**
+     * @param list<Event> $events
+     * @param list<UrlOwnerProviderInterface> $owners
+     */
+    private function serviceWith(
+        array $events,
+        EventFilterService $filter,
+        ?MockClock $clock = null,
+        ?ArrayAdapter $cache = null,
+        array $owners = [],
+    ): CalendarFeedService {
         $repository = $this->createStub(EventRepository::class);
         $repository->method('findForCalendarFeed')->willReturnCallback(static fn(
             DateTimeInterface $from,
@@ -213,7 +243,7 @@ class CalendarFeedServiceTest extends TestCase
         $urlGenerator = $this->createStub(UrlGeneratorInterface::class);
         $urlGenerator
             ->method('generate')
-            ->willReturnCallback(static fn(string $route, array $parameters): string => sprintf('https://example.org/en/event/%d', $parameters['id']));
+            ->willReturnCallback(static fn(string $route, array $parameters): string => sprintf('/en/event/%d', $parameters['id']));
 
         $config = $this->createStub(ConfigService::class);
         $config->method('getHost')->willReturn('https://example.org');
@@ -226,6 +256,7 @@ class CalendarFeedServiceTest extends TestCase
             $filter,
             new Writer(),
             $urlGenerator,
+            new UrlOwnerService($config, $owners),
             $config,
             $translator,
             $clock ?? new MockClock('2026-08-03 10:17:33'),

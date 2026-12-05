@@ -22,6 +22,7 @@ use App\Repository\UserRepository;
 use App\Service\AppStateService;
 use App\Service\Config\ConfigService;
 use App\Service\Http\RequestHostResolver;
+use App\Service\Seo\UrlOwnerService;
 use App\Service\Support\RecipientResolver;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
@@ -136,6 +137,7 @@ class EmailTypesTest extends TestCase
                 [],
                 new AudienceFilterService([]),
                 $this->createStub(TranslatorInterface::class),
+                new UrlOwnerService($this->config, []),
             ),
             'VerificationRequest' => new VerificationRequestEmail(
                 $this->blocklist,

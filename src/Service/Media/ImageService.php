@@ -5,6 +5,8 @@ namespace App\Service\Media;
 use App\Entity\Event;
 use App\Entity\Image;
 use App\Entity\User;
+use App\EntityActionDispatcher;
+use App\Enum\EntityAction;
 use App\Enum\ImageFitMode;
 use App\Enum\ImageType;
 use App\Repository\ImageLocationRepository;
@@ -52,6 +54,8 @@ readonly class ImageService
     private const int FREE_AXIS_CEILING = 2400;
     private const int PLACEHOLDER_FALLBACK_WIDTH = 800;
     private const int PLACEHOLDER_FALLBACK_HEIGHT = 600;
+    private const array LOSSY_FORMATS = ['JPEG', 'HEIC', 'AVIF', 'WEBP'];
+    private const int LOSSY_QUALITY = 90;
 
     public function __construct(
         private ImageRepository $imageRepo,
@@ -66,6 +70,7 @@ readonly class ImageService
         private ImageLocationService $imageLocationService,
         private ImageLocationRepository $imageLocationRepo,
         private MetadataStripper $metadataStripper,
+        private EntityActionDispatcher $entityActionDispatcher,
     ) {}
 
     public function findImage(int $id): ?Image
@@ -284,31 +289,43 @@ readonly class ImageService
         return ['created' => $this->regenerateThumbnailsOf($images, $only), 'lastImageId' => $lastImageId];
     }
 
-    public function rotateThumbNail(Image $image): void
+    public function rotate(Image $image): void
     {
-        $sizes = $this->imageTypeRegistry->getThumbnailSizes($image->getType());
-        foreach ($sizes as [$width, $height]) {
-            $thumbnail = $this->thumbnailKey($image, $width, $height);
+        $content = $this->readOriginal($image);
+        if ($content === null) {
+            $this->logger->error(sprintf("The original of image '%s' is missing from the storage.", $image->getHash()));
 
-            try {
-                $imagick = new Imagick();
-                $imagick->readImageBlob($this->thumbnailStorage->read($thumbnail));
-                $imagick->rotateImage(new ImagickPixel('white'), 90);
-                $imagick->setOption('webp:lossless', 'true');
-                $imagick->setFormat('webp');
-                $this->thumbnailStorage->write($thumbnail, $imagick->getImageBlob());
-            } catch (ImagickException|FilesystemException $e) {
-                $this->logger->error(sprintf("Error rotating thumbnail '%s': %s", $thumbnail, $e->getMessage()));
-            }
+            return;
         }
 
-        // DQL UPDATE bypasses a Doctrine lazy-ghost case: persist+flush on a OneToOne proxy
-        // never read from before setUpdatedAt nulls every column.
-        $this->entityManager
-            ->createQuery('UPDATE App\Entity\Image i SET i.updatedAt = :now WHERE i.id = :id')
-            ->setParameter('now', new DateTimeImmutable())
-            ->setParameter('id', $image->getId())
-            ->execute();
+        try {
+            $rotated = $this->rotatedQuarterTurn($content);
+        } catch (ImagickException $e) {
+            $this->logger->error(sprintf("Error rotating image '%s': %s", $image->getHash(), $e->getMessage()));
+
+            return;
+        }
+
+        $id = (int) $image->getId();
+        $oldHash = (string) $image->getHash();
+        $oldSource = $this->sourceKey($image);
+        $newHash = bin2hex(random_bytes(Image::NAME_BYTES));
+
+        $this->imageStorage->write($newHash . '.' . $image->getExtension(), $rotated);
+        $this->imageRepo->replaceFile($id, $newHash, $image->getMimeType(), $image->getExtension(), strlen($rotated));
+        $this->entityManager->refresh($image);
+
+        $this->imageStorage->delete($oldSource);
+        foreach (array_keys($this->imageTypeRegistry->getThumbnailSizeList()) as $token) {
+            $this->thumbnailStorage->delete(sprintf('%s_%s.webp', $oldHash, $token));
+        }
+
+        $typesByImageId = $this->imageLocationRepo->findTypesPerImageId();
+        foreach ($this->usedTypes($image, $typesByImageId) as $type) {
+            $this->createThumbnails($image, $type);
+        }
+
+        $this->entityActionDispatcher->dispatch(EntityAction::UpdateImage, $id);
     }
 
     public function getStatistics(): array
@@ -570,6 +587,28 @@ readonly class ImageService
     private function usedTypes(Image $image, array $typesByImageId): array
     {
         return [$image->getType(), ...($typesByImageId[(int) $image->getId()] ?? [])];
+    }
+
+    private function rotatedQuarterTurn(string $content): string
+    {
+        $imagick = new Imagick();
+        try {
+            $imagick->readImageBlob($content);
+            $frames = $imagick->getNumberImages();
+            for ($index = 0; $index < $frames; ++$index) {
+                $imagick->setIteratorIndex($index);
+                $imagick->autoOrient();
+                $imagick->rotateImage(new ImagickPixel('none'), 90);
+                $isLossy = in_array(strtoupper($imagick->getImageFormat()), self::LOSSY_FORMATS, true);
+                if ($isLossy && $imagick->getImageCompressionQuality() === 0) {
+                    $imagick->setImageCompressionQuality(self::LOSSY_QUALITY);
+                }
+            }
+
+            return $imagick->getImagesBlob();
+        } finally {
+            $imagick->clear();
+        }
     }
 
     private function scaleThumbnail(Imagick $imagick, int $width, int $height, ImageFitMode $fitMode, string $target): void

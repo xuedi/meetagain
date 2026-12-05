@@ -8,6 +8,7 @@ use App\Entity\Event;
 use App\Filter\Event\EventFilterService;
 use App\Repository\EventRepository;
 use App\Service\Config\ConfigService;
+use App\Service\Seo\UrlOwnerService;
 use DateTimeImmutable;
 use DateTimeZone;
 use Symfony\Component\Clock\ClockInterface;
@@ -29,6 +30,7 @@ final readonly class CalendarFeedService
         private EventFilterService $eventFilterService,
         private Writer $writer,
         private UrlGeneratorInterface $urlGenerator,
+        private UrlOwnerService $urlOwner,
         private ConfigService $configService,
         private TranslatorInterface $translator,
         private ClockInterface $clock,
@@ -91,7 +93,9 @@ final readonly class CalendarFeedService
         $stop = $event->getStop();
         $end = $stop === null ? $start->modify('+' . self::DEFAULT_DURATION_HOURS . ' hours') : $stop;
 
-        $url = $this->urlGenerator->generate('app_event_details', ['_locale' => $locale, 'id' => $id], UrlGeneratorInterface::ABSOLUTE_URL);
+        $url =
+            $this->urlOwner->getOwnerHost('app_event_details', ['id' => $id])
+            . $this->urlGenerator->generate('app_event_details', ['_locale' => $locale, 'id' => $id]);
 
         return new Entry(
             uid: sprintf('event-%d@%s', $id, $this->uidDomain()),

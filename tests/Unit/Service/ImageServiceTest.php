@@ -5,6 +5,7 @@ namespace Tests\Unit\Service;
 use App\Entity\Event;
 use App\Entity\Image;
 use App\Entity\User;
+use App\EntityActionDispatcher;
 use App\Enum\ImageFitMode;
 use App\Enum\ImageType;
 use App\Repository\ImageLocationRepository;
@@ -61,6 +62,7 @@ class ImageServiceTest extends TestCase
             $this->createStub(ImageLocationService::class),
             $imageLocationRepo ?? $this->createStub(ImageLocationRepository::class),
             new MetadataStripper(),
+            new EntityActionDispatcher([]),
         );
     }
 
@@ -183,6 +185,7 @@ class ImageServiceTest extends TestCase
                 $this->createStub(ImageLocationService::class),
                 $this->createStub(ImageLocationRepository::class),
                 new MetadataStripper(),
+                new EntityActionDispatcher([]),
             ])
             ->onlyMethods(['createThumbnails'])
             ->getMock();
@@ -201,38 +204,6 @@ class ImageServiceTest extends TestCase
 
         // Assert
         static::assertSame(2, $result);
-    }
-
-    public function testRotateThumbNail(): void
-    {
-        // Arrange
-        $subject = $this
-            ->getMockBuilder(ImageService::class)
-            ->setConstructorArgs([
-                $this->createStub(ImageRepository::class),
-                $this->createStub(EntityManagerInterface::class),
-                $this->createStub(ImageTypeRegistry::class),
-                new ThumbnailSizeFormat(),
-                $this->imageStorage,
-                $this->thumbnailStorage,
-                $this->createStub(LoggerInterface::class),
-                $this->createStub(ImageLocationService::class),
-                $this->createStub(ImageLocationRepository::class),
-                new MetadataStripper(),
-            ])
-            ->onlyMethods(['rotateThumbNail'])
-            ->getMock();
-
-        // Arrange
-        $image = $this->createStub(Image::class);
-        $image->method('getHash')->willReturn('test_hash');
-        $image->method('getType')->willReturn(ImageType::ProfilePicture);
-
-        // Arrange
-        $subject->expects($this->once())->method('rotateThumbNail')->with($image);
-
-        // Act
-        $subject->rotateThumbNail($image);
     }
 
     public function testGetStatistics(): void
@@ -278,6 +249,7 @@ class ImageServiceTest extends TestCase
                 $this->createStub(ImageLocationService::class),
                 $this->createStub(ImageLocationRepository::class),
                 new MetadataStripper(),
+                new EntityActionDispatcher([]),
             ])
             ->onlyMethods(['getObsoleteThumbnails'])
             ->getMock();
@@ -521,6 +493,7 @@ class ImageServiceTest extends TestCase
                 $this->createStub(ImageLocationService::class),
                 $this->createStub(ImageLocationRepository::class),
                 new MetadataStripper(),
+                new EntityActionDispatcher([]),
             ])
             ->onlyMethods(['getObsoleteThumbnails'])
             ->getMock();
@@ -731,6 +704,7 @@ class ImageServiceTest extends TestCase
             $locationService,
             $this->createStub(ImageLocationRepository::class),
             new MetadataStripper(),
+            new EntityActionDispatcher([]),
         );
 
         // Act
@@ -891,29 +865,6 @@ class ImageServiceTest extends TestCase
 
         // Assert
         static::assertSame(['hash1_h999.webp', 'hash1_840x120.webp'], $result);
-    }
-
-    public function testRotateThumbNailCatchesImagickErrors(): void
-    {
-        // Arrange
-        $imageTypeRegistry = $this->createStub(ImageTypeRegistry::class);
-        $imageTypeRegistry->method('getThumbnailSizes')->willReturn([[10, 10], [20, 20]]);
-
-        $image = $this->createStub(Image::class);
-        $image->method('getHash')->willReturn('rotate_hash');
-        $image->method('getType')->willReturn(ImageType::ProfilePicture);
-        $this->storeThumbnails('rotate_hash_10x10.webp', 'rotate_hash_20x20.webp');
-
-        $logger = $this->createMock(LoggerInterface::class);
-        $logger->expects($this->exactly(2))->method('error');
-
-        $em = $this->createMock(EntityManagerInterface::class);
-        $em->expects($this->never())->method('flush');
-
-        $subject = $this->createService(entityManager: $em, imageTypeRegistry: $imageTypeRegistry, logger: $logger);
-
-        // Act / Assert
-        $subject->rotateThumbNail($image);
     }
 
     /**
