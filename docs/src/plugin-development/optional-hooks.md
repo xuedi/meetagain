@@ -660,8 +660,8 @@ host).
 - Auth utility pages (login, register, reset, cookie) belong in core's publisher only - plugins should not duplicate
   them. Use a low priority (`0.3`) so they don't steal crawl budget from content pages.
 - Detail pages should carry a `lastmod` (use the entity's `updatedAt` or `createdAt`); index pages rarely need one.
-- Respect tenant filters: if your plugin has a multisite group filter (e.g. `getApprovedList()` already applies one),
-  reuse that path so whitelabel sitemaps only list content the tenant can actually serve.
+- Respect visibility filters: if your repository already applies the filter chains (e.g. `getApprovedList()`), reuse
+  that path so a sitemap only lists content the serving host can actually show.
 
 **Taking a URL out again:** implement `SitemapUrlFilterInterface` (`src/Filter/Sitemap/SitemapUrlFilterInterface.php`)
 when another publisher - core's included - emits a URL your plugin knows is not canonical, for example a page your
@@ -1474,8 +1474,7 @@ readonly class MyFollowerFilter implements FollowerEventNotificationFilterInterf
 }
 ```
 
-The multisite plugin already supplies a same-group implementation (`FollowerSameGroupFilter`); a filter you add layers
-on top via AND-intersection with that one.
+Other plugins may register implementations too; a filter you add layers on top of them via AND-intersection.
 
 ---
 

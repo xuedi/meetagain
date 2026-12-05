@@ -20,9 +20,8 @@ ROLE_USER → ROLE_ORGANIZER → ROLE_ADMIN
 | `ROLE_ORGANIZER` | Organizers and above        |
 | `ROLE_ADMIN`     | Platform administrators     |
 
-Group-scoped roles (`ROLE_GROUP_MEMBER`, `ROLE_GROUP_ORGANIZER`, `ROLE_GROUP_ADMIN`,
-`ROLE_GROUP_OWNER`) are added by the multisite plugin via `GroupRoleVoter` and are not
-part of the core hierarchy.
+A plugin can grant roles of its own on top of this hierarchy by deciding them in a voter;
+such roles are not part of the core hierarchy (see the custom voter sections below).
 
 ---
 
