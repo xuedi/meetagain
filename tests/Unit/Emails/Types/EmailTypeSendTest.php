@@ -22,12 +22,14 @@ use App\Entity\User;
 use App\Enum\SupportAudience;
 use App\Filter\Email\AudienceFilterService;
 use App\Filter\Event\FollowerEventNotificationFilterInterface;
+use App\Publisher\UrlOwner\UrlOwnerProviderInterface;
 use App\Repository\EventRepository;
 use App\Repository\MessageRepository;
 use App\Repository\UserRepository;
 use App\Service\AppStateService;
 use App\Service\Config\ConfigService;
 use App\Service\Http\RequestHostResolver;
+use App\Service\Seo\UrlOwnerService;
 use App\Service\Support\RecipientResolver;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -734,6 +736,7 @@ class EmailTypeSendTest extends TestCase
             [],
             new AudienceFilterService([]),
             $this->createStub(TranslatorInterface::class),
+            new UrlOwnerService($this->config, []),
         );
         $user = $this->makeUser(settings: new NotificationSettings(['upcomingEvents' => true]));
 
@@ -742,6 +745,43 @@ class EmailTypeSendTest extends TestCase
             'weekStart' => new DateTimeImmutable('2026-01-01'),
             'weekEnd' => new DateTimeImmutable('2026-01-08'),
         ]));
+    }
+
+    public function testUpcomingDigestLinksEachEventToItsOwnerHost(): void
+    {
+        // Arrange
+        $eventRepo = $this->createStub(EventRepository::class);
+        $eventRepo->method('findUpcomingEventsNotRsvpdByUser')->willReturn([$this->makeEvent()]);
+        $owner = new class implements UrlOwnerProviderInterface {
+            public function getOwnerHost(string $route, array $parameters): ?string
+            {
+                return $route === 'app_event_details' && $parameters['id'] === 42 ? 'https://weiqi.example.org' : null;
+            }
+        };
+        $email = new UpcomingDigestEmail(
+            $this->blocklist,
+            $this->mockSampleFactory(),
+            $this->createStub(MailerInterface::class),
+            $this->config,
+            $eventRepo,
+            $this->createStub(UserRepository::class),
+            $this->createStub(AppStateService::class),
+            [],
+            new AudienceFilterService([]),
+            $this->createStub(TranslatorInterface::class),
+            new UrlOwnerService($this->config, [$owner]),
+        );
+        $user = $this->makeUser(settings: new NotificationSettings(['upcomingEvents' => true]));
+
+        // Act
+        $messages = $email->compose([
+            'user' => $user,
+            'weekStart' => new DateTimeImmutable('2026-01-01'),
+            'weekEnd' => new DateTimeImmutable('2026-01-08'),
+        ]);
+
+        // Assert
+        static::assertStringContainsString('href="https://weiqi.example.org/en/event/42"', (string) $messages[0]->getContext()['eventsHtml']);
     }
 
     public function testUpcomingDigestGuardCheckReturnsFalseWhenSettingOff(): void
@@ -757,6 +797,7 @@ class EmailTypeSendTest extends TestCase
             [],
             new AudienceFilterService([]),
             $this->createStub(TranslatorInterface::class),
+            new UrlOwnerService($this->config, []),
         );
         $user = $this->makeUser(settings: new NotificationSettings(['upcomingEvents' => false]));
 
