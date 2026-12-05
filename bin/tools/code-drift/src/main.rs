@@ -8,6 +8,7 @@ macro_rules! regex {
 mod allow;
 mod config;
 mod lines;
+mod oneliner;
 mod source;
 mod structure;
 
@@ -33,7 +34,7 @@ struct Detector {
     rule: &'static str,
 }
 
-const DETECTORS: [Detector; 10] = [
+const DETECTORS: [Detector; 11] = [
     Detector {
         id: "tiny",
         title: "classes that have not earned their file",
@@ -84,13 +85,18 @@ const DETECTORS: [Detector; 10] = [
         title: "controller attributes grouped in one #[...] or with Route not first",
         rule: "in a controller, one attribute per #[...], and Route above the others",
     },
+    Detector {
+        id: "one-liner",
+        title: "logic folded into one return, arrow body or array value",
+        rule: "work the result out in statements, then return a named value; array functions never search or nest",
+    },
 ];
 
 /// Find PHP code that has drifted from the written coding standards.
 ///
 /// Detectors: tiny, fat, repo-in-controller, mutable-service, fqcn, static, log-rethrow,
-/// raw-sql, echo-name, attribute-style. `fat` and the judgement tier of `tiny` are informational: they never fail
-/// `--check` and accept no allow entry.
+/// raw-sql, echo-name, attribute-style, one-liner. `fat` and the judgement tier of `tiny` are informational: they
+/// never fail `--check` and accept no allow entry. `one-liner` fails it only once ONE_LINER_CHECK=yes.
 ///
 /// Allow entries live in each repo's tests/codeDriftAllow.txt, one per line:
 /// `<detector> <path>[::<symbol>] // <reason>`.
@@ -207,7 +213,7 @@ fn main() -> ExitCode {
         HashSet::new()
     };
     for detector in DETECTORS.iter().skip(2) {
-        if !wants(detector.id) {
+        if !wants(detector.id) || detector.id == "one-liner" {
             continue;
         }
         let findings: Vec<Finding> = files
@@ -230,6 +236,17 @@ fn main() -> ExitCode {
         ran.insert(detector.id);
     }
 
+    if wants("one-liner") {
+        let mut rows: Vec<(usize, Finding)> = files
+            .iter()
+            .flat_map(|file| oneliner::one_liner(file, &config.one_liner))
+            .collect();
+        rows.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.row.cmp(&b.1.row)));
+        let findings = rows.into_iter().map(|(_, finding)| finding).collect();
+        sections.push(settle(&mut repos, "one-liner", findings));
+        ran.insert("one-liner");
+    }
+
     let stale = stale_entries(&repos, &ran);
     let problems = broken_lines(&repos);
 
@@ -239,7 +256,19 @@ fn main() -> ExitCode {
     }
 
     if cli.check {
-        return check(&sections, &problems, &stale, files.len(), start);
+        let informational = if config.one_liner_enforced {
+            "tiny-judgement"
+        } else {
+            "one-liner"
+        };
+        return check(
+            &sections,
+            informational,
+            &problems,
+            &stale,
+            files.len(),
+            start,
+        );
     }
 
     report(&sections, fat.as_ref(), limit);
@@ -594,6 +623,7 @@ fn print_stale(stale: &[String]) {
 
 fn check(
     sections: &[Section],
+    informational: &str,
     problems: &[String],
     stale: &[String],
     file_count: usize,
@@ -601,7 +631,9 @@ fn check(
 ) -> ExitCode {
     let counted: Vec<&Section> = sections
         .iter()
-        .filter(|s| s.detector != "tiny-judgement" && !s.kept.is_empty())
+        .filter(|s| {
+            s.detector != "tiny-judgement" && s.detector != informational && !s.kept.is_empty()
+        })
         .collect();
     let findings: usize = counted.iter().map(|s| s.kept.len()).sum();
 

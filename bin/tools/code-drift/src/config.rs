@@ -1,6 +1,8 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use crate::oneliner::{Rules, Weights};
+
 pub struct Config {
     pub scan_paths: Vec<PathBuf>,
     pub source_subdir: String,
@@ -12,6 +14,8 @@ pub struct Config {
     pub name_families: Vec<String>,
     pub name_family_paths: Vec<String>,
     pub tiny_max_lines: usize,
+    pub one_liner: Rules,
+    pub one_liner_enforced: bool,
     pub policy_doc: String,
 }
 
@@ -46,10 +50,33 @@ pub fn load() -> Result<Config, String> {
             .map(|path| path.trim_end_matches('/').to_string())
             .collect(),
         tiny_max_lines: config.number("TINY_MAX_LINES", 60)?,
+        one_liner: Rules {
+            positions: config.list("ONE_LINER_POSITIONS"),
+            threshold: config.number("ONE_LINER_THRESHOLD", 3)?,
+            weights: Weights {
+                call: config.number("ONE_LINER_WEIGHT_CALL", 1)?,
+                chain: config.number("ONE_LINER_WEIGHT_CHAIN", 1)?,
+                nesting: config.number("ONE_LINER_WEIGHT_NESTING", 1)?,
+                logic: config.number("ONE_LINER_WEIGHT_LOGIC", 1)?,
+                branch: config.number("ONE_LINER_WEIGHT_BRANCH", 1)?,
+                nullsafe: config.number("ONE_LINER_WEIGHT_NULLSAFE", 1)?,
+                callback: config.number("ONE_LINER_WEIGHT_CALLBACK", 1)?,
+            },
+            array_functions: lowercase(config.list("ONE_LINER_ARRAY_FUNCTIONS")),
+            search_functions: lowercase(config.list("ONE_LINER_SEARCH_FUNCTIONS")),
+        },
+        one_liner_enforced: config.scalar("ONE_LINER_CHECK").as_deref() == Some("yes"),
         policy_doc: config
             .scalar("POLICY_DOC")
             .unwrap_or_else(|| "the project's coding standards".to_string()),
     })
+}
+
+fn lowercase(names: Vec<String>) -> Vec<String> {
+    names
+        .into_iter()
+        .map(|name| name.to_ascii_lowercase())
+        .collect()
 }
 
 /// Resolves a configured path whose segments may be `*`, meaning every directory at that level.

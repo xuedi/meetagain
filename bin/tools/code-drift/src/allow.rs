@@ -45,7 +45,9 @@ impl Allow {
 /// for one whose findings are the whole file, `None` for a name no allow entry may use.
 pub fn carries_symbol(detector: &str) -> Option<bool> {
     match detector {
-        "repo-in-controller" | "fqcn" | "static" | "log-rethrow" | "raw-sql" => Some(true),
+        "repo-in-controller" | "fqcn" | "static" | "log-rethrow" | "raw-sql" | "one-liner" => {
+            Some(true)
+        }
         "tiny" | "tiny-judgement" | "mutable-service" | "echo-name" | "attribute-style" => {
             Some(false)
         }
