@@ -181,7 +181,8 @@ readonly class AnnouncementService
 
     private function renderGalleryBlock(GalleryType $galleryBlock, string $locale): string
     {
-        $images = $this->imageRepo->findByIdsIndexed(array_map(intval(...), array_column($galleryBlock->images, 'id')));
+        $imageIds = array_column($galleryBlock->images, 'id');
+        $images = $this->imageRepo->findByIdsIndexed(array_map(intval(...), $imageIds));
         $parts = [];
         foreach ($galleryBlock->images as $item) {
             $url = $this->configService->getHost() . '/images/thumbnails/' . $item['hash'] . '_600x400.webp';

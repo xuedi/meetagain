@@ -49,6 +49,12 @@ readonly class PendingApprovalFilterService
 
     public function mayReview(User $reviewer, User $pendingUser): bool
     {
-        return array_any($this->pendingFor($reviewer), static fn(User $user): bool => $user->getId() === $pendingUser->getId());
+        foreach ($this->pendingFor($reviewer) as $user) {
+            if ($user->getId() === $pendingUser->getId()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

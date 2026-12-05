@@ -60,7 +60,7 @@ readonly class ProgressService
         $states = $this->entryStates($cards);
         $totals = $this->answerTotals($cards);
 
-        return [
+        $details = [
             'summary' => $this->summaryOf($userId, $visible, $states, $now),
             'answers' => $totals['seen'],
             'correct' => $totals['correct'],
@@ -69,8 +69,11 @@ readonly class ProgressService
             'activity' => $this->activity($userId, $now),
             'tags' => $this->tagProgress($visible, $states, $locale),
             'hardest' => $this->hardest($cards),
-            'suspended' => $this->trainer->entries(array_values(array_intersect($visible, $this->cardRepo->suspendedGlossaryIds($userId)))),
         ];
+        $suspendedIds = array_intersect($visible, $this->cardRepo->suspendedGlossaryIds($userId));
+        $details['suspended'] = $this->trainer->entries(array_values($suspendedIds));
+
+        return $details;
     }
 
     /** @return array{cards: list<TrainerCard>, seen: int, wrong: int, marked: bool, suspended: bool} */
@@ -78,13 +81,23 @@ readonly class ProgressService
     {
         $cards = $this->cardRepo->findForEntry($userId, $glossaryId);
         $totals = $this->answerTotals($cards);
+        $marked = false;
+        $suspended = false;
+        foreach ($cards as $card) {
+            if ($card->isMarked()) {
+                $marked = true;
+            }
+            if ($card->isSuspended()) {
+                $suspended = true;
+            }
+        }
 
         return [
             'cards' => array_values(array_filter($cards, static fn(TrainerCard $card): bool => $card->getState() !== CardState::New)),
             'seen' => $totals['seen'],
             'wrong' => $totals['seen'] - $totals['correct'],
-            'marked' => array_any($cards, static fn(TrainerCard $card): bool => $card->isMarked()),
-            'suspended' => array_any($cards, static fn(TrainerCard $card): bool => $card->isSuspended()),
+            'marked' => $marked,
+            'suspended' => $suspended,
         ];
     }
 
@@ -152,9 +165,16 @@ readonly class ProgressService
      */
     private function answerTotals(array $cards): array
     {
+        $seen = 0;
+        $correct = 0;
+        foreach ($cards as $card) {
+            $seen += $card->getTimesSeen();
+            $correct += $card->getTimesCorrect();
+        }
+
         return [
-            'seen' => (int) array_sum(array_map(static fn(TrainerCard $card): int => $card->getTimesSeen(), $cards)),
-            'correct' => (int) array_sum(array_map(static fn(TrainerCard $card): int => $card->getTimesCorrect(), $cards)),
+            'seen' => $seen,
+            'correct' => $correct,
         ];
     }
 
@@ -286,8 +306,10 @@ readonly class ProgressService
         $tally = array_filter($tally, static fn(array $row): bool => $row['missed'] > 0);
         uasort($tally, static fn(array $a, array $b): int => [$b['missed'], $a['seen']] <=> [$a['missed'], $b['seen']]);
 
+        $tallyIds = array_keys($tally);
+        $hardestIds = array_slice($tallyIds, 0, self::HARDEST_LIMIT);
         $hardest = [];
-        foreach ($this->trainer->entries(array_slice(array_keys($tally), 0, self::HARDEST_LIMIT)) as $entry) {
+        foreach ($this->trainer->entries($hardestIds) as $entry) {
             $hardest[] = ['entry' => $entry, ...$tally[(int) $entry->getId()]];
         }
 

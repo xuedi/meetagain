@@ -240,7 +240,9 @@ class Cms
 
     public function getLanguages(): array
     {
-        return array_values(array_unique($this->blocks->map(static fn(CmsBlock $b) => $b->getLanguage())->toArray()));
+        $languages = $this->blocks->map(static fn(CmsBlock $b) => $b->getLanguage())->toArray();
+
+        return array_values(array_unique($languages));
     }
 
     public function getLanguageFilteredBlockJsonList(string $language): Collection

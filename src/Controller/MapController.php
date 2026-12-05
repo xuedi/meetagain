@@ -47,14 +47,24 @@ final class MapController extends AbstractController
         $form = $builder->getForm();
         $form->handleRequest($request);
 
+        $carriedKeys = array_flip(self::CARRIED);
+        $eventsParams = [];
+        foreach ($request->query->all() as $key => $value) {
+            if (!array_key_exists($key, $carriedKeys)) {
+                continue;
+            }
+            if (!is_string($value) || $value === '') {
+                continue;
+            }
+
+            $eventsParams[$key] = $value;
+        }
+
         return $this->render(
             'map/index.html.twig',
             [
                 'filter' => $form,
-                'eventsUrl' => $this->generateUrl('app_map_events', array_filter(
-                    array_intersect_key($request->query->all(), array_flip(self::CARRIED)),
-                    static fn(mixed $value): bool => is_string($value) && $value !== '',
-                )),
+                'eventsUrl' => $this->generateUrl('app_map_events', $eventsParams),
             ],
             $this->getResponse(),
         );
@@ -81,7 +91,8 @@ final class MapController extends AbstractController
         $truncated = count($found) > self::FEATURE_LIMIT;
         $found = array_slice($found, 0, self::FEATURE_LIMIT);
 
-        $cityIds = array_values(array_filter(array_map(static fn(array $row): ?int => $row['event']->getLocation()?->getCityId(), $found)));
+        $rowCityIds = array_map(static fn(array $row): ?int => $row['event']->getLocation()?->getCityId(), $found);
+        $cityIds = array_values(array_filter($rowCityIds));
         $cityNames = [];
         foreach ($this->directory->findCities(array_values(array_unique($cityIds)), $locale) as $city) {
             $cityNames[$city->id] = $city->name;

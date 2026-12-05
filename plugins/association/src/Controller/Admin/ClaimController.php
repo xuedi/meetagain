@@ -40,16 +40,15 @@ final class ClaimController extends AbstractTabController implements AdminNaviga
         }
 
         $claims = $this->claims->pending($organization);
+        $openCount = $this->claims->countOpen($organization);
+        $summary = htmlspecialchars($this->translator->trans('association_admin_claims.summary_open'));
+        $info = [new AdminTopInfoHtml(sprintf('<strong>%d</strong>&nbsp;%s', $openCount, $summary))];
 
         return $this->render('@Association/admin/claims/list.html.twig', [
             'active' => self::ACTIVE,
             'claims' => $claims,
             'adminTabs' => $this->getTabs(),
-            'adminTop' => new AdminTop(info: [new AdminTopInfoHtml(sprintf(
-                '<strong>%d</strong>&nbsp;%s',
-                $this->claims->countOpen($organization),
-                htmlspecialchars($this->translator->trans('association_admin_claims.summary_open')),
-            ))], actions: [$this->back('app_admin_association_register')]),
+            'adminTop' => new AdminTop(info: $info, actions: [$this->back('app_admin_association_register')]),
         ]);
     }
 
@@ -96,13 +95,12 @@ final class ClaimController extends AbstractTabController implements AdminNaviga
 
     private function top(Claim $claim): AdminTop
     {
+        $name = htmlspecialchars((string) $claim->getUser()->getName());
+        $state = $claim->getState();
+        $stateLabel = htmlspecialchars($this->translator->trans($state->label()));
         $info = [
-            new AdminTopInfoHtml(sprintf('<strong>%s</strong>', htmlspecialchars((string) $claim->getUser()->getName()))),
-            new AdminTopInfoHtml(sprintf(
-                '<span class="tag %s is-medium">%s</span>',
-                $claim->getState()->tagVariant(),
-                htmlspecialchars($this->translator->trans($claim->getState()->label())),
-            )),
+            new AdminTopInfoHtml(sprintf('<strong>%s</strong>', $name)),
+            new AdminTopInfoHtml(sprintf('<span class="tag %s is-medium">%s</span>', $state->tagVariant(), $stateLabel)),
         ];
 
         $actions = [];

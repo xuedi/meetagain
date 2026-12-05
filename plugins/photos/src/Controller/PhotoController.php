@@ -360,15 +360,18 @@ final class PhotoController extends AbstractController
         $viewer = $this->getUser();
         $excludedIds = $viewer instanceof User ? array_map(intval(...), $blocking->getExcludedUserIds($viewer)) : [];
 
-        return array_filter(
-            $authors,
-            static fn(User $author, int $id): bool => (
+        $visible = [];
+        foreach ($authors as $id => $author) {
+            if (
                 $author->getStatus() === UserStatus::Active
                 && ($viewer instanceof User ? !in_array($id, $excludedIds, true) : $author->isPublic())
                 && $memberFilter->isMemberAccessible($id)
-            ),
-            ARRAY_FILTER_USE_BOTH,
-        );
+            ) {
+                $visible[$id] = $author;
+            }
+        }
+
+        return $visible;
     }
 
     private function denyUnlessUploadAllowed(): void

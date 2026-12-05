@@ -42,22 +42,30 @@ readonly class SiteSettings
     {
         $name = $this->configService->getSiteName();
         $logoId = $this->configService->getSiteLogoId();
+        $slug = strtolower((string) $this->slugger->slug($name));
+        $description = $this->configService->getSeoDescription('default');
+        $languages = $this->languageService->getEnabledCodes();
+        $themeColors = $this->themeColors(null);
+        $logo = $logoId === null ? null : $this->imageRepository->find($logoId);
+        $settings = [
+            'show_town_hall' => $this->configService->isShowTownHall(),
+            'show_event_geo' => $this->configService->isShowEventGeo(),
+            'send_rsvp_notifications' => $this->configService->isSendRsvpNotifications(),
+            'send_event_reminders' => $this->configService->isEventRemindersEnabled(),
+            'send_upcoming_digest' => $this->configService->isUpcomingDigestEnabled(),
+        ];
+        $activePlugins = array_values($this->pluginService->getActiveList());
+        $pluginSettings = $this->pluginSettings->export($activePlugins);
 
         return new Site(
-            slug: strtolower((string) $this->slugger->slug($name)),
+            slug: $slug,
             name: $name,
-            description: $this->configService->getSeoDescription('default'),
-            languages: $this->languageService->getEnabledCodes(),
-            themeColors: $this->themeColors(null),
-            logo: $logoId === null ? null : $this->imageRepository->find($logoId),
-            settings: [
-                'show_town_hall' => $this->configService->isShowTownHall(),
-                'show_event_geo' => $this->configService->isShowEventGeo(),
-                'send_rsvp_notifications' => $this->configService->isSendRsvpNotifications(),
-                'send_event_reminders' => $this->configService->isEventRemindersEnabled(),
-                'send_upcoming_digest' => $this->configService->isUpcomingDigestEnabled(),
-            ],
-            pluginSettings: $this->pluginSettings->export(array_values($this->pluginService->getActiveList())),
+            description: $description,
+            languages: $languages,
+            themeColors: $themeColors,
+            logo: $logo,
+            settings: $settings,
+            pluginSettings: $pluginSettings,
         );
     }
 
@@ -190,7 +198,9 @@ readonly class SiteSettings
     {
         $known = array_map(static fn(Language $language): string => $language->getCode(), $this->languageRepository->findAll());
 
-        return array_values(array_intersect(array_map(strval(...), $codes), $known));
+        $wanted = array_map(strval(...), $codes);
+
+        return array_values(array_intersect($wanted, $known));
     }
 
     private function truncatedDescription(string $description): string

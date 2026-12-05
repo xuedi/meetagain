@@ -43,6 +43,8 @@ class StateRepository extends ServiceEntityRepository
             ->getQuery()
             ->getArrayResult();
 
-        return array_map(intval(...), array_column($rows, 'id', 'geonameId'));
+        $idsByGeonameId = array_column($rows, 'id', 'geonameId');
+
+        return array_map(intval(...), $idsByGeonameId);
     }
 }

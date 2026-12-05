@@ -107,10 +107,8 @@ final class NotFoundLogController extends AbstractLogsController implements Admi
         $rangeCount = $since !== null ? $this->notFoundLogRepo->countSince($since) : $totalCount;
 
         $suspicious = $this->suspiciousUrlRepo->findAllOrdered();
-        $suspiciousCounts = $this->notFoundLogRepo->countByUrls(
-            array_values(array_filter(array_map(static fn(SuspiciousUrl $entry): ?string => $entry->getUrl(), $suspicious))),
-            $since,
-        );
+        $suspiciousUrls = array_map(static fn(SuspiciousUrl $entry): ?string => $entry->getUrl(), $suspicious);
+        $suspiciousCounts = $this->notFoundLogRepo->countByUrls(array_values(array_filter($suspiciousUrls)), $since);
         $suspiciousHits = array_sum($suspiciousCounts);
 
         $adminTop = new AdminTop(info: $this->buildStatisticsInfo($totalCount, $rangeCount, $since, $suspiciousHits), actions: [

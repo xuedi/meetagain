@@ -187,17 +187,15 @@ final class PrivacyController extends AbstractTabController implements AdminNavi
     {
         $organization = $this->requireOrganization();
         $log = $this->exports->logOf($organization);
+        $summary = htmlspecialchars($this->translator->trans('association_admin_privacy.summary_exports'));
+        $info = [new AdminTopInfoHtml(sprintf('<strong>%d</strong>&nbsp;%s', count($log), $summary))];
 
         return $this->render('@Association/admin/privacy/exports.html.twig', [
             'active' => self::ACTIVE,
             'exports' => $log,
             'imports' => $this->imports->logOf($organization),
             'adminTabs' => $this->getTabs(),
-            'adminTop' => new AdminTop(info: [new AdminTopInfoHtml(sprintf(
-                '<strong>%d</strong>&nbsp;%s',
-                count($log),
-                htmlspecialchars($this->translator->trans('association_admin_privacy.summary_exports')),
-            ))], actions: [$this->back()]),
+            'adminTop' => new AdminTop(info: $info, actions: [$this->back()]),
         ]);
     }
 
@@ -232,7 +230,9 @@ final class PrivacyController extends AbstractTabController implements AdminNavi
      */
     private function organizationInfo(Organization $organization): array
     {
-        return [new AdminTopInfoHtml(sprintf('<strong>%s</strong>', htmlspecialchars($organization->getName())))];
+        $name = htmlspecialchars($organization->getName());
+
+        return [new AdminTopInfoHtml(sprintf('<strong>%s</strong>', $name))];
     }
 
     /**
@@ -241,20 +241,18 @@ final class PrivacyController extends AbstractTabController implements AdminNavi
     private function noticeInfo(?PrivacyNotice $notice): array
     {
         if ($notice === null) {
-            return [new AdminTopInfoHtml(sprintf(
-                '<span class="tag is-warning is-medium">%s</span>',
-                htmlspecialchars($this->translator->trans('association_admin_privacy.tag_unpublished')),
-            ))];
+            $unpublished = htmlspecialchars($this->translator->trans('association_admin_privacy.tag_unpublished'));
+
+            return [new AdminTopInfoHtml(sprintf('<span class="tag is-warning is-medium">%s</span>', $unpublished))];
         }
 
-        return [new AdminTopInfoHtml(sprintf(
-            '<strong>%s</strong>',
-            htmlspecialchars($this->translator->trans('association_admin_privacy.info_version', [
-                '%version%' => $notice->getVersion(),
-                '%date%' => $notice->getPublishedOn()->format('Y-m-d'),
-                '%locale%' => $notice->getLocale(),
-            ])),
-        ))];
+        $version = $this->translator->trans('association_admin_privacy.info_version', [
+            '%version%' => $notice->getVersion(),
+            '%date%' => $notice->getPublishedOn()->format('Y-m-d'),
+            '%locale%' => $notice->getLocale(),
+        ]);
+
+        return [new AdminTopInfoHtml(sprintf('<strong>%s</strong>', htmlspecialchars($version)))];
     }
 
     private function back(): AdminTopActionButton

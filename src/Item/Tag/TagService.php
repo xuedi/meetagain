@@ -405,7 +405,13 @@ readonly class TagService implements ActionInterface
 
         $tags = $this->tagRepo->findForType($itemType);
         if ($allowed !== null) {
-            $tags = array_values(array_filter($tags, static fn(ItemTag $tag): bool => in_array((int) $tag->getId(), $allowed, true)));
+            $filtered = [];
+            foreach ($tags as $tag) {
+                if (in_array((int) $tag->getId(), $allowed, true)) {
+                    $filtered[] = $tag;
+                }
+            }
+            $tags = $filtered;
         }
 
         return $this->ordered($tags);

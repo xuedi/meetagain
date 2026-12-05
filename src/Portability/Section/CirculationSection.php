@@ -73,16 +73,14 @@ readonly class CirculationSection implements SectionInterface
         }
 
         $users = $this->usersById($shelf);
+        $copyList = array_values($copies);
+        $requestList = array_values($requests);
+        $handoverList = array_values($handovers);
 
         return [
-            'copies' => array_map(fn(PortableCopy $copy): array => $this->copyRow($copy, $scope, $users), array_values($copies)),
-            'requests' => array_map(fn(PortableRequest $request): array => $this->requestRow($request, $copies, $users), array_values($requests)),
-            'handovers' => array_map(fn(PortableHandover $handover): array => $this->handoverRow(
-                $handover,
-                $scope,
-                $requests,
-                $users,
-            ), array_values($handovers)),
+            'copies' => array_map(fn(PortableCopy $copy): array => $this->copyRow($copy, $scope, $users), $copyList),
+            'requests' => array_map(fn(PortableRequest $request): array => $this->requestRow($request, $copies, $users), $requestList),
+            'handovers' => array_map(fn(PortableHandover $handover): array => $this->handoverRow($handover, $scope, $requests, $users), $handoverList),
             'ledger' => array_map(fn(PortableLedgerEntry $entry): array => $this->ledgerRow($entry, $copies, $handovers, $users), $ledger),
         ];
     }
@@ -142,7 +140,7 @@ readonly class CirculationSection implements SectionInterface
         foreach ($this->rowsOf($rows, 'handovers') as $row) {
             $matchedCopyId = $this->knownId($row['copy_ref'] ?? null, $matchedCopies);
             if ($matchedCopyId !== null) {
-                $storedId = $stored->handoverId($matchedCopyId, $this->userId($row['to_email'] ?? null, $context), $this->date($row['opened_at'] ?? null));
+                $storedId = $stored->handoverId($matchedCopyId, $this->userId($row['to_email'] ?? null, $context), $this->dateAt($row, 'opened_at'));
                 if ($storedId !== null) {
                     $matchedHandovers[(int) ($row['ref'] ?? 0)] = $storedId;
                 }
@@ -171,7 +169,8 @@ readonly class CirculationSection implements SectionInterface
     #[Override]
     public function purge(PurgeContext $context): void
     {
-        $this->circulation->purge(array_map(strval(...), array_keys($this->instanceScope->circulationContexts())));
+        $contexts = array_keys($this->instanceScope->circulationContexts());
+        $this->circulation->purge(array_map(strval(...), $contexts));
     }
 
     /**
@@ -189,7 +188,13 @@ readonly class CirculationSection implements SectionInterface
             }
         }
 
-        return $contexts === [] ? new StoredShelf() : new StoredShelf($this->circulation->export(array_values(array_unique($contexts))));
+        if ($contexts === []) {
+            return new StoredShelf();
+        }
+
+        $uniqueContexts = array_values(array_unique($contexts));
+
+        return new StoredShelf($this->circulation->export($uniqueContexts));
     }
 
     /**
@@ -209,7 +214,8 @@ readonly class CirculationSection implements SectionInterface
             return ['copies' => [], 'requests' => [], 'handovers' => [], 'ledger' => []];
         }
 
-        $shelf = $this->circulation->export(array_map(strval(...), array_keys($scope->circulationContexts)));
+        $contexts = array_keys($scope->circulationContexts);
+        $shelf = $this->circulation->export(array_map(strval(...), $contexts));
 
         $copies = [];
         foreach ($shelf->copies as $copy) {
@@ -237,10 +243,13 @@ readonly class CirculationSection implements SectionInterface
 
         $ledger = [];
         foreach ($shelf->ledger as $entry) {
-            $namesDroppedMember = array_any(
-                [$entry->fromUserId, $entry->toUserId, $entry->actorUserId],
-                static fn(?int $userId): bool => $userId !== null && !$scope->grantsId($userId, DataCategory::Collections),
-            );
+            $namesDroppedMember = false;
+            foreach ([$entry->fromUserId, $entry->toUserId, $entry->actorUserId] as $userId) {
+                if ($userId !== null && !$scope->grantsId($userId, DataCategory::Collections)) {
+                    $namesDroppedMember = true;
+                    break;
+                }
+            }
             if ($this->inScope($scope, $entry->itemType, $entry->itemId) && !$namesDroppedMember) {
                 $ledger[] = $entry;
             }
@@ -353,19 +362,22 @@ readonly class CirculationSection implements SectionInterface
         }
 
         $itemType = (string) ($row['item_type'] ?? '');
+        $circulationContext = $this->circulation->contextFor($itemType);
+        $donatedAt = $this->dateAt($row, 'donated_at') ?? new DateTimeImmutable();
+        $status = CopyStatus::tryFrom((string) ($row['status'] ?? '')) ?? CopyStatus::Available;
 
         return new PortableCopy(
             ref: (int) ($row['ref'] ?? 0),
-            context: $this->circulation->contextFor($itemType),
+            context: $circulationContext,
             itemType: $itemType,
             itemId: $itemId,
-            donatedAt: $this->date($row['donated_at'] ?? null) ?? new DateTimeImmutable(),
-            status: CopyStatus::tryFrom((string) ($row['status'] ?? '')) ?? CopyStatus::Available,
+            donatedAt: $donatedAt,
+            status: $status,
             label: isset($row['label']) ? (string) $row['label'] : null,
             donatedByUserId: $this->userId($row['donated_by_email'] ?? null, $context),
             holderUserId: $this->userId($row['holder_email'] ?? null, $context),
-            heldSince: $this->date($row['held_since'] ?? null),
-            finishedAt: $this->date($row['finished_at'] ?? null),
+            heldSince: $this->dateAt($row, 'held_since'),
+            finishedAt: $this->dateAt($row, 'finished_at'),
         );
     }
 
@@ -388,17 +400,20 @@ readonly class CirculationSection implements SectionInterface
         }
 
         $itemType = (string) ($row['item_type'] ?? '');
+        $circulationContext = $this->circulation->contextFor($itemType);
+        $requestedAt = $this->dateAt($row, 'requested_at') ?? new DateTimeImmutable();
+        $status = RequestStatus::tryFrom((string) ($row['status'] ?? '')) ?? RequestStatus::Waiting;
 
         return new PortableRequest(
             ref: (int) ($row['ref'] ?? 0),
-            context: $this->circulation->contextFor($itemType),
+            context: $circulationContext,
             itemType: $itemType,
             itemId: $itemId,
             userId: $userId,
-            requestedAt: $this->date($row['requested_at'] ?? null) ?? new DateTimeImmutable(),
-            status: RequestStatus::tryFrom((string) ($row['status'] ?? '')) ?? RequestStatus::Waiting,
+            requestedAt: $requestedAt,
+            status: $status,
             offeredCopyRef: $this->knownRef($row['offered_copy_ref'] ?? null, $copies),
-            offeredAt: $this->date($row['offered_at'] ?? null),
+            offeredAt: $this->dateAt($row, 'offered_at'),
         );
     }
 
@@ -428,19 +443,21 @@ readonly class CirculationSection implements SectionInterface
         }
 
         $context->count(self::KIND_HANDOVERS, Outcome::Created);
+        $openedAt = $this->dateAt($row, 'opened_at') ?? new DateTimeImmutable();
+        $status = HandoverStatus::tryFrom((string) ($row['status'] ?? '')) ?? HandoverStatus::Open;
 
         return new PortableHandover(
             ref: (int) ($row['ref'] ?? 0),
             copyRef: $copyRef,
             toUserId: $receiverId,
-            openedAt: $this->date($row['opened_at'] ?? null) ?? new DateTimeImmutable(),
-            status: HandoverStatus::tryFrom((string) ($row['status'] ?? '')) ?? HandoverStatus::Open,
+            openedAt: $openedAt,
+            status: $status,
             fromUserId: $giverId,
             requestRef: $this->knownRef($row['request_ref'] ?? null, $requests),
-            fromConfirmedAt: $this->date($row['from_confirmed_at'] ?? null),
-            toConfirmedAt: $this->date($row['to_confirmed_at'] ?? null),
-            completedAt: $this->date($row['completed_at'] ?? null),
-            cancelledAt: $this->date($row['cancelled_at'] ?? null),
+            fromConfirmedAt: $this->dateAt($row, 'from_confirmed_at'),
+            toConfirmedAt: $this->dateAt($row, 'to_confirmed_at'),
+            completedAt: $this->dateAt($row, 'completed_at'),
+            cancelledAt: $this->dateAt($row, 'cancelled_at'),
             cancelledByUserId: $this->userId($row['cancelled_by_email'] ?? null, $context),
         );
     }
@@ -457,7 +474,7 @@ readonly class CirculationSection implements SectionInterface
         }
 
         $entryType = LedgerEntryType::tryFrom((string) ($row['entry_type'] ?? ''));
-        $occurredAt = $this->date($row['occurred_at'] ?? null);
+        $occurredAt = $this->dateAt($row, 'occurred_at');
         $isStored =
             $entryType !== null && $occurredAt !== null && $stored->hasLedgerEntry($entryType, (string) ($row['item_type'] ?? ''), $itemId, $occurredAt);
         if ($isStored) {
@@ -472,7 +489,13 @@ readonly class CirculationSection implements SectionInterface
         $userIds = array_map(fn(mixed $email): ?int => $this->userId($email, $context), $emails);
 
         $copyMissing = $archivedCopyRef !== null && $copyRef === null;
-        $userMissing = array_any(array_keys($emails), static fn(string $role): bool => $emails[$role] !== null && $userIds[$role] === null);
+        $userMissing = false;
+        foreach ($emails as $role => $email) {
+            if ($email !== null && $userIds[$role] === null) {
+                $userMissing = true;
+                break;
+            }
+        }
         if ($entryType === null || $copyMissing || $userMissing) {
             $context->count(self::KIND_LEDGER, Outcome::Dropped);
 
@@ -495,10 +518,12 @@ readonly class CirculationSection implements SectionInterface
 
         $itemType = (string) ($row['item_type'] ?? '');
         $context->count(self::KIND_LEDGER, Outcome::Created);
+        $circulationContext = $this->circulation->contextFor($itemType);
+        $handoverRefId = is_int($handoverRef) || is_string($handoverRef) ? (int) $handoverRef : null;
 
         return new PortableLedgerEntry(
             type: $entryType,
-            context: $this->circulation->contextFor($itemType),
+            context: $circulationContext,
             itemType: $itemType,
             itemId: $itemId,
             occurredAt: $occurredAt ?? new DateTimeImmutable(),
@@ -506,7 +531,7 @@ readonly class CirculationSection implements SectionInterface
             fromUserId: $userIds['from'],
             toUserId: $userIds['to'],
             actorUserId: $userIds['actor'],
-            handoverRef: is_int($handoverRef) || is_string($handoverRef) ? (int) $handoverRef : null,
+            handoverRef: $handoverRefId,
             payload: $payload,
         );
     }
@@ -555,7 +580,8 @@ readonly class CirculationSection implements SectionInterface
             array_push($userIds, $entry->fromUserId, $entry->toUserId, $entry->actorUserId);
         }
 
-        $userIds = array_values(array_unique(array_filter($userIds, static fn(?int $userId): bool => $userId !== null)));
+        $userIds = array_filter($userIds, static fn(?int $userId): bool => $userId !== null);
+        $userIds = array_values(array_unique($userIds));
         if ($userIds === []) {
             return [];
         }
@@ -578,7 +604,13 @@ readonly class CirculationSection implements SectionInterface
 
     private function namesMatchedUser(ImportContext $context, mixed ...$emails): bool
     {
-        return array_any($emails, $context->namesMatchedUser(...));
+        foreach ($emails as $email) {
+            if ($context->namesMatchedUser($email)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function userId(mixed $email, ImportContext $context): ?int
@@ -591,7 +623,11 @@ readonly class CirculationSection implements SectionInterface
      */
     private function knownRef(mixed $ref, array $known): ?int
     {
-        return (is_int($ref) || is_string($ref)) && isset($known[(int) $ref]) ? (int) $ref : null;
+        if ((is_int($ref) || is_string($ref)) && isset($known[(int) $ref])) {
+            return (int) $ref;
+        }
+
+        return null;
     }
 
     /**
@@ -601,13 +637,26 @@ readonly class CirculationSection implements SectionInterface
     private function rowsOf(array $rows, string $key): array
     {
         $block = $rows[$key] ?? null;
+        if (!is_array($block)) {
+            return [];
+        }
 
-        return is_array($block) ? array_values(array_filter($block, is_array(...))) : [];
+        $arrays = array_filter($block, is_array(...));
+
+        return array_values($arrays);
     }
 
     private function inScope(Scope $scope, string $itemType, int $itemId): bool
     {
         return in_array($itemId, $scope->itemIds[$itemType] ?? [], true);
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     */
+    private function dateAt(array $row, string $key): ?DateTimeImmutable
+    {
+        return $this->date($row[$key] ?? null);
     }
 
     private function date(mixed $value): ?DateTimeImmutable

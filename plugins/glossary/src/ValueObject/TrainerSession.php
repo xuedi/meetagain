@@ -149,6 +149,10 @@ final readonly class TrainerSession
     /** @return list<int> */
     private static function ids(mixed $value): array
     {
-        return is_array($value) ? array_values(array_map(intval(...), $value)) : [];
+        if (!is_array($value)) {
+            return [];
+        }
+
+        return array_values(array_map(intval(...), $value));
     }
 }

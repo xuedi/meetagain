@@ -375,11 +375,8 @@ final class OfficeController extends AbstractTabController implements AdminNavig
 
     private function listTop(int $officeCount, int $warningCount): AdminTop
     {
-        $info = [new AdminTopInfoHtml(sprintf(
-            '<strong>%d</strong>&nbsp;%s',
-            $officeCount,
-            htmlspecialchars($this->translator->trans('association_admin_offices.summary_total')),
-        ))];
+        $summary = htmlspecialchars($this->translator->trans('association_admin_offices.summary_total'));
+        $info = [new AdminTopInfoHtml(sprintf('<strong>%d</strong>&nbsp;%s', $officeCount, $summary))];
         if ($warningCount > 0) {
             $info[] = new AdminTopInfoHtml(sprintf(
                 '<span class="tag is-warning is-medium">%s</span>',
@@ -409,10 +406,9 @@ final class OfficeController extends AbstractTabController implements AdminNavig
             icon: 'arrow-left',
         );
         if ($office->getId() === null) {
-            return new AdminTop(info: [new AdminTopInfoHtml(sprintf(
-                '<strong>%s</strong>',
-                htmlspecialchars($this->translator->trans('association_admin_offices.page_title_new')),
-            ))], actions: [$back]);
+            $title = htmlspecialchars($this->translator->trans('association_admin_offices.page_title_new'));
+
+            return new AdminTop(info: [new AdminTopInfoHtml(sprintf('<strong>%s</strong>', $title))], actions: [$back]);
         }
 
         $actions = [];
@@ -425,7 +421,8 @@ final class OfficeController extends AbstractTabController implements AdminNavig
         }
         $actions[] = $back;
 
-        $info = [new AdminTopInfoHtml(sprintf('<strong>%s</strong>', htmlspecialchars($office->getName())))];
+        $name = htmlspecialchars($office->getName());
+        $info = [new AdminTopInfoHtml(sprintf('<strong>%s</strong>', $name))];
         if ($office->isBoard()) {
             $info[] = new AdminTopInfoHtml(sprintf(
                 '<span class="tag is-light is-medium">%s</span>',

@@ -61,7 +61,13 @@ readonly class Files
             $candidates[] = rtrim($directory, '/') . '/' . substr($path, 0, -4) . '.txt';
         }
 
-        return array_find($candidates, static fn(string $candidate): bool => is_file($candidate));
+        foreach ($candidates as $candidate) {
+            if (is_file($candidate)) {
+                return $candidate;
+            }
+        }
+
+        return null;
     }
 
     private function download(string $baseUrl, string $path): ?string
@@ -84,7 +90,11 @@ readonly class Files
             rename($file, $target);
             $this->save($response, $target);
         } catch (Throwable $exception) {
-            array_map(unlink(...), array_filter([$file, $target], is_file(...)));
+            foreach ([$file, $target] as $leftover) {
+                if (is_file($leftover)) {
+                    unlink($leftover);
+                }
+            }
             throw $exception;
         }
 

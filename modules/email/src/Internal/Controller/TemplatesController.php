@@ -111,8 +111,9 @@ final class TemplatesController extends AbstractEmailController implements Admin
             return $this->redirectToRoute('app_admin_email_templates_edit', ['id' => $template->getId()]);
         }
 
+        $identifierHtml = htmlspecialchars((string) $template->getIdentifier(), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $adminTop = new AdminTop(info: [
-            new AdminTopInfoHtml(sprintf('<strong>%s</strong>', htmlspecialchars((string) $template->getIdentifier(), ENT_QUOTES | ENT_HTML5, 'UTF-8'))),
+            new AdminTopInfoHtml(sprintf('<strong>%s</strong>', $identifierHtml)),
         ], actions: [
             new AdminTopActionForm(
                 label: $this->translator->trans('admin_email_templates.button_reset'),
@@ -153,8 +154,9 @@ final class TemplatesController extends AbstractEmailController implements Admin
         $renderedSubject = $this->templateService->renderSubject($template->getSubject($language), $mockContext);
         $renderedBody = $this->templateService->renderContent((string) $template->getIdentifier(), $template->getBody($language), $mockContext);
 
+        $identifierHtml = htmlspecialchars((string) $template->getIdentifier(), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $adminTop = new AdminTop(info: [
-            new AdminTopInfoHtml(sprintf('<strong>%s</strong>', htmlspecialchars((string) $template->getIdentifier(), ENT_QUOTES | ENT_HTML5, 'UTF-8'))),
+            new AdminTopInfoHtml(sprintf('<strong>%s</strong>', $identifierHtml)),
             new AdminTopInfoText($this->translator->trans('admin_email_templates.preview_mock_notice')),
         ], actions: [
             new AdminTopActionButton(

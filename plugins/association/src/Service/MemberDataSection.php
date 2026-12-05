@@ -26,34 +26,7 @@ readonly class MemberDataSection implements DataSectionInterface
     public function export(User $user): array
     {
         return [
-            'association_memberships' => array_map(fn(Member $member): array => [
-                'association' => $member->getOrganization()->getName(),
-                'member_number' => $member->getMemberNumber(),
-                'first_name' => $member->getFirstName(),
-                'last_name' => $member->getLastName(),
-                'email' => $member->getEmail(),
-                'phone' => $member->getPhone(),
-                'street' => $member->getStreet(),
-                'postal_code' => $member->getPostalCode(),
-                'city' => $member->getCity(),
-                'membership_type' => $member->getMembershipType()?->getName(),
-                'joined_on' => $member->getJoinedOn()->format('Y-m-d'),
-                'notice_received_on' => $member->getNoticeReceivedOn()?->format('Y-m-d'),
-                'exit_on' => $member->getExitOn()?->format('Y-m-d'),
-                'exit_reason' => $member->getExitReason()?->value,
-                'paid_by' => $member->getPayer()?->getDisplayName(),
-                'listing_consent_on' => $member->getListingConsentOn()?->format('Y-m-d'),
-                'photo_consent_on' => $member->getPhotoConsentOn()?->format('Y-m-d'),
-                'publication_consent_on' => $member->getPublicationConsentOn()?->format('Y-m-d'),
-                'privacy_notice_given_on' => $member->getPrivacyNoticeGivenOn()?->format('Y-m-d'),
-                'offices' => array_map(static fn(Term $term): array => [
-                    'office' => $term->getOffice()->getName(),
-                    'starts_on' => $term->getStartsOn()->format('Y-m-d'),
-                    'planned_end_on' => $term->getPlannedEndOn()?->format('Y-m-d'),
-                    'ended_on' => $term->getEndedOn()?->format('Y-m-d'),
-                    'end_reason' => $term->getEndReason()?->value,
-                ], $this->terms->findForMember($member)),
-            ], $this->members->findForUser($user)),
+            'association_memberships' => array_map($this->membershipRow(...), $this->members->findForUser($user)),
             'association_claims' => array_map(static fn(Claim $claim): array => [
                 'association' => $claim->getOrganization()->getName(),
                 'first_name' => $claim->getFirstName(),
@@ -73,6 +46,41 @@ readonly class MemberDataSection implements DataSectionInterface
                 'row_count' => $export->getRowCount(),
                 'reason' => $export->getReason(),
             ], $this->exports->findRequestedByUser($user)),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function membershipRow(Member $member): array
+    {
+        return [
+            'association' => $member->getOrganization()->getName(),
+            'member_number' => $member->getMemberNumber(),
+            'first_name' => $member->getFirstName(),
+            'last_name' => $member->getLastName(),
+            'email' => $member->getEmail(),
+            'phone' => $member->getPhone(),
+            'street' => $member->getStreet(),
+            'postal_code' => $member->getPostalCode(),
+            'city' => $member->getCity(),
+            'membership_type' => $member->getMembershipType()?->getName(),
+            'joined_on' => $member->getJoinedOn()->format('Y-m-d'),
+            'notice_received_on' => $member->getNoticeReceivedOn()?->format('Y-m-d'),
+            'exit_on' => $member->getExitOn()?->format('Y-m-d'),
+            'exit_reason' => $member->getExitReason()?->value,
+            'paid_by' => $member->getPayer()?->getDisplayName(),
+            'listing_consent_on' => $member->getListingConsentOn()?->format('Y-m-d'),
+            'photo_consent_on' => $member->getPhotoConsentOn()?->format('Y-m-d'),
+            'publication_consent_on' => $member->getPublicationConsentOn()?->format('Y-m-d'),
+            'privacy_notice_given_on' => $member->getPrivacyNoticeGivenOn()?->format('Y-m-d'),
+            'offices' => array_map(static fn(Term $term): array => [
+                'office' => $term->getOffice()->getName(),
+                'starts_on' => $term->getStartsOn()->format('Y-m-d'),
+                'planned_end_on' => $term->getPlannedEndOn()?->format('Y-m-d'),
+                'ended_on' => $term->getEndedOn()?->format('Y-m-d'),
+                'end_reason' => $term->getEndReason()?->value,
+            ], $this->terms->findForMember($member)),
         ];
     }
 }

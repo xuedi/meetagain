@@ -62,7 +62,9 @@ readonly class Parser
             return $date;
         }
 
-        return in_array(mb_strtolower(trim($this->text($cell))), self::YES, true) ? true : null;
+        $text = mb_strtolower(trim($this->text($cell)));
+
+        return in_array($text, self::YES, true) ? true : null;
     }
 
     public function exitReason(string|DateTimeImmutable $cell): ?ExitReason

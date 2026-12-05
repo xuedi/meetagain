@@ -84,17 +84,18 @@ final class RequestsController extends AbstractSupportController implements Admi
     {
         $request = $this->requireRequest($id);
 
+        $createdAt = $request->getCreatedAt()->format('Y-m-d H:i:s');
+        $audienceLabel = $this->translator->trans($request->getAudience()->label());
+        $status = $request->getStatus();
+        $statusLabel = $this->translator->trans($status->label());
+
         $info = [
-            new AdminTopInfoHtml(sprintf('<strong>%s</strong>', $request->getCreatedAt()->format('Y-m-d H:i:s'))),
-            new AdminTopInfoHtml(sprintf('<span class="tag is-light is-medium">%s</span>', htmlspecialchars(
-                $this->translator->trans($request->getAudience()->label()),
-                ENT_QUOTES | ENT_HTML5,
-                'UTF-8',
-            ))),
+            new AdminTopInfoHtml(sprintf('<strong>%s</strong>', $createdAt)),
+            new AdminTopInfoHtml(sprintf('<span class="tag is-light is-medium">%s</span>', htmlspecialchars($audienceLabel, ENT_QUOTES | ENT_HTML5, 'UTF-8'))),
             new AdminTopInfoHtml(sprintf(
                 '<span class="tag %s is-medium">%s</span>',
-                $request->getStatus()->tagVariant(),
-                htmlspecialchars($this->translator->trans($request->getStatus()->label()), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+                $status->tagVariant(),
+                htmlspecialchars($statusLabel, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
             )),
         ];
 

@@ -95,12 +95,16 @@ final readonly class SweegoEmailDeliveryProvider implements DeliveryProviderInte
 
     private function mapLog(array $data): DeliveryLog
     {
+        $messageId = $data['transaction_id'] ?? $data['swg_uid'] ?? '';
+        $createdAt = isset($data['email_creation']) ? new DateTimeImmutable($data['email_creation']) : new DateTimeImmutable();
+        $updatedAt = isset($data['email_last_update']) ? new DateTimeImmutable($data['email_last_update']) : new DateTimeImmutable();
+
         return new DeliveryLog(
-            messageId: $data['transaction_id'] ?? $data['swg_uid'] ?? '',
+            messageId: $messageId,
             status: $data['status'] ?? 'unknown',
             recipientEmail: $data['email_to'] ?? '',
-            createdAt: isset($data['email_creation']) ? new DateTimeImmutable($data['email_creation']) : new DateTimeImmutable(),
-            updatedAt: isset($data['email_last_update']) ? new DateTimeImmutable($data['email_last_update']) : new DateTimeImmutable(),
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
             bounceType: $data['bounce_type'] ?? null,
             mailboxProvider: $data['msp'] ?? null,
             rawData: $data,

@@ -46,7 +46,9 @@ class EventItemAssociationRepository extends ServiceEntityRepository
             ->getQuery()
             ->getScalarResult();
 
-        return array_map('intval', array_column($rows, 'eventId'));
+        $eventIds = array_column($rows, 'eventId');
+
+        return array_map('intval', $eventIds);
     }
 
     public function findOneByEventAndItem(int $eventId, string $itemType, int $itemId): ?EventItemAssociation

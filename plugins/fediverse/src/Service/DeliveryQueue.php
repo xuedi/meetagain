@@ -52,7 +52,8 @@ readonly class DeliveryQueue implements TaskInterface
      */
     public function queue(Account $account, array $inboxes, array $activity): void
     {
-        $inboxes = array_filter(array_unique($inboxes), fn(string $inbox): bool => !$this->isBlocked($inbox));
+        $uniqueInboxes = array_unique($inboxes);
+        $inboxes = array_filter($uniqueInboxes, fn(string $inbox): bool => !$this->isBlocked($inbox));
         if ($inboxes === []) {
             return;
         }

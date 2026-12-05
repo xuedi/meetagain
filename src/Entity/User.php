@@ -196,11 +196,15 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
             return false;
         }
 
-        return $user->getId() === $this->getId()
-        && $user->getStatus() === $this->getStatus()
-        && $user->getRole() === $this->getRole()
-        && $user->getUserIdentifier() === $this->getUserIdentifier()
-        && hash_equals((string) $this->getPassword(), (string) $user->getPassword());
+        if ($user->getId() !== $this->getId() || $user->getStatus() !== $this->getStatus()) {
+            return false;
+        }
+
+        if ($user->getRole() !== $this->getRole() || $user->getUserIdentifier() !== $this->getUserIdentifier()) {
+            return false;
+        }
+
+        return hash_equals((string) $this->getPassword(), (string) $user->getPassword());
     }
 
     public function getCreatedAt(): ?DateTimeImmutable

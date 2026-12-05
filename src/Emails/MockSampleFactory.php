@@ -101,11 +101,22 @@ readonly class MockSampleFactory
         $world = self::WORLDS[$locale] ?? self::WORLDS[self::FALLBACK_LOCALE];
         $now = $this->clock->now();
         $today = $now->format('Y-m-d');
+        $host = rtrim($this->host->getSchemeAndHost(), '/');
+        $url = $this->host->getHost();
+        $erasureWindow = new DateInterval(sprintf('P%dD', Erasure::ERASURE_WINDOW_DAYS));
+        $dates = new MockSampleDates(
+            createdAt: $now->sub(new DateInterval('PT2H'))->format('Y-m-d H:i:s'),
+            expiresAt: $now->add(new DateInterval('P1D'))->format('Y-m-d H:i:s'),
+            chargeDate: $now->add(new DateInterval('P7D'))->format('Y-m-d'),
+            retryDate: $now->add(new DateInterval('P3D'))->format('Y-m-d'),
+            suspendedSince: $now->sub(new DateInterval('P1M'))->format('Y-m-d'),
+            erasureDate: $now->add($erasureWindow)->format('Y-m-d'),
+        );
 
         return new MockSample(
             locale: $locale,
-            host: rtrim($this->host->getSchemeAndHost(), '/'),
-            url: $this->host->getHost(),
+            host: $host,
+            url: $url,
             recipientName: $world['recipientName'],
             senderName: $world['senderName'],
             attendeeNames: $world['attendeeNames'],
@@ -121,14 +132,7 @@ readonly class MockSampleFactory
             announcementBody: $world['announcementBody'],
             messageText: $world['messageText'],
             responseText: $world['responseText'],
-            dates: new MockSampleDates(
-                createdAt: $now->sub(new DateInterval('PT2H'))->format('Y-m-d H:i:s'),
-                expiresAt: $now->add(new DateInterval('P1D'))->format('Y-m-d H:i:s'),
-                chargeDate: $now->add(new DateInterval('P7D'))->format('Y-m-d'),
-                retryDate: $now->add(new DateInterval('P3D'))->format('Y-m-d'),
-                suspendedSince: $now->sub(new DateInterval('P1M'))->format('Y-m-d'),
-                erasureDate: $now->add(new DateInterval(sprintf('P%dD', Erasure::ERASURE_WINDOW_DAYS)))->format('Y-m-d'),
-            ),
+            dates: $dates,
         );
     }
 

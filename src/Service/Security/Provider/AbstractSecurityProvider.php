@@ -204,15 +204,14 @@ abstract readonly class AbstractSecurityProvider implements SecurityProviderInte
     private function reportFromState(array $state): ProviderReport
     {
         $details = $state['details'] ?? [];
-
-        return $this->capForCrossSite(
-            $this->buildReport(
-                threatLevel: (int) ($state['threatLevel'] ?? 0),
-                summary: (string) ($state['summary'] ?? 'No issues'),
-                details: is_array($details) ? $details : [],
-            ),
-            ($state['crossSiteOnly'] ?? false) === true,
+        $report = $this->buildReport(
+            threatLevel: (int) ($state['threatLevel'] ?? 0),
+            summary: (string) ($state['summary'] ?? 'No issues'),
+            details: is_array($details) ? $details : [],
         );
+        $crossSiteOnly = ($state['crossSiteOnly'] ?? false) === true;
+
+        return $this->capForCrossSite($report, $crossSiteOnly);
     }
 
     private function stateStoreKey(string $stateKey): string

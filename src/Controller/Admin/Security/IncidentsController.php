@@ -110,13 +110,13 @@ final class IncidentsController extends AbstractSecurityController implements Ad
         $ipBlockedUntil = $incident->getIp() !== '' ? $this->blockStore->getIpBlockExpiresAt($incident->getIp()) : null;
         $blockedUntil = $this->latestExpiry($sessionBlockedUntil, $ipBlockedUntil);
 
+        $ip = htmlspecialchars($incident->getIp(), ENT_QUOTES);
+        $triggeredByLabel = $this->translator->trans('admin_security.triggered_by_label');
+        $triggeredBy = htmlspecialchars($incident->getTriggeredBy(), ENT_QUOTES);
+
         $adminTop = new AdminTop(info: [
-            new AdminTopInfoHtml(sprintf('<strong>%s</strong>', htmlspecialchars($incident->getIp(), ENT_QUOTES))),
-            new AdminTopInfoHtml(sprintf(
-                '<span class="has-text-grey">%s: %s</span>',
-                $this->translator->trans('admin_security.triggered_by_label'),
-                htmlspecialchars($incident->getTriggeredBy(), ENT_QUOTES),
-            )),
+            new AdminTopInfoHtml(sprintf('<strong>%s</strong>', $ip)),
+            new AdminTopInfoHtml(sprintf('<span class="has-text-grey">%s: %s</span>', $triggeredByLabel, $triggeredBy)),
         ], actions: array_values(array_filter([
             $blockedUntil !== null
                 ? new AdminTopActionForm(

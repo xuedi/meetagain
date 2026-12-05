@@ -25,7 +25,13 @@ readonly class AssignmentFormHelper
 
         $depths = $this->tagService->getDepths($typeKey);
         $parents = array_intersect_key($this->tagService->getParents($typeKey), $choices);
-        $nested = array_any($parents, static fn(?int $parent): bool => $parent !== null);
+        $nested = false;
+        foreach ($parents as $parent) {
+            if ($parent !== null) {
+                $nested = true;
+                break;
+            }
+        }
 
         $builder->add(self::TAGS_FIELD, ChoiceType::class, [
             'label' => 'item.tags_label',
@@ -51,7 +57,10 @@ readonly class AssignmentFormHelper
             return [];
         }
 
-        return array_map('intval', array_values($form->get(self::TAGS_FIELD)->getData() ?? []));
+        $selected = $form->get(self::TAGS_FIELD)->getData() ?? [];
+        $tagIds = array_values($selected);
+
+        return array_map('intval', $tagIds);
     }
 
     /**

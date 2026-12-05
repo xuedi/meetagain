@@ -139,7 +139,12 @@ final readonly class CalendarFeedService
         }
 
         $town = trim(($location->getPostcode() ?? '') . ' ' . ($location->getCity() ?? ''));
-        $parts = array_filter([$location->getName(), $location->getStreet(), $town], static fn(?string $part): bool => $part !== null && trim($part) !== '');
+        $parts = [];
+        foreach ([$location->getName(), $location->getStreet(), $town] as $part) {
+            if ($part !== null && trim($part) !== '') {
+                $parts[] = $part;
+            }
+        }
 
         return $parts === [] ? null : implode(', ', $parts);
     }

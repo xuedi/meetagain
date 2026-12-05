@@ -79,16 +79,19 @@ final class ReportsController extends AbstractSupportController implements Admin
         $statusVariant = $report->isOpen() ? 'is-warning' : 'is-success';
         $statusKey = $report->isOpen() ? 'admin_support.status_open' : 'admin_support.status_resolved';
 
+        $idLabel = $this->translator->trans('admin_support.label_id');
+        $statusLabel = $this->translator->trans($statusKey);
+
         $info = [
             new AdminTopInfoHtml(sprintf(
                 '<strong>%s</strong>&nbsp;<code>%d</code>',
-                htmlspecialchars($this->translator->trans('admin_support.label_id'), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+                htmlspecialchars($idLabel, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
                 $report->getId(),
             )),
             new AdminTopInfoHtml(sprintf(
                 '<span class="tag %s is-medium">%s</span>',
                 $statusVariant,
-                htmlspecialchars($this->translator->trans($statusKey), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+                htmlspecialchars($statusLabel, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
             )),
         ];
 

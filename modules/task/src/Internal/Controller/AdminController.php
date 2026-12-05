@@ -418,15 +418,9 @@ final class AdminController extends AbstractLogsController implements AdminNavig
             );
         }
 
-        return new AdminTopActionDropdown(
-            label: sprintf(
-                '%s %s',
-                $this->translator->trans('admin_task.task_filter_label'),
-                $current ?? $this->translator->trans('admin_task.task_filter_all'),
-            ),
-            options: $options,
-            icon: 'gears',
-        );
+        $label = sprintf('%s %s', $this->translator->trans('admin_task.task_filter_label'), $current ?? $this->translator->trans('admin_task.task_filter_all'));
+
+        return new AdminTopActionDropdown(label: $label, options: $options, icon: 'gears');
     }
 
     private function buildStatusDropdown(string $current, string $range, ?string $identifier, ?DateTimeImmutable $since): AdminTopActionDropdown

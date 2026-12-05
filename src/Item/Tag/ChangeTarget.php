@@ -144,13 +144,11 @@ final readonly class ChangeTarget implements TargetProviderInterface, TargetFami
     public function canPropose(int $userId, int $targetId): bool
     {
         $user = $this->em->find(User::class, $userId);
+        if (!$user instanceof User || !$this->security->isGranted('ROLE_USER') || !$this->registry->has($this->itemType)) {
+            return false;
+        }
 
-        return (
-            $user instanceof User
-            && $this->security->isGranted('ROLE_USER')
-            && $this->registry->has($this->itemType)
-            && $this->scope->allowsProposing(TagSection::TYPE, $user)
-        );
+        return $this->scope->allowsProposing(TagSection::TYPE, $user);
     }
 
     #[Override]

@@ -22,7 +22,12 @@ readonly class ImportSummary
 
     public function createdTotal(): int
     {
-        return array_sum(array_map(fn(string $kind): int => $this->get($kind, Outcome::Created), array_keys($this->counts)));
+        $total = 0;
+        foreach (array_keys($this->counts) as $kind) {
+            $total += $this->get($kind, Outcome::Created);
+        }
+
+        return $total;
     }
 
     /**
@@ -32,7 +37,12 @@ readonly class ImportSummary
     {
         $losses = [];
         foreach (array_keys($this->counts) as $kind) {
-            $lost = array_sum(array_map(fn(Outcome $outcome): int => $outcome->isLoss() ? $this->get($kind, $outcome) : 0, Outcome::cases()));
+            $lost = 0;
+            foreach (Outcome::cases() as $outcome) {
+                if ($outcome->isLoss()) {
+                    $lost += $this->get($kind, $outcome);
+                }
+            }
             if ($lost > 0) {
                 $losses[$kind] = $lost;
             }

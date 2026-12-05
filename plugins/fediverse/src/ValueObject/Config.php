@@ -192,7 +192,8 @@ final class Config implements Data
         $config->announce = (bool) ($raw['announce'] ?? $config->announce);
         $config->active = (bool) ($raw['active'] ?? $config->active);
         if (is_array($raw['blockedServers'] ?? null)) {
-            $config->setBlockedServers(array_map(strval(...), array_filter($raw['blockedServers'], is_scalar(...))));
+            $servers = array_filter($raw['blockedServers'], is_scalar(...));
+            $config->setBlockedServers(array_map(strval(...), $servers));
         }
 
         return $config;

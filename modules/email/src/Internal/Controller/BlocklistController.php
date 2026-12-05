@@ -121,12 +121,10 @@ final class BlocklistController extends AbstractEmailController implements Admin
 
     private function buildAddAdminTop(): AdminTop
     {
+        $titleHtml = htmlspecialchars($this->translator->trans('admin_email_blocklist.add_title'), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
         return new AdminTop(info: [
-            new AdminTopInfoHtml(sprintf('<strong>%s</strong>', htmlspecialchars(
-                $this->translator->trans('admin_email_blocklist.add_title'),
-                ENT_QUOTES | ENT_HTML5,
-                'UTF-8',
-            ))),
+            new AdminTopInfoHtml(sprintf('<strong>%s</strong>', $titleHtml)),
         ], actions: [
             new AdminTopActionButton(
                 label: $this->translator->trans('global.button_back'),

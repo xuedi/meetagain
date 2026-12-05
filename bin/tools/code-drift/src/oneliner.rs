@@ -8,6 +8,7 @@ pub struct Rules {
     pub weights: Weights,
     pub array_functions: Vec<String>,
     pub search_functions: Vec<String>,
+    pub wrappers: Vec<String>,
 }
 
 pub struct Weights {
@@ -509,10 +510,16 @@ impl<'a> Scan<'a> {
                     k = self.body_end(k + 1);
                     continue;
                 }
-                if self.is_ident(k, "new") && self.is_ident(k + 1, "class") {
-                    score.calls += 1;
-                    k = self.body_end(k + 2);
-                    continue;
+                if self.is_ident(k, "new") {
+                    let mut class = k + 1;
+                    while self.is_ident(class, "readonly") || self.is_ident(class, "final") {
+                        class += 1;
+                    }
+                    if self.is_ident(class, "class") {
+                        score.calls += 1;
+                        k = self.body_end(class + 1);
+                        continue;
+                    }
                 }
                 if self.is_ident(k, "match") && self.text(k + 1) == "(" {
                     score.branches += 1;
@@ -617,6 +624,14 @@ impl<'a> Scan<'a> {
             return None;
         }
         Some(self.lower(index))
+    }
+
+    /// The arguments are exactly one call to an array function, nothing around it.
+    fn wraps_one_call(&self, start: usize, end: usize, functions: &[String]) -> bool {
+        let is_array_call = self
+            .array_call(start)
+            .is_some_and(|name| functions.contains(&name));
+        is_array_call && self.close_of(start + 1) + 1 == end
     }
 
     fn holds_array_call(&self, start: usize, end: usize, functions: &[String]) -> bool {
@@ -745,7 +760,12 @@ pub fn one_liner(file: &PhpFile, rules: &Rules) -> Vec<(usize, Finding)> {
             continue;
         }
         let close = scan.close_of(k + 1);
-        if k >= nested_until && scan.holds_array_call(k + 2, close, &rules.array_functions) {
+        let wraps_one = rules.wrappers.contains(&name)
+            && scan.wraps_one_call(k + 2, close, &rules.array_functions);
+        if k >= nested_until
+            && !wraps_one
+            && scan.holds_array_call(k + 2, close, &rules.array_functions)
+        {
             nested_until = close;
             rows.push((0, finding(file, line, None, "array-nested")));
         }
@@ -791,6 +811,7 @@ mod tests {
             .map(|f| f.to_string())
             .collect(),
             search_functions: vec!["array_find".to_string()],
+            wrappers: vec!["array_values".to_string()],
         }
     }
 
@@ -888,6 +909,14 @@ mod tests {
     }
 
     #[test]
+    fn array_values_around_one_array_function_is_a_wrapper() {
+        let body = "        $ids = array_values(array_filter($rows));\n        return $ids;";
+        assert!(kinds(body).is_empty());
+        let deeper = "        $ids = array_values(array_filter(array_map($f, $rows)));\n        return $ids;";
+        assert_eq!(kinds(deeper), vec!["array-nested".to_string()]);
+    }
+
+    #[test]
     fn a_closure_with_two_conditions_is_an_array_callback() {
         let body = "        $kept = array_filter($rows, function ($r) {\n            return $r->a() || $r->b();\n        });\n        return $kept;";
         assert_eq!(kinds(body), vec!["array-callback".to_string()]);
@@ -931,6 +960,12 @@ mod tests {
             "<?php\nfinal class Checkout\n{\n    public function return(): Response\n    {\n        $a = $this->a($this->b($this->c($this->d($this->e()))));\n\n        return $a;\n    }\n}\n".to_string(),
         );
         assert!(one_liner(&file, &rules()).is_empty());
+    }
+
+    #[test]
+    fn an_anonymous_class_is_one_call() {
+        let body = "        return new readonly class($x) implements Limiter {\n            public function consume(): Result\n            {\n                return new Result($this->a($this->b($this->c())), $this->d() ?? $this->e() ?? $this->f());\n            }\n        };";
+        assert_eq!(score(body), 0);
     }
 
     #[test]

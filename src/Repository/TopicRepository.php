@@ -74,7 +74,9 @@ class TopicRepository extends ServiceEntityRepository
                 ->getQuery()
                 ->getScalarResult();
 
-            $frontier = array_values(array_diff(array_map('intval', array_column($rows, 'id')), $descendants));
+            $ids = array_column($rows, 'id');
+            $ids = array_map('intval', $ids);
+            $frontier = array_values(array_diff($ids, $descendants));
             $descendants = [...$descendants, ...$frontier];
         }
 

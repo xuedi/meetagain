@@ -64,7 +64,8 @@ class ImportCommand extends Command
 
         $losses = $summary->getLosses();
         if ($input->getOption('strict') && $losses !== []) {
-            $lost = array_map(static fn(string $kind, int $rows): string => sprintf('%s (%d)', $kind, $rows), array_keys($losses), $losses);
+            $lostKinds = array_keys($losses);
+            $lost = array_map(static fn(string $kind, int $rows): string => sprintf('%s (%d)', $kind, $rows), $lostKinds, $losses);
             $io->error('Rows were skipped, dropped or withheld: ' . implode(', ', $lost));
 
             return Command::FAILURE;

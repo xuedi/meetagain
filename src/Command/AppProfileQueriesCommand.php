@@ -288,10 +288,17 @@ class AppProfileQueriesCommand extends Command
     /** @param list<array<string, mixed>> $results */
     private function renderTopSection(OutputInterface $output, array $results, int $threshold, bool $authenticated, string $header): void
     {
-        $rows = array_values(array_filter(
-            $results,
-            static fn(array $r): bool => $r['authenticated'] === $authenticated && $r['flag'] === null && (int) $r['query_count'] >= $threshold,
-        ));
+        $rows = [];
+        foreach ($results as $r) {
+            if ($r['authenticated'] !== $authenticated || $r['flag'] !== null) {
+                continue;
+            }
+            if ((int) $r['query_count'] < $threshold) {
+                continue;
+            }
+
+            $rows[] = $r;
+        }
 
         if ($rows === []) {
             return;

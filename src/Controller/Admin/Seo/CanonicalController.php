@@ -144,12 +144,10 @@ final class CanonicalController extends AbstractSeoController implements AdminNa
     {
         $branched = count(array_filter($lanes, static fn(CanonicalLane $lane) => $lane->isBranched()));
 
+        $lanesLabel = $this->translator->trans('admin_seo_canonical.summary_lanes');
+
         $info = [
-            new AdminTopInfoHtml(sprintf(
-                '<strong>%d</strong>&nbsp;%s',
-                count($lanes),
-                $this->escape($this->translator->trans('admin_seo_canonical.summary_lanes')),
-            )),
+            new AdminTopInfoHtml(sprintf('<strong>%d</strong>&nbsp;%s', count($lanes), $this->escape($lanesLabel))),
         ];
         if ($branched > 0) {
             $info[] = new AdminTopInfoHtml(sprintf(
@@ -223,25 +221,20 @@ final class CanonicalController extends AbstractSeoController implements AdminNa
             $options[] = new AdminTopActionDropdownOption(label: $code, target: $this->filterUrl($seriesId, $code, $onlyBranched), isActive: $locale === $code);
         }
 
-        return new AdminTopActionDropdown(
-            label: sprintf(
-                '%s %s',
-                $this->translator->trans('admin_seo_canonical.filter_locale_label'),
-                $locale ?? $this->translator->trans('admin_seo_canonical.filter_all'),
-            ),
-            options: $options,
-            icon: 'language',
-        );
+        $filterLabel = $this->translator->trans('admin_seo_canonical.filter_locale_label');
+        $activeLabel = $locale ?? $this->translator->trans('admin_seo_canonical.filter_all');
+
+        return new AdminTopActionDropdown(label: sprintf('%s %s', $filterLabel, $activeLabel), options: $options, icon: 'language');
     }
 
     private function branchedDropdown(?int $seriesId, ?string $locale, bool $onlyBranched): AdminTopActionDropdown
     {
+        $filterLabel = $this->translator->trans('admin_seo_canonical.filter_branched_label');
+        $activeKey = $onlyBranched ? 'admin_seo_canonical.filter_branched_only' : 'admin_seo_canonical.filter_all';
+        $activeLabel = $this->translator->trans($activeKey);
+
         return new AdminTopActionDropdown(
-            label: sprintf(
-                '%s %s',
-                $this->translator->trans('admin_seo_canonical.filter_branched_label'),
-                $this->translator->trans($onlyBranched ? 'admin_seo_canonical.filter_branched_only' : 'admin_seo_canonical.filter_all'),
-            ),
+            label: sprintf('%s %s', $filterLabel, $activeLabel),
             options: [
                 new AdminTopActionDropdownOption(
                     label: $this->translator->trans('admin_seo_canonical.filter_all'),

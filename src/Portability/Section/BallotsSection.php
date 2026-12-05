@@ -86,7 +86,10 @@ readonly class BallotsSection implements SectionInterface
                 continue;
             }
 
-            $stored ??= array_flip(array_map($this->ballotKey(...), $this->ballots->exportAll()));
+            if ($stored === null) {
+                $storedKeys = array_map($this->ballotKey(...), $this->ballots->exportAll());
+                $stored = array_flip($storedKeys);
+            }
             if (isset($stored[$this->ballotKey($ballot)])) {
                 $context->count($this->getKey(), Outcome::Matched);
                 continue;
@@ -181,9 +184,17 @@ readonly class BallotsSection implements SectionInterface
         }
 
         $winningKey = isset($row['winning_key']) ? (string) $row['winning_key'] : null;
-        $tiedKeys = array_map(strval(...), array_values(is_array($row['tied_keys'] ?? null) ? $row['tied_keys'] : []));
+        $archivedTies = is_array($row['tied_keys'] ?? null) ? $row['tied_keys'] : [];
+        $archivedTies = array_values($archivedTies);
+        $tiedKeys = array_map(strval(...), $archivedTies);
         $isWinnerLost = $winningKey !== null && !isset($keys[$winningKey]);
-        $isTieLost = array_any($tiedKeys, static fn(string $key): bool => !isset($keys[$key]));
+        $isTieLost = false;
+        foreach ($tiedKeys as $tiedKey) {
+            if (!isset($keys[$tiedKey])) {
+                $isTieLost = true;
+                break;
+            }
+        }
         if ($candidates === [] || $isWinnerLost || $isTieLost) {
             return null;
         }

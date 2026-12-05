@@ -375,7 +375,17 @@ final class SecurityController extends AbstractController
 
     private function loginTarget(Request $request): ?string
     {
-        return $this->sameHostPath($request->query->get('redirect')) ?? $this->sessionTarget($request) ?? $this->refererTarget($request);
+        $queryTarget = $this->sameHostPath($request->query->get('redirect'));
+        if ($queryTarget !== null) {
+            return $queryTarget;
+        }
+
+        $sessionTarget = $this->sessionTarget($request);
+        if ($sessionTarget !== null) {
+            return $sessionTarget;
+        }
+
+        return $this->refererTarget($request);
     }
 
     private function sessionTarget(Request $request): ?string
@@ -390,7 +400,12 @@ final class SecurityController extends AbstractController
             $this->removeTargetPath($session, self::FIREWALL);
         }
 
-        return $this->sameHostPath($session->get('redirectUrl')) ?? $this->sameHostPath($this->localPart($request, $stored));
+        $redirectTarget = $this->sameHostPath($session->get('redirectUrl'));
+        if ($redirectTarget !== null) {
+            return $redirectTarget;
+        }
+
+        return $this->sameHostPath($this->localPart($request, $stored));
     }
 
     private function refererTarget(Request $request): ?string

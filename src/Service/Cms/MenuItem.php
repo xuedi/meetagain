@@ -14,6 +14,9 @@ readonly class MenuItem
 
     public static function fromCms(Cms $cms, string $locale): self
     {
-        return new self(slug: '/' . $locale . '/' . $cms->getSlug(), name: $cms->getLinkName($locale) ?? $cms->getSlug() ?? '', priority: 0.0);
+        $slug = '/' . $locale . '/' . $cms->getSlug();
+        $name = $cms->getLinkName($locale) ?? $cms->getSlug() ?? '';
+
+        return new self(slug: $slug, name: $name, priority: 0.0);
     }
 }

@@ -239,6 +239,10 @@ readonly class RegisterSection implements PluginSectionInterface
     private function memberRow(Member $member, Scope $scope): array
     {
         $user = $member->getUser();
+        $account = null;
+        if ($user instanceof User && isset($scope->users[(int) $user->getId()])) {
+            $account = $user->getEmail();
+        }
 
         return [
             'ref' => $member->getId(),
@@ -261,7 +265,7 @@ readonly class RegisterSection implements PluginSectionInterface
             'publication_consent_on' => $member->getPublicationConsentOn()?->format('Y-m-d'),
             'privacy_notice_given_on' => $member->getPrivacyNoticeGivenOn()?->format('Y-m-d'),
             'pseudonymised_on' => $member->getPseudonymisedOn()?->format('Y-m-d'),
-            'account' => $user instanceof User && isset($scope->users[(int) $user->getId()]) ? $user->getEmail() : null,
+            'account' => $account,
             'created_at' => $member->getCreatedAt()->format(DateTimeInterface::ATOM),
         ];
     }
@@ -553,8 +557,11 @@ readonly class RegisterSection implements PluginSectionInterface
     private function rowsOf(array $rows, string $key): array
     {
         $group = $rows[$key] ?? [];
+        if (!is_array($group)) {
+            return [];
+        }
 
-        return is_array($group) ? array_values(array_filter($group, is_array(...))) : [];
+        return array_values(array_filter($group, is_array(...)));
     }
 
     private function text(mixed $value): ?string

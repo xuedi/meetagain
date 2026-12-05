@@ -221,7 +221,11 @@ final class ImportController extends AbstractSettingsController implements Admin
         $admin = $this->getUser();
         $isCleanOffered = $archive !== null && $admin instanceof User && $this->cleanImport->isOffered();
         $currentCounts = $isCleanOffered ? $this->cleanImport->currentCounts($admin) : [];
-        $kinds = array_values(array_unique([...array_keys($archive['counts'] ?? []), ...array_keys($summary?->counts ?? []), ...array_keys($currentCounts)]));
+        $archiveKinds = array_keys($archive['counts'] ?? []);
+        $summaryKinds = array_keys($summary?->counts ?? []);
+        $currentKinds = array_keys($currentCounts);
+        $kinds = array_values(array_unique([...$archiveKinds, ...$summaryKinds, ...$currentKinds]));
+        $previewKinds = array_values(array_unique([...$archiveKinds, ...$summaryKinds]));
         $pluginNames = [];
         foreach ($archive['plugins'] ?? [] as $pluginKey) {
             $pluginNames[$pluginKey] = $this->pluginService->getName($pluginKey);
@@ -243,7 +247,7 @@ final class ImportController extends AbstractSettingsController implements Admin
             'exportInProgress' => $latestExport !== null && !$latestExport->isFinished(),
             'exportFailure' => $latestExport?->isFinished() && $latestExport->status !== Status::ok ? $latestExport->message : null,
             'exportMaxHours' => CleanupService::EXPORT_MAX_HOURS,
-            'previewKinds' => array_values(array_unique([...array_keys($archive['counts'] ?? []), ...array_keys($summary?->counts ?? [])])),
+            'previewKinds' => $previewKinds,
             'siteDiff' => $siteDiff,
             'isAlreadyImported' => $archive !== null && $summary instanceof ImportSummary && $summary->createdTotal() === 0,
             'isCleanOffered' => $isCleanOffered,

@@ -156,13 +156,10 @@ final class ContributionController extends AbstractController
             $addedBelow[$parent] = array_values(array_map(strval(...), (array) $labels));
         }
 
-        return $this->suggestionBuilder->changes(
-            $itemType,
-            $request->getLocale(),
-            array_map(strval(...), (array) ($submitted['edit'] ?? [])),
-            array_values(array_map(strval(...), (array) ($submitted['add'] ?? []))),
-            $addedBelow,
-        );
+        $edited = array_map(strval(...), (array) ($submitted['edit'] ?? []));
+        $added = array_values(array_map(strval(...), (array) ($submitted['add'] ?? [])));
+
+        return $this->suggestionBuilder->changes($itemType, $request->getLocale(), $edited, $added, $addedBelow);
     }
 
     /**

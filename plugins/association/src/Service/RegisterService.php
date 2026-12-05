@@ -114,7 +114,11 @@ readonly class RegisterService
 
     public function mayPseudonymise(Member $member): bool
     {
-        return $member->getId() !== null && $member->isFormer($this->today()) && !$member->isPseudonymised();
+        if ($member->getId() === null || !$member->isFormer($this->today())) {
+            return false;
+        }
+
+        return !$member->isPseudonymised();
     }
 
     public function pseudonymise(Member $member, ?User $actor): bool
@@ -168,10 +172,14 @@ readonly class RegisterService
             return [];
         }
 
-        return array_values(array_filter(
-            $this->current($member->getOrganization()),
-            static fn(Member $candidate): bool => $candidate !== $member && $candidate->getPayer() === null,
-        ));
+        $choices = [];
+        foreach ($this->current($member->getOrganization()) as $candidate) {
+            if ($candidate !== $member && $candidate->getPayer() === null) {
+                $choices[] = $candidate;
+            }
+        }
+
+        return $choices;
     }
 
     /**
@@ -377,11 +385,13 @@ readonly class RegisterService
 
     public function isLinkable(Organization $organization, User $user): bool
     {
-        return (
-            $user->getStatus() === UserStatus::Active
-            && $this->isInsideMemberFilter($user)
-            && !in_array($user->getId(), $this->members->findLinkedUserIds($organization), true)
-        );
+        if ($user->getStatus() !== UserStatus::Active || !$this->isInsideMemberFilter($user)) {
+            return false;
+        }
+
+        $linkedUserIds = $this->members->findLinkedUserIds($organization);
+
+        return !in_array($user->getId(), $linkedUserIds, true);
     }
 
     public function isInsideMemberFilter(User $user): bool

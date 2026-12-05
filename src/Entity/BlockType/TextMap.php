@@ -54,16 +54,21 @@ class TextMap implements BlockType
     #[Override]
     public static function fromJson(array $json, ?ImageEntity $image = null): self
     {
+        $markerLabel = strip_tags((string) ($json['markerLabel'] ?? ''));
+        $mapPosition = MapPosition::tryFrom((string) ($json['mapPosition'] ?? '')) ?? MapPosition::Right;
+        $mapWidth = MapWidth::tryFrom((string) ($json['mapWidth'] ?? '')) ?? MapWidth::Third;
+        $mapHeight = MapHeight::tryFrom((string) ($json['mapHeight'] ?? '')) ?? MapHeight::Medium;
+
         return new self(
             title: trim((string) ($json['title'] ?? '')),
             content: (string) ($json['content'] ?? ''),
             latitude: self::toCoordinate($json['latitude'] ?? null, 90.0),
             longitude: self::toCoordinate($json['longitude'] ?? null, 180.0),
             zoom: self::toZoom($json['zoom'] ?? null),
-            markerLabel: trim(strip_tags((string) ($json['markerLabel'] ?? ''))),
-            mapPosition: MapPosition::tryFrom((string) ($json['mapPosition'] ?? '')) ?? MapPosition::Right,
-            mapWidth: MapWidth::tryFrom((string) ($json['mapWidth'] ?? '')) ?? MapWidth::Third,
-            mapHeight: MapHeight::tryFrom((string) ($json['mapHeight'] ?? '')) ?? MapHeight::Medium,
+            markerLabel: trim($markerLabel),
+            mapPosition: $mapPosition,
+            mapWidth: $mapWidth,
+            mapHeight: $mapHeight,
         );
     }
 

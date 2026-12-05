@@ -188,7 +188,9 @@ class EmailQueue
     /** @return list<Attachment> */
     public function getAttachments(): array
     {
-        return array_values(array_filter(array_map(Attachment::fromArray(...), $this->attachments ?? [])));
+        $attachments = array_map(Attachment::fromArray(...), $this->attachments ?? []);
+
+        return array_values(array_filter($attachments));
     }
 
     /** @param list<Attachment> $attachments */

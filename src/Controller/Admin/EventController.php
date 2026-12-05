@@ -132,17 +132,13 @@ final class EventController extends AbstractController implements AdminNavigatio
         }
 
         $query = $request->query->all();
+        $ordinals = array_map(static fn(mixed $value): ?RecurrenceOrdinal => RecurrenceOrdinal::tryFrom((int) $value), (array) ($query['ordinal'] ?? []));
+        $weekdays = array_map(static fn(mixed $value): ?Weekday => Weekday::tryFrom((string) $value), (array) ($query['weekday'] ?? []));
         $state = $this->recurrenceBuilderStateResolver->resolve(
             mode: $mode,
             period: $period,
-            ordinals: array_values(array_filter(array_map(
-                static fn(mixed $value): ?RecurrenceOrdinal => RecurrenceOrdinal::tryFrom((int) $value),
-                (array) ($query['ordinal'] ?? []),
-            ))),
-            weekdays: array_values(array_filter(array_map(
-                static fn(mixed $value): ?Weekday => Weekday::tryFrom((string) $value),
-                (array) ($query['weekday'] ?? []),
-            ))),
+            ordinals: array_values(array_filter($ordinals)),
+            weekdays: array_values(array_filter($weekdays)),
             daysOfMonth: array_values(array_map(static fn(mixed $value): int => (int) $value, (array) ($query['day'] ?? []))),
             fallbackWeekday: Weekday::fromDate($after),
         );
@@ -784,6 +780,7 @@ final class EventController extends AbstractController implements AdminNavigatio
         $anchor = $event?->getStart() ?? new DateTimeImmutable();
         $currentPattern = $series !== null ? $this->recurrenceResolver->resolve($series->getRule(), $series->getRuleSpec(), $anchor) : null;
         $isCustom = $series?->getRule() === EventInterval::Custom;
+        $dayRulePeriods = array_values(array_filter(RecurrencePeriod::cases(), static fn(RecurrencePeriod $case): bool => $case->carriesDayRule()));
 
         $state = $this->recurrenceBuilderStateResolver->resolve(
             mode: RecurrenceMode::Weekday,
@@ -813,7 +810,7 @@ final class EventController extends AbstractController implements AdminNavigatio
                 'periods' => array_map(fn(RecurrencePeriod $case): array => [
                     'value' => $case->value,
                     'label' => $this->translator->trans($case->label()),
-                ], array_values(array_filter(RecurrencePeriod::cases(), static fn(RecurrencePeriod $case): bool => $case->carriesDayRule()))),
+                ], $dayRulePeriods),
             ]
         );
     }
@@ -841,8 +838,10 @@ final class EventController extends AbstractController implements AdminNavigatio
 
     private function buildNewTop(): AdminTop
     {
+        $title = htmlspecialchars($this->translator->trans('admin_event.page_title_new'));
+
         return new AdminTop(info: [
-            new AdminTopInfoHtml(sprintf('<strong>%s</strong>', htmlspecialchars($this->translator->trans('admin_event.page_title_new')))),
+            new AdminTopInfoHtml(sprintf('<strong>%s</strong>', $title)),
             new AdminTopInfoText($this->translator->trans('admin_event.help_new')),
         ], actions: [
             new AdminTopActionButton(label: $this->translator->trans('global.button_back'), target: $this->generateUrl('app_admin_event'), icon: 'arrow-left'),

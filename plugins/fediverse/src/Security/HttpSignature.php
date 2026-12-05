@@ -44,10 +44,12 @@ readonly class HttpSignature
             return null;
         }
 
+        $headerNames = explode(' ', strtolower($params['headers'] ?? 'date'));
+
         return [
             'keyId' => $keyId,
             'algorithm' => isset($params['algorithm']) ? strtolower($params['algorithm']) : null,
-            'headers' => array_values(array_filter(explode(' ', strtolower($params['headers'] ?? 'date')), static fn(string $name): bool => $name !== '')),
+            'headers' => array_values(array_filter($headerNames, static fn(string $name): bool => $name !== '')),
             'signature' => $signature,
         ];
     }

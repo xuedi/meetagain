@@ -60,7 +60,9 @@ readonly class GlossaryService
             return [];
         }
 
-        return array_values(array_map(intval(...), array_filter(explode(',', $value), static fn(string $id): bool => trim($id) !== '')));
+        $parts = array_filter(explode(',', $value), static fn(string $id): bool => trim($id) !== '');
+
+        return array_values(array_map(intval(...), $parts));
     }
 
     public function delete(int $id): void
@@ -281,11 +283,14 @@ readonly class GlossaryService
 
     public function draftOf(Glossary $entry): Glossary
     {
-        return new Glossary()
+        $draft = new Glossary();
+        $draft
             ->setPhrase((string) $entry->getPhrase())
             ->setSecondary($entry->getSecondary())
             ->setTermLanguage($entry->getTermLanguage())
             ->submitDefinitions($entry->getDefinitionMap());
+
+        return $draft;
     }
 
     private function prepareNew(Glossary $glossary, int $userId): void

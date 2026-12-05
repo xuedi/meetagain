@@ -190,7 +190,11 @@ final readonly class BallotService implements BallotInterface
     {
         $ballot = $this->ballots->find($ballotId);
 
-        return $ballot instanceof Ballot && $this->isVotable($ballot) && $this->isVisible($ballot, $userId) && $this->isElector($ballot, $userId);
+        if (!$ballot instanceof Ballot || !$this->isVotable($ballot)) {
+            return false;
+        }
+
+        return $this->isVisible($ballot, $userId) && $this->isElector($ballot, $userId);
     }
 
     #[Override]
@@ -262,7 +266,8 @@ final readonly class BallotService implements BallotInterface
 
         $optionKeys = $restored->getOptionKeys();
         foreach ($ballot->votes as $userId => $keys) {
-            foreach (array_values(array_intersect(array_unique($keys), $optionKeys)) as $key) {
+            $uniqueKeys = array_unique($keys);
+            foreach (array_values(array_intersect($uniqueKeys, $optionKeys)) as $key) {
                 $this->entityManager->persist(new BallotVote($restored, $this->userReference($userId), $key, $ballot->createdAt));
             }
         }
@@ -322,7 +327,8 @@ final readonly class BallotService implements BallotInterface
      */
     private function selectionFor(Ballot $ballot, array $candidateKeys): array
     {
-        $selection = array_values(array_intersect(array_unique($candidateKeys), $ballot->getOptionKeys()));
+        $uniqueKeys = array_unique($candidateKeys);
+        $selection = array_values(array_intersect($uniqueKeys, $ballot->getOptionKeys()));
         $maximum = $ballot->getTallyMode()->maximumSelections();
 
         return $maximum === null ? $selection : array_slice($selection, 0, $maximum);
@@ -342,6 +348,14 @@ final readonly class BallotService implements BallotInterface
             $tally[$key] = $counts[$key] ?? 0;
         }
 
+        $voterCount = $this->votes->countVoters($ballotId);
+        $subject = $this->subjectOf($ballot);
+        $viewerSelection = $viewerUserId === null ? [] : $this->votes->findSelection($ballotId, $viewerUserId);
+        $viewerMayVote = false;
+        if ($viewerUserId !== null && $this->isVotable($ballot)) {
+            $viewerMayVote = $this->isElector($ballot, $viewerUserId);
+        }
+
         return new BallotView(
             $ballotId,
             $ballot->getPurpose(),
@@ -352,12 +366,12 @@ final readonly class BallotService implements BallotInterface
             $ballot->getTallyMode(),
             $ballot->getSettlementMode(),
             $ballot->getOpenedByUserId(),
-            $this->votes->countVoters($ballotId),
-            $this->subjectOf($ballot),
+            $voterCount,
+            $subject,
             $ballot->getWinningKey(),
             $ballot->getTiedKeys(),
-            $viewerUserId === null ? [] : $this->votes->findSelection($ballotId, $viewerUserId),
-            $viewerUserId !== null && $this->isVotable($ballot) && $this->isElector($ballot, $viewerUserId),
+            $viewerSelection,
+            $viewerMayVote,
             $ballot->getTitle(),
             $ballot->getSettledAt(),
         );

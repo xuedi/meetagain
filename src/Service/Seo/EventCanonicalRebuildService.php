@@ -146,10 +146,12 @@ final readonly class EventCanonicalRebuildService
         }
 
         $followers = $this->eventRepository->findFollowUpEvents($seriesId, $event->getStart());
-        $synced = array_filter(
-            $followers,
-            static fn(Event $follower) => $follower->getId() !== $event->getId() && $follower->getStatus() !== EventStatus::Locked,
-        );
+        $synced = [];
+        foreach ($followers as $follower) {
+            if ($follower->getId() !== $event->getId() && $follower->getStatus() !== EventStatus::Locked) {
+                $synced[] = $follower;
+            }
+        }
 
         return $this->eventIds($synced);
     }
@@ -248,7 +250,10 @@ final readonly class EventCanonicalRebuildService
      */
     private function eventIds(array $members): array
     {
-        return array_values(array_filter(array_map(static fn(Event $m) => $m->getId(), $members)));
+        $ids = array_map(static fn(Event $m) => $m->getId(), $members);
+        $ids = array_filter($ids);
+
+        return array_values($ids);
     }
 
     /**

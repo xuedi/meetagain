@@ -172,10 +172,12 @@ readonly class ImportAction implements ActionInterface
 
     private function nextTranslation(Options $options, ?string $after, string $progress): Result
     {
-        $remaining = array_values(array_filter(
-            $this->cities->findCountriesWithCities(),
-            static fn(string $iso2): bool => $options->covers($iso2) && ($after === null || strcmp($iso2, $after) > 0),
-        ));
+        $remaining = [];
+        foreach ($this->cities->findCountriesWithCities() as $iso2) {
+            if ($options->covers($iso2) && ($after === null || strcmp($iso2, $after) > 0)) {
+                $remaining[] = $iso2;
+            }
+        }
         if ($remaining !== []) {
             return new Result(
                 Status::ok,
@@ -185,12 +187,11 @@ readonly class ImportAction implements ActionInterface
         }
 
         $counts = $this->counts();
+        $names = array_keys($counts);
+        $countedNames = array_map(static fn(string $name, int $count): string => $count . ' ' . $name, $names, $counts);
+        $message = sprintf('%s; finished with %s', $progress, implode(', ', $countedNames));
 
-        return new Result(Status::ok, sprintf(
-            '%s; finished with %s',
-            $progress,
-            implode(', ', array_map(static fn(string $name, int $count): string => $count . ' ' . $name, array_keys($counts), $counts)),
-        ));
+        return new Result(Status::ok, $message);
     }
 
     /**

@@ -92,8 +92,12 @@ readonly class KernelRequestSubscriber implements EventSubscriberInterface
             return false;
         }
 
-        $matchesSkippedPrefix = array_any(self::JUMPBACK_SKIP_PATH_PREFIXES, static fn(string $prefix): bool => str_starts_with($path, $prefix));
+        foreach (self::JUMPBACK_SKIP_PATH_PREFIXES as $prefix) {
+            if (str_starts_with($path, $prefix)) {
+                return false;
+            }
+        }
 
-        return !$matchesSkippedPrefix;
+        return true;
     }
 }

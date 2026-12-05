@@ -141,11 +141,8 @@ final readonly class GlossaryChangeTarget implements TargetProviderInterface
         }
 
         if ($field === self::FIELD_TAG) {
-            $unknown = array_any(
-                $this->service->decodeTagIds($value),
-                fn(int $tagId): bool => $this->tagService->getManagedTag(GlossaryTaggableTypeProvider::ITEM_TYPE, $tagId) === null,
-            );
-            if ($unknown) {
+            $tagIds = $this->service->decodeTagIds($value);
+            if ($this->hasUnknownTag($tagIds)) {
                 return $this->translator->trans('glossary.validation_tag_unknown');
             }
         }
@@ -157,5 +154,19 @@ final readonly class GlossaryChangeTarget implements TargetProviderInterface
     public function apply(int $targetId, string $field, ?string $value): void
     {
         $this->service->applyChange($targetId, $field, $value);
+    }
+
+    /**
+     * @param list<int> $tagIds
+     */
+    private function hasUnknownTag(array $tagIds): bool
+    {
+        foreach ($tagIds as $tagId) {
+            if ($this->tagService->getManagedTag(GlossaryTaggableTypeProvider::ITEM_TYPE, $tagId) === null) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

@@ -129,7 +129,7 @@ readonly class EventsSection implements SectionInterface
             }
 
             if (isset($row['type']) && $row['type'] !== '') {
-                $event->setType(array_find(EventType::cases(), static fn(EventType $case): bool => $case->name === $row['type']));
+                $event->setType($this->eventType($row['type']));
             }
 
             $series = $context->resolveRef(EventSeries::class, $row['series_ref'] ?? null);
@@ -179,7 +179,13 @@ readonly class EventsSection implements SectionInterface
         $hasLocation = $location instanceof Location && $location->getId() !== null;
         $candidates = $this->em->getRepository(Event::class)->findBy($hasLocation ? ['start' => $start, 'location' => $location] : ['start' => $start]);
 
-        return array_find($candidates, static fn(Event $candidate): bool => $candidate->getTitle($locale) === $title);
+        foreach ($candidates as $candidate) {
+            if ($candidate->getTitle($locale) === $title) {
+                return $candidate;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -223,11 +229,17 @@ readonly class EventsSection implements SectionInterface
      */
     private function resolveLocation(array $row, ImportContext $context): Location
     {
-        return (
-            $context->resolveRef(Location::class, $row['location_ref'] ?? null)
-            ?? $this->locationRepository->findOneBy([])
-            ?? $this->createFallbackLocation($context->getSystemUser())
-        );
+        $location = $context->resolveRef(Location::class, $row['location_ref'] ?? null);
+        if ($location !== null) {
+            return $location;
+        }
+
+        $location = $this->locationRepository->findOneBy([]);
+        if ($location !== null) {
+            return $location;
+        }
+
+        return $this->createFallbackLocation($context->getSystemUser());
     }
 
     /**
@@ -240,12 +252,34 @@ readonly class EventsSection implements SectionInterface
 
         $series = new EventSeries();
         $series->setName($name !== '' ? $name : 'Imported series');
-        $series->setRule(array_find(EventInterval::cases(), static fn(EventInterval $case): bool => $case->name === $row['recurring_rule']));
+        $series->setRule($this->interval($row['recurring_rule']));
         $series->setCreatedAt(new DateTimeImmutable());
 
         $this->em->persist($series);
 
         return $series;
+    }
+
+    private function eventType(mixed $name): ?EventType
+    {
+        foreach (EventType::cases() as $case) {
+            if ($case->name === $name) {
+                return $case;
+            }
+        }
+
+        return null;
+    }
+
+    private function interval(mixed $name): ?EventInterval
+    {
+        foreach (EventInterval::cases() as $case) {
+            if ($case->name === $name) {
+                return $case;
+            }
+        }
+
+        return null;
     }
 
     private function createFallbackLocation(User $user): Location

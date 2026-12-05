@@ -55,7 +55,8 @@ readonly class EventGeoFilterContributor implements EventFilterFormContributorIn
         }
 
         $cities = [$this->translator->trans('events.filter_city_all') => ''];
-        $views = $this->directory->findCities(array_keys(array_filter($codes, static fn(string $code): bool => $code === $selected)), $locale);
+        $selectedCodes = array_filter($codes, static fn(string $code): bool => $code === $selected);
+        $views = $this->directory->findCities(array_keys($selectedCodes), $locale);
         usort($views, static fn(CityView $a, CityView $b): int => strcmp($a->name, $b->name));
         foreach ($views as $city) {
             $cities[$city->name] = $city->slug;
@@ -80,7 +81,9 @@ readonly class EventGeoFilterContributor implements EventFilterFormContributorIn
             return $view === null ? [] : [$view->id];
         }
 
-        return array_keys(array_filter($this->countryCodesByCity(), static fn(string $code): bool => $code === $country));
+        $countryCodes = array_filter($this->countryCodesByCity(), static fn(string $code): bool => $code === $country);
+
+        return array_keys($countryCodes);
     }
 
     /**

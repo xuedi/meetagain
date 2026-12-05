@@ -158,7 +158,12 @@ final readonly class ShareService
     private function buildAddress(Location $location): string
     {
         $town = trim(($location->getPostcode() ?? '') . ' ' . ($location->getCity() ?? ''));
-        $parts = array_filter([$location->getName(), $location->getStreet(), $town], static fn(?string $part): bool => $part !== null && trim($part) !== '');
+        $parts = [];
+        foreach ([$location->getName(), $location->getStreet(), $town] as $part) {
+            if ($part !== null && trim($part) !== '') {
+                $parts[] = $part;
+            }
+        }
 
         return implode(', ', $parts);
     }

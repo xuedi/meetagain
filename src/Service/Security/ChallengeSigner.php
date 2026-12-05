@@ -148,6 +148,9 @@ readonly class ChallengeSigner
      */
     private function encode(array $payload): string
     {
-        return rtrim(strtr(base64_encode((string) json_encode($payload)), '+/', '-_'), '=');
+        $base64 = base64_encode((string) json_encode($payload));
+        $urlSafe = strtr($base64, '+/', '-_');
+
+        return rtrim($urlSafe, '=');
     }
 }

@@ -57,18 +57,27 @@ readonly class InstanceScopeBuilder
         }
         ksort($tagIds);
 
+        $eventIds = $this->ids($this->eventRepository->findBy([], ['id' => 'ASC']));
+        $cmsIds = $this->ids($this->cmsRepository->findBy([], ['id' => 'ASC']));
+        $installed = array_filter($this->pluginService->getActiveList(), $this->pluginService->isInstalled(...));
+        $plugins = array_values($installed);
+        $site = $this->siteSettings->current();
+        $topicIds = $this->ids($this->topicRepository->findBy([], ['id' => 'ASC']));
+        $announcementIds = $this->ids($this->announcementRepository->findBy([], ['id' => 'ASC']));
+        $circulationContexts = $this->circulationContexts();
+
         return new Scope(
             users: $users,
-            eventIds: $this->ids($this->eventRepository->findBy([], ['id' => 'ASC'])),
-            cmsIds: $this->ids($this->cmsRepository->findBy([], ['id' => 'ASC'])),
+            eventIds: $eventIds,
+            cmsIds: $cmsIds,
             itemIds: $itemIds,
-            plugins: array_values(array_filter($this->pluginService->getActiveList(), $this->pluginService->isInstalled(...))),
-            site: $this->siteSettings->current(),
+            plugins: $plugins,
+            site: $site,
             grants: $grants,
-            topicIds: $this->ids($this->topicRepository->findBy([], ['id' => 'ASC'])),
-            announcementIds: $this->ids($this->announcementRepository->findBy([], ['id' => 'ASC'])),
+            topicIds: $topicIds,
+            announcementIds: $announcementIds,
             tagIds: $tagIds,
-            circulationContexts: $this->circulationContexts(),
+            circulationContexts: $circulationContexts,
             everyUpload: true,
         );
     }

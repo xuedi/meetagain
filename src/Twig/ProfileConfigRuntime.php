@@ -40,16 +40,17 @@ final readonly class ProfileConfigRuntime implements RuntimeExtensionInterface
         );
         $last = array_key_last($links);
 
-        return array_map(
-            static fn(int $index, Link $link) => [
+        $items = [];
+        foreach ($links as $index => $link) {
+            $items[] = [
                 'label' => $link->getName(),
                 'url' => $link->getSlug(),
                 'active' => $link->getSlug() === $active,
                 'danger' => $index === $last,
-            ],
-            array_keys($links),
-            $links,
-        );
+            ];
+        }
+
+        return $items;
     }
 
     /**

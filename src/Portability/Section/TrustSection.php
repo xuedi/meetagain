@@ -49,12 +49,14 @@ readonly class TrustSection implements SectionInterface
             return [];
         }
 
-        $grants = array_values(array_filter(
-            $this->grants->exportGrants(array_map(strval(...), array_keys($itemTypes))),
-            static fn(PortableGrant $grant): bool => (
-                $scope->grantsId($grant->fromUserId, DataCategory::Interactions) && $scope->grantsId($grant->toUserId, DataCategory::Interactions)
-            ),
-        ));
+        $contexts = array_keys($itemTypes);
+        $contexts = array_map(strval(...), $contexts);
+        $grants = [];
+        foreach ($this->grants->exportGrants($contexts) as $grant) {
+            if ($scope->grantsId($grant->fromUserId, DataCategory::Interactions) && $scope->grantsId($grant->toUserId, DataCategory::Interactions)) {
+                $grants[] = $grant;
+            }
+        }
         if ($grants === []) {
             return [];
         }
@@ -161,6 +163,7 @@ readonly class TrustSection implements SectionInterface
     #[Override]
     public function purge(PurgeContext $context): void
     {
-        $this->grants->purgeGrants(array_map(strval(...), array_keys($this->instanceScope->circulationContexts())));
+        $contexts = array_keys($this->instanceScope->circulationContexts());
+        $this->grants->purgeGrants(array_map(strval(...), $contexts));
     }
 }

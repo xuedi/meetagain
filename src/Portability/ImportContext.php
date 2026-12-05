@@ -96,8 +96,13 @@ class ImportContext
     public function archiveRows(string $key): array
     {
         $rows = $this->archive[$key] ?? null;
+        if (!is_array($rows)) {
+            return [];
+        }
 
-        return is_array($rows) ? array_values(array_filter($rows, is_array(...))) : [];
+        $arrays = array_filter($rows, is_array(...));
+
+        return array_values($arrays);
     }
 
     /**

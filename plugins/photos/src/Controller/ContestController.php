@@ -128,8 +128,9 @@ final class ContestController extends AbstractController
     private function submittedKeys(Request $request): array
     {
         $submitted = $request->request->all('candidates');
+        $scalars = array_filter($submitted, is_scalar(...));
 
-        return array_values(array_map(strval(...), array_filter($submitted, is_scalar(...))));
+        return array_values(array_map(strval(...), $scalars));
     }
 
     private function ownPhoto(int $id, Request $request, string $tokenId): Photo

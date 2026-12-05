@@ -61,7 +61,9 @@ class ItemTagRepository extends ServiceEntityRepository
             ->getQuery()
             ->getScalarResult();
 
-        return array_map('intval', array_column($rows, 'id'));
+        $ids = array_column($rows, 'id');
+
+        return array_map('intval', $ids);
     }
 
     /** @return list<int> the ids of every tag below the given one, deepest branch included */
@@ -79,7 +81,9 @@ class ItemTagRepository extends ServiceEntityRepository
                 ->getQuery()
                 ->getScalarResult();
 
-            $frontier = array_values(array_diff(array_map('intval', array_column($rows, 'id')), $descendants));
+            $ids = array_column($rows, 'id');
+            $ids = array_map('intval', $ids);
+            $frontier = array_values(array_diff($ids, $descendants));
             $descendants = [...$descendants, ...$frontier];
         }
 

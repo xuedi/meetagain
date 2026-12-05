@@ -68,7 +68,8 @@ readonly class OpenLibraryIsbnLookup implements IsbnLookupInterface
             return null;
         }
 
-        $names = array_filter(array_map(static fn($author) => $author['name'] ?? null, $data['authors']));
+        $authorNames = array_map(static fn($author) => $author['name'] ?? null, $data['authors']);
+        $names = array_filter($authorNames);
 
         return $names === [] ? null : implode(', ', $names);
     }

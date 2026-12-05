@@ -80,7 +80,9 @@ class TagsType extends AbstractType
                 continue;
             }
 
-            $labels = array_filter(array_map(strval(...), array_diff_key((array) $row, ['id' => null, 'parent' => null])));
+            $labelFields = array_diff_key((array) $row, ['id' => null, 'parent' => null]);
+            $labelStrings = array_map(strval(...), $labelFields);
+            $labels = array_filter($labelStrings);
             $label = $labels === [] ? $id : reset($labels);
             $choices[isset($choices[$label]) ? $id : $label] = $id;
         }

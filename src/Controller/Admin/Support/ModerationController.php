@@ -66,16 +66,16 @@ final class ModerationController extends AbstractSupportController implements Ad
         $admin = $this->getAdmin();
         $reportId = (int) $report->getId();
 
+        $idLabel = $this->translator->trans('admin_support_moderation.label_id');
+        $status = $report->getStatus();
+        $statusLabel = $this->translator->trans($status->label());
+
         $info = [
-            new AdminTopInfoHtml(sprintf(
-                '<strong>%s</strong>&nbsp;<code>%d</code>',
-                htmlspecialchars($this->translator->trans('admin_support_moderation.label_id'), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
-                $reportId,
-            )),
+            new AdminTopInfoHtml(sprintf('<strong>%s</strong>&nbsp;<code>%d</code>', htmlspecialchars($idLabel, ENT_QUOTES | ENT_HTML5, 'UTF-8'), $reportId)),
             new AdminTopInfoHtml(sprintf(
                 '<span class="tag %s is-medium">%s</span>',
-                $report->getStatus()->tagVariant(),
-                htmlspecialchars($this->translator->trans($report->getStatus()->label()), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+                $status->tagVariant(),
+                htmlspecialchars($statusLabel, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
             )),
         ];
 

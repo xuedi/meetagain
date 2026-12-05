@@ -91,12 +91,15 @@ readonly class OrphanedImagesAction implements ActionInterface
         if (!$delete) {
             $ids = array_map(static fn(Image $image): string => '#' . $image->getId(), $this->images->findUnlocatedBefore($cutoff, $types, self::LISTED_IDS));
 
+            $listed = implode(', ', $ids);
+            $more = $total > count($ids) ? ', ...' : '';
+
             return new Result(Status::warning, sprintf(
                 '%d image(s) older than %d days are used nowhere: %s%s. Run again with delete to remove them.',
                 $total,
                 self::GRACE_DAYS,
-                implode(', ', $ids),
-                $total > count($ids) ? ', ...' : '',
+                $listed,
+                $more,
             ));
         }
 

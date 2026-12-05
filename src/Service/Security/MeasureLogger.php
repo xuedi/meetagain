@@ -71,11 +71,11 @@ readonly class MeasureLogger
 
     public function purgeOlderThan(int $retentionDays): int
     {
-        return $this->repo->deleteOlderThan(
-            $this->clock
-                ->now()
-                ->setTime(0, 0)
-                ->modify(sprintf('-%d days', max(1, $retentionDays))),
-        );
+        $cutoff = $this->clock
+            ->now()
+            ->setTime(0, 0)
+            ->modify(sprintf('-%d days', max(1, $retentionDays)));
+
+        return $this->repo->deleteOlderThan($cutoff);
     }
 }

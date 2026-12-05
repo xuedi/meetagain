@@ -35,6 +35,11 @@ final class NamePicks
      */
     public function all(): array
     {
-        return array_map(static fn(array $byLanguage): array => array_map(static fn(array $pick): string => $pick['name'], $byLanguage), $this->picks);
+        $names = [];
+        foreach ($this->picks as $geonameId => $byLanguage) {
+            $names[$geonameId] = array_map(static fn(array $pick): string => $pick['name'], $byLanguage);
+        }
+
+        return $names;
     }
 }

@@ -325,19 +325,14 @@ final class ThemeController extends AbstractSettingsController implements AdminN
 
     private function buildDemoListAdminTop(): AdminTop
     {
+        $totalLabel = htmlspecialchars($this->translator->trans('admin_system_gallery.demo_info_total'), ENT_QUOTES);
+        $inRangeLabel = htmlspecialchars($this->translator->trans('admin_system_gallery.demo_info_in_range'), ENT_QUOTES);
+        $openLabel = htmlspecialchars($this->translator->trans('admin_system_gallery.demo_info_open'), ENT_QUOTES);
+
         return new AdminTop(info: [
-            new AdminTopInfoHtml(sprintf('<strong>1284</strong>&nbsp;%s', htmlspecialchars(
-                $this->translator->trans('admin_system_gallery.demo_info_total'),
-                ENT_QUOTES,
-            ))),
-            new AdminTopInfoHtml(sprintf('<strong>42</strong>&nbsp;%s', htmlspecialchars(
-                $this->translator->trans('admin_system_gallery.demo_info_in_range'),
-                ENT_QUOTES,
-            ))),
-            new AdminTopInfoHtml(sprintf('<span class="tag is-warning is-medium"><strong>3</strong>&nbsp;%s</span>', htmlspecialchars(
-                $this->translator->trans('admin_system_gallery.demo_info_open'),
-                ENT_QUOTES,
-            ))),
+            new AdminTopInfoHtml(sprintf('<strong>1284</strong>&nbsp;%s', $totalLabel)),
+            new AdminTopInfoHtml(sprintf('<strong>42</strong>&nbsp;%s', $inRangeLabel)),
+            new AdminTopInfoHtml(sprintf('<span class="tag is-warning is-medium"><strong>3</strong>&nbsp;%s</span>', $openLabel)),
         ], actions: [
             new AdminTopActionDropdown(
                 label: $this->translator->trans('admin_system_gallery.demo_filter_label'),
@@ -354,11 +349,10 @@ final class ThemeController extends AbstractSettingsController implements AdminN
 
     private function buildDemoDetailAdminTop(): AdminTop
     {
+        $typeLabel = htmlspecialchars($this->translator->trans('admin_system_gallery.demo_info_type'), ENT_QUOTES);
+
         return new AdminTop(info: [
-            new AdminTopInfoHtml(sprintf('<strong>2026-05-02 14:23</strong>&nbsp;<span class="tag is-light">%s</span>', htmlspecialchars(
-                $this->translator->trans('admin_system_gallery.demo_info_type'),
-                ENT_QUOTES,
-            ))),
+            new AdminTopInfoHtml(sprintf('<strong>2026-05-02 14:23</strong>&nbsp;<span class="tag is-light">%s</span>', $typeLabel)),
         ], actions: [
             new AdminTopActionButton(label: $this->translator->trans('global.button_back'), target: '#', icon: 'arrow-left'),
         ]);

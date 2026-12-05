@@ -211,7 +211,8 @@ readonly class ConfigService
 
     public function getFooterColumnTitle(string $column, string $locale): string
     {
-        $keys = array_map(fn(string $each): string => $this->footerTitleKey($each, $locale), array_keys(self::FOOTER_COLUMN_DEFAULTS));
+        $columns = array_keys(self::FOOTER_COLUMN_DEFAULTS);
+        $keys = array_map(fn(string $each): string => $this->footerTitleKey($each, $locale), $columns);
 
         return $this->appState->getMany($keys)[$this->footerTitleKey($column, $locale)] ?? '';
     }

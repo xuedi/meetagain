@@ -29,7 +29,9 @@ final readonly class RecurrenceDescriber
     public function weekdayName(Weekday $weekday, ?string $locale = null): string
     {
         // 2024-01-01 was a Monday, so ISO day N lands on 2024-01-0N.
-        return $this->formatDate(new DateTimeImmutable(sprintf('2024-01-0%d', $weekday->isoNumber())), $locale ?? Locale::getDefault(), 'EEEE');
+        $date = new DateTimeImmutable(sprintf('2024-01-0%d', $weekday->isoNumber()));
+
+        return $this->formatDate($date, $locale ?? Locale::getDefault(), 'EEEE');
     }
 
     // The period slot in every sentence key is the enum's backed value; renaming a case breaks the lookup.

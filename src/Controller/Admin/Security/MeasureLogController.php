@@ -162,15 +162,10 @@ final class MeasureLogController extends AbstractSecurityController implements A
             );
         }
 
-        return new AdminTopActionDropdown(
-            label: sprintf(
-                '%s %s',
-                $this->translator->trans('admin_security.measure_filter_label'),
-                $current === null ? $this->translator->trans('admin_security.filter_all') : $this->translator->trans($current->labelKey()),
-            ),
-            options: $options,
-            icon: 'shield-halved',
-        );
+        $filterLabel = $this->translator->trans('admin_security.measure_filter_label');
+        $currentLabel = $current === null ? $this->translator->trans('admin_security.filter_all') : $this->translator->trans($current->labelKey());
+
+        return new AdminTopActionDropdown(label: sprintf('%s %s', $filterLabel, $currentLabel), options: $options, icon: 'shield-halved');
     }
 
     /**
@@ -195,15 +190,10 @@ final class MeasureLogController extends AbstractSecurityController implements A
             );
         }
 
-        return new AdminTopActionDropdown(
-            label: sprintf(
-                '%s %s',
-                $this->translator->trans('admin_security.context_filter_label'),
-                $current ?? $this->translator->trans('admin_security.filter_all'),
-            ),
-            options: $options,
-            icon: 'file-lines',
-        );
+        $filterLabel = $this->translator->trans('admin_security.context_filter_label');
+        $currentLabel = $current ?? $this->translator->trans('admin_security.filter_all');
+
+        return new AdminTopActionDropdown(label: sprintf('%s %s', $filterLabel, $currentLabel), options: $options, icon: 'file-lines');
     }
 
     /**

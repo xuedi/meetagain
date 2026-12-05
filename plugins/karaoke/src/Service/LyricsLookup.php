@@ -65,7 +65,7 @@ readonly class LyricsLookup
     public function fetch(string $pick): ?Candidate
     {
         [$sourceKey, $externalId] = array_pad(explode(':', $pick, 2), 2, '');
-        $source = array_find($this->enabledSources(), static fn(LyricsSourceInterface $source): bool => $source->getKey() === $sourceKey);
+        $source = $this->enabledSource($sourceKey);
         if ($source === null || $externalId === '' || !$this->configService->getConfig()->isLookupEnabled()) {
             return null;
         }
@@ -137,12 +137,22 @@ readonly class LyricsLookup
     private function enabledSources(): array
     {
         $config = $this->configService->getConfig();
-        $enabled = array_values(array_filter(iterator_to_array($this->sources, false), static fn(LyricsSourceInterface $source): bool => $source->isEnabled(
-            $config,
-        )));
+        $sources = iterator_to_array($this->sources, false);
+        $enabled = array_values(array_filter($sources, static fn(LyricsSourceInterface $source): bool => $source->isEnabled($config)));
         usort($enabled, static fn(LyricsSourceInterface $a, LyricsSourceInterface $b): int => $b->getPriority() <=> $a->getPriority());
 
         return $enabled;
+    }
+
+    private function enabledSource(string $key): ?LyricsSourceInterface
+    {
+        foreach ($this->enabledSources() as $source) {
+            if ($source->getKey() === $key) {
+                return $source;
+            }
+        }
+
+        return null;
     }
 
     private function cacheKey(string $kind, string $sourceKey, string $subject): string

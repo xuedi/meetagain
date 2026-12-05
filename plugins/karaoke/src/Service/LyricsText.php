@@ -14,11 +14,14 @@ readonly class LyricsText
         $normalized = str_replace(["\r\n", "\r"], "\n", $text);
         $lines = [];
         foreach (preg_split('~\n\s*\n~', trim($normalized)) ?: [] as $block) {
-            $rows = array_values(array_filter(
-                array_map(trim(...), explode("\n", $block)),
-                static fn(string $row): bool => $row !== '' && preg_match(self::LRC_TAG, $row) !== 1,
-            ));
-            $isTimedList = array_all($rows, static fn(string $row): bool => preg_match(self::TIMESTAMP, $row) === 1);
+            $rows = [];
+            foreach (explode("\n", $block) as $row) {
+                $row = trim($row);
+                if ($row !== '' && preg_match(self::LRC_TAG, $row) !== 1) {
+                    $rows[] = $row;
+                }
+            }
+            $isTimedList = $this->isTimedList($rows);
 
             if (count($rows) === 1 || $isTimedList) {
                 foreach ($rows as $row) {
@@ -134,5 +137,17 @@ readonly class LyricsText
     private function normalized(string $text): string
     {
         return mb_strtolower((string) preg_replace('~[\p{P}\p{S}\s]+~u', '', $text));
+    }
+
+    /** @param list<string> $rows */
+    private function isTimedList(array $rows): bool
+    {
+        foreach ($rows as $row) {
+            if (preg_match(self::TIMESTAMP, $row) !== 1) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

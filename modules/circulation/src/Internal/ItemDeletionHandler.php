@@ -44,7 +44,8 @@ final readonly class ItemDeletionHandler implements ActionInterface
             $handover->setCancelledAt($now);
         }
 
-        $contexts = array_unique(array_map(static fn($copy): string => $copy->getContext(), $copies));
+        $copyContexts = array_map(static fn($copy): string => $copy->getContext(), $copies);
+        $contexts = array_unique($copyContexts);
         foreach ($contexts as $context) {
             foreach ($this->requests->findOpenForItem($context, $itemType, $itemId) as $request) {
                 $request->setStatus(RequestStatus::Cancelled);

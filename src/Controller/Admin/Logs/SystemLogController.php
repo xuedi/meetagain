@@ -111,10 +111,14 @@ final class SystemLogController extends AbstractLogsController implements AdminN
             throw new NotFoundHttpException();
         }
 
+        $date = htmlspecialchars($entry->getDate()->format('Y-m-d H:i:s'), ENT_QUOTES);
+        $level = htmlspecialchars($entry->getLevel(), ENT_QUOTES);
+        $type = htmlspecialchars($entry->getType(), ENT_QUOTES);
+
         $adminTop = new AdminTop(info: [
-            new AdminTopInfoHtml(sprintf('<strong>%s</strong>', htmlspecialchars($entry->getDate()->format('Y-m-d H:i:s'), ENT_QUOTES))),
-            new AdminTopInfoHtml(sprintf('<span class="tag is-medium">%s</span>', htmlspecialchars($entry->getLevel(), ENT_QUOTES))),
-            new AdminTopInfoHtml(sprintf('<span class="has-text-grey">%s</span>', htmlspecialchars($entry->getType(), ENT_QUOTES))),
+            new AdminTopInfoHtml(sprintf('<strong>%s</strong>', $date)),
+            new AdminTopInfoHtml(sprintf('<span class="tag is-medium">%s</span>', $level)),
+            new AdminTopInfoHtml(sprintf('<span class="has-text-grey">%s</span>', $type)),
         ], actions: [
             new AdminTopActionButton(
                 label: $this->translator->trans('global.button_back'),

@@ -92,7 +92,9 @@ class CityRepository extends ServiceEntityRepository
             ->getQuery()
             ->getArrayResult();
 
-        return array_map(intval(...), array_column($rows, 'id'));
+        $ids = array_column($rows, 'id');
+
+        return array_map(intval(...), $ids);
     }
 
     /**
@@ -117,7 +119,10 @@ class CityRepository extends ServiceEntityRepository
             $qb->join('c.country', 'co')->andWhere('co.iso2 = :iso2')->setParameter('iso2', strtoupper($countryIso2));
         }
 
-        return array_map(intval(...), array_column($qb->getQuery()->getArrayResult(), 'id'));
+        $rows = $qb->getQuery()->getArrayResult();
+        $ids = array_column($rows, 'id');
+
+        return array_map(intval(...), $ids);
     }
 
     /**
@@ -170,7 +175,9 @@ class CityRepository extends ServiceEntityRepository
             ->getQuery()
             ->getArrayResult();
 
-        return array_map(strval(...), array_column($rows, 'iso2', 'id'));
+        $iso2ByCityId = array_column($rows, 'iso2', 'id');
+
+        return array_map(strval(...), $iso2ByCityId);
     }
 
     /**
@@ -189,7 +196,9 @@ class CityRepository extends ServiceEntityRepository
             ->getQuery()
             ->getArrayResult();
 
-        return array_map(strval(...), array_column($rows, 'slug'));
+        $slugs = array_column($rows, 'slug');
+
+        return array_map(strval(...), $slugs);
     }
 
     private function withCountry(): QueryBuilder
@@ -227,7 +236,10 @@ class CityRepository extends ServiceEntityRepository
             ->getQuery()
             ->getArrayResult();
 
-        return array_fill_keys(array_map(strval(...), array_column($rows, 'slug')), true);
+        $slugs = array_column($rows, 'slug');
+        $slugs = array_map(strval(...), $slugs);
+
+        return array_fill_keys($slugs, true);
     }
 
     /**
@@ -243,7 +255,9 @@ class CityRepository extends ServiceEntityRepository
             ->getQuery()
             ->getArrayResult();
 
-        return array_map(intval(...), array_column($rows, 'id', 'geonameId'));
+        $idsByGeonameId = array_column($rows, 'id', 'geonameId');
+
+        return array_map(intval(...), $idsByGeonameId);
     }
 
     /**
@@ -311,7 +325,9 @@ class CityRepository extends ServiceEntityRepository
             ->getQuery()
             ->getArrayResult();
 
-        return array_map(strval(...), array_column($rows, 'iso2'));
+        $iso2s = array_column($rows, 'iso2');
+
+        return array_map(strval(...), $iso2s);
     }
 
     /**

@@ -64,6 +64,7 @@ pub fn load() -> Result<Config, String> {
             },
             array_functions: lowercase(config.list("ONE_LINER_ARRAY_FUNCTIONS")),
             search_functions: lowercase(config.list("ONE_LINER_SEARCH_FUNCTIONS")),
+            wrappers: lowercase(config.list("ONE_LINER_WRAPPERS")),
         },
         one_liner_enforced: config.scalar("ONE_LINER_CHECK").as_deref() == Some("yes"),
         policy_doc: config
