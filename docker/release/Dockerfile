@@ -80,7 +80,10 @@ RUN set -eux; \
     cp assets/styles/_config.scss.dist assets/styles/_config.scss; \
     ln -s /usr/local/dart-sass bin/dart-sass; \
     rm -rf tests docs docker bin/tools plugins/*/tools plugins/*/docker plugins/*/tests modules/*/tests plugins/*/modules/*/tests \
-        src/DataFixtures src/DataImportFixtures plugins/*/src/DataFixtures; \
+        src/DataFixtures src/DataImportFixtures plugins/*/src/DataFixtures \
+        .github .githooks .just justfile config/tools \
+        bin/check-*.php bin/commit-hooks bin/commit-hooks.sh bin/just-shell bin/mago.sh bin/phpunit bin/test-lock bin/update-bulma.sh \
+        plugins/*/.github plugins/*/.githooks plugins/*/bin plugins/*/just plugins/*/commit-hooks plugins/*/data/*.sql.gz; \
     composer dump-autoload --no-dev --optimize --no-scripts; \
     php bin/console importmap:install; \
     php bin/console sass:build; \

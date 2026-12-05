@@ -28,8 +28,7 @@ document.addEventListener('click', function (event) {
 
     event.preventDefault();
 
-    const sheet = button.closest('[data-thread-link-sheet]');
-    const input = sheet ? sheet.querySelector('[data-thread-link]') : null;
+    const input = document.querySelector('[data-thread-link]');
     if (!(input instanceof HTMLInputElement)) return;
 
     const flash = function () {

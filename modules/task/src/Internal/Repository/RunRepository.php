@@ -15,14 +15,18 @@ use SortDirection;
  */
 class RunRepository extends ServiceEntityRepository
 {
-    public function __construct(ManagerRegistry $registry)
-    {
-        parent::__construct($registry, Run::class);
+    public function __construct(
+        private readonly ManagerRegistry $managers,
+    ) {
+        parent::__construct($managers, Run::class);
     }
 
     public function record(Run $run): void
     {
         $em = $this->getEntityManager();
+        if (!$em->isOpen()) {
+            $em = $this->managers->resetManager();
+        }
         $em->persist($run);
         $em->flush();
         $em->detach($run);

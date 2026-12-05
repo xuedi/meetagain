@@ -24,13 +24,13 @@ at different complexity levels:
 - `AdminNavigationInterface` for admin sidebar
 - **See:** `plugins/films/src/Kernel.php`
 
-### Advanced — MultiSite
+### Advanced - Association
 
-- `EventFilterInterface` — group-based event visibility
-- `EventActionGuardInterface` — membership-gated RSVP
-- `AdminNavigationInterface` — multi-section admin sidebar
-- `EntityActionInterface` — reacts to member and event lifecycle events
-- **See:** `plugins/multisite/src/` — the reference for all plugin integration points
+- `AdminNavigationInterface` - multi-section admin sidebar with tabs
+- `TaskInterface` - periodic work on the task runner
+- `PluginSectionInterface` - carries its member data through export archives
+- `EntityActionInterface` - reacts to core entity lifecycle events
+- **See:** `plugins/association/src/` - the bundled plugin that uses the most integration points
 
 ---
 

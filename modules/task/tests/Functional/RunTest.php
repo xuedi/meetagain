@@ -2,6 +2,7 @@
 
 namespace Module\Task\Tests\Functional;
 
+use Doctrine\ORM\EntityManagerInterface;
 use Module\Task\Contract\Status;
 use Module\Task\Internal\Repository\RunRepository;
 use Module\Task\Internal\Runner;
@@ -27,6 +28,23 @@ final class RunTest extends KernelTestCase
         self::assertArrayHasKey(Task::IDENTIFIER, $latest);
         self::assertSame(Status::ok, $latest[Task::IDENTIFIER]->getStatus());
         self::assertSame('run 1', $latest[Task::IDENTIFIER]->getMessage());
+    }
+
+    public function testARunIsRecordedAfterTheTaskClosedTheEntityManager(): void
+    {
+        // Arrange
+        self::bootKernel();
+        $container = self::getContainer();
+        $container->get(EntityManagerInterface::class)->close();
+        $container->get(Task::class)->failWith = 'flush broke';
+
+        // Act
+        $container->get(Runner::class)->run(Task::IDENTIFIER);
+
+        // Assert
+        $latest = $container->get(RunRepository::class)->findLatestPerIdentifier()[Task::IDENTIFIER];
+        self::assertSame(Status::exception, $latest->getStatus());
+        self::assertSame('flush broke', $latest->getMessage());
     }
 
     public function testTheLatestRunPerTaskWins(): void

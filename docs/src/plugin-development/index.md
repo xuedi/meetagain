@@ -23,7 +23,7 @@ event filters, authorization, notifications, and more.
 | `EventFilterInterface`                        | Filter which events are visible                      | (custom)                |
 | `CmsFilterInterface`                          | Filter which CMS pages are visible                   | (custom)                |
 | `MemberFilterInterface`                       | Filter which members appear in lists                 | (custom)                |
-| `PermissionVoterInterface`                    | Override or veto any permission decision             | multisite               |
+| `PermissionVoterInterface`                    | Override or veto any permission decision             | (custom)                |
 | `EventActionGuardInterface`                   | Allow or deny event-scoped actions (RSVP, comments…) | (custom)                |
 | `EventActionDenyMessageProviderInterface`     | Custom error messages for denied event actions       | (custom)                |
 | `EventFilterFormContributorInterface`         | Add fields to the event filter form                  | (custom)                |
@@ -46,11 +46,11 @@ event filters, authorization, notifications, and more.
 
 ## Complexity levels
 
-| Level        | Example     | Interfaces used                                                          |
-|--------------|-------------|--------------------------------------------------------------------------|
-| Simple       | `dishes`    | `Plugin` only — one menu link, no tiles                                  |
-| Intermediate | `filmclub`  | `Plugin` + `AdminNavigationInterface` - event tiles, portability         |
-| Advanced     | `multisite` | `Plugin` + 6 optional interfaces — multi-tenant filtering, authorization |
+| Level        | Example       | Interfaces used                                                      |
+|--------------|---------------|----------------------------------------------------------------------|
+| Simple       | `dishes`      | `Plugin` only - one menu link, no tiles                              |
+| Intermediate | `filmclub`    | `Plugin` + `AdminNavigationInterface` - event tiles, portability     |
+| Advanced     | `association` | `Plugin` + admin navigation, tasks, portability, lifecycle reactions |
 
 ---
 
