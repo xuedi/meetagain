@@ -46,7 +46,11 @@ class ActionRequestRepository extends ServiceEntityRepository
 
     public function reattach(ActionRequest $request): ActionRequest
     {
-        return $this->getEntityManager()->contains($request) ? $request : $this->find($request->getId()) ?? $request;
+        if ($this->getEntityManager()->contains($request)) {
+            return $request;
+        }
+
+        return $this->find($request->getId()) ?? $request;
     }
 
     public function refresh(ActionRequest $request): void
@@ -70,7 +74,9 @@ class ActionRequestRepository extends ServiceEntityRepository
             ->getQuery()
             ->getArrayResult();
 
-        return array_map(intval(...), array_column($rows, 'id'));
+        $ids = array_column($rows, 'id');
+
+        return array_map(intval(...), $ids);
     }
 
     /**

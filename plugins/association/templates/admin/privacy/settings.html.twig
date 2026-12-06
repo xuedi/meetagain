@@ -19,7 +19,7 @@
                 </p>
                 <p class="mb-2" id="privacy-notice-state">
                     {% if notice %}
-                        {{ 'association_admin_privacy.info_notice'|trans({'%version%': notice.version, '%date%': notice.publishedOn|date('Y-m-d')}) }}
+                        {{ 'association_admin_privacy.info_notice'|trans({'%version%': notice.version, '%date%': notice.publishedOn|display_date}) }}
                     {% else %}
                         <span class="has-text-warning-dark">{{ 'association_admin_privacy.info_notice_none'|trans }}</span>
                     {% endif %}

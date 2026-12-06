@@ -46,7 +46,7 @@
                     <strong>{{ 'admin_event.reschedule_label_rule'|trans }}:</strong>
                     {{ change.oldRule ? recurrence_label(change.oldRule, change.oldRuleSpec, change.oldStart) : '-' }}<br>
                     <strong>{{ 'admin_event.reschedule_label_start'|trans }}:</strong>
-                    {{ change.oldStart|date('Y-m-d H:i') }}
+                    {{ change.oldStart|display_datetime }}
                 </p>
             </div>
             <div class="column is-6">
@@ -55,7 +55,7 @@
                     <strong>{{ 'admin_event.reschedule_label_rule'|trans }}:</strong>
                     {{ change.newRule ? recurrence_label(change.newRule, change.newRuleSpec, change.newStart) : '-' }}<br>
                     <strong>{{ 'admin_event.reschedule_label_start'|trans }}:</strong>
-                    {{ change.newStart|date('Y-m-d H:i') }}
+                    {{ change.newStart|display_datetime }}
                 </p>
             </div>
         </div>
@@ -72,8 +72,8 @@
             <tbody>
             {% for item in plan.items %}
                 <tr>
-                    <td>{{ item.currentStart|date('Y-m-d H:i') }}</td>
-                    <td>{{ item.newStart ? item.newStart|date('Y-m-d H:i') : '-' }}</td>
+                    <td>{{ item.currentStart|display_datetime }}</td>
+                    <td>{{ item.newStart ? item.newStart|display_datetime : '-' }}</td>
                     <td>{{ item.rsvpCount }}</td>
                     <td>
                         <span class="tag {{ item.outcome.value == 'moved' ? 'is-warning' : 'is-light' }}">

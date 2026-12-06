@@ -2,6 +2,10 @@
 
 {% block title %}{{ 'events.suggest_page_title'|trans }} - {{ event.title(app.locale) }}{% endblock %}
 
+{% block javascripts %}
+    {% include '_form/date_picker_assets.html.twig' %}
+{% endblock %}
+
 {% block body %}
 
     <section class="section">
@@ -9,7 +13,7 @@
             <h1 class="title">{{ 'events.suggest_page_title'|trans }}</h1>
             <p class="subtitle is-6">
                 <a href="{{ path('app_event_details', {id: event.id}) }}">{{ event.title(app.locale) }}</a>
-                <span class="has-text-grey">- {{ event.start|date(get_date_format()) }}</span>
+                <span class="has-text-grey">- {{ event.start|display_datetime }}</span>
             </p>
 
             {% if pendingCards is not empty %}

@@ -331,8 +331,11 @@ readonly class ShelfSection implements PluginSectionInterface
     private function rowsOf(array $rows, string $block): array
     {
         $blockRows = $rows[$block] ?? [];
+        if (!is_array($blockRows)) {
+            return [];
+        }
 
-        return is_array($blockRows) ? array_values(array_filter($blockRows, is_array(...))) : [];
+        return array_values(array_filter($blockRows, is_array(...)));
     }
 
     private function text(mixed $value): ?string

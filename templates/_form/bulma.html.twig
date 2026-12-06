@@ -175,9 +175,10 @@
 
 {%- block datetime_widget -%}
     {% if widget == 'single_text' %}
-        <div class="field has-addons flatpickr-field" data-enable-time="true">
+        {%- set picker = date_picker_formats() -%}
+        <div class="field has-addons flatpickr-field" data-enable-time="true" data-alt-format="{{ picker.datetime }}" data-time24hr="{{ picker.time24hr ? 'true' : 'false' }}" data-locale="{{ app.request.locale|default('en') }}">
             <div class="control is-expanded">
-                {%- set attr = attr|merge({'data-input': ''}) -%}
+                {%- set attr = attr|merge({'data-input': '', placeholder: attr.placeholder|default(picker.placeholderDatetime)}) -%}
                 {{- block('form_widget_simple') -}}
             </div>
             <div class="control">
@@ -196,10 +197,11 @@
 {%- endblock datetime_widget -%}
 
 {%- block date_widget -%}
-    {%- if widget == 'single_text' and type|default('text') != 'date' -%}
-        <div class="field has-addons flatpickr-field" data-enable-time="false" data-date-format="Y-m-d">
+    {%- if widget == 'single_text' -%}
+        {%- set picker = date_picker_formats() -%}
+        <div class="field has-addons flatpickr-field" data-enable-time="false" data-date-format="Y-m-d" data-alt-format="{{ picker.date }}" data-locale="{{ app.request.locale|default('en') }}">
             <div class="control is-expanded">
-                {%- set attr = attr|merge({'data-input': '', placeholder: attr.placeholder|default('YYYY-MM-DD')}) -%}
+                {%- set attr = attr|merge({'data-input': '', placeholder: attr.placeholder|default(picker.placeholderDate)}) -%}
                 {{- block('form_widget_simple') -}}
             </div>
             <div class="control">
@@ -215,10 +217,23 @@
 {%- endblock date_widget -%}
 
 {%- block time_widget -%}
-    {%- if widget != 'single_text' -%}
-        {%- set attr = attr|merge({class: (attr.class|default('') ~ ' control is-grouped time-widget')|trim}) -%}
+    {%- if widget == 'single_text' -%}
+        {%- set picker = date_picker_formats() -%}
+        <div class="field has-addons flatpickr-field" data-no-calendar="true" data-date-format="H:i" data-alt-format="{{ picker.time }}" data-time24hr="{{ picker.time24hr ? 'true' : 'false' }}" data-locale="{{ app.request.locale|default('en') }}">
+            <div class="control is-expanded">
+                {%- set attr = attr|merge({'data-input': '', placeholder: attr.placeholder|default(picker.placeholderTime)}) -%}
+                {{- block('form_widget_simple') -}}
+            </div>
+            <div class="control">
+                <a class="button" data-toggle><span class="icon"><i class="fa fa-clock"></i></span></a>
+            </div>
+        </div>
+    {%- else -%}
+        {%- if widget != 'single_text' -%}
+            {%- set attr = attr|merge({class: (attr.class|default('') ~ ' control is-grouped time-widget')|trim}) -%}
+        {%- endif -%}
+        {{- parent() -}}
     {%- endif -%}
-    {{- parent() -}}
 {%- endblock time_widget -%}
 
 {%- block submit_widget -%}

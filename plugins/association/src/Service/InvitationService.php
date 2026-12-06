@@ -30,12 +30,11 @@ readonly class InvitationService
 
     public function mayInvite(Member $member): bool
     {
-        return (
-            $member->getId() !== null
-            && $member->getUser() === null
-            && trim((string) $member->getEmail()) !== ''
-            && !$member->isFormer($this->register->today())
-        );
+        if ($member->getId() === null || $member->getUser() !== null || trim((string) $member->getEmail()) === '') {
+            return false;
+        }
+
+        return !$member->isFormer($this->register->today());
     }
 
     public function openFor(Member $member): ?Invitation

@@ -177,7 +177,10 @@ readonly class RichTextNormalizer
 
         $lines[] = $current;
 
-        return array_values(array_filter(array_map($this->trimBlank(...), $lines), static fn(string $line): bool => $line !== ''));
+        $trimmed = array_map($this->trimBlank(...), $lines);
+        $nonBlank = array_filter($trimmed, static fn(string $line): bool => $line !== '');
+
+        return array_values($nonBlank);
     }
 
     private function trimBlank(string $value): string

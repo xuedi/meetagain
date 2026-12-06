@@ -18,9 +18,9 @@
     </div>
 {% endfor %}
 <div class="box mt-5">
-    <strong>{{ event.start|date('d. F Y') }}</strong>
+    <strong>{{ event.start|display_date }}</strong>
     <p>
-        {{ 'events.time_range'|trans({'%from%': event.start|date('H:i'), '%to%': event.stop|date('H:i')}) }}<br>
+        {{ 'events.time_range'|trans({'%from%': event.start|display_time, '%to%': event.stop|display_time}) }}<br>
         {% if event.series and event.series.rule %}
             {{ 'events.label_recurring'|trans }}
             {{ recurrence_label(event.series.rule, event.series.ruleSpec, event.start) }}
@@ -65,7 +65,7 @@
         <h2 class="title is-4">{{ 'events.label_later_events'|trans }}</h2>
         <ul>
             {% for sibling in upcomingSiblings %}
-                <li><a href="{{ path('app_event_details', {'id': sibling.id}) }}">{{ sibling.start|date(get_date_format()) }}</a></li>
+                <li><a href="{{ path('app_event_details', {'id': sibling.id}) }}">{{ sibling.start|display_datetime }}</a></li>
             {% endfor %}
         </ul>
     </div>

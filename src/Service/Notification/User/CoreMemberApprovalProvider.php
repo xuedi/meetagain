@@ -2,6 +2,8 @@
 
 namespace App\Service\Notification\User;
 
+use App\DateFormat\Kind;
+use App\DateFormat\Preference;
 use App\Entity\User;
 use App\Enum\UserRole;
 use App\Enum\UserStatus;
@@ -28,6 +30,7 @@ readonly class CoreMemberApprovalProvider implements ReviewNotificationProviderI
         private RouterInterface $router,
         #[AutowireIterator(RegistrationApprovalProviderInterface::class)]
         private iterable $approvalProviders,
+        private Preference $datePreference,
     ) {}
 
     public function getIdentifier(): string
@@ -85,9 +88,10 @@ readonly class CoreMemberApprovalProvider implements ReviewNotificationProviderI
      */
     private function fields(User $pendingUser, bool $isAdmin): array
     {
+        $signedUp = $pendingUser->getCreatedAt();
         $rows = [
             'profile_review.member_field_waiting_for' => $this->waitingFor($pendingUser),
-            'profile_review.member_field_signed_up' => $pendingUser->getCreatedAt()?->format('Y-m-d'),
+            'profile_review.member_field_signed_up' => $signedUp === null ? null : $this->datePreference->display($signedUp, Kind::Date),
             'profile_review.member_field_email' => $isAdmin ? $pendingUser->getEmail() : null,
             'profile_review.member_field_about' => $pendingUser->getBio(),
         ];

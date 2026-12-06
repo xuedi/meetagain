@@ -8,7 +8,7 @@
 
         <div class="content" id="member-copy">
             <h2>{{ 'association_admin_register.copy_title'|trans({'%name%': member.organization.name}) }}</h2>
-            <p class="has-text-grey">{{ 'association_admin_register.copy_intro'|trans({'%date%': today|date('Y-m-d')}) }}</p>
+            <p class="has-text-grey">{{ 'association_admin_register.copy_intro'|trans({'%date%': today|display_date}) }}</p>
 
             <table class="table is-fullwidth">
                 <tbody>
@@ -21,15 +21,15 @@
                     <tr><th>{{ 'association_admin_register.field_postal_code'|trans }}</th><td>{{ member.postalCode ?? '-' }}</td></tr>
                     <tr><th>{{ 'association_admin_register.field_city'|trans }}</th><td>{{ member.city ?? '-' }}</td></tr>
                     <tr><th>{{ 'association_admin_register.field_membership_type'|trans }}</th><td>{{ member.membershipType ? member.membershipType.name : '-' }}</td></tr>
-                    <tr><th>{{ 'association_admin_register.field_joined_on'|trans }}</th><td>{{ member.joinedOn|date('Y-m-d') }}</td></tr>
-                    <tr><th>{{ 'association_admin_register.field_notice_received_on'|trans }}</th><td>{{ member.noticeReceivedOn ? member.noticeReceivedOn|date('Y-m-d') : '-' }}</td></tr>
-                    <tr><th>{{ 'association_admin_register.field_exit_on'|trans }}</th><td>{{ member.exitOn ? member.exitOn|date('Y-m-d') ~ ' (' ~ member.exitReason.label|trans ~ ')' : '-' }}</td></tr>
+                    <tr><th>{{ 'association_admin_register.field_joined_on'|trans }}</th><td>{{ member.joinedOn|display_date }}</td></tr>
+                    <tr><th>{{ 'association_admin_register.field_notice_received_on'|trans }}</th><td>{{ member.noticeReceivedOn ? member.noticeReceivedOn|display_date : '-' }}</td></tr>
+                    <tr><th>{{ 'association_admin_register.field_exit_on'|trans }}</th><td>{{ member.exitOn ? member.exitOn|display_date ~ ' (' ~ member.exitReason.label|trans ~ ')' : '-' }}</td></tr>
                     <tr><th>{{ 'association_admin_register.field_payer'|trans }}</th><td>{% if member.payer %}{% include '@Association/_member_name.html.twig' with {'member': member.payer, 'numbered': true} only %}{% else %}-{% endif %}</td></tr>
                     <tr><th>{{ 'association_admin_register.copy_account'|trans }}</th><td>{{ member.user ? member.user.name : '-' }}</td></tr>
-                    <tr><th>{{ 'association_admin_register.field_privacy_notice_given_on'|trans }}</th><td>{{ member.privacyNoticeGivenOn ? member.privacyNoticeGivenOn|date('Y-m-d') : '-' }}{% if notice %} ({{ 'association_admin_register.copy_notice_version'|trans({'%version%': notice.version}) }}){% endif %}</td></tr>
-                    <tr><th>{{ 'association_admin_register.field_listing_consent_on'|trans }}</th><td>{{ member.listingConsentOn ? member.listingConsentOn|date('Y-m-d') : '-' }}</td></tr>
-                    <tr><th>{{ 'association_admin_register.field_photo_consent_on'|trans }}</th><td>{{ member.photoConsentOn ? member.photoConsentOn|date('Y-m-d') : '-' }}</td></tr>
-                    <tr><th>{{ 'association_admin_register.field_publication_consent_on'|trans }}</th><td>{{ member.publicationConsentOn ? member.publicationConsentOn|date('Y-m-d') : '-' }}</td></tr>
+                    <tr><th>{{ 'association_admin_register.field_privacy_notice_given_on'|trans }}</th><td>{{ member.privacyNoticeGivenOn ? member.privacyNoticeGivenOn|display_date : '-' }}{% if notice %} ({{ 'association_admin_register.copy_notice_version'|trans({'%version%': notice.version}) }}){% endif %}</td></tr>
+                    <tr><th>{{ 'association_admin_register.field_listing_consent_on'|trans }}</th><td>{{ member.listingConsentOn ? member.listingConsentOn|display_date : '-' }}</td></tr>
+                    <tr><th>{{ 'association_admin_register.field_photo_consent_on'|trans }}</th><td>{{ member.photoConsentOn ? member.photoConsentOn|display_date : '-' }}</td></tr>
+                    <tr><th>{{ 'association_admin_register.field_publication_consent_on'|trans }}</th><td>{{ member.publicationConsentOn ? member.publicationConsentOn|display_date : '-' }}</td></tr>
                 </tbody>
             </table>
 
@@ -39,7 +39,7 @@
             {% else %}
                 <ul>
                     {% for entry in terms %}
-                        <li>{{ entry.term.office.name }}: {{ entry.term.startsOn|date('Y-m-d') }} - {{ entry.term.endedOn ? entry.term.endedOn|date('Y-m-d') : (entry.term.plannedEndOn ? entry.term.plannedEndOn|date('Y-m-d') : '') }} ({{ entry.state.label|trans }})</li>
+                        <li>{{ entry.term.office.name }}: {{ entry.term.startsOn|display_date }} - {{ entry.term.endedOn ? entry.term.endedOn|display_date : (entry.term.plannedEndOn ? entry.term.plannedEndOn|display_date : '') }} ({{ entry.state.label|trans }})</li>
                     {% endfor %}
                 </ul>
             {% endif %}
@@ -50,7 +50,7 @@
             {% else %}
                 <ul>
                     {% for request in requests %}
-                        <li>{{ request.exportedAt|date('Y-m-d') }}: {{ request.purpose.label|trans }}</li>
+                        <li>{{ request.exportedAt|display_date }}: {{ request.purpose.label|trans }}</li>
                     {% endfor %}
                 </ul>
             {% endif %}

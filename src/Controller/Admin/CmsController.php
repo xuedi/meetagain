@@ -276,11 +276,17 @@ final class CmsController extends AbstractController implements AdminNavigationI
                 'UTF-8',
             ));
 
+        $escapedSlug = htmlspecialchars((string) $cms->getSlug(), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $blockCount = count($cms->getBlocks());
+        $blocksLabel = $this->translator->trans('admin_cms.summary_blocks');
+        $languageCount = count($cms->getLanguages());
+        $languagesLabel = $this->translator->trans('admin_cms.summary_languages');
+
         $info = [
-            new AdminTopInfoHtml(sprintf('<strong>/%s</strong>', htmlspecialchars((string) $cms->getSlug(), ENT_QUOTES | ENT_HTML5, 'UTF-8'))),
+            new AdminTopInfoHtml(sprintf('<strong>/%s</strong>', $escapedSlug)),
             new AdminTopInfoHtml($statusTag),
-            new AdminTopInfoHtml(sprintf('<strong>%d</strong>&nbsp;%s', count($cms->getBlocks()), $this->translator->trans('admin_cms.summary_blocks'))),
-            new AdminTopInfoHtml(sprintf('<strong>%d</strong>&nbsp;%s', count($cms->getLanguages()), $this->translator->trans('admin_cms.summary_languages'))),
+            new AdminTopInfoHtml(sprintf('<strong>%d</strong>&nbsp;%s', $blockCount, $blocksLabel)),
+            new AdminTopInfoHtml(sprintf('<strong>%d</strong>&nbsp;%s', $languageCount, $languagesLabel)),
         ];
 
         $actions = [];

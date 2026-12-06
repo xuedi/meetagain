@@ -18,7 +18,7 @@
 <div class="box">
     {% if openContest %}
         <h2 class="title is-5">{{ 'photos_contest.heading_open'|trans }}</h2>
-        <p class="content">{{ 'photos_contest.open_body'|trans({'%date%': openContest.deadline|date(get_date_format())}) }}</p>
+        <p class="content">{{ 'photos_contest.open_body'|trans({'%date%': openContest.deadline|display_datetime}) }}</p>
 
         {% include '_components/ballot_tiles.html.twig' with {
             ballot: openContest,
@@ -60,7 +60,7 @@
                         <p class="is-size-7 has-text-grey">
                             {{ 'photos_contest.winner_meta'|trans({
                                 '%name%': get_user_name(winner.photo.createdBy),
-                                '%date%': winner.contest.settledAt|date(get_date_format()),
+                                '%date%': winner.contest.settledAt|display_date,
                             }) }}
                         </p>
                     </div>

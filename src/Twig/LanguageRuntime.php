@@ -62,7 +62,9 @@ final readonly class LanguageRuntime implements RuntimeExtensionInterface
         }
 
         $allAltLangList = $this->languageService->getAltLangList($request->getLocale(), $currentUri);
-        $supportedLocales = array_flip(array_keys($this->applyAlternateLinkFilters($allAltLangList, $request)));
+        $supportedAltLangList = $this->applyAlternateLinkFilters($allAltLangList, $request);
+        $supportedLocaleCodes = array_keys($supportedAltLangList);
+        $supportedLocales = array_flip($supportedLocaleCodes);
         $host = $request->getSchemeAndHttpHost();
 
         $result = [];
@@ -126,7 +128,8 @@ final readonly class LanguageRuntime implements RuntimeExtensionInterface
         foreach ($this->alternateLinkFilters as $filter) {
             $allowed = $filter->getAllowedAlternateLocaleCodes($request);
             if ($allowed !== null) {
-                $altLangList = array_intersect_key($altLangList, array_flip([...$allowed, AlternateLinkProviderInterface::X_DEFAULT]));
+                $allowedKeys = array_flip([...$allowed, AlternateLinkProviderInterface::X_DEFAULT]);
+                $altLangList = array_intersect_key($altLangList, $allowedKeys);
             }
         }
 

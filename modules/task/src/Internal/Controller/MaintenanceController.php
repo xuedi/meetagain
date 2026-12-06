@@ -89,22 +89,20 @@ final class MaintenanceController extends AbstractSettingsController implements 
             ];
         }
 
+        $actionsHtml = sprintf('<strong>%d</strong>&nbsp;%s', count($this->actions->all()), $this->translator->trans('admin_maintenance.summary_actions'));
+        if ($problems === 0) {
+            $healthHtml = sprintf('<span class="tag is-success is-medium">%s</span>', $this->translator->trans('admin_maintenance.summary_all_ok'));
+        } else {
+            $healthHtml = sprintf(
+                '<span class="tag is-danger is-medium">%d&nbsp;%s</span>',
+                $problems,
+                $this->translator->trans('admin_maintenance.summary_problems'),
+            );
+        }
+
         $adminTop = new AdminTop(info: [
-            new AdminTopInfoHtml(sprintf(
-                '<strong>%d</strong>&nbsp;%s',
-                count($this->actions->all()),
-                $this->translator->trans('admin_maintenance.summary_actions'),
-            )),
-            $problems === 0
-                ? new AdminTopInfoHtml(sprintf(
-                    '<span class="tag is-success is-medium">%s</span>',
-                    $this->translator->trans('admin_maintenance.summary_all_ok'),
-                ))
-                : new AdminTopInfoHtml(sprintf(
-                    '<span class="tag is-danger is-medium">%d&nbsp;%s</span>',
-                    $problems,
-                    $this->translator->trans('admin_maintenance.summary_problems'),
-                )),
+            new AdminTopInfoHtml($actionsHtml),
+            new AdminTopInfoHtml($healthHtml),
         ]);
 
         return $this->render('@Task/admin/maintenance/list.html.twig', [
@@ -189,7 +187,8 @@ final class MaintenanceController extends AbstractSettingsController implements 
         $history = $this->requests->recent($identifier, self::HISTORY_LIMIT);
         $last = $history[0] ?? null;
 
-        $info = [new AdminTopInfoHtml(sprintf('<strong>%s</strong>', htmlspecialchars($this->translator->trans($action->getLabel()))))];
+        $labelHtml = htmlspecialchars($this->translator->trans($action->getLabel()));
+        $info = [new AdminTopInfoHtml(sprintf('<strong>%s</strong>', $labelHtml))];
         if ($last !== null) {
             $info[] = $last->getStatus() === null
                 ? new AdminTopInfoHtml(sprintf(
@@ -220,6 +219,8 @@ final class MaintenanceController extends AbstractSettingsController implements 
             icon: 'arrow-left',
         );
 
+        $status = $this->hasInvalidForm($runForm, $settingsForm) ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK;
+
         return $this->render(
             '@Task/admin/maintenance/show.html.twig',
             [
@@ -232,7 +233,7 @@ final class MaintenanceController extends AbstractSettingsController implements 
                 'adminTop' => new AdminTop(info: $info, actions: $actions),
                 'adminTabs' => $this->getTabs(),
             ],
-            new Response(status: $this->hasInvalidForm($runForm, $settingsForm) ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK),
+            new Response(status: $status),
         );
     }
 

@@ -202,7 +202,10 @@ readonly class PrivacyRecords
     private function rowsOf(array $rows, string $key): array
     {
         $group = $rows[$key] ?? [];
+        if (!is_array($group)) {
+            return [];
+        }
 
-        return is_array($group) ? array_values(array_filter($group, is_array(...))) : [];
+        return array_values(array_filter($group, is_array(...)));
     }
 }

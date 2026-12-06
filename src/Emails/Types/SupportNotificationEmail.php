@@ -13,6 +13,7 @@ use App\Service\Config\ConfigService;
 use App\Service\Security\ContentSanitizer;
 use App\Service\Support\RecipientResolver;
 use Module\Email\Contract\BlocklistInterface;
+use Module\Email\Contract\DateValue;
 use Module\Email\Contract\MailerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
@@ -92,7 +93,7 @@ readonly class SupportNotificationEmail extends EmailAbstract
                 'name' => $request->getRequesterLabel() ?? $this->translator->trans('admin_support.requester_guest', [], null, $recipient->getLocale()),
                 'email' => $request->getEmail() ?? '-',
                 'message' => $this->sanitizer->toPlainText($request->getMessage()),
-                'createdAt' => $request->getCreatedAt()->format('Y-m-d H:i:s'),
+                'createdAt' => DateValue::dateTime($request->getCreatedAt()),
             ]);
 
             $emails[] = $email;

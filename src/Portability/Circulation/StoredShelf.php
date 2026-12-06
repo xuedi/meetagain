@@ -61,7 +61,13 @@ readonly class StoredShelf
 
     public function hasRequest(PortableRequest $request): bool
     {
-        return array_any($this->requestKeys($request), fn(string $key): bool => isset($this->requests[$key]));
+        foreach ($this->requestKeys($request) as $key) {
+            if (isset($this->requests[$key])) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function handoverId(int $copyId, ?int $toUserId, ?DateTimeImmutable $openedAt): ?int

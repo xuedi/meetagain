@@ -61,7 +61,9 @@ readonly class SitemapOverviewService
             $present[$row->section] = true;
         }
         $known = array_values(array_filter(self::SECTION_ORDER, static fn(string $s) => isset($present[$s])));
-        $extras = array_keys(array_diff_key($present, array_flip(self::SECTION_ORDER)));
+        $order = array_flip(self::SECTION_ORDER);
+        $unknown = array_diff_key($present, $order);
+        $extras = array_keys($unknown);
         sort($extras);
 
         return array_values(array_merge($known, $extras));

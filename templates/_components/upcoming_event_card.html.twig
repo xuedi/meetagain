@@ -29,7 +29,7 @@
         <div class="is-size-7 has-text-grey is-flex is-flex-wrap-wrap is-gap-2">
             <span class="icon-text">
                 <span class="icon is-small has-text-grey-light"><i class="far fa-clock"></i></span>
-                <span>{{ event.start|date('H:i') }}</span>
+                <span>{{ event.start|display_time }}</span>
             </span>
             {% if event.location %}
                 <span class="icon-text">

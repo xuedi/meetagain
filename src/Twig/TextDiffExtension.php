@@ -149,9 +149,12 @@ final class TextDiffExtension extends AbstractExtension
 
         $middleA = array_slice($a, $prefix, $lengthA - $prefix - $suffix);
         $middleB = array_slice($b, $prefix, $lengthB - $prefix - $suffix);
-        $operations = array_map(static fn(#[\SensitiveParameter] string $token): array => ['=', $token], array_slice($a, 0, $prefix));
+        $prefixTokens = array_slice($a, 0, $prefix);
+        $operations = array_map(static fn(#[\SensitiveParameter] string $token): array => ['=', $token], $prefixTokens);
         array_push($operations, ...$this->commonSubsequence($middleA, $middleB));
-        array_push($operations, ...array_map(static fn(#[\SensitiveParameter] string $token): array => ['=', $token], array_slice($a, $lengthA - $suffix)));
+        $suffixTokens = array_slice($a, $lengthA - $suffix);
+        $suffixOperations = array_map(static fn(#[\SensitiveParameter] string $token): array => ['=', $token], $suffixTokens);
+        array_push($operations, ...$suffixOperations);
 
         return $operations;
     }

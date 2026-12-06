@@ -30,7 +30,7 @@ readonly class UsersAnonymizer implements AnonymizerInterface
                 'user',
                 rewritten: ['name', 'email', 'password', 'bio'],
                 cleared: ['city_id', 'regcode', 'regcode_expires_at'],
-                kept: ['locale', 'notification_settings'],
+                kept: ['locale', 'date_style', 'time_style', 'notification_settings'],
             ),
             Claim::columns('user_block'),
             Claim::columns('rsvp_guest'),

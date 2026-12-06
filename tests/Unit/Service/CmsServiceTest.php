@@ -2,6 +2,10 @@
 
 namespace Tests\Unit\Service;
 
+use App\DateFormat\DateStyle;
+use App\DateFormat\Preference;
+use App\DateFormat\Styles;
+use App\DateFormat\TimeStyle;
 use App\Entity\BlockType\EventTeaser;
 use App\Entity\BlockType\Gallery;
 use App\Entity\BlockType\Text;
@@ -55,6 +59,7 @@ class CmsServiceTest extends TestCase
             requestStack: $this->createStub(RequestStack::class),
             imageRepo: $this->createStub(ImageRepository::class),
             siteNameResolver: $this->siteNameResolver('Site'),
+            datePreference: $this->datePreference(),
         );
 
         // Act
@@ -92,6 +97,7 @@ class CmsServiceTest extends TestCase
             requestStack: $this->createStub(RequestStack::class),
             imageRepo: $this->createStub(ImageRepository::class),
             siteNameResolver: $this->siteNameResolver('Site'),
+            datePreference: $this->datePreference(),
         );
 
         // Assert
@@ -144,6 +150,7 @@ class CmsServiceTest extends TestCase
             requestStack: $this->createStub(RequestStack::class),
             imageRepo: $this->createStub(ImageRepository::class),
             siteNameResolver: $this->siteNameResolver('Site'),
+            datePreference: $this->datePreference(),
         );
 
         // Act
@@ -269,6 +276,7 @@ class CmsServiceTest extends TestCase
             requestStack: $this->createStub(RequestStack::class),
             imageRepo: $this->createStub(ImageRepository::class),
             siteNameResolver: $this->siteNameResolver('Site'),
+            datePreference: $this->datePreference(),
         );
 
         // Act
@@ -432,6 +440,7 @@ class CmsServiceTest extends TestCase
             requestStack: $this->createStub(RequestStack::class),
             imageRepo: $this->createStub(ImageRepository::class),
             siteNameResolver: $this->siteNameResolver('Site'),
+            datePreference: $this->datePreference(),
         );
 
         // Act
@@ -488,6 +497,7 @@ class CmsServiceTest extends TestCase
             requestStack: $requestStack,
             imageRepo: $this->createStub(ImageRepository::class),
             siteNameResolver: $this->siteNameResolver('Site'),
+            datePreference: $this->datePreference(),
         );
 
         // Act
@@ -496,6 +506,51 @@ class CmsServiceTest extends TestCase
         // Assert
         static::assertCount(1, $capturedKeys);
         static::assertStringStartsWith('cms_page.42.', $capturedKeys[0]);
+    }
+
+    public function testHandleCacheKeyDiffersByDateStyle(): void
+    {
+        // Arrange
+        $cmsStub = $this->createStub(Cms::class);
+        $cmsStub->method('getId')->willReturn(42);
+        $cmsStub->method('getLanguageFilteredBlockJsonList')->willReturn(new ArrayCollection([self::textBlock()]));
+        $cmsRepoStub = $this->createStub(CmsRepository::class);
+        $cmsRepoStub->method('findPublishedBySlug')->willReturn($cmsStub);
+        $cmsFilterServiceStub = $this->createStub(CmsFilterService::class);
+        $cmsFilterServiceStub->method('getCmsIdFilter')->willReturn(CmsFilterResult::noFilter());
+        $eventFilterServiceStub = $this->createStub(EventFilterService::class);
+        $eventFilterServiceStub->method('getEventIdFilter')->willReturn(new EventFilterResult(null, false));
+        $capturedKeys = [];
+        $cacheStub = $this->createStub(TagAwareCacheInterface::class);
+        $cacheStub
+            ->method('get')
+            ->willReturnCallback(static function (string $key, callable $callback) use (&$capturedKeys): ?string {
+                $capturedKeys[] = $key;
+                return $callback(self::createCacheItem());
+            });
+        $twigStub = $this->createStub(Environment::class);
+        $twigStub->method('render')->willReturn('rendered');
+        $preferenceStub = $this->createStub(Preference::class);
+        $preferenceStub->method('current')->willReturnOnConsecutiveCalls(new Styles(), new Styles(DateStyle::Long, TimeStyle::H12));
+        $subject = new CmsService(
+            twig: $twigStub,
+            repo: $cmsRepoStub,
+            eventFilterService: $eventFilterServiceStub,
+            cmsFilterService: $cmsFilterServiceStub,
+            cache: $cacheStub,
+            requestStack: new RequestStack(),
+            imageRepo: $this->createStub(ImageRepository::class),
+            siteNameResolver: $this->siteNameResolver('Site'),
+            datePreference: $preferenceStub,
+        );
+
+        // Act
+        $subject->handle('en', 'about', new Response());
+        $subject->handle('en', 'about', new Response());
+
+        // Assert
+        static::assertCount(2, $capturedKeys);
+        static::assertNotSame($capturedKeys[0], $capturedKeys[1]);
     }
 
     public function testHandlePassesTheListedBlockImagesToTheBlockTemplates(): void
@@ -548,6 +603,7 @@ class CmsServiceTest extends TestCase
             requestStack: $this->createStub(RequestStack::class),
             imageRepo: $imageRepoMock,
             siteNameResolver: $this->siteNameResolver('Site'),
+            datePreference: $this->datePreference(),
         );
 
         // Act
@@ -626,7 +682,16 @@ class CmsServiceTest extends TestCase
             requestStack: $this->createStub(RequestStack::class),
             imageRepo: $this->createStub(ImageRepository::class),
             siteNameResolver: $siteNameResolver,
+            datePreference: $this->datePreference(),
         );
+    }
+
+    private function datePreference(): Preference
+    {
+        $stub = $this->createStub(Preference::class);
+        $stub->method('current')->willReturn(new Styles());
+
+        return $stub;
     }
 
     private function siteNameResolver(string $siteName, ?string $place = null): SiteNameResolver
@@ -650,6 +715,7 @@ class CmsServiceTest extends TestCase
             requestStack: $this->createStub(RequestStack::class),
             imageRepo: $this->createStub(ImageRepository::class),
             siteNameResolver: $this->siteNameResolver('Site'),
+            datePreference: $this->datePreference(),
         );
     }
 

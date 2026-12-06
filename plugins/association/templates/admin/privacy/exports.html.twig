@@ -23,7 +23,7 @@
             <tbody>
                 {% for export in exports %}
                     <tr>
-                        <td>{{ export.exportedAt|date('Y-m-d H:i') }}</td>
+                        <td>{{ export.exportedAt|display_datetime }}</td>
                         <td>{{ export.exporterName ?: '-' }}</td>
                         <td><span class="tag is-light">{{ export.purpose.label|trans }}</span></td>
                         <td>{% if export.requester %}{% include '@Association/_member_name.html.twig' with {'member': export.requester, 'numbered': true} only %}{% else %}-{% endif %}</td>

@@ -16,7 +16,6 @@ use Module\Ballot\Contract\SettlementListenerInterface;
 use Module\Ballot\Contract\SettlementMode;
 use Module\Ballot\Contract\TallyMode;
 use Module\Proposal\Contract\Change\ChangeInterface;
-use Module\Proposal\Contract\Change\FieldChange;
 use Module\Proposal\Contract\Change\FieldResolution;
 use Module\Proposal\Contract\Change\TargetProviderInterface;
 use Module\Proposal\Internal\ChangeException;
@@ -252,9 +251,17 @@ final readonly class FieldBallotService implements SettlementListenerInterface
 
     private function awaitsDecision(?Change $proposal, string $field): bool
     {
-        return $proposal !== null
-        && $proposal->isPending()
-        && array_any($proposal->getUnresolvedChanges(), static fn(FieldChange $change): bool => $change->field === $field);
+        if ($proposal === null || !$proposal->isPending()) {
+            return false;
+        }
+
+        foreach ($proposal->getUnresolvedChanges() as $change) {
+            if ($change->field === $field) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function fieldOf(BallotView $view): ?string

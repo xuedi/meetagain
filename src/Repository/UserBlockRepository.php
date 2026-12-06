@@ -64,7 +64,9 @@ class UserBlockRepository extends ServiceEntityRepository
         $blocked = $this->getBlockedUserIds($user);
         $blockedBy = $this->getBlockedByUserIds($user);
 
-        return array_unique(array_merge($blocked, $blockedBy));
+        $related = array_merge($blocked, $blockedBy);
+
+        return array_unique($related);
     }
 
     /**

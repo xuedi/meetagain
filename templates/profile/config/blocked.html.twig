@@ -27,7 +27,7 @@
                             <strong>{{ member_name(block.blocked) }}</strong>
                         </td>
                         <td>
-                            <small>{{ block.createdAt|date('Y-m-d') }}</small>
+                            <small>{{ block.createdAt|display_date }}</small>
                         </td>
                         <td class="has-text-right">
                             <a data-action="profile-unblock-click" data-action-place="list" href="{{ path('app_profile_unblock_user', {'id': block.blocked.id}) }}"

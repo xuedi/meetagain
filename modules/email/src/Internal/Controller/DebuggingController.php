@@ -12,6 +12,7 @@ use App\Service\Config\ConfigService;
 use App\Service\Config\LanguageService;
 use Module\Email\Contract\BlocklistInterface;
 use Module\Email\Contract\EmailInterface;
+use Module\Email\Internal\DateValues;
 use Module\Email\Internal\EmailQueueInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
@@ -38,6 +39,7 @@ final class DebuggingController extends AbstractEmailController implements Admin
         private readonly BlocklistInterface $blocklist,
         private readonly ConfigService $config,
         private readonly LanguageService $languageService,
+        private readonly DateValues $dateValues,
     ) {
         parent::__construct($translator, 'debugging');
     }
@@ -137,7 +139,7 @@ final class DebuggingController extends AbstractEmailController implements Admin
             return [];
         }
 
-        $context = $emailType->getDisplayMockData($locale)['context'];
+        $context = $this->dateValues->format($emailType->getDisplayMockData($locale)['context'], $locale, null, null);
         if (!array_key_exists('greeting', $context)) {
             $context['greeting'] = '';
         }

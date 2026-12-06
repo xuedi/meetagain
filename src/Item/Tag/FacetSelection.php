@@ -12,7 +12,9 @@ final readonly class FacetSelection
     public function withTagToggled(int $tagId): self
     {
         if (in_array($tagId, $this->tags, true)) {
-            return new self(array_values(array_filter($this->tags, static fn(int $id): bool => $id !== $tagId)));
+            $remaining = array_values(array_filter($this->tags, static fn(int $id): bool => $id !== $tagId));
+
+            return new self($remaining);
         }
 
         return new self([...$this->tags, $tagId]);

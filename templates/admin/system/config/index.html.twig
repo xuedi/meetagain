@@ -23,7 +23,6 @@
                     </div>
                 </div>
                 {{ form_row(form.systemUser) }}
-                {{ form_row(form.dateFormat) }}
 
                 <fieldset class="p-4 mb-4 mt-4 fieldset-default">
                     <legend class="px-2 has-text-weight-semibold is-size-7">{{ 'admin_system_config.heading_footer_columns'|trans }}</legend>
@@ -79,6 +78,18 @@
                     {% endfor %}
                     </tbody>
                 </table>
+
+                <fieldset class="p-4 mb-4 mt-6 fieldset-default">
+                    <legend class="px-2 has-text-weight-semibold is-size-7">{{ 'admin_system_config.heading_date_format'|trans }}</legend>
+                    <p class="subtitle is-6 has-text-grey">{{ 'admin_system_config.help_date_format'|trans }}</p>
+                    {{ form_start(dateFormatForm) }}
+                    <div class="columns mb-0">
+                        <div class="column">{{ form_row(dateFormatForm.date_style) }}</div>
+                        <div class="column">{{ form_row(dateFormatForm.time_style) }}</div>
+                    </div>
+                    <button class="button is-primary">{{ 'global.button_save'|trans }}</button>
+                    {{ form_end(dateFormatForm) }}
+                </fieldset>
 
                 <fieldset class="p-4 mb-4 mt-6 fieldset-default">
                     <legend class="px-2 has-text-weight-semibold is-size-7">{{ 'admin_system_config.heading_website_image'|trans }}</legend>

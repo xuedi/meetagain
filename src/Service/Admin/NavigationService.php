@@ -119,7 +119,12 @@ readonly class NavigationService
                 continue;
             }
 
-            $visibleLinks = array_filter($data['links'], fn(AdminLink $link) => $link->role === null || $this->security->isGranted($link->role));
+            $visibleLinks = [];
+            foreach ($data['links'] as $linkKey => $link) {
+                if ($link->role === null || $this->security->isGranted($link->role)) {
+                    $visibleLinks[$linkKey] = $link;
+                }
+            }
 
             if ($visibleLinks === []) {
                 continue;

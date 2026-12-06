@@ -92,11 +92,8 @@ final class BulletinController extends AbstractTabController implements AdminNav
 
     private function listTop(int $count): AdminTop
     {
-        $info = [new AdminTopInfoHtml(sprintf(
-            '<strong>%d</strong>&nbsp;%s',
-            $count,
-            htmlspecialchars($this->translator->trans('association_admin_bulletins.summary_total')),
-        ))];
+        $summary = htmlspecialchars($this->translator->trans('association_admin_bulletins.summary_total'));
+        $info = [new AdminTopInfoHtml(sprintf('<strong>%d</strong>&nbsp;%s', $count, $summary))];
 
         $actions = [];
         if ($this->isGranted(RegisterChecker::ATTRIBUTE)) {
@@ -124,18 +121,19 @@ final class BulletinController extends AbstractTabController implements AdminNav
             return $this->redirectToRoute('app_admin_association_bulletins_edit', ['id' => $bulletin->getId()]);
         }
 
+        $title = $bulletin->getId() === null ? $this->translator->trans('association_admin_bulletins.page_title_new') : $bulletin->getTitle();
+        $info = [new AdminTopInfoHtml(sprintf('<strong>%s</strong>', htmlspecialchars($title)))];
+        $actions = [new AdminTopActionButton(
+            label: $this->translator->trans('global.button_back'),
+            target: $this->generateUrl('app_admin_association_bulletins'),
+            icon: 'arrow-left',
+        )];
+
         return $this->render('@Association/admin/bulletins/edit.html.twig', [
             'active' => self::ACTIVE,
             'form' => $form,
             'adminTabs' => $this->getTabs(),
-            'adminTop' => new AdminTop(info: [new AdminTopInfoHtml(sprintf(
-                '<strong>%s</strong>',
-                htmlspecialchars($bulletin->getId() === null ? $this->translator->trans('association_admin_bulletins.page_title_new') : $bulletin->getTitle()),
-            ))], actions: [new AdminTopActionButton(
-                label: $this->translator->trans('global.button_back'),
-                target: $this->generateUrl('app_admin_association_bulletins'),
-                icon: 'arrow-left',
-            )]),
+            'adminTop' => new AdminTop(info: $info, actions: $actions),
         ]);
     }
 

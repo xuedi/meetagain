@@ -22,7 +22,9 @@ readonly class StreamTransportFactory implements TransportFactoryInterface
     #[Override]
     public function createTransport(#[SensitiveParameter] string $dsn, array $options, SerializerInterface $serializer): TransportInterface
     {
-        return new RedisTransportFactory()->createTransport($this->toRedisDsn(substr($dsn, strlen(self::SCHEME))), $options, $serializer);
+        $redisDsn = $this->toRedisDsn(substr($dsn, strlen(self::SCHEME)));
+
+        return new RedisTransportFactory()->createTransport($redisDsn, $options, $serializer);
     }
 
     #[Override]

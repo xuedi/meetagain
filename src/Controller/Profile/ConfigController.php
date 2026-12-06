@@ -3,10 +3,13 @@
 namespace App\Controller\Profile;
 
 use App\Controller\AbstractController;
+use App\DateFormat\Config as DateFormatConfig;
+use App\DateFormat\Preference;
 use App\Emails\Types\AccountDeletionEmail;
 use App\Entity\NotificationSettings;
 use App\Form\AccountDeletionType;
 use App\Form\ChangePassword;
+use App\Form\DateStylesType;
 use App\Security\Permission\Attribute\PermissionAttribute;
 use App\Service\Member\ActionException;
 use App\Service\Member\ActionFailure;
@@ -51,6 +54,7 @@ final class ConfigController extends AbstractController
         private readonly AccountDeletionEmail $accountDeletionEmail,
         private readonly Security $security,
         private readonly DeletionFeedbackService $deletionFeedback,
+        private readonly Preference $datePreference,
     ) {}
 
     #[Route('', name: 'app_profile_config', methods: ['GET'])]
@@ -60,7 +64,30 @@ final class ConfigController extends AbstractController
 
         return $this->render('profile/config/settings.html.twig', [
             'user' => $this->getAuthedUser(),
+            'dateFormatForm' => $this->createDateFormatForm(),
         ]);
+    }
+
+    #[Route('/date-format', name: 'app_profile_config_date_format', methods: ['POST'])]
+    public function dateFormat(Request $request): Response
+    {
+        $this->denyAccessUnlessGranted(PermissionAttribute::USER_UPDATE_SELF);
+
+        $form = $this->createDateFormatForm();
+        $form->handleRequest($request);
+        if (!$form->isSubmitted() || $this->failedCsrf($form)) {
+            throw new BadRequestHttpException('Invalid CSRF token.');
+        }
+        if ($form->isValid()) {
+            $choice = DateFormatConfig::fromFormData($form->getData());
+            $user = $this->getAuthedUser();
+            $user->setDateStyle($choice->dateStyle);
+            $user->setTimeStyle($choice->timeStyle);
+            $this->em->flush();
+            $this->addFlash('success', 'profile_config.flash_date_format_saved');
+        }
+
+        return $this->redirectToRoute('app_profile_config');
     }
 
     #[Route('/password', name: 'app_profile_config_password', methods: ['GET', 'POST'])]
@@ -255,5 +282,19 @@ final class ConfigController extends AbstractController
         }
 
         return false;
+    }
+
+    private function createDateFormatForm(): FormInterface
+    {
+        $user = $this->getAuthedUser();
+
+        return $this->createForm(DateStylesType::class, null, [
+            'action' => $this->generateUrl('app_profile_config_date_format'),
+            'record' => new DateFormatConfig($user->getDateStyle(), $user->getTimeStyle()),
+            'inherited' => $this->datePreference->currentDefault(),
+            'date_label' => 'profile_config.field_date_style',
+            'time_label' => 'profile_config.field_time_style',
+            'default_label' => 'profile_config.choice_date_format_default',
+        ]);
     }
 }

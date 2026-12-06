@@ -72,7 +72,12 @@ readonly class ThumbnailRebuildAction implements ActionInterface
         $name = $values['type'] ?? null;
         $only = null;
         if (is_string($name) && $name !== self::ALL) {
-            $only = array_find(ImageType::cases(), static fn(ImageType $type): bool => $type->name === $name);
+            foreach (ImageType::cases() as $type) {
+                if ($type->name === $name) {
+                    $only = $type;
+                    break;
+                }
+            }
             if ($only === null) {
                 return new Result(Status::error, sprintf('Unknown image type "%s".', $name));
             }

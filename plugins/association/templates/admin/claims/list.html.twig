@@ -28,7 +28,7 @@
                         <td>{{ claim.user.name }}</td>
                         <td>{{ claim.displayName }}</td>
                         <td>{{ claim.memberNumber ?? '-' }}</td>
-                        <td>{{ claim.createdAt|date('Y-m-d') }}</td>
+                        <td>{{ claim.createdAt|display_date }}</td>
                         <td><span class="tag {{ claim.state.tagVariant }}">{{ claim.state.label|trans }}</span></td>
                         <td>
                             <a href="{{ path('app_admin_association_claim', {'id': claim.id}) }}" title="{{ 'association_admin_claims.button_review'|trans }}">

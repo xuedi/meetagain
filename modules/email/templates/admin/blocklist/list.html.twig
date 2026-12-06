@@ -33,7 +33,7 @@
                             <span class="has-text-grey">-</span>
                         {% endif %}
                     </td>
-                    <td>{{ entry.addedAt|date('Y-m-d H:i:s') }}</td>
+                    <td>{{ entry.addedAt|display_datetime }}</td>
                     <td>
                         <a href="{{ path('app_admin_email_blocklist_delete', {'id': entry.id}) }}"
                            class="button-as-icon"

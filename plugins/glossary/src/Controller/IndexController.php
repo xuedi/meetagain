@@ -22,9 +22,13 @@ final class IndexController extends AbstractGlossaryController
     public function show(TrainerService $trainer, ProgressService $progress, GlossaryTarget $suggestions): Response
     {
         $user = $this->getUser();
+        $trainerSummary = null;
+        if ($trainer->isEnabled() && $user instanceof User) {
+            $trainerSummary = $progress->summary((int) $user->getId(), new DateTimeImmutable());
+        }
 
         return $this->renderPage('@Glossary/index.html.twig', [
-            'trainerSummary' => $trainer->isEnabled() && $user instanceof User ? $progress->summary((int) $user->getId(), new DateTimeImmutable()) : null,
+            'trainerSummary' => $trainerSummary,
             'canSuggest' => $user instanceof User && $suggestions->canPropose((int) $user->getId()),
         ]);
     }

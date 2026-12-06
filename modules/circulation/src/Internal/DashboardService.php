@@ -160,10 +160,12 @@ final readonly class DashboardService
             $waiting[] = ['itemId' => $row['itemId'], 'position' => $row['viewerPosition'], 'queueLength' => count($row['queue'])];
         }
 
-        $openHandovers = array_values(array_filter(
-            $this->handovers->findOpenForUser($viewer),
-            static fn(Handover $handover): bool => $handover->getCopy()->getContext() === $context && $handover->getCopy()->getItemType() === $itemType,
-        ));
+        $openHandovers = [];
+        foreach ($this->handovers->findOpenForUser($viewer) as $handover) {
+            if ($handover->getCopy()->getContext() === $context && $handover->getCopy()->getItemType() === $itemType) {
+                $openHandovers[] = $handover;
+            }
+        }
 
         $received = 0;
         $given = 0;
@@ -214,10 +216,12 @@ final readonly class DashboardService
             }
         }
 
-        $longestHeld = array_values(array_filter(
-            $circulating,
-            static fn(Copy $copy): bool => $copy->getStatus() === CopyStatus::Held && $copy->getFinishedAt() === null,
-        ));
+        $longestHeld = [];
+        foreach ($circulating as $copy) {
+            if ($copy->getStatus() === CopyStatus::Held && $copy->getFinishedAt() === null) {
+                $longestHeld[] = $copy;
+            }
+        }
         usort(
             $longestHeld,
             static fn(Copy $a, Copy $b): int => ($a->getHeldSince()?->getTimestamp() ?? PHP_INT_MAX) <=> ($b->getHeldSince()?->getTimestamp() ?? PHP_INT_MAX),

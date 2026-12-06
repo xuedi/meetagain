@@ -30,7 +30,8 @@ class DishAddType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $codes = $this->languageService->getFilteredEnabledCodes();
-        $choices = array_combine(array_map('strtoupper', $codes), $codes);
+        $labels = array_map(strtoupper(...), $codes);
+        $choices = array_combine($labels, $codes);
 
         $builder
             ->add('language', ChoiceType::class, [

@@ -68,9 +68,7 @@ class TrainerService implements ResetInterface
         $visible = $this->visibleIds();
 
         $ids = match ($scope) {
-            Scope::Selection => $tagIds === []
-                ? $visible
-                : array_values(array_intersect($visible, $this->assignmentRepo->itemIdsWithAllTags(GlossaryTaggableTypeProvider::ITEM_TYPE, $tagIds))),
+            Scope::Selection => $this->selectionIds($visible, $tagIds),
             Scope::Due => $this->cardRepo->dueGlossaryIds($userId, null, $visible, $now),
             Scope::Starred => array_values(array_intersect($visible, $this->cardRepo->markedGlossaryIds($userId))),
             Scope::Worst => $this->cardRepo->worstGlossaryIds($userId, $visible, self::WORST_LIMIT),
@@ -175,8 +173,14 @@ class TrainerService implements ResetInterface
     public function entries(array $ids): array
     {
         $entries = $this->glossaryService->getByIds($ids);
+        $ordered = [];
+        foreach ($ids as $id) {
+            if (isset($entries[$id])) {
+                $ordered[] = $entries[$id];
+            }
+        }
 
-        return array_values(array_filter(array_map(static fn(int $id): ?Glossary => $entries[$id] ?? null, $ids)));
+        return $ordered;
     }
 
     public function toggleMarked(int $userId, int $glossaryId, DateTimeImmutable $now): ?bool
@@ -186,7 +190,7 @@ class TrainerService implements ResetInterface
             return null;
         }
 
-        $marked = !array_any($cards, static fn(TrainerCard $card): bool => $card->isMarked());
+        $marked = !$this->anyMarked($cards);
         foreach ($cards as $card) {
             $card->setMarked($marked);
         }
@@ -202,7 +206,7 @@ class TrainerService implements ResetInterface
             return null;
         }
 
-        $suspended = !array_any($cards, static fn(TrainerCard $card): bool => $card->isSuspended());
+        $suspended = !$this->anySuspended($cards);
         foreach ($cards as $card) {
             $card->setSuspended($suspended);
         }
@@ -229,8 +233,58 @@ class TrainerService implements ResetInterface
     private function servable(array $ids, Direction $direction): array
     {
         $entries = $this->glossaryService->getByIds($ids);
+        $servable = [];
+        foreach ($ids as $id) {
+            if (isset($entries[$id]) && $this->canServe($entries[$id], $direction)) {
+                $servable[] = $id;
+            }
+        }
 
-        return array_values(array_filter($ids, fn(int $id): bool => isset($entries[$id]) && $this->canServe($entries[$id], $direction)));
+        return $servable;
+    }
+
+    /**
+     * @param list<int> $visible
+     * @param list<int> $tagIds
+     * @return list<int>
+     */
+    private function selectionIds(array $visible, array $tagIds): array
+    {
+        if ($tagIds === []) {
+            return $visible;
+        }
+
+        $tagged = $this->assignmentRepo->itemIdsWithAllTags(GlossaryTaggableTypeProvider::ITEM_TYPE, $tagIds);
+
+        return array_values(array_intersect($visible, $tagged));
+    }
+
+    /**
+     * @param list<TrainerCard> $cards
+     */
+    private function anyMarked(array $cards): bool
+    {
+        foreach ($cards as $card) {
+            if ($card->isMarked()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param list<TrainerCard> $cards
+     */
+    private function anySuspended(array $cards): bool
+    {
+        foreach ($cards as $card) {
+            if ($card->isSuspended()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -247,7 +301,8 @@ class TrainerService implements ResetInterface
         $startedToday = $this->dayRepo->findDay($userId, $now)?->getNewStarted() ?? 0;
         $allowance = max(0, $this->config()->getNewCardsPerDay() - $startedToday);
         $scheduled = $this->cardRepo->scheduledGlossaryIds($userId, $direction, $candidates);
-        $fresh = array_slice(array_values(array_diff($candidates, $scheduled)), 0, $allowance);
+        $unscheduled = array_values(array_diff($candidates, $scheduled));
+        $fresh = array_slice($unscheduled, 0, $allowance);
 
         return [...$due, ...$fresh];
     }
@@ -277,15 +332,23 @@ class TrainerService implements ResetInterface
         $termLanguage = $entry->getTermLanguage();
         $showSecondary = $direction !== Direction::SecondaryToTerm && $this->config()->isSecondaryEnabled();
 
+        $prompt = $this->promptFor($entry, $direction);
+        $answer = $this->answerFor($entry, $direction);
+        $promptLanguage = $direction === Direction::DefinitionToTerm ? null : $termLanguage;
+        $answerLanguage = $direction->answersWithTerm() ? $termLanguage : null;
+        $secondary = $showSecondary ? $entry->getSecondary() : null;
+        $choices = $session->answerMode === AnswerMode::Choice ? $this->choices($entry, $session) : [];
+        $cards = $this->cardRepo->findForEntry($userId, (int) $entry->getId());
+
         return new Question(
             entry: $entry,
-            prompt: $this->promptFor($entry, $direction),
-            answer: $this->answerFor($entry, $direction),
-            promptLanguage: $direction === Direction::DefinitionToTerm ? null : $termLanguage,
-            answerLanguage: $direction->answersWithTerm() ? $termLanguage : null,
-            secondary: $showSecondary ? $entry->getSecondary() : null,
-            choices: $session->answerMode === AnswerMode::Choice ? $this->choices($entry, $session) : [],
-            marked: array_any($this->cardRepo->findForEntry($userId, (int) $entry->getId()), static fn(TrainerCard $card): bool => $card->isMarked()),
+            prompt: $prompt,
+            answer: $answer,
+            promptLanguage: $promptLanguage,
+            answerLanguage: $answerLanguage,
+            secondary: $secondary,
+            choices: $choices,
+            marked: $this->anyMarked($cards),
         );
     }
 
@@ -305,7 +368,7 @@ class TrainerService implements ResetInterface
                 }
 
                 $text = isset($candidates[$candidateId]) ? $this->answerFor($candidates[$candidateId], $session->direction) : '';
-                $isDuplicate = array_any($picked, fn(string $existing): bool => $this->matcher->same($existing, $text));
+                $isDuplicate = $this->isPicked($picked, $text);
                 if ($text !== '' && !$isDuplicate) {
                     $picked[(int) $candidateId] = $text;
                 }
@@ -320,6 +383,20 @@ class TrainerService implements ResetInterface
         return array_values($randomizer->shuffleArray($choices));
     }
 
+    /**
+     * @param array<int, string> $picked
+     */
+    private function isPicked(array $picked, string $text): bool
+    {
+        foreach ($picked as $existing) {
+            if ($this->matcher->same($existing, $text)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /** @return list<list<int>> candidate ids, the entry's most specific tag branch first and the whole visible list last */
     private function distractorPools(int $glossaryId): array
     {
@@ -331,7 +408,8 @@ class TrainerService implements ResetInterface
         $pools = [];
         foreach ($tagIds as $tagId) {
             $branch = $this->assignmentRepo->itemIdsWithAllTags(GlossaryTaggableTypeProvider::ITEM_TYPE, [$tagId]);
-            $pools[] = array_values(array_diff(array_intersect($branch, $visible), [$glossaryId]));
+            $visibleBranch = array_intersect($branch, $visible);
+            $pools[] = array_values(array_diff($visibleBranch, [$glossaryId]));
         }
         $pools[] = array_values(array_diff($visible, [$glossaryId]));
 
@@ -388,8 +466,8 @@ class TrainerService implements ResetInterface
 
         $siblings = $this->cardRepo->findForEntry($userId, (int) $entry->getId());
         $card = new TrainerCard($userId, $entry, $direction, $now);
-        $card->setMarked(array_any($siblings, static fn(TrainerCard $sibling): bool => $sibling->isMarked()));
-        $card->setSuspended(array_any($siblings, static fn(TrainerCard $sibling): bool => $sibling->isSuspended()));
+        $card->setMarked($this->anyMarked($siblings));
+        $card->setSuspended($this->anySuspended($siblings));
         $this->em->persist($card);
 
         return $card;

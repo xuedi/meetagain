@@ -24,7 +24,7 @@
                 <tr>
                     <td class="is-nowrap"><code>{{ schedule.identifier }}</code></td>
                     <td class="is-nowrap"><code>{{ schedule.cadence.cron }}</code></td>
-                    <td class="is-nowrap has-text-grey">{{ schedule.next ? schedule.next|date('Y-m-d H:i') : '-' }}</td>
+                    <td class="is-nowrap has-text-grey">{{ schedule.next ? schedule.next|display_datetime : '-' }}</td>
                     {% if schedule.last %}
                         <td class="is-nowrap">
                             <a href="{{ path('app_admin_task_runs', {'task': schedule.identifier, 'range': 'all'}) }}">{{ schedule.last.startedAt|date('Y-m-d H:i:s') }}</a>

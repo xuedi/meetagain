@@ -42,7 +42,9 @@ final readonly class AnswerMatcher
     {
         $parts = preg_split('~[;/]~u', $expected) ?: [];
 
-        return array_values(array_filter(array_map($this->normalize(...), $parts), static fn(string $part): bool => $part !== ''));
+        $normalized = array_map($this->normalize(...), $parts);
+
+        return array_values(array_filter($normalized, static fn(string $part): bool => $part !== ''));
     }
 
     private function normalize(string $text): string

@@ -51,7 +51,14 @@ final readonly class VisibilityFilterService
      */
     private function only(array $scopes, array $ids): array
     {
-        return array_values(array_filter($scopes, static fn(BallotScope $scope): bool => in_array($scope->id, $ids, true)));
+        $kept = [];
+        foreach ($scopes as $scope) {
+            if (in_array($scope->id, $ids, true)) {
+                $kept[] = $scope;
+            }
+        }
+
+        return $kept;
     }
 
     /**

@@ -242,9 +242,11 @@ readonly class ChangeService implements ChangeInterface
     public function countPending(string $targetType, ?int $targetId = null): int
     {
         if ($targetId !== null) {
-            return $this->isPlaceBoundType($targetType)
-                ? count($this->pendingForTarget($targetType, $targetId))
-                : $this->repo->countPendingForTarget($targetType, $targetId);
+            if ($this->isPlaceBoundType($targetType)) {
+                return count($this->pendingForTarget($targetType, $targetId));
+            }
+
+            return $this->repo->countPendingForTarget($targetType, $targetId);
         }
 
         if (!$this->isPlaceBoundType($targetType)) {

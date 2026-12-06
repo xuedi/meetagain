@@ -134,23 +134,25 @@ final class RegisterController extends AbstractTabController implements AdminNav
             }
         }
 
+        $currentCount = count($this->register->current($organization));
+        $summary = htmlspecialchars($this->translator->trans('association_admin_register.summary_current'));
+        $info = [new AdminTopInfoHtml(sprintf('<strong>%d</strong>&nbsp;%s', $currentCount, $summary))];
+        $actions = [new AdminTopActionButton(
+            label: $this->translator->trans('global.button_back'),
+            target: $this->generateUrl('app_admin_association_register'),
+            icon: 'arrow-left',
+        )];
+        $response = new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK);
+
         return $this->render(
             '@Association/admin/register/export.html.twig',
             [
                 'active' => self::ACTIVE,
                 'form' => $form,
                 'adminTabs' => $this->getTabs(),
-                'adminTop' => new AdminTop(info: [new AdminTopInfoHtml(sprintf(
-                    '<strong>%d</strong>&nbsp;%s',
-                    count($this->register->current($organization)),
-                    htmlspecialchars($this->translator->trans('association_admin_register.summary_current')),
-                ))], actions: [new AdminTopActionButton(
-                    label: $this->translator->trans('global.button_back'),
-                    target: $this->generateUrl('app_admin_association_register'),
-                    icon: 'arrow-left',
-                )]),
+                'adminTop' => new AdminTop(info: $info, actions: $actions),
             ],
-            new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK),
+            $response,
         );
     }
 
@@ -226,11 +228,8 @@ final class RegisterController extends AbstractTabController implements AdminNav
 
     private function listTop(int $currentCount, int $formerCount, bool $showFormer, int $openClaims): AdminTop
     {
-        $info = [new AdminTopInfoHtml(sprintf(
-            '<strong>%d</strong>&nbsp;%s',
-            $currentCount,
-            htmlspecialchars($this->translator->trans('association_admin_register.summary_current')),
-        ))];
+        $summary = htmlspecialchars($this->translator->trans('association_admin_register.summary_current'));
+        $info = [new AdminTopInfoHtml(sprintf('<strong>%d</strong>&nbsp;%s', $currentCount, $summary))];
 
         $actions = [];
         if ($this->isGranted(RegisterChecker::ATTRIBUTE)) {
@@ -288,14 +287,14 @@ final class RegisterController extends AbstractTabController implements AdminNav
         );
         $id = $member->getId();
         if ($id === null) {
-            return new AdminTop(info: [new AdminTopInfoHtml(sprintf(
-                '<strong>%s</strong>',
-                htmlspecialchars($this->translator->trans('association_admin_register.page_title_new')),
-            ))], actions: [$back]);
+            $title = htmlspecialchars($this->translator->trans('association_admin_register.page_title_new'));
+
+            return new AdminTop(info: [new AdminTopInfoHtml(sprintf('<strong>%s</strong>', $title))], actions: [$back]);
         }
 
+        $name = htmlspecialchars($this->nameOf($member));
         $info = [
-            new AdminTopInfoHtml(sprintf('<strong>%s</strong>', htmlspecialchars($this->nameOf($member)))),
+            new AdminTopInfoHtml(sprintf('<strong>%s</strong>', $name)),
             new AdminTopInfoHtml($this->stateTag($member)),
         ];
         if (!$this->isGranted(RegisterChecker::ATTRIBUTE) || $member->isPseudonymised()) {
@@ -402,6 +401,8 @@ final class RegisterController extends AbstractTabController implements AdminNav
 
     private function exportForm(Organization $organization): FormInterface
     {
+        $fieldLabels = array_map(static fn(string $field): string => 'association_admin_register.export_field_' . $field, RegisterExport::OPTIONAL_FIELDS);
+
         return $this
             ->createFormBuilder(['purpose' => ExportPurpose::BoardUse, 'requester' => null, 'reason' => null, 'fields' => []])
             ->add('purpose', EnumType::class, [
@@ -431,10 +432,7 @@ final class RegisterController extends AbstractTabController implements AdminNav
             ->add('fields', ChoiceType::class, [
                 'label' => 'association_admin_register.field_export_fields',
                 'help' => 'association_admin_register.help_export_fields',
-                'choices' => array_combine(
-                    array_map(static fn(string $field): string => 'association_admin_register.export_field_' . $field, RegisterExport::OPTIONAL_FIELDS),
-                    RegisterExport::OPTIONAL_FIELDS,
-                ),
+                'choices' => array_combine($fieldLabels, RegisterExport::OPTIONAL_FIELDS),
                 'multiple' => true,
                 'expanded' => true,
                 'required' => false,

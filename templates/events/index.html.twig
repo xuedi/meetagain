@@ -127,7 +127,7 @@
                         </div>
                         <div class="column is-7">
                             <div class="is-flex is-justify-content-space-between is-align-items-center mb-3">
-                                <p class="subtitle is-7 mb-0">{{ event.start|date_label(app.locale, 'yMMMMdHHmm') }}</p>
+                                <p class="subtitle is-7 mb-0">{{ event.start|display_datetime(date: 'written') }}</p>
                                 {% if editLinks[event.id] is defined %}
                                     {% include 'events/_partials/edit_icon.html.twig' with {link: editLinks[event.id], sizeClass: 'is-size-7'} only %}
                                 {% endif %}

@@ -87,10 +87,10 @@ abstract readonly class AbstractLocalizedRowSource implements LocalizedContentSo
             $alias = 'via' . $index;
         }
 
-        return $qb
-            ->where(sprintf('%s.%s IN (:ownerIds)', $alias, $ownerField))
-            ->andWhere(sprintf('row.%s NOT IN (:keepLocales)', $this->getLocaleField()))
-            ->setParameter('ownerIds', $ownerIds)
-            ->setParameter('keepLocales', $keepLocales);
+        $ownerCondition = sprintf('%s.%s IN (:ownerIds)', $alias, $ownerField);
+        $localeCondition = sprintf('row.%s NOT IN (:keepLocales)', $this->getLocaleField());
+        $qb->where($ownerCondition)->andWhere($localeCondition)->setParameter('ownerIds', $ownerIds)->setParameter('keepLocales', $keepLocales);
+
+        return $qb;
     }
 }

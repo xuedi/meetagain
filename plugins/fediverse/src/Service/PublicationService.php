@@ -278,7 +278,8 @@ readonly class PublicationService
     private function isWithinHorizon(Event $event): bool
     {
         $now = $this->clock->now();
+        $horizon = $now->modify(sprintf('+%d days', self::HORIZON_DAYS));
 
-        return $event->getStart() > $now && $event->getStart() <= $now->modify(sprintf('+%d days', self::HORIZON_DAYS));
+        return $event->getStart() > $now && $event->getStart() <= $horizon;
     }
 }

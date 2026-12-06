@@ -11,10 +11,13 @@ use League\Flysystem\InMemory\InMemoryFilesystemAdapter;
 use LogicException;
 use Module\Email\Contract\Attachment;
 use Module\Email\Contract\ContextEnricherInterface;
+use Module\Email\Contract\DateFormatterInterface;
+use Module\Email\Contract\DateValue;
 use Module\Email\Contract\EmailInterface;
 use Module\Email\Contract\QueueStatus;
 use Module\Email\Contract\SendingIdentity;
 use Module\Email\Contract\SendingIdentityProviderInterface;
+use Module\Email\Internal\DateValues;
 use Module\Email\Internal\EmailService;
 use Module\Email\Internal\EmailTemplateService;
 use Module\Email\Internal\Entity\EmailQueue;
@@ -142,6 +145,34 @@ final class EmailServiceTest extends TestCase
         static::assertSame('https://second.example', $capturedQueue->getContext()['host']);
         static::assertSame('second.example', $capturedQueue->getContext()['url']);
         static::assertSame('Second Site', $capturedQueue->getContext()['_layout']['siteName']);
+    }
+
+    public function testEnqueueFreezesDateValuesForTheRecipientAndTheSendingScope(): void
+    {
+        // Arrange
+        $capturedQueue = null;
+        $emMock = $this->createMock(EntityManagerInterface::class);
+        $emMock
+            ->expects($this->once())
+            ->method('persist')
+            ->with(static::callback(static function (EmailQueue $q) use (&$capturedQueue) {
+                $capturedQueue = $q;
+                return true;
+            }));
+        $scoped = new SendingIdentity(siteName: 'Scoped', siteUrl: 'https://scoped.example', scopeId: '7');
+        $service = $this->createService(em: $emMock, fallbackIdentity: $scoped);
+        $email = $this->plainEmail();
+        $email->context([
+            'eventDate' => DateValue::date(new DateTimeImmutable('2026-12-30 14:30')),
+            'events' => [['start' => DateValue::dateTime(new DateTimeImmutable('2027-01-02 10:00'))]],
+        ]);
+
+        // Act
+        $service->enqueue($this->nullCapSource(), $email, []);
+
+        // Assert
+        static::assertSame('2026-12-30|user@example.com|7', $capturedQueue->getContext()['eventDate']);
+        static::assertSame('2027-01-02|user@example.com|7', $capturedQueue->getContext()['events'][0]['start']);
     }
 
     public function testSendQueueDispatchesWhenMaxSendByInFuture(): void
@@ -353,6 +384,7 @@ final class EmailServiceTest extends TestCase
             em: $this->createStub(EntityManagerInterface::class),
             templateService: $templateService,
             layoutRenderer: $this->createStub(LayoutRenderer::class),
+            dateValues: $this->dateValues(),
             logger: $this->createStub(LoggerInterface::class),
             enrichers: [],
             identityProviders: [$deferring],
@@ -621,6 +653,7 @@ final class EmailServiceTest extends TestCase
             em: $em ?? $this->createStub(EntityManagerInterface::class),
             templateService: $templateService,
             layoutRenderer: $layoutRenderer,
+            dateValues: $this->dateValues(),
             logger: $logger ?? $this->createStub(LoggerInterface::class),
             enrichers: $enrichers,
             identityProviders: [...$identityProviders, $this->answering($fallbackIdentity ?? self::identity())],
@@ -629,6 +662,21 @@ final class EmailServiceTest extends TestCase
             bus: new MessageBus(),
             privateStorage: $privateStorage ?? new Filesystem(new InMemoryFilesystemAdapter()),
         );
+    }
+
+    private function dateValues(): DateValues
+    {
+        $formatter = $this->createStub(DateFormatterInterface::class);
+        $formatter
+            ->method('format')
+            ->willReturnCallback(static fn(DateValue $date, string $locale, ?string $recipient, ?string $scopeId): string => sprintf(
+                '%s|%s|%s',
+                $date->value->format('Y-m-d'),
+                (string) $recipient,
+                (string) $scopeId,
+            ));
+
+        return new DateValues($formatter);
     }
 
     private function answering(SendingIdentity $identity): SendingIdentityProviderInterface

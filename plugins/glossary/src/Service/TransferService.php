@@ -63,14 +63,14 @@ readonly class TransferService
 
         $width = max(array_map(count(...), $rows));
         $tagsColumn = isset($headers['tags column']) ? (int) $headers['tags column'] - 1 : null;
+        $columns = $this->columnNames($headers['columns'] ?? '', $separator, $width);
+        if ($tagsColumn !== null && ($tagsColumn < 0 || $tagsColumn >= $width)) {
+            $tagsColumn = null;
+        }
+        $globalTags = $this->splitTags($headers['tags'] ?? '');
+        $html = in_array(mb_strtolower($headers['html'] ?? ''), ['true', '1', 'yes'], true);
 
-        return new ImportFile(
-            columns: $this->columnNames($headers['columns'] ?? '', $separator, $width),
-            rows: $rows,
-            tagsColumn: $tagsColumn !== null && $tagsColumn >= 0 && $tagsColumn < $width ? $tagsColumn : null,
-            globalTags: $this->splitTags($headers['tags'] ?? ''),
-            html: in_array(mb_strtolower($headers['html'] ?? ''), ['true', '1', 'yes'], true),
-        );
+        return new ImportFile(columns: $columns, rows: $rows, tagsColumn: $tagsColumn, globalTags: $globalTags, html: $html);
     }
 
     /** @return list<array{phrase: string, secondary: ?string, definition: string, tags: list<string>}> */
@@ -150,11 +150,12 @@ readonly class TransferService
 
         $this->glossaryService->import($newRows, (int) $user->getId());
 
+        $unknownTags = array_keys($unknown);
         $summary = [
             'created' => count($newRows),
             'updated' => $updated,
             'skipped' => $skipped,
-            'unknownTags' => array_map(strval(...), array_keys($unknown)),
+            'unknownTags' => array_map(strval(...), $unknownTags),
             'tagId' => $target?->getId(),
         ];
         $this->activityService->log(EntriesImported::TYPE, $user, [
@@ -346,13 +347,19 @@ readonly class TransferService
 
         $value = trim($value);
 
-        return str_starts_with($value, "'") && preg_match(self::FORMULA_START, substr($value, 1)) === 1 ? substr($value, 1) : $value;
+        if (str_starts_with($value, "'") && preg_match(self::FORMULA_START, substr($value, 1)) === 1) {
+            return substr($value, 1);
+        }
+
+        return $value;
     }
 
     /** @return list<string> */
     private function splitTags(string $value): array
     {
-        return array_values(array_filter(preg_split('/\s+/u', trim($value)) ?: [], static fn(string $tag): bool => $tag !== ''));
+        $tags = preg_split('/\s+/u', trim($value)) ?: [];
+
+        return array_values(array_filter($tags, static fn(string $tag): bool => $tag !== ''));
     }
 
     /** @return array<string, int> lower-cased label in any locale => assignable tag id */

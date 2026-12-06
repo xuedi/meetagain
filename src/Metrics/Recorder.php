@@ -59,7 +59,8 @@ final class Recorder implements ResetInterface
             return;
         }
 
-        $lines = array_filter(array_map($this->encode(...), $this->points));
+        $encoded = array_map($this->encode(...), $this->points);
+        $lines = array_filter($encoded);
         $this->points = [];
 
         $payload = '';

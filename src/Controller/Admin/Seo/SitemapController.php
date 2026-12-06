@@ -49,14 +49,20 @@ final class SitemapController extends AbstractSeoController implements AdminNavi
 
         $warningsOnly = $request->query->getBoolean('warnings');
 
-        $rows = array_filter(
-            $allRows,
-            static fn(SitemapRow $row): bool => (
-                ($localeFilter === '' || $row->locale === $localeFilter)
-                && ($sectionFilter === '' || $row->section === $sectionFilter)
-                && (!$warningsOnly || $row->hasWarnings())
-            ),
-        );
+        $rows = [];
+        foreach ($allRows as $key => $row) {
+            if ($localeFilter !== '' && $row->locale !== $localeFilter) {
+                continue;
+            }
+            if ($sectionFilter !== '' && $row->section !== $sectionFilter) {
+                continue;
+            }
+            if ($warningsOnly && !$row->hasWarnings()) {
+                continue;
+            }
+
+            $rows[$key] = $row;
+        }
 
         $info = [
             new AdminTopInfoHtml(sprintf('<strong>%d</strong>&nbsp;%s', count($allRows), $this->translator->trans('admin_seo_sitemap.summary_urls'))),
@@ -119,15 +125,10 @@ final class SitemapController extends AbstractSeoController implements AdminNavi
             );
         }
 
-        return new AdminTopActionDropdown(
-            label: sprintf(
-                '%s %s',
-                $this->translator->trans('admin_seo_sitemap.section_filter_label'),
-                $current === '' ? $this->translator->trans('admin_seo_sitemap.section_filter_all') : $this->labelForSection($current),
-            ),
-            options: $options,
-            icon: 'layer-group',
-        );
+        $filterLabel = $this->translator->trans('admin_seo_sitemap.section_filter_label');
+        $currentLabel = $current === '' ? $this->translator->trans('admin_seo_sitemap.section_filter_all') : $this->labelForSection($current);
+
+        return new AdminTopActionDropdown(label: sprintf('%s %s', $filterLabel, $currentLabel), options: $options, icon: 'layer-group');
     }
 
     private function labelForSection(string $section): string
@@ -173,15 +174,10 @@ final class SitemapController extends AbstractSeoController implements AdminNavi
             );
         }
 
-        return new AdminTopActionDropdown(
-            label: sprintf(
-                '%s %s',
-                $this->translator->trans('admin_seo_sitemap.locale_filter_label'),
-                $current === '' ? $this->translator->trans('admin_seo_sitemap.locale_filter_all') : strtoupper($current),
-            ),
-            options: $options,
-            icon: 'language',
-        );
+        $filterLabel = $this->translator->trans('admin_seo_sitemap.locale_filter_label');
+        $currentLabel = $current === '' ? $this->translator->trans('admin_seo_sitemap.locale_filter_all') : strtoupper($current);
+
+        return new AdminTopActionDropdown(label: sprintf('%s %s', $filterLabel, $currentLabel), options: $options, icon: 'language');
     }
 
     private function buildWarningsToggle(bool $current, string $locale, string $section): AdminTopActionButton

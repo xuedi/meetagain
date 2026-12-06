@@ -2,6 +2,8 @@
 
 namespace App\Service\Admin;
 
+use App\DateFormat\Kind;
+use App\DateFormat\Preference;
 use App\Filter\Admin\Dashboard\DashboardScope;
 use App\Repository\ActivityRepository;
 use App\Repository\EventRepository;
@@ -19,6 +21,7 @@ readonly class DashboardStatsService
         private SendlogInterface $sendlog,
         private NotFoundLogRepository $notFoundRepo,
         private ActivityRepository $activityRepo,
+        private Preference $datePreference,
     ) {}
 
     public function getTimeControl(int $year, int $week): array
@@ -30,7 +33,11 @@ readonly class DashboardStatsService
             'year' => $year,
             'weekNext' => $week + 1,
             'weekPrevious' => $week - 1,
-            'weekDetails' => sprintf('%s - %s', $dates['start']->format('Y-m-d'), $dates['stop']->format('Y-m-d')),
+            'weekDetails' => sprintf(
+                '%s - %s',
+                $this->datePreference->display($dates['start'], Kind::Date),
+                $this->datePreference->display($dates['stop'], Kind::Date),
+            ),
         ];
     }
 

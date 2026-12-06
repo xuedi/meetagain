@@ -4,6 +4,7 @@
 {% block meta_description %}{{ 'map.meta_description'|trans }}{% endblock %}
 
 {% block javascripts %}
+    {% include '_form/date_picker_assets.html.twig' %}
     {% if show_osm() %}
         <script src="{{ asset('js/vendor/leaflet.js') }}"></script>
         <script src="{{ asset('js/event-map.js') }}" defer></script>

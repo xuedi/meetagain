@@ -84,6 +84,10 @@ final class ImportController extends AbstractTabController implements AdminNavig
             }
         }
 
+        $title = htmlspecialchars($this->translator->trans(self::KEY . 'page_title'));
+        $info = [new AdminTopInfoHtml(sprintf('<strong>%s</strong>', $title))];
+        $response = new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK);
+
         return $this->render(
             '@Association/admin/import/upload.html.twig',
             [
@@ -92,12 +96,9 @@ final class ImportController extends AbstractTabController implements AdminNavig
                 'maxRows' => Table::MAX_ROWS,
                 'imports' => $this->imports->logOf($organization),
                 'adminTabs' => $this->getTabs(),
-                'adminTop' => new AdminTop(info: [new AdminTopInfoHtml(sprintf(
-                    '<strong>%s</strong>',
-                    htmlspecialchars($this->translator->trans(self::KEY . 'page_title')),
-                ))], actions: [$this->back('app_admin_association_register')]),
+                'adminTop' => new AdminTop(info: $info, actions: [$this->back('app_admin_association_register')]),
             ],
-            new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK),
+            $response,
         );
     }
 
@@ -137,6 +138,8 @@ final class ImportController extends AbstractTabController implements AdminNavig
             }
         }
 
+        $response = new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK);
+
         return $this->render(
             '@Association/admin/import/columns.html.twig',
             [
@@ -148,7 +151,7 @@ final class ImportController extends AbstractTabController implements AdminNavig
                 'adminTabs' => $this->getTabs(),
                 'adminTop' => $this->top($stash, 'app_admin_association_import'),
             ],
-            new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK),
+            $response,
         );
     }
 
@@ -264,15 +267,18 @@ final class ImportController extends AbstractTabController implements AdminNavig
         }
         $actions[] = $this->back('app_admin_association_import');
 
+        $fileName = htmlspecialchars($import->getFileName());
+        $info = [
+            new AdminTopInfoHtml(sprintf('<strong>%s</strong>', $fileName)),
+            new AdminTopInfoHtml($state),
+        ];
+
         return $this->render('@Association/admin/import/show.html.twig', [
             'active' => self::ACTIVE,
             'import' => $import,
             'refusal' => $refusal,
             'adminTabs' => $this->getTabs(),
-            'adminTop' => new AdminTop(info: [
-                new AdminTopInfoHtml(sprintf('<strong>%s</strong>', htmlspecialchars($import->getFileName()))),
-                new AdminTopInfoHtml($state),
-            ], actions: $actions),
+            'adminTop' => new AdminTop(info: $info, actions: $actions),
         ]);
     }
 
@@ -417,12 +423,12 @@ final class ImportController extends AbstractTabController implements AdminNavig
             );
         }
 
+        $fileName = htmlspecialchars($stash->fileName);
+        $profile = htmlspecialchars($this->translator->trans(self::KEY . 'profile_' . $stash->profileKey));
+
         return new AdminTop(info: [
-            new AdminTopInfoHtml(sprintf('<strong>%s</strong>', htmlspecialchars($stash->fileName))),
-            new AdminTopInfoHtml(sprintf(
-                '<span class="tag is-light is-medium">%s</span>',
-                htmlspecialchars($this->translator->trans(self::KEY . 'profile_' . $stash->profileKey)),
-            )),
+            new AdminTopInfoHtml(sprintf('<strong>%s</strong>', $fileName)),
+            new AdminTopInfoHtml(sprintf('<span class="tag is-light is-medium">%s</span>', $profile)),
         ], actions: [
             ...$actions,
             new AdminTopActionForm(

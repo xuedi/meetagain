@@ -105,13 +105,12 @@ final class ActivityLogController extends AbstractLogsController implements Admi
             throw $this->createNotFoundException();
         }
 
+        $createdAt = $activity->getCreatedAt()->format('Y-m-d H:i:s');
+        $type = htmlspecialchars($activity->getType() ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
         $adminTop = new AdminTop(info: [
-            new AdminTopInfoHtml(sprintf('<strong>%s</strong>', $activity->getCreatedAt()->format('Y-m-d H:i:s'))),
-            new AdminTopInfoHtml(sprintf('<span class="tag is-light is-medium">%s</span>', htmlspecialchars(
-                $activity->getType() ?? '',
-                ENT_QUOTES | ENT_HTML5,
-                'UTF-8',
-            ))),
+            new AdminTopInfoHtml(sprintf('<strong>%s</strong>', $createdAt)),
+            new AdminTopInfoHtml(sprintf('<span class="tag is-light is-medium">%s</span>', $type)),
         ], actions: [
             new AdminTopActionButton(
                 label: $this->translator->trans('admin_logs.back'),

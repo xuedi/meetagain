@@ -133,7 +133,8 @@ readonly class Importer
 
         $context = $dryRun ? $this->rolledBack($walk) : $this->em->wrapInTransaction($walk);
 
-        $claimed = array_flip(array_map(static fn(SectionInterface $section): string => $section->getKey(), $sections));
+        $sectionKeys = array_map(static fn(SectionInterface $section): string => $section->getKey(), $sections);
+        $claimed = array_flip($sectionKeys);
         foreach ($this->archiveReader->countRows(array_diff_key($data, $claimed)) as $kind => $rows) {
             $context->count($kind, Outcome::Skipped, $rows);
         }
@@ -310,11 +311,12 @@ readonly class Importer
     private function activeSections(): array
     {
         $activePlugins = $this->pluginService->getActiveList();
-        $sections = array_values(array_filter(
-            iterator_to_array($this->sections, false),
-            static fn(SectionInterface $section): bool => !$section instanceof PluginSectionInterface
-            || in_array($section->getPluginKey(), $activePlugins, true),
-        ));
+        $sections = [];
+        foreach ($this->sections as $section) {
+            if (!$section instanceof PluginSectionInterface || in_array($section->getPluginKey(), $activePlugins, true)) {
+                $sections[] = $section;
+            }
+        }
         usort($sections, static fn(SectionInterface $a, SectionInterface $b): int => $a->getOrder() <=> $b->getOrder());
 
         return $sections;

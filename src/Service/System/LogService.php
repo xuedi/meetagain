@@ -137,7 +137,14 @@ readonly class LogService
      */
     public function countByLevels(array $entries, array $levels): int
     {
-        return count(array_filter($entries, static fn(LogEntry $entry): bool => in_array(strtoupper($entry->getLevel()), $levels, true)));
+        $count = 0;
+        foreach ($entries as $entry) {
+            if (in_array(strtoupper($entry->getLevel()), $levels, true)) {
+                ++$count;
+            }
+        }
+
+        return $count;
     }
 
     /**

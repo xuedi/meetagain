@@ -140,7 +140,8 @@ readonly class EntriesSection implements PluginSectionInterface
      */
     private function emails(array $entries): array
     {
-        $userIds = array_values(array_unique(array_map(static fn(WishlistEntry $entry): int => (int) $entry->getUserId(), $entries)));
+        $entryUserIds = array_map(static fn(WishlistEntry $entry): int => (int) $entry->getUserId(), $entries);
+        $userIds = array_values(array_unique($entryUserIds));
         if ($userIds === []) {
             return [];
         }

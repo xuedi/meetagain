@@ -4,5 +4,5 @@
     <span class="tag {{ request.state.tagVariant }}">{{ request.state.label|trans }}</span>
 {% else %}
     <span class="tag {{ request.status.tagVariant }}">{{ request.status.label|trans }}</span>
-    <span class="has-text-grey is-size-7">{{ request.finishedAt|date('Y-m-d H:i') }}</span>
+    <span class="has-text-grey is-size-7">{{ request.finishedAt|display_datetime }}</span>
 {% endif %}

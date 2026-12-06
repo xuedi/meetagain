@@ -190,7 +190,9 @@ readonly class PhotoContributor implements ContributorInterface, UploadsInterfac
      */
     private function uploaderEmails(array $photos): array
     {
-        $uploaderIds = array_values(array_unique(array_filter(array_map(static fn(Photo $photo): ?int => $photo->getCreatedBy(), $photos))));
+        $createdBy = array_map(static fn(Photo $photo): ?int => $photo->getCreatedBy(), $photos);
+        $knownIds = array_filter($createdBy);
+        $uploaderIds = array_values(array_unique($knownIds));
         if ($uploaderIds === []) {
             return [];
         }

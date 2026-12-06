@@ -92,7 +92,9 @@ final class BallotController extends AbstractController
     {
         $submitted = $request->request->all('candidates');
 
-        return array_values(array_map(strval(...), array_filter($submitted, is_scalar(...))));
+        $scalars = array_filter($submitted, is_scalar(...));
+
+        return array_values(array_map(strval(...), $scalars));
     }
 
     private function claimedUrl(BallotView $ballot): ?string

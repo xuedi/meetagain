@@ -160,12 +160,15 @@ final class SupportThreadController extends AbstractController
 
     private function isMailable(SupportRequest $supportRequest, string $email): bool
     {
-        return (
-            $email !== ''
-            && filter_var($email, FILTER_VALIDATE_EMAIL) !== false
-            && !$this->blocklist->isBlocked($email)
-            && !$supportRequest->isEmailVerified()
-        );
+        if ($email === '' || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            return false;
+        }
+
+        if ($this->blocklist->isBlocked($email)) {
+            return false;
+        }
+
+        return !$supportRequest->isEmailVerified();
     }
 
     private function replyForm(SupportRequest $supportRequest): FormInterface

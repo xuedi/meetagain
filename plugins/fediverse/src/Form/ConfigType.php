@@ -168,13 +168,18 @@ class ConfigType extends AbstractType
         ]);
 
         $builder->get('blockedServers')->addModelTransformer(
-            new CallbackTransformer(
-                static fn(?array $servers): string => implode("\n", $servers ?? []),
-                static fn(?string $text): array => array_values(array_filter(
-                    array_map(static fn(string $line): string => mb_strtolower(trim($line)), preg_split('/\R/', $text ?? '') ?: []),
-                    static fn(string $line): bool => $line !== '',
-                )),
-            ),
+            new CallbackTransformer(static fn(?array $servers): string => implode("\n", $servers ?? []), $this->serversFromText(...)),
         );
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function serversFromText(?string $text): array
+    {
+        $lines = preg_split('/\R/', $text ?? '') ?: [];
+        $servers = array_map(static fn(string $line): string => mb_strtolower(trim($line)), $lines);
+
+        return array_values(array_filter($servers, static fn(string $server): bool => $server !== ''));
     }
 }

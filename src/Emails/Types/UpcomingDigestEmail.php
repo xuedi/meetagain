@@ -22,6 +22,8 @@ use App\Service\Seo\UrlOwnerService;
 use DateInterval;
 use DateTimeImmutable;
 use Module\Email\Contract\BlocklistInterface;
+use Module\Email\Contract\DateText;
+use Module\Email\Contract\DateValue;
 use Module\Email\Contract\DueContext;
 use Module\Email\Contract\MailerInterface;
 use Module\Email\Contract\ScheduledEmailInterface;
@@ -236,17 +238,19 @@ readonly class UpcomingDigestEmail extends EmailAbstract implements ScheduledEma
     /**
      * @param array<Event> $events
      */
-    private function renderEventsHtml(array $events, User $user): string
+    private function renderEventsHtml(array $events, User $user): DateText
     {
         $lang = $user->getLocale();
         $moreInfo = htmlspecialchars($this->translator->trans('email_upcoming_events.button_more_info', [], null, $lang));
         $rsvp = htmlspecialchars($this->translator->trans('email_upcoming_events.button_rsvp', [], null, $lang));
 
         $html = '';
+        $dates = [];
         foreach ($events as $event) {
             $title = htmlspecialchars($event->getTitle($lang));
             $location = htmlspecialchars($event->getLocation()?->getName() ?? '');
-            $date = $event->getStart()->format('Y-m-d H:i');
+            $date = sprintf('<ma-date-%d>', count($dates));
+            $dates[$date] = DateValue::dateTime($event->getStart());
             $host = $this->urlOwner->getOwnerHost('app_event_details', ['id' => $event->getId()]);
             $url = sprintf('%s/%s/event/%s', $host, $lang, $event->getId());
 
@@ -262,6 +266,6 @@ readonly class UpcomingDigestEmail extends EmailAbstract implements ScheduledEma
             );
         }
 
-        return $html;
+        return new DateText($html, $dates);
     }
 }

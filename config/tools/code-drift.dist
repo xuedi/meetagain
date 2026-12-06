@@ -45,5 +45,37 @@ NAME_FAMILIES=ProviderInterface,FilterInterface,FilterService,FilterResult,Notif
 # docs, and its reduced names (Top, Tab, Link, Section) would collide at every use site.
 NAME_FAMILY_PATHS=src/Admin
 
+# `one-liner`: a method works its result out in statements and returns a named value. Each
+# expression in a handover position gets a logic score and is flagged above ONE_LINER_THRESHOLD.
+# Positions: return, yield, arrow (an arrow function's body), array-value, match-arm, argument
+# (each argument of a call). A nested array, closure or arrow function counts as one callback in
+# the expression around it and is scored as its own position.
+ONE_LINER_POSITIONS=return,yield,arrow,array-value,match-arm
+ONE_LINER_THRESHOLD=4
+
+# Score weights. call: each call beyond the first; chain: each call on the result of a call
+# (`)->x()`); nesting: each level of calls inside call arguments beyond the first; logic: each
+# && || ?? and or xor; branch: each ternary, ?: and match; nullsafe: each ?-> beyond the first;
+# callback: each closure or arrow function.
+ONE_LINER_WEIGHT_CALL=1
+ONE_LINER_WEIGHT_CHAIN=0
+ONE_LINER_WEIGHT_NESTING=1
+ONE_LINER_WEIGHT_LOGIC=1
+ONE_LINER_WEIGHT_BRANCH=1
+ONE_LINER_WEIGHT_NULLSAFE=1
+ONE_LINER_WEIGHT_CALLBACK=1
+
+# `one-liner`, in any position: a call to a search function is `array-search`, an array function
+# inside another one's arguments is `array-nested`, and a callback holding && or || passed to an
+# array function is `array-callback`.
+# A wrapper may hold exactly one array function as its whole argument: array_values() re-indexing
+# one array_filter() is one step, not a nest.
+ONE_LINER_WRAPPERS=array_values
+ONE_LINER_SEARCH_FUNCTIONS=array_find,array_find_key,array_any,array_all
+ONE_LINER_ARRAY_FUNCTIONS=array_map,array_filter,array_reduce,array_walk,array_values,array_keys,array_column,array_combine,array_unique,array_flip,array_merge,array_slice,array_fill_keys,array_key_first,array_key_last,array_search,array_sum,array_diff,array_diff_key,array_intersect,array_intersect_key,array_find,array_find_key,array_any,array_all,in_array,iterator_to_array
+
+# `one-liner` fails `--check` only when this is yes; with no it reports, the way `fat` does.
+ONE_LINER_CHECK=yes
+
 # Document stating the rules, named in the tool's help output.
 POLICY_DOC=docs/src/core-development/best-practices.md

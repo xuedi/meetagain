@@ -61,7 +61,7 @@
                                     <strong class="has-text-danger">{{ user.status.label()|trans }}</strong>
                                     <span class="has-text-grey is-size-7 ml-2">{{ 'admin_member.status_blocked_hint'|trans }}</span>
                                     {% if user.blockedUntil %}
-                                        <span class="has-text-grey is-size-7 ml-2">{{ 'admin_member.status_blocked_until'|trans({'%date%': user.blockedUntil|date('Y-m-d H:i')}) }}</span>
+                                        <span class="has-text-grey is-size-7 ml-2">{{ 'admin_member.status_blocked_until'|trans({'%date%': user.blockedUntil|display_datetime}) }}</span>
                                     {% endif %}
                                 {% else %}
                                     {{ user.status.label()|trans }}
@@ -97,13 +97,13 @@
                         </tr>
                         <tr>
                             <th>{{ 'admin_member.summary_row_created'|trans }}</th>
-                            <td>{{ user.createdAt ? user.createdAt|date('Y-m-d H:i') : '-' }}</td>
+                            <td>{{ user.createdAt ? user.createdAt|display_datetime : '-' }}</td>
                         </tr>
                         <tr>
                             <th>{{ 'admin_member.summary_row_last_login'|trans }}</th>
                             <td>
                                 {% if user.lastLogin %}
-                                    {{ user.lastLogin|date('Y-m-d H:i') }}
+                                    {{ user.lastLogin|display_datetime }}
                                 {% else %}
                                     {{ 'admin_member.legend_never'|trans }}
                                 {% endif %}

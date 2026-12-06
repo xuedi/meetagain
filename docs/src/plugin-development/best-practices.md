@@ -73,6 +73,18 @@ the UI language.
 
 ---
 
+## Show dates through the display filters
+
+Every visitor and every group can choose how dates look, so a plugin template never prints a date with a literal
+format. Use `{{ value|display_date }}`, `{{ value|display_datetime }}` or `{{ value|display_time }}`; in PHP, inject
+`App\DateFormat\Preference` and call `display($date, Kind::Date)`. Keep `|date('Y-m-d')` only for machine output -
+an attribute value, a file name, a sort or grouping key.
+
+A plugin email puts `Module\Email\Contract\DateValue::date($date)` (or `dateTime()`, `time()`) into its context
+instead of a formatted string; the mail queue formats it for each recipient.
+
+---
+
 ## Use `#[AutoconfigureTag]` for auto-registration
 
 Optional interface implementations are discovered automatically when you add the tag attribute.

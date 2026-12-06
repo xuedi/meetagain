@@ -92,11 +92,8 @@ final class MembershipTypeController extends AbstractTabController implements Ad
 
     private function listTop(int $typeCount): AdminTop
     {
-        $info = [new AdminTopInfoHtml(sprintf(
-            '<strong>%d</strong>&nbsp;%s',
-            $typeCount,
-            htmlspecialchars($this->translator->trans('association_admin_types.summary_total')),
-        ))];
+        $summary = htmlspecialchars($this->translator->trans('association_admin_types.summary_total'));
+        $info = [new AdminTopInfoHtml(sprintf('<strong>%d</strong>&nbsp;%s', $typeCount, $summary))];
 
         $actions = [];
         if ($this->isGranted(RegisterChecker::ATTRIBUTE)) {
@@ -121,18 +118,19 @@ final class MembershipTypeController extends AbstractTabController implements Ad
             return $this->redirectToRoute('app_admin_association_types_edit', ['id' => $type->getId()]);
         }
 
+        $title = $type->getId() === null ? $this->translator->trans('association_admin_types.page_title_new') : $type->getName();
+        $info = [new AdminTopInfoHtml(sprintf('<strong>%s</strong>', htmlspecialchars($title)))];
+        $actions = [new AdminTopActionButton(
+            label: $this->translator->trans('global.button_back'),
+            target: $this->generateUrl('app_admin_association_types'),
+            icon: 'arrow-left',
+        )];
+
         return $this->render('@Association/admin/types/edit.html.twig', [
             'active' => self::ACTIVE,
             'form' => $form,
             'adminTabs' => $this->getTabs(),
-            'adminTop' => new AdminTop(info: [new AdminTopInfoHtml(sprintf(
-                '<strong>%s</strong>',
-                htmlspecialchars($type->getId() === null ? $this->translator->trans('association_admin_types.page_title_new') : $type->getName()),
-            ))], actions: [new AdminTopActionButton(
-                label: $this->translator->trans('global.button_back'),
-                target: $this->generateUrl('app_admin_association_types'),
-                icon: 'arrow-left',
-            )]),
+            'adminTop' => new AdminTop(info: $info, actions: $actions),
         ]);
     }
 

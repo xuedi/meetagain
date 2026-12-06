@@ -45,7 +45,7 @@
                         </tr>
                         <tr>
                             <th>{{ 'admin_cms.announcement_created' | trans }}</th>
-                            <td>{{ announcement.createdAt|date('Y-m-d H:i') }}</td>
+                            <td>{{ announcement.createdAt|display_datetime }}</td>
                         </tr>
                         <tr>
                             <th>{{ 'admin_cms.announcement_created_by' | trans }}</th>
@@ -54,7 +54,7 @@
                         {% if announcement.sent %}
                             <tr>
                                 <th>{{ 'admin_cms.announcement_sent_at' | trans }}</th>
-                                <td>{{ announcement.sentAt|date('Y-m-d H:i') }}</td>
+                                <td>{{ announcement.sentAt|display_datetime }}</td>
                             </tr>
                             <tr>
                                 <th>{{ 'admin_cms.announcement_recipients' | trans }}</th>

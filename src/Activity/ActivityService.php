@@ -68,13 +68,20 @@ readonly class ActivityService
                 $eventIds[(int) $eventId] = true;
             }
         }
-        $visible = array_flip($this->eventFilterService->getAccessibleEventIds(array_keys($eventIds)));
+        $referencedEventIds = array_keys($eventIds);
+        $visible = array_flip($this->eventFilterService->getAccessibleEventIds($referencedEventIds));
 
-        return $this->prepareActivityList(array_filter($activities, static function (Activity $activity) use ($visible): bool {
+        $visibleActivities = [];
+        foreach ($activities as $key => $activity) {
             $eventId = $activity->getMeta()['event_id'] ?? null;
+            if (is_numeric($eventId) && !isset($visible[(int) $eventId])) {
+                continue;
+            }
 
-            return !is_numeric($eventId) || isset($visible[(int) $eventId]);
-        }), true);
+            $visibleActivities[$key] = $activity;
+        }
+
+        return $this->prepareActivityList($visibleActivities, true);
     }
 
     public function getAdminList(int $limit = 250, int $offset = 0, ?DateTimeImmutable $since = null, ?int $userId = null): array

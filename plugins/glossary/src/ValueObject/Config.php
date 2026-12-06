@@ -143,10 +143,12 @@ final class Config implements Data
     /** @return list<Direction> the configured directions this entry shape can actually serve */
     public function getOfferedDirections(): array
     {
-        $offered = array_values(array_filter(
-            $this->directions,
-            fn(Direction $direction): bool => $direction !== Direction::SecondaryToTerm || $this->secondaryEnabled,
-        ));
+        $offered = [];
+        foreach ($this->directions as $direction) {
+            if ($direction !== Direction::SecondaryToTerm || $this->secondaryEnabled) {
+                $offered[] = $direction;
+            }
+        }
 
         return $offered === [] ? [Direction::TermToDefinition] : $offered;
     }
@@ -204,7 +206,9 @@ final class Config implements Data
         $config->setSessionSize((int) ($raw['sessionSize'] ?? $config->sessionSize));
         $config->setNewCardsPerDay((int) ($raw['newCardsPerDay'] ?? $config->newCardsPerDay));
         if (is_array($raw['directions'] ?? null)) {
-            $config->setDirections(array_filter(array_map(Direction::tryFrom(...), array_map(strval(...), $raw['directions']))));
+            $values = array_map(strval(...), $raw['directions']);
+            $directions = array_map(Direction::tryFrom(...), $values);
+            $config->setDirections(array_filter($directions));
         }
         $config->defaultAnswerMode = AnswerMode::tryFrom((string) ($raw['defaultAnswerMode'] ?? '')) ?? AnswerMode::Flip;
         $config->leaderboardEnabled = (bool) ($raw['leaderboardEnabled'] ?? false);

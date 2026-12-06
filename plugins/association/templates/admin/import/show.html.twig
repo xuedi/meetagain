@@ -14,7 +14,7 @@
             <div class="column is-8">
                 <table class="table is-fullwidth" id="import-result">
                     <tbody>
-                        <tr><th>{{ 'association_admin_import.col_imported_at'|trans }}</th><td>{{ import.importedAt|date('Y-m-d H:i') }}</td></tr>
+                        <tr><th>{{ 'association_admin_import.col_imported_at'|trans }}</th><td>{{ import.importedAt|display_datetime }}</td></tr>
                         <tr><th>{{ 'association_admin_import.col_importer'|trans }}</th><td>{{ import.importerName ?: '-' }}</td></tr>
                         <tr><th>{{ 'association_admin_import.col_source'|trans }}</th><td>{{ ('association_admin_import.profile_' ~ import.profile)|trans }}</td></tr>
                         <tr><th>{{ 'association_admin_import.col_checksum'|trans }}</th><td><code>{{ import.checksum }}</code></td></tr>

@@ -95,7 +95,8 @@ class GlossaryType extends AbstractType
         }
 
         $previous = $entry->getSubmittedDefinitions() ?? $entry->getDefinitionMap();
-        $untouched = array_filter(array_diff_key($previous, $submitted), static fn(string $text): bool => $text !== '');
+        $unsubmitted = array_diff_key($previous, $submitted);
+        $untouched = array_filter($unsubmitted, static fn(string $text): bool => $text !== '');
         $entry->submitDefinitions($submitted);
 
         $filled = array_filter($submitted, static fn(string $text): bool => $text !== '');

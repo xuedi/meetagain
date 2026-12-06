@@ -25,6 +25,7 @@ class EmailTemplateService implements TemplatesInterface
     public function __construct(
         private readonly EmailTemplateRepository $repo,
         private readonly EntityManagerInterface $em,
+        private readonly DateValues $dateValues,
         #[AutowireIterator(TemplateProviderInterface::class)]
         private readonly iterable $providers = [],
     ) {}
@@ -87,10 +88,11 @@ class EmailTemplateService implements TemplatesInterface
     public function render(string $identifier, string $locale, array $context): array
     {
         $content = $this->getTemplateContent($identifier, $locale);
+        $formatted = $this->dateValues->format($context, $locale, null, null);
 
         return [
-            'subject' => $this->renderSubject($content['subject'], $context),
-            'body' => $this->renderContent($identifier, $content['body'], $context),
+            'subject' => $this->renderSubject($content['subject'], $formatted),
+            'body' => $this->renderContent($identifier, $content['body'], $formatted),
         ];
     }
 

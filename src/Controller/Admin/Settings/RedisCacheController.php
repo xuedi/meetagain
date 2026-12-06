@@ -169,15 +169,10 @@ final class RedisCacheController extends AbstractSettingsController implements A
             );
         }
 
-        return new AdminTopActionDropdown(
-            label: sprintf(
-                '%s %s',
-                $this->translator->trans('admin_system_cache.prefix_filter_label'),
-                $current ?? $this->translator->trans('admin_system_cache.prefix_filter_all'),
-            ),
-            options: $options,
-            icon: 'filter',
-        );
+        $filterLabel = $this->translator->trans('admin_system_cache.prefix_filter_label');
+        $currentLabel = $current ?? $this->translator->trans('admin_system_cache.prefix_filter_all');
+
+        return new AdminTopActionDropdown(label: sprintf('%s %s', $filterLabel, $currentLabel), options: $options, icon: 'filter');
     }
 
     private function formatTtl(int $ttl): string

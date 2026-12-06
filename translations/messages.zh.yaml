@@ -380,6 +380,11 @@ profile:
     flash_user_blocked: '已屏蔽该用户。'
     flash_user_unblocked: '已解除屏蔽该用户。'
 profile_config:
+    section_date_format: '日期格式'
+    field_date_style: '日期'
+    field_time_style: '时间'
+    choice_date_format_default: '默认（%example%）'
+    flash_date_format_saved: '日期格式已保存。'
     section_privacy: '隐私'
     section_change_password: '修改密码'
     button_change_password: '修改密码'

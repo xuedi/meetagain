@@ -24,11 +24,8 @@ readonly class AssignmentClosure
 
             $change();
 
-            $moved = array_keys(array_filter(
-                $this->chains($tags),
-                static fn(array $chain, int $tagId): bool => $chain !== $before[$tagId],
-                ARRAY_FILTER_USE_BOTH,
-            ));
+            $changed = array_filter($this->chains($tags), static fn(array $chain, int $tagId): bool => $chain !== $before[$tagId], ARRAY_FILTER_USE_BOTH);
+            $moved = array_keys($changed);
             $this->rewriteItems($itemType, $tags, $before, $this->assignmentRepo->tagIdsForItemsCarrying($itemType, $moved));
         });
     }
@@ -56,10 +53,12 @@ readonly class AssignmentClosure
      */
     private function chains(array $tags): array
     {
-        return array_map(static fn(ItemTag $tag): array => array_map(
-            static fn(ItemTag $ancestor): int => (int) $ancestor->getId(),
-            $tag->getAncestors(),
-        ), $tags);
+        $chains = [];
+        foreach ($tags as $tagId => $tag) {
+            $chains[$tagId] = array_map(static fn(ItemTag $ancestor): int => (int) $ancestor->getId(), $tag->getAncestors());
+        }
+
+        return $chains;
     }
 
     /**
@@ -119,7 +118,9 @@ readonly class AssignmentClosure
      */
     private function rewrite(string $itemType, int $itemId, array $assigned, array $wanted, array $tags): void
     {
-        $doomed = array_diff($this->unmanaged($tags, $assigned), array_keys($wanted));
+        $unmanaged = $this->unmanaged($tags, $assigned);
+        $wantedIds = array_keys($wanted);
+        $doomed = array_diff($unmanaged, $wantedIds);
         if ($doomed !== []) {
             foreach ($this->assignmentRepo->findFor($itemType, $itemId) as $assignment) {
                 if (!in_array((int) $assignment->getTagId(), $doomed, true)) {
@@ -130,7 +131,9 @@ readonly class AssignmentClosure
             }
         }
 
-        foreach (array_diff_key($wanted, array_flip($assigned)) as $tag) {
+        $assignedIds = array_flip($assigned);
+        $missing = array_diff_key($wanted, $assignedIds);
+        foreach ($missing as $tag) {
             $this->em->persist(
                 new ItemTagAssignment()
                     ->setItemType($itemType)
@@ -147,6 +150,13 @@ readonly class AssignmentClosure
      */
     private function unmanaged(array $tags, array $tagIds): array
     {
-        return array_values(array_filter($tagIds, static fn(int $tagId): bool => isset($tags[$tagId]) && !$tags[$tagId]->isManaged()));
+        $unmanaged = [];
+        foreach ($tagIds as $tagId) {
+            if (isset($tags[$tagId]) && !$tags[$tagId]->isManaged()) {
+                $unmanaged[] = $tagId;
+            }
+        }
+
+        return $unmanaged;
     }
 }

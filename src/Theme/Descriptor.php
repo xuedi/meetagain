@@ -114,6 +114,12 @@ final readonly class Descriptor implements DescriptorInterface
 
     private function sixDigits(string $hex): string
     {
-        return strlen($hex) === 3 ? implode('', array_map(static fn(string $digit): string => $digit . $digit, str_split($hex))) : $hex;
+        if (strlen($hex) !== 3) {
+            return $hex;
+        }
+
+        $doubled = array_map(static fn(string $digit): string => $digit . $digit, str_split($hex));
+
+        return implode('', $doubled);
     }
 }

@@ -41,6 +41,17 @@
     </div>
 
     <div class="box">
+        <h2 class="title is-5">{{ 'profile_config.section_date_format'|trans }}</h2>
+        {{ form_start(dateFormatForm) }}
+        <div class="columns mb-0">
+            <div class="column">{{ form_row(dateFormatForm.date_style) }}</div>
+            <div class="column">{{ form_row(dateFormatForm.time_style) }}</div>
+        </div>
+        <button class="button is-primary">{{ 'global.button_save'|trans }}</button>
+        {{ form_end(dateFormatForm) }}
+    </div>
+
+    <div class="box">
         <h2 class="title is-5">{{ 'profile_config.section_privacy'|trans }}</h2>
         <div class="field is-grouped">
             <div class="control is-expanded">{{ 'profile_config.toggle_public_profile'|trans }}</div>

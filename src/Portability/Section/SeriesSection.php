@@ -84,7 +84,13 @@ readonly class SeriesSection implements SectionInterface
                 continue;
             }
 
-            $rule = array_find(EventInterval::cases(), static fn(EventInterval $case): bool => $case->name === ($row['rule'] ?? null));
+            $rule = null;
+            foreach (EventInterval::cases() as $case) {
+                if ($case->name === ($row['rule'] ?? null)) {
+                    $rule = $case;
+                    break;
+                }
+            }
 
             $series = new EventSeries();
             $series->setName($name !== '' ? $name : 'Imported series');

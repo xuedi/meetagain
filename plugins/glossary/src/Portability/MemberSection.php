@@ -394,7 +394,12 @@ readonly class MemberSection implements PluginSectionInterface
      */
     private function rowsOf(array $rows, string $key): array
     {
-        return array_values(array_filter(is_array($rows[$key] ?? null) ? $rows[$key] : [], is_array(...)));
+        $group = $rows[$key] ?? null;
+        if (!is_array($group)) {
+            return [];
+        }
+
+        return array_values(array_filter($group, is_array(...)));
     }
 
     private function readValue(mixed $value): ?string

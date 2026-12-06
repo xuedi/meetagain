@@ -82,9 +82,15 @@ final class ImagesController extends AbstractSettingsController implements Admin
         $issuesByImageId = $this->classifyIssues($images);
         $issueCounts = $this->countIssues($issuesByImageId);
         if ($issuesFilter !== ImageIssueFilter::All) {
-            $images = array_values(array_filter($images, static fn(Image $image): bool => $issuesFilter === ImageIssueFilter::Healthy
-                ? $issuesByImageId[(int) $image->getId()] === []
-                : in_array($issuesFilter, $issuesByImageId[(int) $image->getId()], true)));
+            $matchingImages = [];
+            foreach ($images as $image) {
+                $issues = $issuesByImageId[(int) $image->getId()];
+                $matches = $issuesFilter === ImageIssueFilter::Healthy ? $issues === [] : in_array($issuesFilter, $issues, true);
+                if ($matches) {
+                    $matchingImages[] = $image;
+                }
+            }
+            $images = $matchingImages;
         }
 
         $info = [
@@ -136,9 +142,11 @@ final class ImagesController extends AbstractSettingsController implements Admin
             $editLinks[$location->getId()] = $this->imageLocationService->resolveEditLink($location);
         }
 
+        $typeName = htmlspecialchars($image->getType()->name, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
         $adminTop = new AdminTop(info: [
             new AdminTopInfoHtml(sprintf('<strong>#%d</strong>', $image->getId())),
-            new AdminTopInfoHtml(sprintf('<span class="tag is-light">%s</span>', htmlspecialchars($image->getType()->name, ENT_QUOTES | ENT_HTML5, 'UTF-8'))),
+            new AdminTopInfoHtml(sprintf('<span class="tag is-light">%s</span>', $typeName)),
         ], actions: [
             new AdminTopActionButton(
                 label: $this->translator->trans('global.button_back'),
@@ -266,7 +274,8 @@ final class ImagesController extends AbstractSettingsController implements Admin
      */
     private function countIssues(array $issuesByImageId): array
     {
-        $counts = array_fill_keys(array_map(static fn(ImageIssueFilter $case): string => $case->value, ImageIssueFilter::cases()), 0);
+        $filterValues = array_map(static fn(ImageIssueFilter $case): string => $case->value, ImageIssueFilter::cases());
+        $counts = array_fill_keys($filterValues, 0);
         foreach ($issuesByImageId as $issues) {
             if ($issues === []) {
                 ++$counts[ImageIssueFilter::Healthy->value];
@@ -285,9 +294,12 @@ final class ImagesController extends AbstractSettingsController implements Admin
      */
     private function translateIssues(array $issuesByImageId): array
     {
-        return array_map(fn(array $issues): array => array_map(fn(ImageIssueFilter $issue): string => $this->translator->trans(
-            $issue->label(),
-        ), $issues), $issuesByImageId);
+        $labelsByImageId = [];
+        foreach ($issuesByImageId as $imageId => $issues) {
+            $labelsByImageId[$imageId] = array_map(fn(ImageIssueFilter $issue): string => $this->translator->trans($issue->label()), $issues);
+        }
+
+        return $labelsByImageId;
     }
 
     private function resolveLocation(string $param): ?ImageType
@@ -329,11 +341,10 @@ final class ImagesController extends AbstractSettingsController implements Admin
             );
         }
 
-        return new AdminTopActionDropdown(
-            label: sprintf('%s %s', $this->translator->trans('admin_system_images.issues_filter_label'), $this->translator->trans($current->label())),
-            options: $options,
-            icon: 'triangle-exclamation',
-        );
+        $filterLabel = $this->translator->trans('admin_system_images.issues_filter_label');
+        $currentLabel = $this->translator->trans($current->label());
+
+        return new AdminTopActionDropdown(label: sprintf('%s %s', $filterLabel, $currentLabel), options: $options, icon: 'triangle-exclamation');
     }
 
     private function buildLocationDropdown(?ImageType $current, string $range, ?DateTimeImmutable $since, ImageIssueFilter $issues): AdminTopActionDropdown
@@ -360,15 +371,10 @@ final class ImagesController extends AbstractSettingsController implements Admin
             );
         }
 
-        return new AdminTopActionDropdown(
-            label: sprintf(
-                '%s %s',
-                $this->translator->trans('admin_system_images.location_filter_label'),
-                $current === null ? $this->translator->trans('admin_system_images.location_filter_all') : $current->name,
-            ),
-            options: $options,
-            icon: 'map-pin',
-        );
+        $filterLabel = $this->translator->trans('admin_system_images.location_filter_label');
+        $currentLabel = $current === null ? $this->translator->trans('admin_system_images.location_filter_all') : $current->name;
+
+        return new AdminTopActionDropdown(label: sprintf('%s %s', $filterLabel, $currentLabel), options: $options, icon: 'map-pin');
     }
 
     private function buildRangeDropdown(string $current, ?ImageType $location, ImageIssueFilter $issues): AdminTopActionDropdown

@@ -43,8 +43,10 @@ class TranslationScanCommand extends Command
         $io = new SymfonyStyle($input, $output);
         $projectRoot = dirname(__DIR__, 2);
 
-        $keys = array_filter(array_map('trim', explode(',', (string) $input->getArgument(self::ARG_KEYS))));
-        $paths = array_filter(array_map('trim', explode(',', (string) $input->getOption(self::OPT_PATHS))));
+        $trimmedKeys = array_map('trim', explode(',', (string) $input->getArgument(self::ARG_KEYS)));
+        $keys = array_filter($trimmedKeys);
+        $trimmedPaths = array_map('trim', explode(',', (string) $input->getOption(self::OPT_PATHS)));
+        $paths = array_filter($trimmedPaths);
 
         $absolutePaths = [];
         foreach ($paths as $path) {

@@ -13,6 +13,8 @@ use App\Admin\Dashboard\TileDataset;
 use App\Admin\Dashboard\TileHealthCheck;
 use App\Admin\Dashboard\TileListItem;
 use App\Admin\Dashboard\TileRow;
+use App\DateFormat\Kind;
+use App\DateFormat\Preference;
 use App\Filter\Admin\Dashboard\DashboardScope;
 use App\Filter\Admin\Dashboard\DashboardScopeFilterService;
 use App\Service\Admin\DashboardActionService;
@@ -38,6 +40,7 @@ final class AdminController extends AbstractController
         private readonly DashboardScopeFilterService $scopeFilterService,
         private readonly EventService $eventService,
         private readonly TranslatorInterface $translator,
+        private readonly Preference $datePreference,
     ) {}
 
     #[Route('/admin/dashboard/{year}/{week}', name: self::ROUTE_ADMIN)]
@@ -197,7 +200,7 @@ final class AdminController extends AbstractController
             foreach ($lowRsvpEvents as $event) {
                 $lowRsvpItems[] = new TileListItem(
                     label: $event->getTitle($locale) ?: $event->getTitle('en') ?: '#' . $event->getId(),
-                    sublabel: $event->getStart()->format('Y-m-d'),
+                    sublabel: $this->datePreference->display($event->getStart(), Kind::Date),
                     link: $this->generateUrl('app_event_details', ['id' => $event->getId()]),
                 );
             }
@@ -216,7 +219,7 @@ final class AdminController extends AbstractController
                 $rsvpCount = count($event->getRsvp());
                 $location = $event->getLocation()?->getName();
                 $sublabelParts = [
-                    $event->getStart()->format('Y-m-d'),
+                    $this->datePreference->display($event->getStart(), Kind::Date),
                     sprintf('%d %s', $rsvpCount, $rsvpsLabel),
                 ];
                 if ($location !== null && $location !== '') {

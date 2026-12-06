@@ -87,7 +87,11 @@ final readonly class FormMeasureProvider extends AbstractSecurityProvider
     protected function processEvent(SecurityEventType $type, Request $request, array $context, string $ip, array $state): array
     {
         $formContext = is_string($context['context'] ?? null) ? $context['context'] : null;
-        $reasons = is_array($context['reasons'] ?? null) ? array_unique(array_map(strval(...), $context['reasons'])) : [];
+        $reasons = [];
+        if (is_array($context['reasons'] ?? null)) {
+            $reasons = array_map(strval(...), $context['reasons']);
+            $reasons = array_unique($reasons);
+        }
 
         $score = (int) ($state['score'] ?? 0);
         $byReason = is_array($state['byReason'] ?? null) ? $state['byReason'] : [];

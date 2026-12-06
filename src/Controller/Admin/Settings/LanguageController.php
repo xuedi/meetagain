@@ -132,8 +132,9 @@ final class LanguageController extends AbstractSettingsController implements Adm
     private function buildEditAdminTop(bool $isEdit, ?Language $language = null): AdminTop
     {
         $titleKey = $isEdit ? 'admin_system_language.page_title_edit' : 'admin_system_language.page_title_add';
+        $title = htmlspecialchars($this->translator->trans($titleKey), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $info = [
-            new AdminTopInfoHtml(sprintf('<strong>%s</strong>', htmlspecialchars($this->translator->trans($titleKey), ENT_QUOTES | ENT_HTML5, 'UTF-8'))),
+            new AdminTopInfoHtml(sprintf('<strong>%s</strong>', $title)),
         ];
         if ($isEdit && $language !== null) {
             $info[] = new AdminTopInfoHtml(sprintf('<span class="tag is-light">%s</span>', htmlspecialchars(

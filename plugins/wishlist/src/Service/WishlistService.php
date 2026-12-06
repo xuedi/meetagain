@@ -135,15 +135,18 @@ readonly class WishlistService
     private function scopeEntries(array $entries): array
     {
         $allowedByType = [];
-
-        return array_values(array_filter($entries, function (WishlistEntry $entry) use (&$allowedByType): bool {
+        $scoped = [];
+        foreach ($entries as $entry) {
             $type = (string) $entry->getItemType();
             if (!array_key_exists($type, $allowedByType)) {
                 $allowedByType[$type] = $this->itemFilter->getAllowedItemIds($type);
             }
             $allowed = $allowedByType[$type];
+            if ($allowed === null || in_array((int) $entry->getItemId(), $allowed, true)) {
+                $scoped[] = $entry;
+            }
+        }
 
-            return $allowed === null || in_array((int) $entry->getItemId(), $allowed, true);
-        }));
+        return $scoped;
     }
 }

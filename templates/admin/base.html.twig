@@ -37,14 +37,8 @@
     </section>
 
     <script src="{{ asset('js/vendor/jstable.min.js') }}"></script>
-    <script src="{{ asset('js/vendor/flatpickr.min.js') }}"></script>
-    {% if app.request.locale != 'en' %}
-    <script src="{{ asset('js/vendor/flatpickr-l10n/' ~ app.request.locale ~ '.js') }}"></script>
-    {% endif %}
-    <script src="{{ asset('js/admin/base.js') }}"
-            data-date-format="{{ get_date_format_flatpickr() }}"
-            data-locale="{{ app.request.locale }}"
-            defer></script>
+    {% include '_form/date_picker_assets.html.twig' %}
+    <script src="{{ asset('js/admin/base.js') }}" defer></script>
     <script src="{{ asset('js/admin/dropdowns.js') }}" defer></script>
     <script src="{{ asset('js/admin/sections.js') }}" defer></script>
     <script src="{{ asset('js/admin/sidebar.js') }}" defer></script>

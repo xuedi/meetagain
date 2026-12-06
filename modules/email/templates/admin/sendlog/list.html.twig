@@ -23,7 +23,7 @@
             {% for email in emails %}
                 <tr>
                     <td>
-                        {{ email.createdAt|date('Y-m-d') }}<br>
+                        {{ email.createdAt|display_date }}<br>
                         <small class="has-text-grey">{{ email.createdAt|date('H:i:s') }}</small>
                     </td>
                     <td>

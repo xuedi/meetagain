@@ -43,10 +43,12 @@ readonly class EventItemsSection implements SectionInterface
             return [];
         }
 
-        $links = array_values(array_filter(
-            $this->em->getRepository(EventItemAssociation::class)->findBy(['event' => $scope->eventIds], ['id' => 'ASC']),
-            static fn(EventItemAssociation $link): bool => in_array($link->getItemId(), $scope->itemIds[(string) $link->getItemType()] ?? [], true),
-        ));
+        $links = [];
+        foreach ($this->em->getRepository(EventItemAssociation::class)->findBy(['event' => $scope->eventIds], ['id' => 'ASC']) as $link) {
+            if (in_array($link->getItemId(), $scope->itemIds[(string) $link->getItemType()] ?? [], true)) {
+                $links[] = $link;
+            }
+        }
         $creators = $this->creators($links);
 
         $rows = [];
@@ -117,7 +119,8 @@ readonly class EventItemsSection implements SectionInterface
      */
     private function creators(array $links): array
     {
-        $creatorIds = array_values(array_unique(array_map(static fn(EventItemAssociation $link): int => (int) $link->getCreatedBy(), $links)));
+        $creatorIds = array_map(static fn(EventItemAssociation $link): int => (int) $link->getCreatedBy(), $links);
+        $creatorIds = array_values(array_unique($creatorIds));
         if ($creatorIds === []) {
             return [];
         }

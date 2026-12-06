@@ -30,12 +30,10 @@ final class DeletionFeedbackController extends AbstractSupportController impleme
     {
         $feedback = $this->deletionFeedback->findNewestFirst();
 
+        $totalLabel = $this->translator->trans('admin_support_deletion_feedback.summary_total');
+
         $info = [
-            new AdminTopInfoHtml(sprintf(
-                '<strong>%d</strong>&nbsp;%s',
-                count($feedback),
-                $this->escape($this->translator->trans('admin_support_deletion_feedback.summary_total')),
-            )),
+            new AdminTopInfoHtml(sprintf('<strong>%d</strong>&nbsp;%s', count($feedback), $this->escape($totalLabel))),
         ];
         foreach (array_slice($this->deletionFeedback->countByReason(), 0, self::TOP_REASONS) as $row) {
             $info[] = new AdminTopInfoHtml(sprintf(

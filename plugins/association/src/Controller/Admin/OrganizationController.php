@@ -68,8 +68,9 @@ final class OrganizationController extends AbstractTabController implements Admi
                 htmlspecialchars($this->translator->trans('association_admin_organization.tag_unregistered')),
             );
 
+        $name = htmlspecialchars($organization->getName());
         $info = [
-            new AdminTopInfoHtml(sprintf('<strong>%s</strong>', htmlspecialchars($organization->getName()))),
+            new AdminTopInfoHtml(sprintf('<strong>%s</strong>', $name)),
             new AdminTopInfoHtml($state),
         ];
         if (!$this->rulebooks->isKnown($organization->getJurisdiction())) {

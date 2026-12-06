@@ -136,6 +136,7 @@ final class MembershipController extends AbstractController
         $current = $this->register->current($organization);
         $membersArea = $this->overview->seesMembersArea($member, $today);
         $meetingReport = $membersArea ? $this->bulletins->latestMeetingReport($organization, $today) : null;
+        $response = new Response(status: $form !== null && $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK);
 
         return $this->render(
             '@Association/membership/index.html.twig',
@@ -158,7 +159,7 @@ final class MembershipController extends AbstractController
                 'consents' => $member === null ? [] : $this->register->consentStates($member),
                 'notice' => $this->privacy->latest($organization),
             ],
-            new Response(status: $form !== null && $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK),
+            $response,
         );
     }
 

@@ -120,7 +120,8 @@ readonly class MemberSection implements PluginSectionInterface
         }
 
         $likes = $this->likeRepo->findBy(['dish' => $dishes], ['id' => 'ASC']);
-        $userIds = array_values(array_unique(array_map(static fn(DishLike $like): int => (int) $like->getUserId(), $likes)));
+        $likeUserIds = array_map(static fn(DishLike $like): int => (int) $like->getUserId(), $likes);
+        $userIds = array_values(array_unique($likeUserIds));
         $users = [];
         if ($userIds !== []) {
             foreach ($this->userRepository->findBy(['id' => $userIds]) as $user) {
@@ -192,9 +193,7 @@ readonly class MemberSection implements PluginSectionInterface
         }
 
         $archivedName = $context->archivedImageName($row['image_file'] ?? null);
-        $isInGallery =
-            $archivedName !== null
-            && array_any($dish->getGalleryImages()->toArray(), static fn(DishImage $existing): bool => $existing->getImage()?->getHash() === $archivedName);
+        $isInGallery = $archivedName !== null && $this->hasGalleryImage($dish, $archivedName);
         if ($isInGallery) {
             $context->count(self::KIND_GALLERY, Outcome::Matched);
 
@@ -223,6 +222,17 @@ readonly class MemberSection implements PluginSectionInterface
         $context->count(self::KIND_GALLERY, Outcome::Created);
 
         return [$image, $dish];
+    }
+
+    private function hasGalleryImage(Dish $dish, string $hash): bool
+    {
+        foreach ($dish->getGalleryImages() as $existing) {
+            if ($existing->getImage()?->getHash() === $hash) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

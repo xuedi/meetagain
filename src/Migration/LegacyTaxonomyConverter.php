@@ -32,7 +32,13 @@ readonly class LegacyTaxonomyConverter
     {
         $prefix = sprintf('%s|%s|', $itemType, $scope);
 
-        return array_any(array_keys($map), static fn(string $key): bool => str_starts_with($key, $prefix));
+        foreach (array_keys($map) as $key) {
+            if (str_starts_with($key, $prefix)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

@@ -23,8 +23,8 @@
             {% for report in reports %}
                 <tr>
                     <td>
-                        {{ report.createdAt|date('Y-m-d') }}<br>
-                        <small class="has-text-grey">{{ report.createdAt|date('H:i:s') }}</small>
+                        {{ report.createdAt|display_date }}<br>
+                        <small class="has-text-grey">{{ report.createdAt|display_time }}</small>
                     </td>
                     <td>
                         {% if report.image %}

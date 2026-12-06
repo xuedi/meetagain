@@ -113,6 +113,8 @@ readonly class Erasure implements TaskInterface
         $user->setPublic(false);
         $user->setTagging(false);
         $user->setOsmConsent(false);
+        $user->setDateStyle(null);
+        $user->setTimeStyle(null);
         $user->setDeletionRequestedAt(null);
         $this->em->flush();
     }

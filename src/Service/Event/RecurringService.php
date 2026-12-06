@@ -225,10 +225,12 @@ readonly class RecurringService implements TaskInterface
             return new RealignmentPlan((int) $series->getId(), (int) $anchor->getId(), $rule, $ruleSpec, []);
         }
 
-        $realignableCount = count(array_filter(
-            $children,
-            static fn(Event $child): bool => $child->getStatus() !== EventStatus::Locked && !$child->isCanceled(),
-        ));
+        $realignableCount = 0;
+        foreach ($children as $child) {
+            if ($child->getStatus() !== EventStatus::Locked && !$child->isCanceled()) {
+                ++$realignableCount;
+            }
+        }
 
         $occurrences = [];
         $pattern = $this->recurrenceResolver->resolve($rule, $ruleSpec, $change->newStart);

@@ -17,7 +17,7 @@
                         </tr>
                         <tr>
                             <th>{{ 'admin_support.col_date'|trans }}</th>
-                            <td>{{ request.createdAt|date('Y-m-d H:i:s') }}</td>
+                            <td>{{ request.createdAt|display_datetime }}</td>
                         </tr>
                         <tr>
                             <th>{{ 'admin_support.col_audience'|trans }}</th>
@@ -39,7 +39,7 @@
                                     <span class="has-text-grey">{{ 'admin_support.email_none'|trans }}</span>
                                 {% elseif request.isEmailVerified() %}
                                     <a href="mailto:{{ request.email }}">{{ request.email }}</a>
-                                    <span class="tag is-success">{{ 'admin_support.email_verified'|trans({'%date%': request.emailVerifiedAt|date('Y-m-d')}) }}</span>
+                                    <span class="tag is-success">{{ 'admin_support.email_verified'|trans({'%date%': request.emailVerifiedAt|display_date}) }}</span>
                                 {% else %}
                                     {{ request.email }}
                                     <span class="tag is-warning">{{ 'admin_support.email_unverified'|trans }}</span>
@@ -51,7 +51,7 @@
                                 <th>{{ 'admin_support.col_views'|trans }}</th>
                                 <td>
                                     {% if lastViewAt %}
-                                        {{ 'admin_support.views_summary'|trans({'%count%': viewCount, '%date%': lastViewAt|date('Y-m-d H:i')}) }}
+                                        {{ 'admin_support.views_summary'|trans({'%count%': viewCount, '%date%': lastViewAt|display_datetime}) }}
                                     {% else %}
                                         <span class="has-text-grey">{{ 'admin_support.views_none'|trans }}</span>
                                     {% endif %}
@@ -92,7 +92,7 @@
                                 <td>
                                     {{ 'admin_support.admins_invited_by'|trans({
                                         '%name%': request.invitedAdminsBy ? request.invitedAdminsBy.name : 'admin_support.invited_by_unknown'|trans,
-                                        '%date%': request.invitedAdminsAt|date('Y-m-d H:i'),
+                                        '%date%': request.invitedAdminsAt|display_datetime,
                                     }) }}
                                 </td>
                             </tr>
@@ -137,7 +137,7 @@
                             {% if request.lastActivityAt %}
                                 <tr>
                                     <th>{{ 'admin_support.col_last_activity'|trans }}</th>
-                                    <td>{{ request.lastActivityAt|date('Y-m-d H:i:s') }}</td>
+                                    <td>{{ request.lastActivityAt|display_datetime }}</td>
                                 </tr>
                             {% endif %}
                             {% if request.respondedBy %}
@@ -149,13 +149,13 @@
                             {% if request.resolvedAt %}
                                 <tr>
                                     <th>{{ 'admin_support.col_resolved_at'|trans }}</th>
-                                    <td>{{ request.resolvedAt|date('Y-m-d H:i:s') }}</td>
+                                    <td>{{ request.resolvedAt|display_datetime }}</td>
                                 </tr>
                             {% endif %}
                             {% if request.emailVerifyExpiresAt %}
                                 <tr>
                                     <th>{{ 'admin_support.col_confirm_expires'|trans }}</th>
-                                    <td>{{ request.emailVerifyExpiresAt|date('Y-m-d H:i:s') }}</td>
+                                    <td>{{ request.emailVerifyExpiresAt|display_datetime }}</td>
                                 </tr>
                             {% endif %}
                         </tbody>
@@ -167,7 +167,7 @@
                             <tbody>
                                 {% for other in sameIpRequests %}
                                     <tr>
-                                        <td>{{ other.createdAt|date('Y-m-d H:i') }}</td>
+                                        <td>{{ other.createdAt|display_datetime }}</td>
                                         <td><span class="tag is-light">{{ other.audience.label()|trans }}</span></td>
                                         <td><span class="tag {{ other.status.tagVariant() }}">{{ other.status.label()|trans }}</span></td>
                                         <td class="col-narrow">
@@ -195,14 +195,14 @@
                                 {% else %}
                                     <strong>{{ request.requesterLabel ?? 'admin_support.requester_guest'|trans }}</strong>
                                 {% endif %}
-                                &middot; {{ message.createdAt|date('Y-m-d H:i:s') }}
+                                &middot; {{ message.createdAt|display_datetime }}
                                 {% if not message.isFromAdmin() and is_granted('ROLE_ADMIN') and message.ipAddress and message.ipAddress != request.ipAddress %}
                                     &middot; {{ 'admin_support.message_ip'|trans({'%ip%': message.ipAddress}) }}
                                 {% endif %}
                             </p>
                             {% if isThread and message.isFromAdmin() %}
                                 {% if lastViewAt and lastViewAt > message.createdAt %}
-                                    <p class="has-text-success">{{ 'admin_support.message_seen'|trans({'%date%': lastViewAt|date('Y-m-d H:i')}) }}</p>
+                                    <p class="has-text-success">{{ 'admin_support.message_seen'|trans({'%date%': lastViewAt|display_datetime}) }}</p>
                                 {% else %}
                                     <p>{{ 'admin_support.message_not_seen'|trans }}</p>
                                 {% endif %}
@@ -217,7 +217,7 @@
                         <span class="icon is-small"><i class="fa fa-user-plus"></i></span>
                         {{ 'admin_support.admins_invited_by'|trans({
                             '%name%': request.invitedAdminsBy ? request.invitedAdminsBy.name : 'admin_support.invited_by_unknown'|trans,
-                            '%date%': request.invitedAdminsAt|date('Y-m-d H:i'),
+                            '%date%': request.invitedAdminsAt|display_datetime,
                         }) }}
                     </p>
                 {% endif %}

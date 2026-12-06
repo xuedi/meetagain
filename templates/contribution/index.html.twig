@@ -2,6 +2,10 @@
 
 {% block title %}{{ ({suggest: 'contribution.suggest_page_title', correct_tags: 'item.tag_page_title'}[pane] ?? 'contribution.correct_page_title')|trans({'%type%': typeLabelKey|default('')|trans}) }}{% endblock %}
 
+{% block javascripts %}
+    {% include '_form/date_picker_assets.html.twig' %}
+{% endblock %}
+
 {% block body %}
 
     <section class="section">

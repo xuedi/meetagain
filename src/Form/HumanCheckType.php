@@ -153,9 +153,13 @@ final class HumanCheckType extends AbstractType
             return array_key_exists($name, $data) ? $name : null;
         }
 
-        $key = array_find_key($data, static fn(mixed $value, int|string $key): bool => is_string($key) && preg_match(self::HONEYPOT_PATTERN, $key) === 1);
+        foreach (array_keys($data) as $key) {
+            if (is_string($key) && preg_match(self::HONEYPOT_PATTERN, $key) === 1) {
+                return $key;
+            }
+        }
 
-        return is_string($key) ? $key : null;
+        return null;
     }
 
     private function validateMeasures(FormInterface $form, string $context): void

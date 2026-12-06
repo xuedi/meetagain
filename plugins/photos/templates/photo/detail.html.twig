@@ -55,7 +55,7 @@
             <p><strong>{{ 'photos_photo.label_added_by'|trans }}</strong> {{ get_user_name(photo.createdBy) }}</p>
             <p><strong>{{ 'photos_photo.label_added'|trans }}</strong> {{ photo.createdAt|time_diff }}</p>
             {% if photo.takenAt %}
-                <p><strong>{{ 'photos_photo.label_taken'|trans }}</strong> {{ photo.takenAt|date('Y-m-d H:i') }}</p>
+                <p><strong>{{ 'photos_photo.label_taken'|trans }}</strong> {{ photo.takenAt|display_datetime }}</p>
             {% endif %}
             {% if event %}
                 <p>

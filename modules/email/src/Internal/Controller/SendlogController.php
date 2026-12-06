@@ -296,8 +296,9 @@ final class SendlogController extends AbstractEmailController implements AdminNa
             QueueStatus::Pending => 'is-light',
         };
 
+        $createdAt = $email->getCreatedAt()?->format('Y-m-d H:i:s') ?? '';
         $info = [
-            new AdminTopInfoHtml(sprintf('<strong>%s</strong>', $email->getCreatedAt()?->format('Y-m-d H:i:s') ?? '')),
+            new AdminTopInfoHtml(sprintf('<strong>%s</strong>', $createdAt)),
             new AdminTopInfoHtml(sprintf(
                 '<span class="tag %s is-medium">%s</span>',
                 $statusVariant,

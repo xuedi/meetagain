@@ -35,7 +35,9 @@ class ItemTagAssignmentRepository extends ServiceEntityRepository
             ->getQuery()
             ->getScalarResult();
 
-        return array_map('intval', array_column($rows, 'tagId'));
+        $tagIds = array_column($rows, 'tagId');
+
+        return array_map('intval', $tagIds);
     }
 
     /**
@@ -61,7 +63,9 @@ class ItemTagAssignmentRepository extends ServiceEntityRepository
             ->getQuery()
             ->getScalarResult();
 
-        return array_map('intval', array_column($rows, 'itemId'));
+        $itemIds = array_column($rows, 'itemId');
+
+        return array_map('intval', $itemIds);
     }
 
     /**
@@ -181,7 +185,10 @@ class ItemTagAssignmentRepository extends ServiceEntityRepository
             ->getQuery()
             ->getScalarResult();
 
-        return $this->tagIdsForItems($itemType, array_values(array_map('intval', array_column($rows, 'itemId'))));
+        $itemIds = array_column($rows, 'itemId');
+        $itemIds = array_values(array_map('intval', $itemIds));
+
+        return $this->tagIdsForItems($itemType, $itemIds);
     }
 
     /** @param list<int> $tagIds */

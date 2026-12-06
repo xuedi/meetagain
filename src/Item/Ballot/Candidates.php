@@ -33,7 +33,9 @@ final readonly class Candidates
             }
         }
 
-        return array_map(intval(...), array_keys($ranked));
+        $itemIds = array_keys($ranked);
+
+        return array_map(intval(...), $itemIds);
     }
 
     /**

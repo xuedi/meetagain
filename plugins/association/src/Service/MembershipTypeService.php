@@ -29,7 +29,14 @@ readonly class MembershipTypeService
      */
     public function choosable(Organization $organization, ?MembershipType $current): array
     {
-        return array_values(array_filter($this->all($organization), static fn(MembershipType $type): bool => !$type->isArchived() || $type === $current));
+        $choosable = [];
+        foreach ($this->all($organization) as $type) {
+            if (!$type->isArchived() || $type === $current) {
+                $choosable[] = $type;
+            }
+        }
+
+        return $choosable;
     }
 
     /**

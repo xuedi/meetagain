@@ -187,7 +187,7 @@ final class ItemBallotController extends AbstractController
     private function submittedKeys(Request $request): array
     {
         $submitted = $request->request->all('candidates');
-
-        return array_values(array_map(strval(...), array_filter($submitted, is_scalar(...))));
+        $scalars = array_filter($submitted, is_scalar(...));
+        return array_values(array_map(strval(...), $scalars));
     }
 }

@@ -78,20 +78,27 @@ readonly class TmdbLookup implements FilmMetadataLookupInterface
 
     private function mapSearchResult(array $item): FilmMetadata
     {
+        $year = $this->releaseYear($item);
+        $posterUrl = isset($item['poster_path']) ? self::IMAGE_BASE . $item['poster_path'] : null;
+
         return new FilmMetadata(
             externalId: (string) $item['id'],
             source: ExternalSource::Tmdb,
             title: $item['title'] ?? '',
             originalTitle: $item['original_title'] ?? null,
             description: $item['overview'] ?? null,
-            year: isset($item['release_date']) && $item['release_date'] !== '' ? (int) substr($item['release_date'], 0, 4) : null,
-            posterUrl: isset($item['poster_path']) ? self::IMAGE_BASE . $item['poster_path'] : null,
+            year: $year,
+            posterUrl: $posterUrl,
         );
     }
 
     private function mapDetail(array $item): FilmMetadata
     {
-        $genres = array_filter(array_map(static fn(array $g) => strtolower($g['name'] ?? ''), $item['genres'] ?? []));
+        $genreNames = array_map(static fn(array $g) => strtolower($g['name'] ?? ''), $item['genres'] ?? []);
+        $genres = array_filter($genreNames);
+        $year = $this->releaseYear($item);
+        $runtime = isset($item['runtime']) && $item['runtime'] > 0 ? $item['runtime'] : null;
+        $posterUrl = isset($item['poster_path']) ? self::IMAGE_BASE . $item['poster_path'] : null;
 
         return new FilmMetadata(
             externalId: (string) $item['id'],
@@ -99,10 +106,19 @@ readonly class TmdbLookup implements FilmMetadataLookupInterface
             title: $item['title'] ?? '',
             originalTitle: $item['original_title'] ?? null,
             description: $item['overview'] ?? null,
-            year: isset($item['release_date']) && $item['release_date'] !== '' ? (int) substr($item['release_date'], 0, 4) : null,
-            runtime: isset($item['runtime']) && $item['runtime'] > 0 ? $item['runtime'] : null,
+            year: $year,
+            runtime: $runtime,
             genres: array_values($genres),
-            posterUrl: isset($item['poster_path']) ? self::IMAGE_BASE . $item['poster_path'] : null,
+            posterUrl: $posterUrl,
         );
+    }
+
+    private function releaseYear(array $item): ?int
+    {
+        if (!isset($item['release_date']) || $item['release_date'] === '') {
+            return null;
+        }
+
+        return (int) substr($item['release_date'], 0, 4);
     }
 }

@@ -4,6 +4,8 @@ namespace App\Security;
 
 use App\Activity\ActivityService;
 use App\Activity\Messages\Login;
+use App\DateFormat\Kind;
+use App\DateFormat\Preference;
 use App\Entity\User;
 use App\Enum\UserStatus;
 use App\Repository\MessageRepository;
@@ -25,6 +27,7 @@ readonly class UserChecker implements UserCheckerInterface
         private EntityManagerInterface $em,
         private RequestStack $requestStack,
         private MessageRepository $msgRepo,
+        private Preference $datePreference,
     ) {}
 
     #[Override]
@@ -36,7 +39,7 @@ readonly class UserChecker implements UserCheckerInterface
         $blockedUntil = $user->getBlockedUntil();
         if ($status === UserStatus::Blocked && $blockedUntil instanceof DateTimeImmutable) {
             throw new CustomUserMessageAccountStatusException('security.account_status_suspended', [
-                '%date%' => $blockedUntil->format('Y-m-d H:i'),
+                '%date%' => $this->datePreference->display($blockedUntil, Kind::DateTime),
             ]);
         }
 

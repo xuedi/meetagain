@@ -28,8 +28,8 @@
                             <span class="tag is-success">{{ 'admin_cms.sent' | trans }}</span>
                         {% endif %}
                     </td>
-                    <td>{{ announcement.createdAt|date('Y-m-d H:i') }}</td>
-                    <td>{{ announcement.sentAt ? announcement.sentAt|date('Y-m-d H:i') : '-' }}</td>
+                    <td>{{ announcement.createdAt|display_datetime }}</td>
+                    <td>{{ announcement.sentAt ? announcement.sentAt|display_datetime : '-' }}</td>
                     <td>{{ announcement.recipientCount ?? '-' }}</td>
                     <td><a href="{{ path('app_admin_cms_announcements_view', {'id': announcement.id}) }}"><span class="icon"><i class="fa fa-magnifying-glass"></i></span></a></td>
                 </tr>

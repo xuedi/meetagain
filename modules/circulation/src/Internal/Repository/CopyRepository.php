@@ -144,7 +144,9 @@ class CopyRepository extends ServiceEntityRepository
             ->getQuery()
             ->getScalarResult();
 
-        return array_map('strval', array_column($rows, 'context'));
+        $contexts = array_column($rows, 'context');
+
+        return array_map('strval', $contexts);
     }
 
     /**
@@ -160,7 +162,9 @@ class CopyRepository extends ServiceEntityRepository
             ->getQuery()
             ->getScalarResult();
 
-        return array_map('strval', array_column($rows, 'context'));
+        $contexts = array_column($rows, 'context');
+
+        return array_map('strval', $contexts);
     }
 
     /**

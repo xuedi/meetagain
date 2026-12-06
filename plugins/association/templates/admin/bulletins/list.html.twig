@@ -26,11 +26,11 @@
             <tbody>
                 {% for bulletin in bulletins %}
                     <tr>
-                        <td>{{ bulletin.publishedOn|date('Y-m-d') }}</td>
+                        <td>{{ bulletin.publishedOn|display_date }}</td>
                         <td>{{ bulletin.title }}</td>
                         <td>
                             <span class="tag is-light">{{ bulletin.kind.label|trans }}</span>
-                            {% if bulletin.heldOn %}{{ bulletin.heldOn|date('Y-m-d') }}{% endif %}
+                            {% if bulletin.heldOn %}{{ bulletin.heldOn|display_date }}{% endif %}
                         </td>
                         <td>
                             <a href="{{ path('app_admin_association_bulletins_edit', {'id': bulletin.id}) }}" title="{{ 'association_admin_bulletins.button_edit'|trans }}">

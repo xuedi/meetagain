@@ -89,11 +89,10 @@ final class AnnouncementController extends AbstractController implements AdminNa
             return $this->redirectToRoute('app_admin_cms_announcements_view', ['id' => $announcement->getId()]);
         }
 
-        $adminTop = new AdminTop(info: [new AdminTopInfoHtml(sprintf('<strong>%s</strong>', htmlspecialchars(
-            $this->translator->trans('admin_cms.announcement_new'),
-            ENT_QUOTES | ENT_HTML5,
-            'UTF-8',
-        )))], actions: [
+        $newLabel = $this->translator->trans('admin_cms.announcement_new');
+        $escapedNewLabel = htmlspecialchars($newLabel, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        $adminTop = new AdminTop(info: [new AdminTopInfoHtml(sprintf('<strong>%s</strong>', $escapedNewLabel))], actions: [
             new AdminTopActionButton(
                 label: $this->translator->trans('admin_cms.button_create_cms_page'),
                 target: $this->generateUrl('app_admin_cms'),
@@ -204,13 +203,15 @@ final class AnnouncementController extends AbstractController implements AdminNa
 
         $statusVariant = $announcement->isDraft() ? 'is-warning' : 'is-success';
         $statusKey = $announcement->isDraft() ? 'admin_cms.draft' : 'admin_cms.sent';
+        $escapedTitle = htmlspecialchars($title, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $statusLabel = $this->translator->trans($statusKey);
 
         return [
-            new AdminTopInfoHtml(sprintf('<strong>%s</strong>', htmlspecialchars($title, ENT_QUOTES | ENT_HTML5, 'UTF-8'))),
+            new AdminTopInfoHtml(sprintf('<strong>%s</strong>', $escapedTitle)),
             new AdminTopInfoHtml(sprintf(
                 '<span class="tag %s is-medium">%s</span>',
                 $statusVariant,
-                htmlspecialchars($this->translator->trans($statusKey), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+                htmlspecialchars($statusLabel, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
             )),
         ];
     }

@@ -39,8 +39,10 @@ class SupportEmailVerifyEmailTest extends TestCase
         static::assertCount(1, $messages);
         $context = $messages[0]->getContext();
         static::assertSame(['lang', 'token', 'expiresAt'], array_keys($context));
-        static::assertStringNotContainsString(self::REQUESTER_NAME, implode("\n", $context));
-        static::assertStringNotContainsString(self::REQUESTER_MESSAGE, implode("\n", $context));
+        $text = implode("\n", [$context['lang'], $context['token']]);
+        static::assertStringNotContainsString(self::REQUESTER_NAME, $text);
+        static::assertStringNotContainsString(self::REQUESTER_MESSAGE, $text);
+        static::assertSame('2026-01-02 12:00', $context['expiresAt']->value->format('Y-m-d H:i'));
     }
 
     public function testIdentifier(): void

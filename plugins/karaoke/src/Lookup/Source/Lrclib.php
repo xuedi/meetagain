@@ -98,13 +98,16 @@ readonly class Lrclib implements LyricsSourceInterface
             return null;
         }
 
+        $title = (string) ($this->stringOrNull($entry['trackName'] ?? null) ?? $this->stringOrNull($entry['name'] ?? null) ?? '');
+        $durationSeconds = is_numeric($entry['duration'] ?? null) ? (int) round((float) $entry['duration']) : null;
+
         return new Candidate(
             source: self::KEY,
             externalId: (string) $entry['id'],
-            title: (string) ($this->stringOrNull($entry['trackName'] ?? null) ?? $this->stringOrNull($entry['name'] ?? null) ?? ''),
+            title: $title,
             artist: $this->stringOrNull($entry['artistName'] ?? null),
             album: $this->stringOrNull($entry['albumName'] ?? null),
-            durationSeconds: is_numeric($entry['duration'] ?? null) ? (int) round((float) $entry['duration']) : null,
+            durationSeconds: $durationSeconds,
             plainLyrics: $plain,
             syncedLyrics: $synced,
         );

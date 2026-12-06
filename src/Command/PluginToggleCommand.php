@@ -42,7 +42,8 @@ final class PluginToggleCommand extends Command
         }
         $enable = $state === 'on';
 
-        $requested = array_values(array_filter(array_map(strval(...), (array) $input->getArgument('plugins')), static fn(string $key): bool => $key !== ''));
+        $arguments = array_map(strval(...), (array) $input->getArgument('plugins'));
+        $requested = array_values(array_filter($arguments, static fn(string $key): bool => $key !== ''));
         $keys = in_array('all', $requested, true) ? $this->switchableKeys() : $requested;
 
         foreach ($keys as $key) {

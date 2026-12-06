@@ -22,8 +22,17 @@ readonly class ContestPurpose implements PurposeInterface
     public function inScope(string $purpose, ?BallotSubject $subject, array $candidateKeys, Scope $scope): bool
     {
         $photoIds = $scope->itemIds[PhotoService::ITEM_TYPE] ?? [];
+        if ($subject !== null) {
+            return false;
+        }
 
-        return $subject === null && array_any($candidateKeys, static fn(string $key): bool => in_array((int) $key, $photoIds, true));
+        foreach ($candidateKeys as $key) {
+            if (in_array((int) $key, $photoIds, true)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     #[Override]

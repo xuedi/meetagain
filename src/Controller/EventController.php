@@ -98,6 +98,9 @@ final class EventController extends AbstractController
 
         $cityIds = $this->geoFilter->cityIds($request->query->getString('country'), $request->query->getString('city'));
         $structuredList = $this->eventService->getFilteredList($time, $sort, $type, $rsvp, $this->getUser(), $allowedEventIds, $locale, $cityIds);
+        $eventGroups = array_column($structuredList, 'events');
+        $listedEvents = array_merge(...$eventGroups);
+        $heading = $time === EventTimeFilter::Future ? $this->pageHeading('events', $time->headingKey()) : $this->translator->trans($time->headingKey());
 
         return $this->render(
             'events/index.html.twig',
@@ -105,12 +108,10 @@ final class EventController extends AbstractController
                 'structuredList' => $structuredList,
                 'filter' => $form,
                 'time' => $time,
-                'heading' => $time === EventTimeFilter::Future
-                    ? $this->pageHeading('events', $time->headingKey())
-                    : $this->translator->trans($time->headingKey()),
+                'heading' => $heading,
                 'titlePlace' => $this->siteNameResolver->resolvePlace($locale),
                 'hasFeatured' => $this->getFeaturedEvents($allowedEventIds, $locale) !== [],
-                'editLinks' => $this->editLinks(array_merge(...array_column($structuredList, 'events'))),
+                'editLinks' => $this->editLinks($listedEvents),
                 'newEventLink' => $this->newEventLink(),
                 'showEventMap' => $this->geoFilter->isMapShown(),
             ],

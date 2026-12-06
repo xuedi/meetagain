@@ -163,7 +163,8 @@ final class SongController extends AbstractController
                 throw new BadRequestHttpException('Invalid CSRF token.');
             }
 
-            $starts = array_map(fn(mixed $value): ?int => $this->lyricsText->parseTimestamp((string) $value), array_values($request->request->all('start')));
+            $submitted = array_values($request->request->all('start'));
+            $starts = array_map(fn(mixed $value): ?int => $this->lyricsText->parseTimestamp((string) $value), $submitted);
             $this->songService->saveTiming($song, $starts, $request->request->getInt('offset'));
             $this->addFlash('success', 'karaoke.flash_timing_saved');
             $this->addFlash('action', 'karaoke-timing-success');
@@ -171,13 +172,14 @@ final class SongController extends AbstractController
             return $this->redirectToRoute('app_plugin_karaoke_show', ['id' => $id]);
         }
 
+        $loadMedia = $consentService->getShowExternalMedia() || $this->isLoadRequested($request);
+        $startMs = array_map(static fn(LyricLine $line): ?int => $line->getStartMs(), $song->getLines()->getValues());
+        $starts = array_map(fn(?int $ms): string => $ms === null ? '' : $this->lyricsText->formatTimestamp($ms), $startMs);
+
         return $this->render('@Karaoke/timing.html.twig', [
             'song' => $song,
-            'loadMedia' => $consentService->getShowExternalMedia() || $this->isLoadRequested($request),
-            'starts' => array_map(fn(?int $ms): string => $ms === null ? '' : $this->lyricsText->formatTimestamp($ms), array_map(
-                static fn(LyricLine $line): ?int => $line->getStartMs(),
-                $song->getLines()->getValues(),
-            )),
+            'loadMedia' => $loadMedia,
+            'starts' => $starts,
         ]);
     }
 

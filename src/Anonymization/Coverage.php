@@ -92,7 +92,9 @@ readonly class Coverage
 
         $problems = [];
         $decided = $claim->decidedColumns();
-        foreach (array_unique(array_diff_assoc($decided, array_unique($decided))) as $column) {
+        $uniqueDecided = array_unique($decided);
+        $repeated = array_diff_assoc($decided, $uniqueDecided);
+        foreach (array_unique($repeated) as $column) {
             $problems[] = sprintf('Column "%s.%s" is decided twice.', $claim->table, $column);
         }
         foreach (array_diff($textColumns, $decided) as $column) {

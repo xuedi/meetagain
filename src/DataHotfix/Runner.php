@@ -38,7 +38,13 @@ readonly class Runner
 
     public function find(string $identifier): ?DataHotfixInterface
     {
-        return array_find($this->all(), static fn(DataHotfixInterface $hotfix): bool => $hotfix->getIdentifier() === $identifier);
+        foreach ($this->all() as $hotfix) {
+            if ($hotfix->getIdentifier() === $identifier) {
+                return $hotfix;
+            }
+        }
+
+        return null;
     }
 
     public function ranAt(DataHotfixInterface $hotfix): ?string

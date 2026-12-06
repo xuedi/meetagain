@@ -380,6 +380,11 @@ profile:
     flash_user_blocked: 'L''utilisateur a été bloqué.'
     flash_user_unblocked: 'L''utilisateur a été débloqué.'
 profile_config:
+    section_date_format: 'Format de date'
+    field_date_style: 'Date'
+    field_time_style: 'Heure'
+    choice_date_format_default: 'Par défaut (%example%)'
+    flash_date_format_saved: 'Format de date enregistré.'
     section_privacy: 'Confidentialité'
     section_change_password: 'Changer le mot de passe'
     button_change_password: 'Changer le mot de passe'

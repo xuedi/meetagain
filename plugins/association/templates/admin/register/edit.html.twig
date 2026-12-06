@@ -10,28 +10,28 @@
             <div class="column is-8">
                 {% if member.id %}
                     {% if member.pseudonymised %}
-                        <p class="has-text-grey mb-2" id="member-pseudonymised">{{ 'association_admin_register.info_pseudonymised'|trans({'%date%': member.pseudonymisedOn|date('Y-m-d')}) }}</p>
+                        <p class="has-text-grey mb-2" id="member-pseudonymised">{{ 'association_admin_register.info_pseudonymised'|trans({'%date%': member.pseudonymisedOn|display_date}) }}</p>
                     {% elseif retentionEnd %}
-                        <p class="has-text-grey mb-2" id="member-retention">{{ 'association_admin_register.info_retention'|trans({'%date%': retentionEnd|date('Y-m-d')}) }}</p>
+                        <p class="has-text-grey mb-2" id="member-retention">{{ 'association_admin_register.info_retention'|trans({'%date%': retentionEnd|display_date}) }}</p>
                     {% elseif member.former(today) %}
                         <p class="has-text-warning-dark mb-2" id="member-retention">{{ 'association_admin_register.info_retention_none'|trans }}</p>
                     {% endif %}
                     {% if member.noticeReceivedOn %}
-                        <p class="has-text-grey mb-2">{{ 'association_admin_register.info_notice'|trans({'%received%': member.noticeReceivedOn|date('Y-m-d'), '%exit%': member.exitOn|date('Y-m-d')}) }}</p>
+                        <p class="has-text-grey mb-2">{{ 'association_admin_register.info_notice'|trans({'%received%': member.noticeReceivedOn|display_date, '%exit%': member.exitOn|display_date}) }}</p>
                     {% elseif member.exitOn %}
-                        <p class="has-text-grey mb-2">{{ 'association_admin_register.info_exit'|trans({'%exit%': member.exitOn|date('Y-m-d'), '%reason%': member.exitReason.label|trans}) }}</p>
+                        <p class="has-text-grey mb-2">{{ 'association_admin_register.info_exit'|trans({'%exit%': member.exitOn|display_date, '%reason%': member.exitReason.label|trans}) }}</p>
                     {% endif %}
                     {% if member.user %}
                         <p class="has-text-grey mb-2">{{ 'association_admin_register.info_linked'|trans({'%account%': member.user.name}) }}</p>
                     {% elseif invitation %}
-                        <p class="has-text-grey mb-2" id="member-invitation">{{ 'association_admin_register.info_invitation'|trans({'%sent%': invitation.sentAt|date('Y-m-d'), '%expires%': invitation.expiresAt|date('Y-m-d')}) }}</p>
+                        <p class="has-text-grey mb-2" id="member-invitation">{{ 'association_admin_register.info_invitation'|trans({'%sent%': invitation.sentAt|display_date, '%expires%': invitation.expiresAt|display_date}) }}</p>
                     {% endif %}
                     {% if terms is not empty %}
                         <p class="has-text-grey mb-2" id="member-terms">
                             {{ 'association_admin_register.info_offices'|trans }}
                             {% for entry in terms %}
                                 <a href="{{ path('app_admin_association_offices_edit', {'id': entry.term.office.id}) }}">{{ entry.term.office.name }}</a>
-                                ({{ entry.term.startsOn|date('Y-m-d') }})
+                                ({{ entry.term.startsOn|display_date }})
                                 <span class="tag {{ entry.state.tagVariant }}">{{ entry.state.label|trans }}</span>{% if not loop.last %}, {% endif %}
                             {% endfor %}
                         </p>
@@ -40,7 +40,7 @@
                         <p class="has-text-grey mb-2" id="member-requests">
                             {{ 'association_admin_register.info_requests'|trans }}
                             {% for request in requests %}
-                                {{ request.exportedAt|date('Y-m-d') }} ({{ request.purpose.label|trans }}){% if not loop.last %}, {% endif %}
+                                {{ request.exportedAt|display_date }} ({{ request.purpose.label|trans }}){% if not loop.last %}, {% endif %}
                             {% endfor %}
                         </p>
                     {% endif %}

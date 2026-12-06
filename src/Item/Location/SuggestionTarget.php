@@ -176,14 +176,17 @@ final readonly class SuggestionTarget implements TargetProviderInterface
     {
         $visible = $this->repo->findAllForAdmin($this->filterService->getLocationIdFilter()->getLocationIds());
 
-        return array_any(
-            $visible,
-            static fn(Location $existing): bool => (
+        foreach ($visible as $existing) {
+            if (
                 $existing->getId() !== $draft->getId()
                 && strcasecmp(trim((string) $existing->getName()), $name) === 0
                 && strcasecmp(trim((string) $existing->getPostcode()), $postcode) === 0
-            ),
-        );
+            ) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** @param array<string, scalar|null> $payload */

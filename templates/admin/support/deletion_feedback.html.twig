@@ -20,8 +20,8 @@
             {% for entry in feedback %}
                 <tr>
                     <td>
-                        {{ entry.createdAt|date('Y-m-d') }}<br>
-                        <small class="has-text-grey">{{ entry.createdAt|date('H:i:s') }}</small>
+                        {{ entry.createdAt|display_date }}<br>
+                        <small class="has-text-grey">{{ entry.createdAt|display_time }}</small>
                     </td>
                     <td><span class="tag is-light">{{ entry.reason.label()|trans }}</span></td>
                     <td>{{ entry.locale }}</td>

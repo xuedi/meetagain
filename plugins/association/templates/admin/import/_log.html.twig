@@ -15,7 +15,7 @@
     <tbody>
         {% for import in imports %}
             <tr>
-                <td>{{ import.importedAt|date('Y-m-d H:i') }}</td>
+                <td>{{ import.importedAt|display_datetime }}</td>
                 <td>{{ import.importerName ?: '-' }}</td>
                 <td>{{ import.fileName }}</td>
                 <td><span class="tag is-light">{{ ('association_admin_import.profile_' ~ import.profile)|trans }}</span></td>
@@ -24,7 +24,7 @@
                 <td>{{ import.pseudonymisedCount }}</td>
                 <td>
                     {% if import.undoneAt %}
-                        <span class="tag is-light">{{ 'association_admin_import.state_undone'|trans({'%date%': import.undoneAt|date('Y-m-d H:i')}) }}</span>
+                        <span class="tag is-light">{{ 'association_admin_import.state_undone'|trans({'%date%': import.undoneAt|display_datetime}) }}</span>
                     {% else %}
                         <span class="tag is-success">{{ 'association_admin_import.state_imported'|trans }}</span>
                     {% endif %}

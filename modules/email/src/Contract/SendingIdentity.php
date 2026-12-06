@@ -13,5 +13,6 @@ final readonly class SendingIdentity
         public array $links = [],
         public ?string $attribution = null,
         public ?string $accent = null,
+        public ?string $scopeId = null,
     ) {}
 }

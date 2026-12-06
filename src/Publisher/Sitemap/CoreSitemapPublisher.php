@@ -227,7 +227,8 @@ final readonly class CoreSitemapPublisher implements SitemapPublisherInterface
             return [];
         }
 
-        $eventIds = array_values(array_filter(array_map(static fn($e) => $e->getId(), $events)));
+        $allEventIds = array_map(static fn($e) => $e->getId(), $events);
+        $eventIds = array_values(array_filter($allEventIds));
         $accessibleIds = array_flip($this->eventFilterService->getAccessibleEventIds($eventIds));
         $events = array_values(array_filter($events, static fn($e) => isset($accessibleIds[$e->getId()])));
         if ($events === []) {

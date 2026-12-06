@@ -19,16 +19,6 @@ final readonly class ConfigRuntime implements RuntimeExtensionInterface
         private TranslatorInterface $translator,
     ) {}
 
-    public function getDateFormat(): string
-    {
-        return $this->configService->getDateFormat();
-    }
-
-    public function getDateFormatFlatpickr(): string
-    {
-        return $this->configService->getDateFormatFlatpickr();
-    }
-
     public function getFooterColumnTitle(string $column): string
     {
         $title = $this->configService->getFooterColumnTitle($column, $this->translator->getLocale());

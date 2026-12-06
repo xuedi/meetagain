@@ -63,7 +63,14 @@ readonly class ImageGalleryFilterService
             return [];
         }
 
-        return array_values(array_filter($images, static fn(Image $img) => in_array($img->getId(), $allowedIds, true)));
+        $allowed = [];
+        foreach ($images as $img) {
+            if (in_array($img->getId(), $allowedIds, true)) {
+                $allowed[] = $img;
+            }
+        }
+
+        return $allowed;
     }
 
     /**

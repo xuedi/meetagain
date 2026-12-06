@@ -34,7 +34,7 @@
                 {% endif %}
             </td>
             <td>
-                {{ entry.createdAt|date('Y-m-d') }}
+                {{ entry.createdAt|display_date }}
                 {% if waitingSince[entry.id] is defined %}
                 <br><span class="is-size-7 has-text-grey">{{ 'wishlist_entry.waiting_since'|trans({'%count%': waitingSince[entry.id]}) }}</span>
                 {% endif %}

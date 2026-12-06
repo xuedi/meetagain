@@ -80,6 +80,8 @@ class LocationRepository extends ServiceEntityRepository
     {
         $rows = $this->createQueryBuilder('l')->select('DISTINCT l.cityId AS cityId')->where('l.cityId IS NOT NULL')->getQuery()->getArrayResult();
 
-        return array_map(intval(...), array_column($rows, 'cityId'));
+        $cityIds = array_column($rows, 'cityId');
+
+        return array_map(intval(...), $cityIds);
     }
 }

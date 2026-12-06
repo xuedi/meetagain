@@ -90,8 +90,8 @@ Twig, JavaScript and SCSS are out of its scope.
 Reports PHP that has drifted from the [best practices](best-practices.md): classes too small to
 have earned their file, the longest classes and methods, repositories injected into controllers,
 services that are not `readonly`, inline fully-qualified class names, static methods, catch
-blocks that log and rethrow, native SQL in repositories, and class names that repeat their
-folder. Production code only: `src/`, `plugins/*/src/` and `modules/*/src/`.
+blocks that log and rethrow, native SQL in repositories, class names that repeat their folder,
+and logic folded into one `return`, arrow function body or array value. Production code only: `src/`, `plugins/*/src/` and `modules/*/src/`.
 
 ```bash
 bin/tools/bin/code-drift              # every detector, top 10 rows each

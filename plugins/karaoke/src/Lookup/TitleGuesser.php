@@ -58,7 +58,8 @@ readonly class TitleGuesser
         $title = $this->squash((string) preg_replace([self::FEATURING, '~\|~'], ['', ' '], $title));
 
         $artist ??= $this->authorAsArtist($author);
-        $titles = array_values(array_unique(array_filter([$title, ...$alternatives], static fn(string $value): bool => $value !== '')));
+        $nonEmpty = array_filter([$title, ...$alternatives], static fn(string $value): bool => $value !== '');
+        $titles = array_values(array_unique($nonEmpty));
 
         return new Guess(titles: $titles, artist: $artist === '' ? null : $artist, language: $this->language(implode(' ', $titles)));
     }

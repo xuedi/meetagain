@@ -71,7 +71,14 @@ class Directory implements DirectoryInterface, ResetInterface
         $ids = $this->cities->searchIds($name, $this->slugs->of($name), $countryIso2, self::SEARCH_LIMIT);
         $views = $this->findCities($ids, $locale);
 
-        return array_values(array_filter(array_map(static fn(int $id): ?CityView => $views[$id] ?? null, $ids)));
+        $found = [];
+        foreach ($ids as $id) {
+            if (isset($views[$id])) {
+                $found[] = $views[$id];
+            }
+        }
+
+        return $found;
     }
 
     #[Override]
@@ -85,7 +92,14 @@ class Directory implements DirectoryInterface, ResetInterface
         $ids = $this->cities->findIdsByNameSlug($nameSlug);
         $views = $this->findCities($ids, $locale);
 
-        return array_values(array_filter(array_map(static fn(int $id): ?CityView => $views[$id] ?? null, $ids)));
+        $found = [];
+        foreach ($ids as $id) {
+            if (isset($views[$id])) {
+                $found[] = $views[$id];
+            }
+        }
+
+        return $found;
     }
 
     #[Override]
@@ -164,21 +178,25 @@ class Directory implements DirectoryInterface, ResetInterface
         }
         $countryNames = $this->countryNames(array_values($countries), $languages);
 
-        return array_map(
-            fn(City $city): CityView => new CityView(
-                id: (int) $city->getId(),
+        $views = [];
+        foreach ($cities as $key => $city) {
+            $cityId = (int) $city->getId();
+            $name = $this->pick($cityNames[$cityId] ?? [], $languages, $city->getAsciiName());
+            $views[$key] = new CityView(
+                id: $cityId,
                 geonameId: $city->getGeonameId(),
                 slug: $city->getSlug(),
                 countryIso2: $city->getCountry()->getIso2(),
-                name: $this->pick($cityNames[(int) $city->getId()] ?? [], $languages, $city->getAsciiName()),
+                name: $name,
                 countryName: $countryNames[(int) $city->getCountry()->getId()],
                 latitude: (float) $city->getLatitude(),
                 longitude: (float) $city->getLongitude(),
                 timezone: $city->getTimezone(),
                 population: $city->getPopulation(),
-            ),
-            $cities,
-        );
+            );
+        }
+
+        return $views;
     }
 
     /**
@@ -235,8 +253,12 @@ class Directory implements DirectoryInterface, ResetInterface
      */
     private function pick(array $names, array $languages, string $fallback): string
     {
-        $language = array_find($languages, static fn(string $language): bool => isset($names[$language]));
+        foreach ($languages as $language) {
+            if (isset($names[$language])) {
+                return $names[$language];
+            }
+        }
 
-        return $language === null ? $fallback : $names[$language];
+        return $fallback;
     }
 }

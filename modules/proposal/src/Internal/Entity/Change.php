@@ -190,7 +190,13 @@ class Change
 
     public function hasAppliedField(): bool
     {
-        return array_any($this->getChanges(), static fn(FieldChange $change): bool => $change->isApplied());
+        foreach ($this->getChanges() as $change) {
+            if ($change->isApplied()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function getReason(): ?string

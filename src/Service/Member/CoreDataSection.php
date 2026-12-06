@@ -54,6 +54,8 @@ readonly class CoreDataSection implements DataSectionInterface
                 'notification_settings' => $user->getNotificationSettings(),
                 'consent_tagging' => (bool) $user->isTagging(),
                 'consent_openstreetmap' => (bool) $user->isOsmConsent(),
+                'date_style' => $user->getDateStyle()?->value,
+                'time_style' => $user->getTimeStyle()?->value,
             ],
             'rsvps' => array_values(array_map(fn(Event $event): array => [
                 'event_id' => $event->getId(),

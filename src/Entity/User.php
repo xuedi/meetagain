@@ -2,6 +2,8 @@
 
 namespace App\Entity;
 
+use App\DateFormat\DateStyle;
+use App\DateFormat\TimeStyle;
 use App\Enum\UserRole;
 use App\Enum\UserStatus;
 use App\Repository\UserRepository;
@@ -57,6 +59,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     #[ORM\Column(length: 2)]
     private string $locale = 'en';
 
+    #[ORM\Column(length: 20, nullable: true, enumType: DateStyle::class)]
+    private ?DateStyle $dateStyle = null;
+
+    #[ORM\Column(length: 8, nullable: true, enumType: TimeStyle::class)]
+    private ?TimeStyle $timeStyle = null;
+
     #[ORM\Column(enumType: UserStatus::class)]
     private ?UserStatus $status = null;
 
@@ -105,15 +113,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     #[ORM\ManyToMany(targetEntity: self::class, mappedBy: 'following')]
     private Collection $followers;
 
-    #[ORM\OneToMany(targetEntity: Message::class, mappedBy: 'sender', orphanRemoval: true)]
-    private Collection $messagesSend;
-
-    #[ORM\OneToMany(targetEntity: Message::class, mappedBy: 'receiver', orphanRemoval: true)]
-    private Collection $messagesReceived;
-
-    #[ORM\OneToMany(targetEntity: UserBlock::class, mappedBy: 'blocker')]
-    private Collection $blockedUsers;
-
     #[ORM\Column]
     private ?bool $notification = null;
 
@@ -126,9 +125,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
         $this->activities = new ArrayCollection();
         $this->followers = new ArrayCollection();
         $this->following = new ArrayCollection();
-        $this->messagesSend = new ArrayCollection();
-        $this->messagesReceived = new ArrayCollection();
-        $this->blockedUsers = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -196,11 +192,15 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
             return false;
         }
 
-        return $user->getId() === $this->getId()
-        && $user->getStatus() === $this->getStatus()
-        && $user->getRole() === $this->getRole()
-        && $user->getUserIdentifier() === $this->getUserIdentifier()
-        && hash_equals((string) $this->getPassword(), (string) $user->getPassword());
+        if ($user->getId() !== $this->getId() || $user->getStatus() !== $this->getStatus()) {
+            return false;
+        }
+
+        if ($user->getRole() !== $this->getRole() || $user->getUserIdentifier() !== $this->getUserIdentifier()) {
+            return false;
+        }
+
+        return hash_equals((string) $this->getPassword(), (string) $user->getPassword());
     }
 
     public function getCreatedAt(): ?DateTimeImmutable
@@ -259,6 +259,30 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     public function setLocale(string $locale): static
     {
         $this->locale = $locale;
+
+        return $this;
+    }
+
+    public function getDateStyle(): ?DateStyle
+    {
+        return $this->dateStyle;
+    }
+
+    public function setDateStyle(?DateStyle $dateStyle): static
+    {
+        $this->dateStyle = $dateStyle;
+
+        return $this;
+    }
+
+    public function getTimeStyle(): ?TimeStyle
+    {
+        return $this->timeStyle;
+    }
+
+    public function setTimeStyle(?TimeStyle $timeStyle): static
+    {
+        $this->timeStyle = $timeStyle;
 
         return $this;
     }
@@ -511,60 +535,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
         return $this;
     }
 
-    /**
-     * @return Collection<int, Message>
-     */
-    public function getMessagesSend(): Collection
-    {
-        return $this->messagesSend;
-    }
-
-    public function addMessagesSend(Message $messagesSend): static
-    {
-        if (!$this->messagesSend->contains($messagesSend)) {
-            $this->messagesSend->add($messagesSend);
-            $messagesSend->setSender($this);
-        }
-
-        return $this;
-    }
-
-    public function removeMessagesSend(Message $messagesSend): static
-    {
-        if ($this->messagesSend->removeElement($messagesSend) && $messagesSend->getSender() === $this) {
-            $messagesSend->setSender(null);
-        }
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, Message>
-     */
-    public function getMessagesReceived(): Collection
-    {
-        return $this->messagesReceived;
-    }
-
-    public function addMessagesReceived(Message $messagesReceived): static
-    {
-        if (!$this->messagesReceived->contains($messagesReceived)) {
-            $this->messagesReceived->add($messagesReceived);
-            $messagesReceived->setReceiver($this);
-        }
-
-        return $this;
-    }
-
-    public function removeMessagesReceived(Message $messagesReceived): static
-    {
-        if ($this->messagesReceived->removeElement($messagesReceived) && $messagesReceived->getReceiver() === $this) {
-            $messagesReceived->setReceiver(null);
-        }
-
-        return $this;
-    }
-
     public function isTagging(): ?bool
     {
         return $this->tagging;
@@ -599,13 +569,5 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
         $this->notificationSettings = $notificationSettings->jsonSerialize();
 
         return $this;
-    }
-
-    /**
-     * @return Collection<int, UserBlock>
-     */
-    public function getBlockedUsers(): Collection
-    {
-        return $this->blockedUsers;
     }
 }

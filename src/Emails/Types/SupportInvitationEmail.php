@@ -12,6 +12,7 @@ use App\Enum\EmailType;
 use App\Service\Config\ConfigService;
 use App\Service\Support\RecipientResolver;
 use Module\Email\Contract\BlocklistInterface;
+use Module\Email\Contract\DateValue;
 use Module\Email\Contract\MailerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
@@ -89,7 +90,7 @@ readonly class SupportInvitationEmail extends EmailAbstract
                 'invitedBy' => $invitedBy instanceof User ? $invitedBy->getName() : '',
                 'name' => $request->getRequesterLabel(),
                 'message' => $request->getMessage(),
-                'createdAt' => $request->getCreatedAt()->format('Y-m-d H:i:s'),
+                'createdAt' => DateValue::dateTime($request->getCreatedAt()),
                 'requestId' => (string) $request->getId(),
             ]);
 

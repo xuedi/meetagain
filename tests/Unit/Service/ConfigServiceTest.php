@@ -131,8 +131,8 @@ class ConfigServiceTest extends TestCase
         $configRepoStub->method('findOneBy')->willReturn(null);
 
         $entityManagerMock = $this->createMock(EntityManagerInterface::class);
-        $entityManagerMock->expects($this->exactly(6))->method('persist')->with(static::isInstanceOf(Config::class));
-        $entityManagerMock->expects($this->exactly(6))->method('flush');
+        $entityManagerMock->expects($this->exactly(5))->method('persist')->with(static::isInstanceOf(Config::class));
+        $entityManagerMock->expects($this->exactly(5))->method('flush');
 
         $cacheStub = $this->createStub(CacheInterface::class);
 
@@ -144,7 +144,6 @@ class ConfigServiceTest extends TestCase
             'senderName' => 'Example Sender',
             'senderEmail' => 'noreply@example.com',
             'systemUser' => 42,
-            'dateFormat' => 'Y-m-d H:i',
         ]);
     }
 
@@ -158,8 +157,8 @@ class ConfigServiceTest extends TestCase
         $configRepoStub->method('findOneBy')->willReturn($existingConfig);
 
         $entityManagerMock = $this->createMock(EntityManagerInterface::class);
-        $entityManagerMock->expects($this->exactly(6))->method('persist')->with(static::isInstanceOf(Config::class));
-        $entityManagerMock->expects($this->exactly(6))->method('flush');
+        $entityManagerMock->expects($this->exactly(5))->method('persist')->with(static::isInstanceOf(Config::class));
+        $entityManagerMock->expects($this->exactly(5))->method('flush');
 
         $cacheStub = $this->createStub(CacheInterface::class);
 
@@ -171,7 +170,6 @@ class ConfigServiceTest extends TestCase
             'senderName' => 'New Sender',
             'senderEmail' => 'new@example.com',
             'systemUser' => 99,
-            'dateFormat' => 'd.m.Y H:i',
         ]);
     }
 
@@ -238,42 +236,6 @@ class ConfigServiceTest extends TestCase
         yield 'events context with no config returns empty string' => ['events', 'nonexistent', 'anything', ''];
     }
 
-    public function testGetDateFormatReturnsDefaultWhenNotConfigured(): void
-    {
-        // Arrange
-        $this->configRepoStub->method('findOneBy')->willReturn(null);
-
-        // Act & Assert
-        static::assertSame('Y-m-d H:i', $this->subject->getDateFormat());
-    }
-
-    public function testGetDateFormatReturnsConfiguredValue(): void
-    {
-        // Arrange
-        $this->configRepoStub->method('findOneBy')->willReturn(new Config()->setValue('d.m.Y H:i'));
-
-        // Act & Assert
-        static::assertSame('d.m.Y H:i', $this->subject->getDateFormat());
-    }
-
-    public function testGetDateFormatFlatpickrConvertsAmPmToken(): void
-    {
-        // Arrange
-        $this->configRepoStub->method('findOneBy')->willReturn(new Config()->setValue('Y-m-d h:i A'));
-
-        // Act & Assert
-        static::assertSame('Y-m-d h:i K', $this->subject->getDateFormatFlatpickr());
-    }
-
-    public function testGetDateFormatFlatpickrWithDefaultFormatIsUnchanged(): void
-    {
-        // Arrange
-        $this->configRepoStub->method('findOneBy')->willReturn(null);
-
-        // Act & Assert
-        static::assertSame('Y-m-d H:i', $this->subject->getDateFormatFlatpickr());
-    }
-
     public function testGetFooterColumnTitleReadsTheTitleOfTheGivenLocale(): void
     {
         // Arrange
@@ -317,7 +279,6 @@ class ConfigServiceTest extends TestCase
             'senderName' => 'Example Sender',
             'senderEmail' => 'noreply@example.com',
             'systemUser' => 42,
-            'dateFormat' => 'Y-m-d H:i',
             'footer_col1_title_de' => ' Hilfe ',
             'footer_col4_title_en' => '',
             'footer_col1_title' => 'Legacy',

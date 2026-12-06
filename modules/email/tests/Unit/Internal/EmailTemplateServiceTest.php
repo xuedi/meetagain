@@ -3,8 +3,10 @@
 namespace Module\Email\Tests\Unit\Internal;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Module\Email\Contract\DateFormatterInterface;
 use Module\Email\Contract\TemplateDefinition;
 use Module\Email\Contract\TemplateProviderInterface;
+use Module\Email\Internal\DateValues;
 use Module\Email\Internal\EmailTemplateService;
 use Module\Email\Internal\Entity\EmailTemplate;
 use Module\Email\Internal\Entity\EmailTemplateTranslation;
@@ -336,7 +338,12 @@ class EmailTemplateServiceTest extends TestCase
                 new TemplateDefinition('other', 'Other', '<p>{{eventsHtml}}</p>', ['eventsHtml']),
             ]);
 
-        return new EmailTemplateService($repo, $em ?? $this->createStub(EntityManagerInterface::class), [$provider]);
+        return new EmailTemplateService(
+            $repo,
+            $em ?? $this->createStub(EntityManagerInterface::class),
+            new DateValues($this->createStub(DateFormatterInterface::class)),
+            [$provider],
+        );
     }
 
     private function repoStoring(EmailTemplate $stored): EmailTemplateRepository
@@ -351,7 +358,12 @@ class EmailTemplateServiceTest extends TestCase
 
     private function chain(TemplateProviderInterface ...$providers): EmailTemplateService
     {
-        return new EmailTemplateService($this->createStub(EmailTemplateRepository::class), $this->createStub(EntityManagerInterface::class), $providers);
+        return new EmailTemplateService(
+            $this->createStub(EmailTemplateRepository::class),
+            $this->createStub(EntityManagerInterface::class),
+            new DateValues($this->createStub(DateFormatterInterface::class)),
+            $providers,
+        );
     }
 
     private function providing(string $identifier, string $subject): TemplateProviderInterface

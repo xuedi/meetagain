@@ -6,7 +6,8 @@ interface TemplatesInterface
 {
     /**
      * Renders the stored subject and body in the locale, or in English when the locale has no translation.
-     * Throws a RuntimeException when the template is not stored.
+     * Dates still in the context are formatted for the current reader. Throws a RuntimeException when the
+     * template is not stored.
      *
      * @param array<string, mixed> $context
      * @return array{subject: string, body: string}

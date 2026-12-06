@@ -69,7 +69,11 @@ class TrainerCardRepository extends ServiceEntityRepository
             $qb->andWhere('c.direction = :direction')->setParameter('direction', $direction);
         }
 
-        return array_values(array_unique(array_map(intval(...), array_column($qb->getQuery()->getScalarResult(), 'glossaryId'))));
+        $rows = $qb->getQuery()->getScalarResult();
+        $rawIds = array_column($rows, 'glossaryId');
+        $ids = array_map(intval(...), $rawIds);
+
+        return array_values(array_unique($ids));
     }
 
     /**
@@ -96,7 +100,9 @@ class TrainerCardRepository extends ServiceEntityRepository
             ->getQuery()
             ->getScalarResult();
 
-        return array_map(intval(...), array_column($rows, 'glossaryId'));
+        $rawIds = array_column($rows, 'glossaryId');
+
+        return array_map(intval(...), $rawIds);
     }
 
     /** @return list<int> */
@@ -143,7 +149,9 @@ class TrainerCardRepository extends ServiceEntityRepository
             ->getQuery()
             ->getScalarResult();
 
-        return array_map(intval(...), array_column($rows, 'glossaryId'));
+        $rawIds = array_column($rows, 'glossaryId');
+
+        return array_map(intval(...), $rawIds);
     }
 
     /** @return array{learners: int, lapsed: int} */
@@ -231,6 +239,8 @@ class TrainerCardRepository extends ServiceEntityRepository
             ->getQuery()
             ->getScalarResult();
 
-        return array_map(intval(...), array_column($rows, 'glossaryId'));
+        $rawIds = array_column($rows, 'glossaryId');
+
+        return array_map(intval(...), $rawIds);
     }
 }

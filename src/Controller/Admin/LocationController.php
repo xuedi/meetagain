@@ -248,12 +248,11 @@ final class LocationController extends AbstractController implements AdminNaviga
     {
         $isNew = $location->getId() === null;
 
+        $title = $isNew ? $this->translator->trans('admin_location.page_title_create') : $location->getName() ?? '';
+        $escapedTitle = htmlspecialchars($title, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
         $info = [
-            new AdminTopInfoHtml(sprintf('<strong>%s</strong>', htmlspecialchars(
-                $isNew ? $this->translator->trans('admin_location.page_title_create') : $location->getName() ?? '',
-                ENT_QUOTES | ENT_HTML5,
-                'UTF-8',
-            ))),
+            new AdminTopInfoHtml(sprintf('<strong>%s</strong>', $escapedTitle)),
         ];
 
         if (!$isNew && $eventsUsingCount > 0) {
