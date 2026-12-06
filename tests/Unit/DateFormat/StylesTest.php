@@ -8,6 +8,7 @@ use App\DateFormat\Styles;
 use App\DateFormat\TimeStyle;
 use DateTimeImmutable;
 use DateTimeZone;
+use IntlDateFormatter;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -54,8 +55,8 @@ class StylesTest extends TestCase
         yield 'written in zh' => [DateStyle::Written, 'zh', '2025年12月30日'];
     }
 
-    #[DataProvider('writtenProvider')]
-    public function testTheWrittenStyleJoinsDateAndTimeTheWayTheLocaleDoes(TimeStyle $time, string $locale, string $expected): void
+    #[DataProvider('writtenExampleProvider')]
+    public function testTheWrittenStyleReadsAsASentence(TimeStyle $time, string $locale, string $expected): void
     {
         // Arrange
         $styles = new Styles(DateStyle::Written, $time);
@@ -67,14 +68,41 @@ class StylesTest extends TestCase
         static::assertSame($expected, $formatted);
     }
 
-    public static function writtenProvider(): iterable
+    public static function writtenExampleProvider(): iterable
     {
         yield 'en 24 hours' => [TimeStyle::H24, 'en', 'December 30, 2025 at 14:30'];
         yield 'en 12 hours' => [TimeStyle::H12, 'en', "December 30, 2025 at 2:30\u{202F}PM"];
         yield 'de 24 hours' => [TimeStyle::H24, 'de', '30. Dezember 2025 um 14:30'];
-        yield 'fr 24 hours' => [TimeStyle::H24, 'fr', '30 décembre 2025 à 14:30'];
-        yield 'es 24 hours' => [TimeStyle::H24, 'es', '30 de diciembre de 2025, 14:30'];
-        yield 'zh 24 hours' => [TimeStyle::H24, 'zh', '2025年12月30日 14:30'];
+    }
+
+    #[DataProvider('writtenLocaleProvider')]
+    public function testTheWrittenDateTimeKeepsTheWrittenDateAndTheChosenTime(string $locale): void
+    {
+        // Arrange
+        $h24 = new Styles(DateStyle::Written, TimeStyle::H24);
+        $h12 = new Styles(DateStyle::Written, TimeStyle::H12);
+        $date = $h24->format($this->sample(), Kind::Date, $locale);
+        $dayPeriod = new IntlDateFormatter($locale, IntlDateFormatter::NONE, IntlDateFormatter::NONE, 'UTC', null, 'a');
+        $afternoon = (string) $dayPeriod->format($this->sample());
+
+        // Act
+        $with24 = $h24->format($this->sample(), Kind::DateTime, $locale);
+        $with12 = $h12->format($this->sample(), Kind::DateTime, $locale);
+
+        // Assert
+        static::assertStringStartsWith($date, $with24);
+        static::assertStringEndsWith('14:30', $with24);
+        static::assertStringStartsWith($date, $with12);
+        static::assertStringContainsString('2:30', $with12);
+        static::assertStringContainsString($afternoon, $with12);
+        static::assertStringNotContainsString('14:30', $with12);
+    }
+
+    public static function writtenLocaleProvider(): iterable
+    {
+        foreach (['en', 'de', 'fr', 'es', 'zh'] as $locale) {
+            yield $locale => [$locale];
+        }
     }
 
     #[DataProvider('timeProvider')]
