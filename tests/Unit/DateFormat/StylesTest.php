@@ -47,6 +47,34 @@ class StylesTest extends TestCase
         yield 'long in fr' => [DateStyle::Long, 'fr', '30. décembre 2025'];
         yield 'long in es' => [DateStyle::Long, 'es', '30. diciembre 2025'];
         yield 'long in zh' => [DateStyle::Long, 'zh', '30. 十二月 2025'];
+        yield 'written in en' => [DateStyle::Written, 'en', 'December 30, 2025'];
+        yield 'written in de' => [DateStyle::Written, 'de', '30. Dezember 2025'];
+        yield 'written in fr' => [DateStyle::Written, 'fr', '30 décembre 2025'];
+        yield 'written in es' => [DateStyle::Written, 'es', '30 de diciembre de 2025'];
+        yield 'written in zh' => [DateStyle::Written, 'zh', '2025年12月30日'];
+    }
+
+    #[DataProvider('writtenProvider')]
+    public function testTheWrittenStyleJoinsDateAndTimeTheWayTheLocaleDoes(TimeStyle $time, string $locale, string $expected): void
+    {
+        // Arrange
+        $styles = new Styles(DateStyle::Written, $time);
+
+        // Act
+        $formatted = $styles->format($this->sample(), Kind::DateTime, $locale);
+
+        // Assert
+        static::assertSame($expected, $formatted);
+    }
+
+    public static function writtenProvider(): iterable
+    {
+        yield 'en 24 hours' => [TimeStyle::H24, 'en', 'December 30, 2025 at 14:30'];
+        yield 'en 12 hours' => [TimeStyle::H12, 'en', "December 30, 2025 at 2:30\u{202F}PM"];
+        yield 'de 24 hours' => [TimeStyle::H24, 'de', '30. Dezember 2025 um 14:30'];
+        yield 'fr 24 hours' => [TimeStyle::H24, 'fr', '30 décembre 2025 à 14:30'];
+        yield 'es 24 hours' => [TimeStyle::H24, 'es', '30 de diciembre de 2025, 14:30'];
+        yield 'zh 24 hours' => [TimeStyle::H24, 'zh', '2025年12月30日 14:30'];
     }
 
     #[DataProvider('timeProvider')]
@@ -112,6 +140,7 @@ class StylesTest extends TestCase
         yield 'slash day first 24 hours' => [DateStyle::SlashDayFirst, TimeStyle::H24, 'd/m/Y H:i'];
         yield 'slash month first 12 hours' => [DateStyle::SlashMonthFirst, TimeStyle::H12, 'm/d/Y G:i K'];
         yield 'long 24 hours' => [DateStyle::Long, TimeStyle::H24, 'j. F Y H:i'];
+        yield 'written 24 hours' => [DateStyle::Written, TimeStyle::H24, 'F j, Y H:i'];
     }
 
     public function testTheKeyNamesBothStyles(): void

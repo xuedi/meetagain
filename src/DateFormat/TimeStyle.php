@@ -15,6 +15,14 @@ enum TimeStyle: string
         };
     }
 
+    public function skeleton(): string
+    {
+        return match ($this) {
+            self::H24 => 'HHmm',
+            self::H12 => 'hhmma',
+        };
+    }
+
     public function pickerFormat(): string
     {
         return match ($this) {

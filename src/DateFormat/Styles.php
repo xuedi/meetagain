@@ -5,6 +5,7 @@ namespace App\DateFormat;
 use DateTimeInterface;
 use DateTimeZone;
 use IntlDateFormatter;
+use IntlDatePatternGenerator;
 
 final readonly class Styles
 {
@@ -13,12 +14,19 @@ final readonly class Styles
         public TimeStyle $time = TimeStyle::H24,
     ) {}
 
-    public function pattern(Kind $kind): string
+    public function pattern(Kind $kind, string $locale): string
     {
+        $written = $kind === Kind::DateTime && $this->date === DateStyle::Written;
+        if ($written) {
+            $skeleton = DateStyle::WRITTEN_SKELETON . $this->time->skeleton();
+
+            return (string) new IntlDatePatternGenerator($locale)->getBestPattern($skeleton);
+        }
+
         return match ($kind) {
-            Kind::Date => $this->date->pattern(),
+            Kind::Date => $this->date->pattern($locale),
             Kind::Time => $this->time->pattern(),
-            Kind::DateTime => $this->date->pattern() . ' ' . $this->time->pattern(),
+            Kind::DateTime => $this->date->pattern($locale) . ' ' . $this->time->pattern(),
         };
     }
 
@@ -49,7 +57,7 @@ final readonly class Styles
             IntlDateFormatter::NONE,
             $zone,
             IntlDateFormatter::GREGORIAN,
-            $this->pattern($kind),
+            $this->pattern($kind, $locale),
         );
 
         return (string) $formatter->format($date);

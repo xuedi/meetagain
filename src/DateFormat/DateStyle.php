@@ -2,6 +2,8 @@
 
 namespace App\DateFormat;
 
+use IntlDatePatternGenerator;
+
 enum DateStyle: string
 {
     case Iso = 'iso';
@@ -9,10 +11,14 @@ enum DateStyle: string
     case SlashDayFirst = 'slash_day_first';
     case SlashMonthFirst = 'slash_month_first';
     case Long = 'long';
+    case Written = 'written';
 
-    public function pattern(): string
+    public const string WRITTEN_SKELETON = 'yMMMMd';
+
+    public function pattern(string $locale): string
     {
         return match ($this) {
+            self::Written => (string) new IntlDatePatternGenerator($locale)->getBestPattern(self::WRITTEN_SKELETON),
             self::Iso => 'yyyy-MM-dd',
             self::Dotted => 'dd.MM.yyyy',
             self::SlashDayFirst => 'dd/MM/yyyy',
@@ -29,6 +35,7 @@ enum DateStyle: string
             self::SlashDayFirst => 'd/m/Y',
             self::SlashMonthFirst => 'm/d/Y',
             self::Long => 'j. F Y',
+            self::Written => 'F j, Y',
         };
     }
 
@@ -40,6 +47,7 @@ enum DateStyle: string
             self::SlashDayFirst => 'DD/MM/YYYY',
             self::SlashMonthFirst => 'MM/DD/YYYY',
             self::Long => 'D. MMMM YYYY',
+            self::Written => 'MMMM D, YYYY',
         };
     }
 }
