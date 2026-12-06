@@ -1,0 +1,39 @@
+wishlist:
+    menu_main: 'Lista de desejos'
+
+wishlist_config:
+    page_title: 'Lista de desejos'
+    field_nav_link: 'Mostrar a lista de desejos na navegação'
+    help_nav_link: 'Adiciona o link da lista de desejos ao menu superior. As páginas da lista continuam acessíveis de qualquer forma.'
+
+wishlist_attach:
+    pick_from_wishlist: 'Escolher da lista de desejos'
+
+wishlist_entry:
+    page_title_mine: 'A minha lista de desejos'
+    page_title_group: 'Lista de desejos do grupo'
+    button_mine: 'A minha lista'
+    button_group: 'Lista do grupo'
+    button_remove: 'Remover'
+    empty_mine: 'A tua lista de desejos está vazia.'
+    empty_group: 'Ainda ninguém adicionou nada à lista de desejos.'
+    col_item: 'Item'
+    col_priority: 'Prioridade'
+    col_since: 'Adicionado'
+    priority_label: 'envelhecido %count%x'
+    waiting_since: 'esperou %count% eventos'
+    flash_added: 'Adicionado à tua lista de desejos.'
+    flash_removed: 'Removido da tua lista de desejos.'
+
+wishlist_pick:
+    page_title: 'Escolher da lista de desejos'
+    intro: 'Os itens mais desejados primeiro. Associar um envelhece o resto da lista.'
+    empty: 'Ainda não há nada na lista de desejos para escolher.'
+    col_item: 'Item'
+    col_wanters: 'Desejado por'
+    col_priority: 'Prioridade'
+    wanted_by_members: 'desejado por %count% membros'
+    button_attach: 'Associar'
+
+wishlist_portability:
+    kind_entries: 'Entradas da lista de desejos'

@@ -1,0 +1,8 @@
+admin_circulation_rebuild:
+    label: 'Exemplares em circulação'
+    description: 'Reproduz o registo de circulação e reescreve o detentor, a data de posse e o estado de cada exemplar onde se afastaram dele. Com "só relatório" não altera nada e lista os exemplares divergentes. Um exemplar sem qualquer entrada no registo é indicado, mas nunca alterado.'
+    param_context: 'Contexto'
+    param_report_only: 'Só relatório, sem alterações'
+    choice_all: 'Todos os contextos'
+    fact_copies: 'Exemplares'
+    fact_entries: 'Entradas do registo'

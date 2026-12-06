@@ -127,6 +127,28 @@ readonly class CoreTemplateProvider implements TemplateProviderInterface
             EmailType::ModerationWarning->value => 'Un aviso de la moderación de {{url}}',
             EmailType::AccountDeletion->value => 'Tu cuenta en {{url}} ha sido eliminada',
         ],
+        'pt' => [
+            EmailType::VerificationRequest->value => 'Confirma o teu endereço de e-mail',
+            EmailType::Welcome->value => 'Boas-vindas!',
+            EmailType::PasswordResetRequest->value => 'Pedido de redefinição da palavra-passe',
+            EmailType::NotificationMessage->value => 'Recebeste uma mensagem de {{sender}}',
+            EmailType::NotificationRsvpAggregated->value => 'Pessoas que segues vão participar num evento',
+            EmailType::NotificationEventCanceled->value => 'Evento cancelado: {{eventTitle}}',
+            EmailType::Announcement->value => '{{title}}',
+            EmailType::SupportNotification->value => 'Novo pedido de suporte de {{name}}',
+            EmailType::SupportResponse->value => 'Re: o teu pedido de suporte',
+            EmailType::SupportEmailVerify->value => 'Confirma o teu endereço de e-mail',
+            EmailType::SupportInvitation->value => '{{invitedBy}} pediu-te para participares num pedido de suporte',
+            EmailType::AdminNotification->value => 'Admin: há itens que precisam da tua atenção',
+            EmailType::EventReminder->value => 'Lembrete: {{eventTitle}} é hoje',
+            EmailType::UpcomingEvents->value => 'Próximos eventos desta semana',
+            EmailType::EventUpdateNotification->value => 'Evento alterado: {{eventTitle}}',
+            EmailType::SeriesRescheduled->value => 'Série reagendada: {{eventTitle}}',
+            EmailType::ItemReportReceipt->value => 'Recebemos a tua denúncia relativa a {{itemLabel}}',
+            EmailType::ItemReportDecision->value => 'Uma decisão sobre a tua denúncia relativa a {{itemLabel}}',
+            EmailType::ModerationWarning->value => 'Uma mensagem da moderação de {{url}}',
+            EmailType::AccountDeletion->value => 'A tua conta em {{url}} foi eliminada',
+        ],
     ];
 
     private const array HTML_VARIABLES = ['content', 'sections', 'eventsHtml', 'changesHtml', 'removedDatesHtml'];

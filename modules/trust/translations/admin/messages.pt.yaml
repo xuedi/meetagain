@@ -1,0 +1,8 @@
+admin_trust_rebuild:
+    label: 'Pontuações de confiança'
+    description: 'Recalcula a reputação de cada membro a partir das suas fontes e descarta as pontuações em cache, para que a página seguinte mostre as novas. Com "só relatório" não altera nada e indica se a cache divergia de um cálculo novo. Em ambos os casos, indica as ações que um consumidor regista mas nunca declarou, que não valem pontos.'
+    param_context: 'Contexto'
+    param_report_only: 'Só relatório, sem alterações'
+    choice_all: 'Todos os contextos'
+    fact_contexts: 'Contextos'
+    fact_vouches: 'Avais'

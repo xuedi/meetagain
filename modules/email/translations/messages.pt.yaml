@@ -1,0 +1,5 @@
+chrome:
+    notification_stale_emails: '%count% email(s) parado(s)'
+email_layout:
+    footer_sent_by: 'Enviado por %site%'
+    footer_no_reply: 'Por favor, não respondas a este email - esta caixa de correio não é monitorizada. Usa o formulário de contacto no site para entrares em contacto.'

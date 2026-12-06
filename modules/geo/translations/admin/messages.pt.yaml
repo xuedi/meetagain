@@ -1,0 +1,8 @@
+admin_geo_import:
+    label: 'Importação GeoNames'
+    description: 'Importa do GeoNames todos os países com os seus estados, cidades, bairros e respetivos nomes nas línguas ativas, em pequenos passos nos workers. Uma execução posterior atualiza o que existe, só obtém nomes para países a que falte uma língua e nunca apaga nada.'
+    fact_countries: 'Países'
+    fact_states: 'Estados'
+    fact_cities: 'Cidades'
+    fact_districts: 'Bairros'
+    fact_translations: 'Nomes de cidades'

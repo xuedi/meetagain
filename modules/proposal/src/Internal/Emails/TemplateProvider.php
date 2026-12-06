@@ -34,6 +34,10 @@ readonly class TemplateProvider implements TemplateProviderInterface
             Approved::IDENTIFIER => 'Tu sugerencia ha sido aprobada',
             Rejected::IDENTIFIER => 'Tu sugerencia no ha sido aceptada',
         ],
+        'pt' => [
+            Approved::IDENTIFIER => 'A tua sugestão foi aceite',
+            Rejected::IDENTIFIER => 'A tua sugestão não foi aceite',
+        ],
     ];
 
     public function __construct(

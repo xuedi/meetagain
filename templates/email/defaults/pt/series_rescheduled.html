@@ -1,0 +1,24 @@
+<h1>Olá {{username}}!</h1>
+
+<p>
+    A série recorrente <strong>{{eventTitle}}</strong> passa a ter um novo calendário a partir de <strong>{{newStart}}</strong>.
+</p>
+
+<p>
+    Como te inscreveste em datas específicas, as tuas inscrições nas seguintes datas foram removidas:
+</p>
+
+{{removedDatesHtml}}
+
+<p>
+    Se as novas datas te derem jeito, <a href="{{host}}/{{lang}}/event/{{eventId}}">inscreve-te novamente aqui</a>.
+</p>
+<p>
+    Se não quiseres receber esta notificação, podes
+    desativá-la nas tuas <a href="{{host}}/{{lang}}/profile/config/">definições</a>
+</p>
+
+<p>
+    Até breve,<br>
+    {{greeting}}
+</p>
