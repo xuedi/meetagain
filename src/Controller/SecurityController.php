@@ -200,7 +200,7 @@ final class SecurityController extends AbstractController
             $this->entityActionDispatcher->dispatch(EntityAction::CreateUser, $user->getId());
 
             $this->activityService->log(Registered::TYPE, $user, $this->requestMeta($request));
-            $this->verificationRequestEmail->send(['user' => $user]);
+            $this->verificationRequestEmail->send(['user' => $user, 'redirect' => $redirect]);
 
             return $this->render('security/register_email_send.html.twig');
         }
@@ -209,8 +209,11 @@ final class SecurityController extends AbstractController
     }
 
     #[Route('/register/verify/{code}', name: 'app_register_confirm_email')]
-    public function verifyUserEmail(EntityManagerInterface $em, string $code): Response
+    public function verifyUserEmail(Request $request, EntityManagerInterface $em, string $code): Response
     {
+        $target = $this->sameHostPath($request->query->get('redirect'));
+        $loginPath = $this->generateUrl(self::LOGIN_ROUTE, $target === null ? [] : ['redirect' => $target]);
+
         $user = $em->getRepository(User::class)->findOneBy(['regcode' => $code]);
         if (
             $user === null
@@ -230,14 +233,14 @@ final class SecurityController extends AbstractController
 
             $this->welcomeEmail->send(['user' => $user]);
 
-            return $this->render('security/approved.html.twig');
+            return $this->render('security/approved.html.twig', ['loginPath' => $loginPath]);
         }
 
         $user->setStatus(UserStatus::EmailVerified);
         $em->persist($user);
         $em->flush();
 
-        return $this->render('security/register_success.html.twig');
+        return $this->render('security/register_success.html.twig', ['loginPath' => $loginPath]);
     }
 
     private function requiresApproval(User $user): bool

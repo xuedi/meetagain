@@ -132,7 +132,7 @@ readonly class CoreTemplateProvider implements TemplateProviderInterface
     private const array HTML_VARIABLES = ['content', 'sections', 'eventsHtml', 'changesHtml', 'removedDatesHtml'];
 
     private const array VARIABLES = [
-        EmailType::VerificationRequest->value => ['username', 'token', 'host', 'url', 'lang', 'greeting'],
+        EmailType::VerificationRequest->value => ['username', 'token', 'redirectQuery', 'host', 'url', 'lang', 'greeting'],
         EmailType::Welcome->value => ['host', 'url', 'lang', 'greeting'],
         EmailType::PasswordResetRequest->value => ['username', 'token', 'host', 'lang', 'greeting'],
         EmailType::NotificationMessage->value => ['username', 'sender', 'senderId', 'host', 'lang', 'greeting'],

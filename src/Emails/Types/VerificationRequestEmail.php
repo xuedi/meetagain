@@ -52,6 +52,7 @@ readonly class VerificationRequestEmail extends EmailAbstract implements UrgentE
             'context' => [
                 'host' => $sample->host,
                 'token' => 'a1b2c3d4e5f60718',
+                'redirectQuery' => '',
                 'username' => $sample->recipientName,
                 'url' => $sample->url,
                 'lang' => $locale,
@@ -63,6 +64,7 @@ readonly class VerificationRequestEmail extends EmailAbstract implements UrgentE
     {
         /** @var User $user */
         $user = $context['user'];
+        $redirect = $context['redirect'] ?? null;
 
         $email = new TemplatedEmail();
         $email->from($this->config->getMailerAddress());
@@ -70,6 +72,7 @@ readonly class VerificationRequestEmail extends EmailAbstract implements UrgentE
         $email->locale($user->getLocale());
         $email->context([
             'token' => $user->getRegcode(),
+            'redirectQuery' => is_string($redirect) ? '?' . http_build_query(['redirect' => $redirect]) : '',
             'username' => $user->getName(),
             'lang' => $user->getLocale(),
         ]);
