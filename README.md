@@ -9,15 +9,6 @@
 
 A self-hosted, open-source alternative to other corporate meetup websites for organizing groups and scheduling events. Single group installation like WordPress
 
-<picture><img src=".github/readme/event.png" width="100%" alt="An event page: title and description, the RSVP list with attendee photos and the Add me button, the teaser image, and the date with its recurrence rule"></picture>
-
-<p>
-  <a href="https://meetagain.org/en/usage/members/your-profile"><img src=".github/readme/profile.png" width="24%" alt="Your profile: photo, bio, language and your upcoming events" title="Your profile"></a>
-  <a href="https://meetagain.org/en/usage/members/messages"><img src=".github/readme/messages.png" width="24%" alt="Private messages between members" title="Messages"></a>
-  <a href="https://meetagain.org/en/usage/organizers/group-cms"><img src=".github/readme/cms.png" width="24%" alt="The block editor for a CMS page" title="Pages and blocks"></a>
-  <a href="https://meetagain.org/en/usage/organizers/locations"><img src=".github/readme/locations.png" width="24%" alt="Editing a venue with its map" title="Venues"></a>
-</p>
-
 ## Features
 
 - Recurring events with flexible scheduling (daily, weekly, monthly)
