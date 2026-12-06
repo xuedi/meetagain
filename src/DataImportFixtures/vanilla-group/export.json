@@ -43,6 +43,8 @@
             "email": "admin@example.org",
             "name": "admin",
             "locale": "de",
+            "date_style": null,
+            "time_style": null,
             "role": "admin",
             "bio": "Passionate about painting sunsets and capturing moments through photography. Exploring the world one adventure at a time! #ArtLover #AdventureSeeker",
             "public": true,
