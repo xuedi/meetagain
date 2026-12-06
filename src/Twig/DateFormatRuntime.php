@@ -2,8 +2,10 @@
 
 namespace App\Twig;
 
+use App\DateFormat\DateStyle;
 use App\DateFormat\Kind;
 use App\DateFormat\Preference;
+use App\DateFormat\Styles;
 use App\DateFormat\TimeStyle;
 use DateTimeInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -18,19 +20,19 @@ final readonly class DateFormatRuntime implements RuntimeExtensionInterface
         private TranslatorInterface $translator,
     ) {}
 
-    public function date(Environment $twig, DateTimeInterface|string|int|null $date): string
+    public function date(Environment $twig, DateTimeInterface|string|int|null $value, ?string $date = null): string
     {
-        return $this->format($twig, $date, Kind::Date);
+        return $this->format($twig, $value, Kind::Date, $this->styles($date, null));
     }
 
-    public function dateTime(Environment $twig, DateTimeInterface|string|int|null $date): string
+    public function dateTime(Environment $twig, DateTimeInterface|string|int|null $value, ?string $date = null, ?string $time = null): string
     {
-        return $this->format($twig, $date, Kind::DateTime);
+        return $this->format($twig, $value, Kind::DateTime, $this->styles($date, $time));
     }
 
-    public function time(Environment $twig, DateTimeInterface|string|int|null $date): string
+    public function time(Environment $twig, DateTimeInterface|string|int|null $value, ?string $time = null): string
     {
-        return $this->format($twig, $date, Kind::Time);
+        return $this->format($twig, $value, Kind::Time, $this->styles(null, $time));
     }
 
     /**
@@ -51,10 +53,19 @@ final readonly class DateFormatRuntime implements RuntimeExtensionInterface
         ];
     }
 
-    private function format(Environment $twig, DateTimeInterface|string|int|null $date, Kind $kind): string
+    private function format(Environment $twig, DateTimeInterface|string|int|null $value, Kind $kind, Styles $styles): string
     {
-        $converted = $twig->getExtension(CoreExtension::class)->convertDate($date);
+        $converted = $twig->getExtension(CoreExtension::class)->convertDate($value);
 
-        return $this->preference->current()->format($converted, $kind, $this->translator->getLocale());
+        return $styles->format($converted, $kind, $this->translator->getLocale());
+    }
+
+    private function styles(?string $date, ?string $time): Styles
+    {
+        $current = $this->preference->current();
+        $dateStyle = $date === null ? $current->date : DateStyle::from($date);
+        $timeStyle = $time === null ? $current->time : TimeStyle::from($time);
+
+        return new Styles($dateStyle, $timeStyle);
     }
 }
