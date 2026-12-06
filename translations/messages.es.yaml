@@ -211,6 +211,8 @@ events:
     featured_heading: 'Eventos memorables'
     featured_intro: 'Una selección de algunos eventos pasados que nos parecieron memorables.'
     featured_empty: 'No hay eventos destacados en este momento.'
+    list_empty_upcoming: 'Todavía no hay eventos próximos.'
+    list_empty_filtered: 'Ningún evento coincide con estos filtros.'
     featured_recent_heading: 'Los últimos 3 eventos'
     featured_recent_intro: 'Si quieres reencontrarte con la gente de un evento reciente. Para ver más eventos, echa un vistazo al filtro en nuestra página de %events_link%.'
     featured_recent_link_label: 'Eventos'

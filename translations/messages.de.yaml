@@ -211,6 +211,8 @@ events:
     featured_heading: 'Denkwürdige Events'
     featured_intro: 'Eine Auswahl vergangener Events, die uns besonders in Erinnerung geblieben sind.'
     featured_empty: 'Aktuell sind keine Events hervorgehoben.'
+    list_empty_upcoming: 'Noch keine anstehenden Veranstaltungen.'
+    list_empty_filtered: 'Keine Veranstaltungen passen zu diesen Filtern.'
     featured_recent_heading: 'Die letzten 3 Events'
     featured_recent_intro: 'Wenn du Personen von einem kürzlichen Event wieder treffen möchtest. Für mehr Events nutze den Filter auf unserer %events_link%-Seite.'
     featured_recent_link_label: 'Events'

@@ -211,6 +211,8 @@ events:
     featured_heading: '难忘的活动'
     featured_intro: '精选几个我们认为难忘的过往活动。'
     featured_empty: '当前没有推荐活动。'
+    list_empty_upcoming: '暂无即将举行的活动。'
+    list_empty_filtered: '没有符合这些筛选条件的活动。'
     featured_recent_heading: '最近的 3 个活动'
     featured_recent_intro: '如果你想与最近活动的参与者再联系。如需查看更多活动，请使用我们 %events_link% 页面的筛选器。'
     featured_recent_link_label: '活动'

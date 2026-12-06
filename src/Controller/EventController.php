@@ -17,6 +17,7 @@ use App\Enum\EventType;
 use App\Enum\RsvpRefusal;
 use App\Event\AdminEntry;
 use App\Event\AdminEntryProviderInterface;
+use App\Event\ListIndexing;
 use App\Exception\Event\RsvpRefusedException;
 use App\FeaturedEventProviderInterface;
 use App\Filter\Admin\Event\AdminEventListFilterService;
@@ -25,6 +26,7 @@ use App\Filter\Event\EventFilterService;
 use App\Form\EventFilterType;
 use App\Form\EventGeoFilterContributor;
 use App\Item\AttachControlBuilder;
+use App\Publisher\EventList\EmptyStateProviderInterface;
 use App\Publisher\PageHeading\PageHeadingProviderInterface;
 use App\Security\Permission\Attribute\PermissionAttribute;
 use App\Service\Config\SiteNameResolver;
@@ -69,6 +71,7 @@ final class EventController extends AbstractController
         private readonly SuggestionInterface $suggestions,
         private readonly SiteNameResolver $siteNameResolver,
         private readonly TranslatorInterface $translator,
+        private readonly ListIndexing $listIndexing,
         #[AutowireIterator(FeaturedEventProviderInterface::class)]
         private readonly iterable $featuredEventProviders = [],
         #[AutowireIterator(AdminEntryProviderInterface::class)]
@@ -77,6 +80,8 @@ final class EventController extends AbstractController
         private readonly iterable $directEditFilters = [],
         #[AutowireIterator(PageHeadingProviderInterface::class)]
         private readonly iterable $pageHeadingProviders = [],
+        #[AutowireIterator(EmptyStateProviderInterface::class)]
+        private readonly iterable $emptyStateProviders = [],
     ) {}
 
     #[Route('/events', name: self::ROUTE_EVENT)]
@@ -114,6 +119,7 @@ final class EventController extends AbstractController
                 'editLinks' => $this->editLinks($listedEvents),
                 'newEventLink' => $this->newEventLink(),
                 'showEventMap' => $this->geoFilter->isMapShown(),
+                'emptyState' => $listedEvents === [] ? $this->emptyState($request) : null,
             ],
             $response,
         );
@@ -301,6 +307,28 @@ final class EventController extends AbstractController
         $this->activityService->log(AdminEventEdited::TYPE, $this->getAuthedUser(), ['event_id' => $event->getId()]);
 
         return $this->redirectToRoute('app_event_details', ['id' => $event->getId()]);
+    }
+
+    /**
+     * @return array{html: ?string, filtered: bool}
+     */
+    private function emptyState(Request $request): array
+    {
+        $locale = $request->getLocale();
+        $hasNoUpcomingEvent = $this->listIndexing->isCleanList($request) && !$this->listIndexing->isIndexed($locale);
+        if (!$hasNoUpcomingEvent) {
+            return ['html' => null, 'filtered' => true];
+        }
+
+        $html = null;
+        foreach ($this->emptyStateProviders as $provider) {
+            $html = $provider->getEmptyStateHtml($locale);
+            if ($html !== null) {
+                break;
+            }
+        }
+
+        return ['html' => $html, 'filtered' => false];
     }
 
     private function pageHeading(string $context, string $fallbackKey): string
