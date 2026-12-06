@@ -1,13 +1,14 @@
 {# Film cell rendered for one EventItemAssociation on the event detail page. #}
+{% set filmUrl = owner_url('app_plugin_films_film_show', {id: film.id}) %}
 <div class="media">
     <div class="media-left">
-        <a href="{{ path('app_plugin_films_film_show', {id: film.id}) }}">
+        <a href="{{ filmUrl }}">
             {% include '_components/image.html.twig' with {'image': film.posterImage, 'size': '100x150', 'alt': film.title} %}
         </a>
     </div>
     <div class="media-content">
         <p class="title is-6 mb-1">
-            <a href="{{ path('app_plugin_films_film_show', {id: film.id}) }}">{{ film.title }}</a>
+            <a href="{{ filmUrl }}">{{ film.title }}</a>
         </p>
         {% if film.year %}<p class="subtitle is-7 has-text-grey">{{ film.year }}</p>{% endif %}
         {% if is_granted('ROLE_ORGANIZER') %}

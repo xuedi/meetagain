@@ -2,7 +2,7 @@
 
 namespace Plugin\Photos\Form;
 
-use App\Filter\Event\EventFilterService;
+use App\Filter\Admin\Event\AdminEventListFilterService;
 use App\Item\AssociationService;
 use App\Item\Tag\AssignmentFormHelper;
 use App\Item\TranslationFormHelper;
@@ -29,7 +29,7 @@ class PhotoEditType extends AbstractType
         private readonly TranslationFormHelper $translationFormHelper,
         private readonly AssignmentFormHelper $assignmentFormHelper,
         private readonly EventRepository $eventRepository,
-        private readonly EventFilterService $eventFilterService,
+        private readonly AdminEventListFilterService $eventFilterService,
         private readonly AssociationService $associations,
         private readonly RequestStack $requestStack,
     ) {}

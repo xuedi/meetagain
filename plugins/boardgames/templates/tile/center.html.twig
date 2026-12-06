@@ -44,7 +44,7 @@
                             </div>
                             <div class="media-content">
                                 <p class="is-size-6 mb-1">
-                                    <a href="{{ path('app_plugin_boardgames_game_show', {id: game.id}) }}">{{ game.name }}</a>
+                                    <a href="{{ owner_url('app_plugin_boardgames_game_show', {id: game.id}) }}">{{ game.name }}</a>
                                 </p>
                                 <p class="is-size-7 has-text-grey">
                                     {% if game.playerRange %}{{ 'boardgames_game.players_short'|trans({'%range%': game.playerRange}) }}{% endif %}

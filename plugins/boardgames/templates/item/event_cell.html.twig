@@ -1,13 +1,14 @@
 {# Board game cell rendered for one EventItemAssociation on the event detail page. #}
+{% set gameUrl = owner_url('app_plugin_boardgames_game_show', {id: game.id}) %}
 <div class="media">
     <div class="media-left">
-        <a href="{{ path('app_plugin_boardgames_game_show', {id: game.id}) }}">
+        <a href="{{ gameUrl }}">
             {% include '_components/image.html.twig' with {'image': game.boxImage, 'size': '100x100', 'alt': game.name} %}
         </a>
     </div>
     <div class="media-content">
         <p class="title is-6 mb-1">
-            <a href="{{ path('app_plugin_boardgames_game_show', {id: game.id}) }}">{{ game.name }}</a>
+            <a href="{{ gameUrl }}">{{ game.name }}</a>
         </p>
         {% if game.playerRange %}<p class="subtitle is-7 has-text-grey">{{ 'boardgames_game.players_short'|trans({'%range%': game.playerRange}) }}</p>{% endif %}
         {% if is_granted('ROLE_ORGANIZER') %}

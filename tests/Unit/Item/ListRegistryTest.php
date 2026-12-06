@@ -37,6 +37,20 @@ class ListRegistryTest extends TestCase
         self::assertFalse($registry->has('book'));
     }
 
+    public function testProviderOfAnInactivePluginIsFoundWhenInactiveOnesAreIncluded(): void
+    {
+        // Arrange
+        $provider = $this->provider('books', 'book');
+        $registry = $this->makeRegistry([$provider], ['dishes']);
+
+        // Act
+        $found = $registry->providerForIncludingInactive('book');
+
+        // Assert
+        self::assertSame($provider, $found);
+        self::assertNull($registry->providerForIncludingInactive('glossary'));
+    }
+
     public function testUnknownItemTypeHasNoProvider(): void
     {
         // Arrange
