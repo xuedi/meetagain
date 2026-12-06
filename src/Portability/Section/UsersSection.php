@@ -2,6 +2,8 @@
 
 namespace App\Portability\Section;
 
+use App\DateFormat\DateStyle;
+use App\DateFormat\TimeStyle;
 use App\Entity\Activity;
 use App\Entity\Image;
 use App\Entity\Location;
@@ -66,6 +68,8 @@ readonly class UsersSection implements SectionInterface
                 'email' => $user->getEmail(),
                 'name' => $user->getName(),
                 'locale' => $user->getLocale(),
+                'date_style' => $user->getDateStyle()?->value,
+                'time_style' => $user->getTimeStyle()?->value,
                 'role' => $role,
                 'bio' => $user->getBio(),
                 'public' => $user->isPublic(),
@@ -110,6 +114,8 @@ readonly class UsersSection implements SectionInterface
         $user->setEmail($email);
         $user->setName((string) ($row['name'] ?? ''));
         $user->setLocale((string) ($row['locale'] ?? 'en'));
+        $user->setDateStyle(DateStyle::tryFrom((string) ($row['date_style'] ?? '')));
+        $user->setTimeStyle(TimeStyle::tryFrom((string) ($row['time_style'] ?? '')));
         $user->setRole(UserRole::User);
         $user->setPassword('');
         $user->setBio(isset($row['bio']) ? (string) $row['bio'] : null);

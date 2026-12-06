@@ -44,7 +44,7 @@
                 thumbSize: '400x400',
                 bigSize: 'w1600',
                 title: photo.getTranslatedTitle(app.locale) ?: 'photos.untitled'|trans,
-                subtitle: photo.cameraLabel ?: (photo.takenAt ? photo.takenAt|date('Y-m-d') : ''),
+                subtitle: photo.cameraLabel ?: (photo.takenAt ? photo.takenAt|display_date : ''),
                 href: path('app_plugin_photos_photo_show', {'id': photo.id})
             } %}
         {% endfor %}

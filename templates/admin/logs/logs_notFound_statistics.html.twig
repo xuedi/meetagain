@@ -30,7 +30,7 @@
                         <td class="has-text-danger">
                             {{ entry.url|shortened(80) }}
                         </td>
-                        <td class="is-nowrap has-text-grey">{{ entry.createdAt|date('Y-m-d') }}</td>
+                        <td class="is-nowrap has-text-grey">{{ entry.createdAt|display_date }}</td>
                         <td class="has-text-right">{{ suspiciousCounts[entry.url]|default(0) }}</td>
                         <td>
                             <a href="{{ path('app_admin_not_found_log_suspicious_remove', {'id': entry.id}) }}"

@@ -8,7 +8,7 @@
         <div class="content" id="association-privacy-notice">
             {{ notice.body|raw }}
         </div>
-        <p class="is-size-7 has-text-grey" id="association-privacy-version">{{ 'association_membership.privacy_version'|trans({'%version%': notice.version, '%date%': notice.publishedOn|date('Y-m-d')}) }}</p>
+        <p class="is-size-7 has-text-grey" id="association-privacy-version">{{ 'association_membership.privacy_version'|trans({'%version%': notice.version, '%date%': notice.publishedOn|display_date}) }}</p>
     </div>
 </section>
 {% endblock %}

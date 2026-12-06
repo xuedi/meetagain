@@ -2,6 +2,10 @@
 
 {% block title %}{{ 'review_suggestion.page_title'|trans }}{% endblock %}
 
+{% block javascripts %}
+    {% include '_form/date_picker_assets.html.twig' %}
+{% endblock %}
+
 {% block body %}
 
     <section class="section">

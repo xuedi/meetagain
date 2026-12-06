@@ -2,6 +2,8 @@
 
 namespace App\Emails;
 
+use Module\Email\Contract\DateValue;
+
 final readonly class MockSample
 {
     public function __construct(
@@ -16,9 +18,9 @@ final readonly class MockSample
         public int $eventId,
         public string $eventTitle,
         public string $eventLocation,
-        public string $eventDate,
-        public string $eventTime,
-        public string $eventStart,
+        public DateValue $eventDate,
+        public DateValue $eventTime,
+        public DateValue $eventStart,
         public string $announcementTitle,
         public string $announcementBody,
         public string $messageText,

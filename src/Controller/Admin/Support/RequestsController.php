@@ -8,6 +8,8 @@ use App\Admin\Top\Actions\AdminTopActionButton;
 use App\Admin\Top\Actions\AdminTopActionForm;
 use App\Admin\Top\AdminTop;
 use App\Admin\Top\Infos\AdminTopInfoHtml;
+use App\DateFormat\Kind;
+use App\DateFormat\Preference;
 use App\Emails\Types\SupportInvitationEmail;
 use App\Entity\SupportRequest;
 use App\Entity\User;
@@ -39,6 +41,7 @@ final class RequestsController extends AbstractSupportController implements Admi
         private readonly VisibilityResolver $visibilityResolver,
         #[AutowireIterator(RequestDetailProviderInterface::class)]
         private readonly Traversable $detailProviders,
+        private readonly Preference $datePreference,
     ) {
         parent::__construct($translator, 'requests');
     }
@@ -84,7 +87,7 @@ final class RequestsController extends AbstractSupportController implements Admi
     {
         $request = $this->requireRequest($id);
 
-        $createdAt = $request->getCreatedAt()->format('Y-m-d H:i:s');
+        $createdAt = $this->datePreference->display($request->getCreatedAt(), Kind::DateTime);
         $audienceLabel = $this->translator->trans($request->getAudience()->label());
         $status = $request->getStatus();
         $statusLabel = $this->translator->trans($status->label());

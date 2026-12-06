@@ -16,6 +16,8 @@ use App\Service\Config\ConfigService;
 use DateInterval;
 use DateTimeImmutable;
 use Module\Email\Contract\BlocklistInterface;
+use Module\Email\Contract\DateText;
+use Module\Email\Contract\DateValue;
 use Module\Email\Contract\MailerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 
@@ -86,7 +88,10 @@ readonly class SeriesRescheduledEmail extends EmailAbstract
         $removedDates = $context['removedDates'];
 
         $language = $user->getLocale();
-        $formattedDates = array_map(static fn(DateTimeImmutable $date): string => $date->format('Y-m-d H:i'), $removedDates);
+        $dates = [];
+        foreach ($removedDates as $index => $removedDate) {
+            $dates[sprintf('<ma-date-%d>', $index)] = DateValue::dateTime($removedDate);
+        }
 
         $email = new TemplatedEmail();
         $email->from($this->config->getMailerAddress());
@@ -97,8 +102,8 @@ readonly class SeriesRescheduledEmail extends EmailAbstract
             'eventId' => $event->getId(),
             'eventTitle' => $event->getTitle($language),
             'lang' => $language,
-            'removedDatesHtml' => '<ul><li>' . implode('</li><li>', $formattedDates) . '</li></ul>',
-            'newStart' => $event->getStart()->format('Y-m-d H:i'),
+            'removedDatesHtml' => new DateText('<ul><li>' . implode('</li><li>', array_keys($dates)) . '</li></ul>', $dates),
+            'newStart' => DateValue::dateTime($event->getStart()),
         ]);
 
         return [$email];

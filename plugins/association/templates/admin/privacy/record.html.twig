@@ -8,7 +8,7 @@
 
         <div class="content" id="privacy-record">
             <h2>{{ 'association_admin_privacy.record_title'|trans({'%name%': organization.name}) }}</h2>
-            <p class="has-text-grey">{{ 'association_admin_privacy.info_as_of'|trans({'%date%': today|date('Y-m-d')}) }}</p>
+            <p class="has-text-grey">{{ 'association_admin_privacy.info_as_of'|trans({'%date%': today|display_date}) }}</p>
 
             <table class="table is-fullwidth">
                 <tbody>

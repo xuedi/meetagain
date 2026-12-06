@@ -174,7 +174,9 @@ the `email_queue` metrics gauge, and the tasks `email-queue`, `scheduled-emails`
 ## Becoming a consumer: writing a type
 
 1. Extend `App\Emails\EmailAbstract` (or implement `EmailInterface` yourself) and pick an identifier.
-2. `compose()` returns the messages - one, several, or none - with sender, recipient, locale and context.
+2. `compose()` returns the messages - one, several, or none - with sender, recipient, locale and context. A date goes
+   into the context as a `DateValue`, or inside pre-built HTML as a `DateText`; enqueue formats it for the recipient
+   and the identity's scope through `DateFormatterInterface`, which core implements.
 3. `getGuardRules()` declares every condition under which the mail must not go out; rules run before `compose()`.
 4. Override `getMaxSendBy()` if the mail is useless after a deadline, `getOrigin()` if it is about an entity that
    decides who sends it, `getAttachments()` for files read again at dispatch.

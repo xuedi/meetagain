@@ -13,7 +13,7 @@
         {{ form_row(form.receivedOn) }}
 
         {% if exitOn %}
-            <p class="mb-4" id="computed-exit">{{ 'association_admin_register.info_computed_exit'|trans({'%exit%': exitOn|date('Y-m-d')}) }}</p>
+            <p class="mb-4" id="computed-exit">{{ 'association_admin_register.info_computed_exit'|trans({'%exit%': exitOn|display_date}) }}</p>
         {% endif %}
 
         <div class="field is-grouped mt-5">

@@ -94,7 +94,7 @@
                                                 <tr>
                                                     <td>{{ card.direction.label()|trans }}</td>
                                                     <td>{{ 'glossary_trainer.stats_interval_days'|trans({'%days%': card.intervalDays}) }}</td>
-                                                    <td>{{ card.dueAt ? card.dueAt|date('Y-m-d') : '-' }}</td>
+                                                    <td>{{ card.dueAt ? card.dueAt|display_date : '-' }}</td>
                                                 </tr>
                                             {% endfor %}
                                         </tbody>

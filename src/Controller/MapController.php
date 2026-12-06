@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use App\DateFormat\Kind;
+use App\DateFormat\Preference;
 use App\Filter\Event\EventFilterService;
 use App\Form\EventGeoFilterContributor;
 use App\Service\Event\EventService;
@@ -25,6 +27,7 @@ final class MapController extends AbstractController
         private readonly EventFilterService $eventFilterService,
         private readonly EventService $events,
         private readonly DirectoryInterface $directory,
+        private readonly Preference $datePreference,
     ) {}
 
     #[Route('', name: 'app_map', methods: ['GET'])]
@@ -112,6 +115,7 @@ final class MapController extends AbstractController
                     'id' => $event->getId(),
                     'title' => $event->getTitle($locale),
                     'start' => $event->getStart()->format(DATE_ATOM),
+                    'startLabel' => $this->datePreference->display($event->getStart(), Kind::DateTime),
                     'venue' => $location->getName(),
                     'city' => $cityId !== null && isset($cityNames[$cityId]) ? $cityNames[$cityId] : (string) $location->getCity(),
                     'rsvpCount' => $rsvpCount,

@@ -14,6 +14,7 @@ use App\Admin\Top\Infos\AdminTopInfoHtml;
 use App\Admin\Top\Infos\AdminTopInfoText;
 use App\Service\Config\LanguageService;
 use Module\Email\Contract\EmailInterface;
+use Module\Email\Internal\DateValues;
 use Module\Email\Internal\EmailTemplateService;
 use Module\Email\Internal\Entity\EmailTemplate;
 use Module\Email\Internal\Form\EmailTemplateType;
@@ -38,6 +39,7 @@ final class TemplatesController extends AbstractEmailController implements Admin
         private readonly iterable $emailTypes,
         private readonly EmailTemplateService $templateService,
         private readonly LanguageService $languageService,
+        private readonly DateValues $dateValues,
     ) {
         parent::__construct($translator, 'templates');
     }
@@ -53,6 +55,7 @@ final class TemplatesController extends AbstractEmailController implements Admin
         foreach ($this->emailTypes as $emailType) {
             $identifier = $emailType->getIdentifier();
             $mockData = $emailType->getDisplayMockData($language);
+            $mockData['context'] = $this->dateValues->format($mockData['context'], $language, null, null);
             $dbTemplate = $templatesByIdentifier[$identifier] ?? null;
             $right = $dbTemplate !== null
                 ? [new AdminSectionLinkItem(
@@ -227,7 +230,7 @@ final class TemplatesController extends AbstractEmailController implements Admin
     {
         foreach ($this->emailTypes as $emailType) {
             if ($emailType->getIdentifier() === $identifier) {
-                return $emailType->getDisplayMockData($locale)['context'];
+                return $this->dateValues->format($emailType->getDisplayMockData($locale)['context'], $locale, null, null);
             }
         }
 

@@ -14,13 +14,12 @@ readonly class AttendeeUpdateNotifier
     ) {}
 
     /**
-     * @return array{start: int, startFormatted: string, locationId: ?int, locationName: string, canceled: bool}
+     * @return array{start: int, locationId: ?int, locationName: string, canceled: bool}
      */
     public function snapshot(Event $event): array
     {
         return [
             'start' => $event->getStart()->getTimestamp(),
-            'startFormatted' => $event->getStart()->format('Y-m-d H:i'),
             'locationId' => $event->getLocation()?->getId(),
             'locationName' => $event->getLocation()?->getName() ?? '',
             'canceled' => $event->isCanceled(),
@@ -28,8 +27,8 @@ readonly class AttendeeUpdateNotifier
     }
 
     /**
-     * @param array{start: int, startFormatted: string, locationId: ?int, locationName: string, canceled: bool} $before
-     * @param array{start: int, startFormatted: string, locationId: ?int, locationName: string, canceled: bool} $after
+     * @param array{start: int, locationId: ?int, locationName: string, canceled: bool} $before
+     * @param array{start: int, locationId: ?int, locationName: string, canceled: bool} $after
      */
     public function notify(Event $event, ?User $editor, array $before, array $after): void
     {

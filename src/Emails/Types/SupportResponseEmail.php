@@ -11,6 +11,7 @@ use App\Enum\EmailType;
 use App\Service\Config\ConfigService;
 use App\Service\Security\ContentSanitizer;
 use Module\Email\Contract\BlocklistInterface;
+use Module\Email\Contract\DateValue;
 use Module\Email\Contract\MailerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -81,7 +82,7 @@ readonly class SupportResponseEmail extends EmailAbstract
             'name' => $request->getRequesterLabel(),
             'originalMessage' => $this->sanitizer->toPlainText($request->getMessage()),
             'response' => $this->sanitizer->toPlainText((string) $context['response']),
-            'createdAt' => $request->getCreatedAt()->format('Y-m-d H:i:s'),
+            'createdAt' => DateValue::dateTime($request->getCreatedAt()),
         ]);
 
         return [$email];

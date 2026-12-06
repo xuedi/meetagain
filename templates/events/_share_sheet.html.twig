@@ -28,11 +28,11 @@
 
             <p class="heading">{{ 'events.share_when'|trans }}</p>
             <p class="mb-4">
-                <strong>{{ event.start|date('d. F Y') }}</strong><br>
+                <strong>{{ event.start|display_date }}</strong><br>
                 {% if event.stop %}
-                    {{ 'events.time_range'|trans({'%from%': event.start|date('H:i'), '%to%': event.stop|date('H:i')}) }}
+                    {{ 'events.time_range'|trans({'%from%': event.start|display_time, '%to%': event.stop|display_time}) }}
                 {% else %}
-                    {{ event.start|date('H:i') }}
+                    {{ event.start|display_time }}
                 {% endif %}
                 {% if event.series and event.series.rule %}
                     <br>{{ 'events.label_recurring'|trans }}

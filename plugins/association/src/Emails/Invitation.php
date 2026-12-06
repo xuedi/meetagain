@@ -8,6 +8,7 @@ use App\Emails\MockSampleFactory;
 use App\Service\Config\ConfigService;
 use DateTimeImmutable;
 use Module\Email\Contract\BlocklistInterface;
+use Module\Email\Contract\DateValue;
 use Module\Email\Contract\MailerInterface;
 use Override;
 use Plugin\Association\Entity\Member;
@@ -84,7 +85,7 @@ readonly class Invitation extends EmailAbstract
             'name' => $member->getFirstName(),
             'association' => $member->getOrganization()->getName(),
             'token' => (string) $context['token'],
-            'expires' => $expiresAt->format('Y-m-d'),
+            'expires' => DateValue::date($expiresAt),
             'lang' => $locale,
         ]);
 

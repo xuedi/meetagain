@@ -11,7 +11,7 @@
             <tbody>
                 <tr>
                     <th>{{ 'admin_support_moderation.col_date'|trans }}</th>
-                    <td>{{ report.createdAt|date('Y-m-d H:i:s') }}</td>
+                    <td>{{ report.createdAt|display_datetime }}</td>
                 </tr>
                 <tr>
                     <th>{{ 'admin_support_moderation.col_type'|trans }}</th>
@@ -32,7 +32,7 @@
                             <a href="{{ path('app_admin_member_edit', {'id': report.author.id}) }}">{{ report.author.name }}</a>
                             <span class="tag {{ report.author.status.tagVariant() }} ml-1">{{ report.author.status.label()|trans }}</span>
                             {% if report.author.blockedUntil %}
-                                <small class="has-text-grey ml-1">{{ 'admin_support_moderation.label_blocked_until'|trans({'%date%': report.author.blockedUntil|date('Y-m-d H:i')}) }}</small>
+                                <small class="has-text-grey ml-1">{{ 'admin_support_moderation.label_blocked_until'|trans({'%date%': report.author.blockedUntil|display_datetime}) }}</small>
                             {% endif %}
                         {% else %}
                             <span class="has-text-grey">{{ 'admin_support_moderation.label_deleted'|trans }}</span>
@@ -45,7 +45,7 @@
                         <td>
                             {{ 'admin_support_moderation.history_counts'|trans({'%total%': history.total, '%open%': history.open, '%dismissed%': history.dismissed, '%actioned%': history.actioned}) }}
                             {% if history.lastActionedAt %}
-                                <br><small class="has-text-grey">{{ 'admin_support_moderation.history_last_actioned'|trans({'%date%': history.lastActionedAt|date('Y-m-d')}) }}</small>
+                                <br><small class="has-text-grey">{{ 'admin_support_moderation.history_last_actioned'|trans({'%date%': history.lastActionedAt|display_date}) }}</small>
                             {% endif %}
                         </td>
                     </tr>
@@ -74,7 +74,7 @@
                         <span class="tag {{ report.status.tagVariant() }}">{{ report.status.label()|trans }}</span>
                         {% if report.resolvedAt %}
                             <small class="has-text-grey ml-1">
-                                {{ report.resolvedAt|date('Y-m-d H:i') }}{% if report.resolvedBy %}, {{ report.resolvedBy.name }}{% endif %}
+                                {{ report.resolvedAt|display_datetime }}{% if report.resolvedBy %}, {{ report.resolvedBy.name }}{% endif %}
                             </small>
                         {% endif %}
                     </td>

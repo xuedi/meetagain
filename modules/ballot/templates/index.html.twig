@@ -26,7 +26,7 @@
                                 {% else %}
                                     <span class="tag is-warning is-light">{{ 'ballot.awaiting_you'|trans }}</span>
                                 {% endif %}
-                                <span class="has-text-grey">{{ 'ballot.closes'|trans({'%date%': ballot.deadline|date('Y-m-d H:i')}) }}</span>
+                                <span class="has-text-grey">{{ 'ballot.closes'|trans({'%date%': ballot.deadline|display_datetime}) }}</span>
                             </span>
                         </a>
                     {% endfor %}

@@ -303,14 +303,12 @@ class EmailTypeSendTest extends TestCase
             'event' => $this->makeEvent(),
             'before' => [
                 'start' => 1700000000,
-                'startFormatted' => '2023-11-14 22:13',
                 'locationId' => 7,
                 'locationName' => 'Old Hall',
                 'canceled' => false,
             ],
             'after' => [
                 'start' => 1700000999,
-                'startFormatted' => '2023-11-14 22:29',
                 'locationId' => 7,
                 'locationName' => 'Old Hall',
                 'canceled' => false,
@@ -781,7 +779,7 @@ class EmailTypeSendTest extends TestCase
         ]);
 
         // Assert
-        static::assertStringContainsString('href="https://weiqi.example.org/en/event/42"', (string) $messages[0]->getContext()['eventsHtml']);
+        static::assertStringContainsString('href="https://weiqi.example.org/en/event/42"', $messages[0]->getContext()['eventsHtml']->text);
     }
 
     public function testUpcomingDigestGuardCheckReturnsFalseWhenSettingOff(): void

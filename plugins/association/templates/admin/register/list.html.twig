@@ -38,17 +38,17 @@
                         <td class="association-consents">
                             {% for consent in consents %}
                                 {% set given = attribute(member, consent.field) %}
-                                <span class="icon {{ given ? 'has-text-success' : 'has-text-grey-lighter' }}" title="{{ consent.label|trans }}: {{ given ? given|date('Y-m-d') : ('association_admin_register.consent_none'|trans) }}" data-consent="{{ consent.value }}" data-given="{{ given ? '1' : '0' }}"><i class="fa fa-{{ consent.icon }}"></i></span>
+                                <span class="icon {{ given ? 'has-text-success' : 'has-text-grey-lighter' }}" title="{{ consent.label|trans }}: {{ given ? given|display_date : ('association_admin_register.consent_none'|trans) }}" data-consent="{{ consent.value }}" data-given="{{ given ? '1' : '0' }}"><i class="fa fa-{{ consent.icon }}"></i></span>
                             {% endfor %}
                         </td>
                         <td>{{ member.membershipType ? member.membershipType.name : '-' }}</td>
-                        <td>{{ member.joinedOn|date('Y-m-d') }}</td>
+                        <td>{{ member.joinedOn|display_date }}</td>
                         <td>
                             {% if showFormer %}
-                                {{ member.exitOn|date('Y-m-d') }}
+                                {{ member.exitOn|display_date }}
                                 <span class="tag is-light">{{ member.exitReason.label|trans }}</span>
                             {% elseif member.leaving(today) %}
-                                <span class="tag is-warning">{{ 'association_admin_register.state_leaving'|trans({'%date%': member.exitOn|date('Y-m-d')}) }}</span>
+                                <span class="tag is-warning">{{ 'association_admin_register.state_leaving'|trans({'%date%': member.exitOn|display_date}) }}</span>
                             {% else %}
                                 <span class="tag is-success">{{ 'association_admin_register.state_active'|trans }}</span>
                             {% endif %}

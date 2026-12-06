@@ -111,16 +111,16 @@ class AttendeeUpdateNotifierTest extends TestCase
         return $email;
     }
 
-    /** @return array{start: int, startFormatted: string, locationId: ?int, locationName: string, canceled: bool} */
+    /** @return array{start: int, locationId: ?int, locationName: string, canceled: bool} */
     private function before(): array
     {
-        return ['start' => 100, 'startFormatted' => '2026-09-06 18:00', 'locationId' => 1, 'locationName' => 'Old', 'canceled' => false];
+        return ['start' => 100, 'locationId' => 1, 'locationName' => 'Old', 'canceled' => false];
     }
 
-    /** @return array{start: int, startFormatted: string, locationId: ?int, locationName: string, canceled: bool} */
+    /** @return array{start: int, locationId: ?int, locationName: string, canceled: bool} */
     private function after(): array
     {
-        return ['start' => 100, 'startFormatted' => '2026-09-06 18:00', 'locationId' => 2, 'locationName' => 'New', 'canceled' => false];
+        return ['start' => 100, 'locationId' => 2, 'locationName' => 'New', 'canceled' => false];
     }
 
     /** @param list<User> $attendees */

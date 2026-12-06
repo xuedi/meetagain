@@ -137,14 +137,29 @@
                 </div>
             </div>
 
+            {% set picker = date_picker_formats() %}
             <div class="columns">
                 <div class="column is-6">
                     <label class="label is-size-7">{{ 'admin_event.recurrence_label_start_time'|trans }}</label>
-                    <input class="input" type="time" id="recurrence-start-time">
+                    <div class="field has-addons flatpickr-field" data-no-calendar="true" data-date-format="H:i" data-alt-format="{{ picker.time }}" data-time24hr="{{ picker.time24hr ? 'true' : 'false' }}" data-locale="{{ app.request.locale }}">
+                        <div class="control is-expanded">
+                            <input class="input" type="text" id="recurrence-start-time" placeholder="{{ picker.placeholderTime }}" data-input>
+                        </div>
+                        <div class="control">
+                            <a class="button" data-toggle><span class="icon"><i class="fa fa-clock"></i></span></a>
+                        </div>
+                    </div>
                 </div>
                 <div class="column is-6">
                     <label class="label is-size-7">{{ 'admin_event.recurrence_label_end_time'|trans }}</label>
-                    <input class="input" type="time" id="recurrence-end-time">
+                    <div class="field has-addons flatpickr-field" data-no-calendar="true" data-date-format="H:i" data-alt-format="{{ picker.time }}" data-time24hr="{{ picker.time24hr ? 'true' : 'false' }}" data-locale="{{ app.request.locale }}">
+                        <div class="control is-expanded">
+                            <input class="input" type="text" id="recurrence-end-time" placeholder="{{ picker.placeholderTime }}" data-input>
+                        </div>
+                        <div class="control">
+                            <a class="button" data-toggle><span class="icon"><i class="fa fa-clock"></i></span></a>
+                        </div>
+                    </div>
                 </div>
             </div>
 

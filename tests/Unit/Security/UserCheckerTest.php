@@ -3,11 +3,15 @@
 namespace Tests\Unit\Security;
 
 use App\Activity\ActivityService;
+use App\DateFormat\Kind;
+use App\DateFormat\Preference;
+use App\DateFormat\Styles;
 use App\Entity\User;
 use App\Enum\UserStatus;
 use App\Repository\MessageRepository;
 use App\Security\UserChecker;
 use DateTimeImmutable;
+use DateTimeInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -273,6 +277,15 @@ class UserCheckerTest extends TestCase
             em: $em ?? $this->createStub(EntityManagerInterface::class),
             requestStack: $requestStack ?? $this->createStub(RequestStack::class),
             msgRepo: $msgRepo ?? $this->createStub(MessageRepository::class),
+            datePreference: $this->datePreference(),
         );
+    }
+
+    private function datePreference(): Preference
+    {
+        $stub = $this->createStub(Preference::class);
+        $stub->method('display')->willReturnCallback(static fn(DateTimeInterface $date, Kind $kind): string => new Styles()->format($date, $kind, 'en'));
+
+        return $stub;
     }
 }

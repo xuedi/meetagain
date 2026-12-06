@@ -23,7 +23,7 @@
                 <tbody>
                     {% for item in items %}
                         <tr>
-                            <td>{{ item.expectedTime|date('Y-m-d H:i') }}</td>
+                            <td>{{ item.expectedTime|display_datetime }}</td>
                             <td>{{ item.mailType }}</td>
                             <td>{{ item.label }}</td>
                             <td>{{ item.expectedRecipients }}</td>

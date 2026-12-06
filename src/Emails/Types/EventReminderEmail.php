@@ -19,6 +19,7 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use Module\Email\Contract\BlocklistInterface;
+use Module\Email\Contract\DateValue;
 use Module\Email\Contract\DueContext;
 use Module\Email\Contract\MailerInterface;
 use Module\Email\Contract\ScheduledEmailInterface;
@@ -104,8 +105,8 @@ readonly class EventReminderEmail extends EmailAbstract implements ScheduledEmai
             'username' => $user->getName(),
             'eventTitle' => $event->getTitle($language),
             'eventLocation' => $event->getLocation()?->getName() ?? '',
-            'eventDate' => $event->getStart()->format('Y-m-d'),
-            'eventTime' => $event->getStart()->format('H:i'),
+            'eventDate' => DateValue::date($event->getStart()),
+            'eventTime' => DateValue::time($event->getStart()),
             'eventId' => $event->getId(),
             'lang' => $language,
         ]);

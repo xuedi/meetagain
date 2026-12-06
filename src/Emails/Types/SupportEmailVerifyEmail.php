@@ -9,6 +9,7 @@ use App\Enum\EmailType;
 use App\Service\Config\ConfigService;
 use DateTimeImmutable;
 use Module\Email\Contract\BlocklistInterface;
+use Module\Email\Contract\DateValue;
 use Module\Email\Contract\MailerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 
@@ -70,7 +71,7 @@ readonly class SupportEmailVerifyEmail extends EmailAbstract
         $email->context([
             'lang' => (string) ($context['lang'] ?? 'en'),
             'token' => $token,
-            'expiresAt' => $expiresAt->format('Y-m-d H:i:s'),
+            'expiresAt' => DateValue::dateTime($expiresAt),
         ]);
 
         return [$email];

@@ -380,6 +380,11 @@ profile:
     flash_user_blocked: 'User has been blocked.'
     flash_user_unblocked: 'User has been unblocked.'
 profile_config:
+    section_date_format: 'Date format'
+    field_date_style: 'Date'
+    field_time_style: 'Time'
+    choice_date_format_default: 'Default (%example%)'
+    flash_date_format_saved: 'Date format saved.'
     section_privacy: 'Privacy'
     section_change_password: 'Change Password'
     button_change_password: 'Change password'

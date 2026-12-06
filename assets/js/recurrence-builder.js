@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded', function () {
         return { date: '', separator: input.type === 'datetime-local' ? 'T' : ' ', time: '' };
     }
 
-    // Writing .value alone leaves the flatpickr widget showing the old date.
+    // Writing .value alone leaves the flatpickr widget showing the old value.
     function writeDateTime(input, value) {
         input.value = value;
         for (let node = input; node; node = node.parentElement) {
@@ -164,8 +164,8 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function openModal() {
-        startTime.value = splitDateTime(startInput).time;
-        endTime.value = splitDateTime(stopInput).time;
+        writeDateTime(startTime, splitDateTime(startInput).time);
+        writeDateTime(endTime, splitDateTime(stopInput).time);
 
         refreshCandidates().then(function () {
             modal.classList.add('is-active');

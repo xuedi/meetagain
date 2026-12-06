@@ -39,7 +39,7 @@
                                 </td>
                                 <td class="has-text-right">{{ row.checked }}</td>
                                 <td class="has-text-right {{ row.blocked > 0 ? 'has-text-danger' : '' }}">{{ row.blocked }}</td>
-                                <td class="is-nowrap has-text-grey">{{ row.lastBlock ? row.lastBlock|date('Y-m-d H:i') : '-' }}</td>
+                                <td class="is-nowrap has-text-grey">{{ row.lastBlock ? row.lastBlock|display_datetime : '-' }}</td>
                             </tr>
                         {% endfor %}
                     </tbody>

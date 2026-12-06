@@ -110,7 +110,6 @@ class InstallSeedCommand extends Command
         ['email_sender_name',           'localhost',               ConfigType::String],
         ['website_url',                 'meetagain.local',         ConfigType::String],
         ['website_host',                'https://meetagain.local', ConfigType::String],
-        ['date_format',                 'Y-m-d H:i',               ConfigType::String],
         ['tdm_reservation',             'true',                    ConfigType::Boolean],
     ];
 

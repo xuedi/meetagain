@@ -8,6 +8,8 @@ use App\Admin\Top\Actions\AdminTopActionButton;
 use App\Admin\Top\AdminTop;
 use App\Admin\Top\Infos\AdminTopInfoHtml;
 use App\Admin\Top\Infos\AdminTopInfoText;
+use App\DateFormat\Kind;
+use App\DateFormat\Preference;
 use App\Entity\User;
 use Plugin\Association\Entity\Organization;
 use Plugin\Association\Entity\PrivacyNotice;
@@ -44,6 +46,7 @@ final class PrivacyController extends AbstractTabController implements AdminNavi
         private readonly ImportService $imports,
         private readonly RegisterService $register,
         private readonly BylawsService $bylaws,
+        private readonly Preference $datePreference,
     ) {
         parent::__construct($translator, 'privacy');
     }
@@ -112,7 +115,7 @@ final class PrivacyController extends AbstractTabController implements AdminNavi
             'adminTop' => new AdminTop(info: [
                 ...$this->organizationInfo($organization),
                 new AdminTopInfoText($this->translator->trans('association_admin_privacy.info_as_of', [
-                    '%date%' => $this->register->today()->format('Y-m-d'),
+                    '%date%' => $this->datePreference->display($this->register->today(), Kind::Date),
                 ])),
             ], actions: [$this->back()]),
         ]);
@@ -248,7 +251,7 @@ final class PrivacyController extends AbstractTabController implements AdminNavi
 
         $version = $this->translator->trans('association_admin_privacy.info_version', [
             '%version%' => $notice->getVersion(),
-            '%date%' => $notice->getPublishedOn()->format('Y-m-d'),
+            '%date%' => $this->datePreference->display($notice->getPublishedOn(), Kind::Date),
             '%locale%' => $notice->getLocale(),
         ]);
 

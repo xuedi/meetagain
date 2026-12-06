@@ -14,6 +14,7 @@ use App\Service\Config\ConfigService;
 use DateInterval;
 use DateTimeImmutable;
 use Module\Email\Contract\BlocklistInterface;
+use Module\Email\Contract\DateValue;
 use Module\Email\Contract\MailerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 
@@ -88,7 +89,7 @@ readonly class NotificationEventCanceledEmail extends EmailAbstract
         $email->context([
             'username' => $user->getName(),
             'eventLocation' => $event->getLocation()?->getName() ?? '',
-            'eventDate' => $event->getStart()->format('Y-m-d'),
+            'eventDate' => DateValue::date($event->getStart()),
             'eventId' => $event->getId(),
             'eventTitle' => $event->getTitle($language),
             'lang' => $language,

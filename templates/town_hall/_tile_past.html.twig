@@ -9,7 +9,7 @@
                     <a href="{{ path('app_event_details', { _locale: app.request.locale, id: event.id }) }}">
                         {{ event.title(app.locale) }}
                     </a>
-                    <small class="has-text-grey">{{ event.start|date(get_date_format()) }}</small>
+                    <small class="has-text-grey">{{ event.start|display_date }}</small>
                 </li>
             {% endfor %}
         </ul>

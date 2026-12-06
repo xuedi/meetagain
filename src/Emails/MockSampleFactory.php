@@ -6,6 +6,9 @@ use App\Enum\ImageReportReason;
 use App\Service\Http\RequestHostResolver;
 use App\Service\Member\Erasure;
 use DateInterval;
+use DateTimeImmutable;
+use Module\Email\Contract\DateText;
+use Module\Email\Contract\DateValue;
 use Psr\Clock\ClockInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -15,6 +18,8 @@ readonly class MockSampleFactory
     private const string FALLBACK_LOCALE = 'en';
     private const string EVENT_TIME = '19:00';
     private const string PREVIOUS_EVENT_TIME = '17:30';
+    private const string BEFORE = '<ma-date-before>';
+    private const string AFTER = '<ma-date-after>';
 
     /** @var array<string, array<string, string>> */
     private const array WORLDS = [
@@ -100,17 +105,17 @@ readonly class MockSampleFactory
     {
         $world = self::WORLDS[$locale] ?? self::WORLDS[self::FALLBACK_LOCALE];
         $now = $this->clock->now();
-        $today = $now->format('Y-m-d');
+        $eventStart = new DateTimeImmutable($now->format('Y-m-d') . ' ' . self::EVENT_TIME);
         $host = rtrim($this->host->getSchemeAndHost(), '/');
         $url = $this->host->getHost();
         $erasureWindow = new DateInterval(sprintf('P%dD', Erasure::ERASURE_WINDOW_DAYS));
         $dates = new MockSampleDates(
-            createdAt: $now->sub(new DateInterval('PT2H'))->format('Y-m-d H:i:s'),
-            expiresAt: $now->add(new DateInterval('P1D'))->format('Y-m-d H:i:s'),
-            chargeDate: $now->add(new DateInterval('P7D'))->format('Y-m-d'),
-            retryDate: $now->add(new DateInterval('P3D'))->format('Y-m-d'),
-            suspendedSince: $now->sub(new DateInterval('P1M'))->format('Y-m-d'),
-            erasureDate: $now->add($erasureWindow)->format('Y-m-d'),
+            createdAt: DateValue::dateTime($now->sub(new DateInterval('PT2H'))),
+            expiresAt: DateValue::dateTime($now->add(new DateInterval('P1D'))),
+            chargeDate: DateValue::date($now->add(new DateInterval('P7D'))),
+            retryDate: DateValue::date($now->add(new DateInterval('P3D'))),
+            suspendedSince: DateValue::date($now->sub(new DateInterval('P1M'))),
+            erasureDate: DateValue::date($now->add($erasureWindow)),
         );
 
         return new MockSample(
@@ -125,9 +130,9 @@ readonly class MockSampleFactory
             eventId: self::EVENT_ID,
             eventTitle: $world['eventTitle'],
             eventLocation: $world['eventLocation'],
-            eventDate: $today,
-            eventTime: self::EVENT_TIME,
-            eventStart: $today . ' ' . self::EVENT_TIME,
+            eventDate: DateValue::date($eventStart),
+            eventTime: DateValue::time($eventStart),
+            eventStart: DateValue::dateTime($eventStart),
             announcementTitle: $world['announcementTitle'],
             announcementBody: $world['announcementBody'],
             messageText: $world['messageText'],
@@ -136,7 +141,7 @@ readonly class MockSampleFactory
         );
     }
 
-    public function changesHtml(MockSample $sample): string
+    public function changesHtml(MockSample $sample): DateText
     {
         $world = self::WORLDS[$sample->locale] ?? self::WORLDS[self::FALLBACK_LOCALE];
 
@@ -144,8 +149,8 @@ readonly class MockSampleFactory
             $this->translator->trans(
                 'email_event_update.line_start',
                 [
-                    '%before%' => $sample->eventDate . ' ' . self::PREVIOUS_EVENT_TIME,
-                    '%after%' => $sample->eventStart,
+                    '%before%' => self::BEFORE,
+                    '%after%' => self::AFTER,
                 ],
                 'messages',
                 $sample->locale,
@@ -158,34 +163,39 @@ readonly class MockSampleFactory
             ),
         ];
 
-        return '<ul><li>' . implode('</li><li>', $lines) . '</li></ul>';
+        $previousStart = new DateTimeImmutable($sample->eventStart->value->format('Y-m-d') . ' ' . self::PREVIOUS_EVENT_TIME);
+        $dates = [self::BEFORE => DateValue::dateTime($previousStart), self::AFTER => $sample->eventStart];
+
+        return new DateText('<ul><li>' . implode('</li><li>', $lines) . '</li></ul>', $dates);
     }
 
-    public function removedDatesHtml(MockSample $sample): string
+    public function removedDatesHtml(MockSample $sample): DateText
     {
-        $now = $this->clock->now();
+        $start = $sample->eventStart->value;
         $dates = [
-            $now->add(new DateInterval('P7D'))->format('Y-m-d') . ' ' . $sample->eventTime,
-            $now->add(new DateInterval('P14D'))->format('Y-m-d') . ' ' . $sample->eventTime,
+            '<ma-date-0>' => DateValue::dateTime($start->add(new DateInterval('P7D'))),
+            '<ma-date-1>' => DateValue::dateTime($start->add(new DateInterval('P14D'))),
         ];
 
-        return '<ul><li>' . implode('</li><li>', $dates) . '</li></ul>';
+        return new DateText('<ul><li>' . implode('</li><li>', array_keys($dates)) . '</li></ul>', $dates);
     }
 
-    public function eventsHtml(MockSample $sample): string
+    public function eventsHtml(MockSample $sample): DateText
     {
         $url = sprintf('%s/%s/event/%d', $sample->host, $sample->locale, $sample->eventId);
 
-        return sprintf(
+        $html = sprintf(
             '<div class="card"><p><strong>%s</strong></p><p>%s - %s</p><p><a href="%s">%s</a> &nbsp; <a href="%s#rsvp">%s</a></p></div>',
             htmlspecialchars($sample->eventTitle),
-            $sample->eventStart,
+            '<ma-date-0>',
             htmlspecialchars($sample->eventLocation),
             $url,
             htmlspecialchars($this->translator->trans('email_upcoming_events.button_more_info', [], null, $sample->locale)),
             $url,
             htmlspecialchars($this->translator->trans('email_upcoming_events.button_rsvp', [], null, $sample->locale)),
         );
+
+        return new DateText($html, ['<ma-date-0>' => $sample->eventStart]);
     }
 
     public function sectionsHtml(string $locale): string

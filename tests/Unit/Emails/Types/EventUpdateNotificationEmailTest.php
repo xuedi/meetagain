@@ -58,7 +58,7 @@ class EventUpdateNotificationEmailTest extends TestCase
 
         // Assert
         static::assertCount(1, $messages);
-        static::assertStringContainsString($expectedLine, $messages[0]->getContext()['changesHtml']);
+        static::assertStringContainsString($expectedLine, $messages[0]->getContext()['changesHtml']->text);
     }
 
     /**
@@ -90,7 +90,7 @@ class EventUpdateNotificationEmailTest extends TestCase
         ]);
 
         // Assert
-        static::assertStringNotContainsString('email_event_update.line_location', $messages[0]->getContext()['changesHtml']);
+        static::assertStringNotContainsString('email_event_update.line_location', $messages[0]->getContext()['changesHtml']->text);
     }
 
     public function testNothingIsComposedWhenTheSnapshotsAreEqual(): void
@@ -160,7 +160,7 @@ class EventUpdateNotificationEmailTest extends TestCase
     }
 
     /**
-     * @return array{start: int, startFormatted: string, locationId: ?int, locationName: string, canceled: bool}
+     * @return array{start: int, locationId: ?int, locationName: string, canceled: bool}
      */
     private function email(): EventUpdateNotificationEmail
     {
@@ -178,9 +178,6 @@ class EventUpdateNotificationEmailTest extends TestCase
     {
         return [
             'start' => $start,
-            'startFormatted' => new DateTimeImmutable()
-                ->setTimestamp($start)
-                ->format('Y-m-d H:i'),
             'locationId' => $locationId,
             'locationName' => $locationName,
             'canceled' => $canceled,

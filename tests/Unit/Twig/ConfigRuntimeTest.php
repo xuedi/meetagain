@@ -65,20 +65,6 @@ class ConfigRuntimeTest extends TestCase
         static::assertSame('translated ' . ConfigService::FOOTER_COLUMN_DEFAULTS['col4'], $this->subject->getFooterColumnTitle('col4'));
     }
 
-    public function testGetDateFormatDelegatesToConfigService(): void
-    {
-        $this->configServiceStub->method('getDateFormat')->willReturn('d.m.Y H:i');
-
-        static::assertSame('d.m.Y H:i', $this->subject->getDateFormat());
-    }
-
-    public function testGetDateFormatFlatpickrDelegatesToConfigService(): void
-    {
-        $this->configServiceStub->method('getDateFormatFlatpickr')->willReturn('d.m.Y H:i');
-
-        static::assertSame('d.m.Y H:i', $this->subject->getDateFormatFlatpickr());
-    }
-
     public function testSiteLogoDelegatesToResolver(): void
     {
         $logo = ['url' => '/media/logo.png', 'width' => 200, 'height' => 60];

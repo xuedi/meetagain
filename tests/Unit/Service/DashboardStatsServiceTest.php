@@ -2,12 +2,16 @@
 
 namespace Tests\Unit\Service;
 
+use App\DateFormat\Kind;
+use App\DateFormat\Preference;
+use App\DateFormat\Styles;
 use App\Repository\ActivityRepository;
 use App\Repository\EventRepository;
 use App\Repository\NotFoundLogRepository;
 use App\Repository\UserRepository;
 use App\Service\Admin\DashboardStatsService;
 use DateTimeImmutable;
+use DateTimeInterface;
 use Module\Email\Contract\SendlogInterface;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
@@ -35,6 +39,7 @@ class DashboardStatsServiceTest extends TestCase
             $this->sendlogStub,
             $this->notFoundRepoStub,
             $this->activityRepoStub,
+            $this->datePreference(),
         );
     }
 
@@ -96,5 +101,13 @@ class DashboardStatsServiceTest extends TestCase
         static::assertArrayHasKey('stop', $result);
         static::assertInstanceOf(DateTimeImmutable::class, $result['start']);
         static::assertInstanceOf(DateTimeImmutable::class, $result['stop']);
+    }
+
+    private function datePreference(): Preference
+    {
+        $stub = $this->createStub(Preference::class);
+        $stub->method('display')->willReturnCallback(static fn(DateTimeInterface $date, Kind $kind): string => new Styles()->format($date, $kind, 'en'));
+
+        return $stub;
     }
 }

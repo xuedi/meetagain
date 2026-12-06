@@ -172,16 +172,6 @@ readonly class ConfigService
         return $this->getBoolean('send_upcoming_digest', true);
     }
 
-    public function getDateFormat(): string
-    {
-        return $this->getString('date_format', 'Y-m-d H:i');
-    }
-
-    public function getDateFormatFlatpickr(): string
-    {
-        return str_replace('A', 'K', $this->getDateFormat());
-    }
-
     public function getBooleanConfigs(): array
     {
         return $this->repo->findBy(['type' => ConfigType::Boolean, 'name' => self::SWITCHES]);
@@ -224,7 +214,6 @@ readonly class ConfigService
         $this->setString('email_sender_name', $formData['senderName']);
         $this->setString('email_sender_mail', $formData['senderEmail']);
         $this->setInt('system_user_id', $formData['systemUser']);
-        $this->setString('date_format', $formData['dateFormat']);
         foreach ($formData as $field => $value) {
             if (preg_match(self::FOOTER_TITLE_KEY_PATTERN, (string) $field) === 1) {
                 $this->appState->set((string) $field, trim((string) $value));

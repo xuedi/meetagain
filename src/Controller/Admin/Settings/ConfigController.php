@@ -7,9 +7,12 @@ use App\Admin\Tabs\AdminTabsInterface;
 use App\Admin\Top\Actions\AdminTopActionButton;
 use App\Admin\Top\AdminTop;
 use App\Admin\Top\Infos\AdminTopInfoText;
+use App\DateFormat\Config as DateFormatConfig;
+use App\DateFormat\Preference;
 use App\Entity\Image;
 use App\Entity\User;
 use App\Enum\ImageType;
+use App\Form\DateStylesType;
 use App\Form\SettingsType;
 use App\Form\WebsiteImageType;
 use App\Security\Permission\Attribute\PermissionAttribute;
@@ -41,6 +44,7 @@ final class ConfigController extends AbstractSettingsController implements Admin
         private readonly EntityManagerInterface $entityManager,
         private readonly CmsService $cmsService,
         private readonly LanguageService $languageService,
+        private readonly Preference $datePreference,
     ) {
         parent::__construct($translator, 'config');
     }
@@ -63,6 +67,17 @@ final class ConfigController extends AbstractSettingsController implements Admin
             $this->denyAccessUnlessGranted(PermissionAttribute::SYSTEM_SETTINGS_UPDATE);
             $this->configService->saveForm($form->getData());
             $this->addFlash('success', $this->translator->trans('admin_system_config.flash_saved'));
+        }
+
+        $dateFormatForm = $this->createForm(DateStylesType::class, null, ['record' => $this->datePreference->record(null)]);
+        $dateFormatForm->handleRequest($request);
+
+        if ($dateFormatForm->isSubmitted() && $dateFormatForm->isValid()) {
+            $this->denyAccessUnlessGranted(PermissionAttribute::SYSTEM_SETTINGS_UPDATE);
+            $this->datePreference->save(DateFormatConfig::fromFormData($dateFormatForm->getData()), null);
+            $this->addFlash('success', $this->translator->trans('admin_system_config.flash_saved'));
+
+            return $this->redirectToRoute('app_admin_system_config');
         }
 
         $websiteImageForm = $this->createForm(WebsiteImageType::class);
@@ -109,6 +124,7 @@ final class ConfigController extends AbstractSettingsController implements Admin
         return $this->render('admin/system/config/index.html.twig', [
             'active' => 'system',
             'form' => $form,
+            'dateFormatForm' => $dateFormatForm,
             'websiteImageForm' => $websiteImageForm,
             'currentWebsiteImage' => $currentWebsiteImage,
             'config' => $this->configService->getBooleanConfigs(),

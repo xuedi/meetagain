@@ -22,6 +22,7 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use Module\Email\Contract\BlocklistInterface;
+use Module\Email\Contract\DateValue;
 use Module\Email\Contract\DueContext;
 use Module\Email\Contract\MailerInterface;
 use Module\Email\Contract\ScheduledEmailInterface;
@@ -118,7 +119,7 @@ readonly class RsvpAggregatedEmail extends EmailAbstract implements ScheduledEma
             'username' => $recipient->getName(),
             'attendeeNames' => $attendeeNames,
             'eventLocation' => $event->getLocation()?->getName() ?? '',
-            'eventDate' => $event->getStart()->format('Y-m-d'),
+            'eventDate' => DateValue::date($event->getStart()),
             'eventId' => $event->getId(),
             'eventTitle' => $event->getTitle($language),
             'lang' => $language,

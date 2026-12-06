@@ -25,7 +25,7 @@
                     {% set title = event.title(app.locale) %}
                     <td>{{ title|shortened(20) }}</td>
                     <td>
-                        {{ event.start|date('Y-m-d H:i') }}
+                        {{ event.start|display_datetime }}
                         {% if event.id == nextEvent and not event.canceled %}
                             <span class="icon has-text-link" title="{{ 'admin_event.next_event'|trans }}"><i class="fa fa-arrow-left"></i></span>
                         {% endif %}

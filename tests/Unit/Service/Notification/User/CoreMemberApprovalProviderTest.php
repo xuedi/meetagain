@@ -2,6 +2,9 @@
 
 namespace Tests\Unit\Service\Notification\User;
 
+use App\DateFormat\Kind;
+use App\DateFormat\Preference;
+use App\DateFormat\Styles;
 use App\Entity\User;
 use App\Enum\UserRole;
 use App\Enum\UserStatus;
@@ -13,6 +16,7 @@ use App\Service\Member\UserService;
 use App\Service\Notification\User\CoreMemberApprovalProvider;
 use App\Service\Notification\User\ReviewNotificationItem;
 use DateTimeImmutable;
+use DateTimeInterface;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Routing\RouterInterface;
@@ -266,6 +270,15 @@ class CoreMemberApprovalProviderTest extends TestCase
             translator: $translator,
             router: $router,
             approvalProviders: $approvalProviders,
+            datePreference: $this->datePreference(),
         );
+    }
+
+    private function datePreference(): Preference
+    {
+        $stub = $this->createStub(Preference::class);
+        $stub->method('display')->willReturnCallback(static fn(DateTimeInterface $date, Kind $kind): string => new Styles()->format($date, $kind, 'en'));
+
+        return $stub;
     }
 }

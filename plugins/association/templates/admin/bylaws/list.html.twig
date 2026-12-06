@@ -34,8 +34,8 @@
                                 <span class="tag is-warning">{{ 'association_admin_bylaws.tag_not_in_force'|trans }}</span>
                             {% endif %}
                         </td>
-                        <td>{{ version.adoptedOn|date('Y-m-d') }}</td>
-                        <td>{{ version.inForceOn ? version.inForceOn|date('Y-m-d') : '-' }}</td>
+                        <td>{{ version.adoptedOn|display_date }}</td>
+                        <td>{{ version.inForceOn ? version.inForceOn|display_date : '-' }}</td>
                         <td>
                             {% if p.noticeMonths == 0 and not p.endOfBusinessYearOnly %}
                                 {{ 'association_admin_bylaws.leaving_on_receipt'|trans }}

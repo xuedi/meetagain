@@ -34,7 +34,10 @@ class AccountDeletionEmailTest extends TestCase
         static::assertCount(1, $messages);
         $context = $messages[0]->getContext();
         static::assertSame(['username', 'erasureDate', 'lang'], array_keys($context));
-        static::assertSame($requestedAt->modify(sprintf('+%d days', Erasure::ERASURE_WINDOW_DAYS))->format('Y-m-d'), $context['erasureDate']);
+        static::assertSame(
+            $requestedAt->modify(sprintf('+%d days', Erasure::ERASURE_WINDOW_DAYS))->format('Y-m-d'),
+            $context['erasureDate']->value->format('Y-m-d'),
+        );
         static::assertSame('Orlando', $context['username']);
         static::assertSame('de', $context['lang']);
         static::assertSame('orlando@example.org', $messages[0]->getTo()[0]->getAddress());

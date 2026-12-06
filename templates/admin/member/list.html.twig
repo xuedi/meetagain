@@ -29,10 +29,10 @@
                         <span class="icon {{ color }}"><i class="fa fa-user"></i></span>
                     </td>
                     <td><span class="tag {{ user.status.tagVariant() }}">{{ user.status.label()|trans }}</span></td>
-                    <td>{{ user.createdAt|date('Y-m-d') }}</td>
+                    <td>{{ user.createdAt|display_date }}</td>
                     <td>
                         {% if user.lastLogin %}
-                            {{ user.lastLogin|date('Y-m-d') }}
+                            {{ user.lastLogin|display_date }}
                         {% else %}
                             <span class="has-text-grey-light">{{ 'admin_member.legend_never'|trans }}</span>
                         {% endif %}

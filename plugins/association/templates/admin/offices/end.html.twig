@@ -6,7 +6,7 @@
         {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
         {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
 
-        <p class="has-text-grey mb-4">{{ 'association_admin_offices.info_end'|trans({'%holder%': term.member.displayName, '%start%': term.startsOn|date('Y-m-d')}) }}</p>
+        <p class="has-text-grey mb-4">{{ 'association_admin_offices.info_end'|trans({'%holder%': term.member.displayName, '%start%': term.startsOn|display_date}) }}</p>
 
         {{ form_start(form) }}
         {{ form_errors(form) }}

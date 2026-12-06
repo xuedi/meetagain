@@ -55,6 +55,7 @@ readonly class EmailService implements TaskInterface, EmailQueueInterface
         private EntityManagerInterface $em,
         private EmailTemplateService $templateService,
         private LayoutRenderer $layoutRenderer,
+        private DateValues $dateValues,
         private LoggerInterface $logger,
         #[AutowireIterator(ContextEnricherInterface::class)]
         private iterable $enrichers,
@@ -82,7 +83,9 @@ readonly class EmailService implements TaskInterface, EmailQueueInterface
         $locale = $email->getLocale() ?? 'en';
         $identity = $this->resolveIdentity($origin ?? $source->getOrigin($context), $locale);
 
+        $recipient = $email->getTo()[0]->getAddress();
         $twigContext = array_merge(['greeting' => $identity->greeting], $email->getContext());
+        $twigContext = $this->dateValues->format($twigContext, $locale, $recipient, $identity->scopeId);
 
         foreach ($this->enrichers as $enricher) {
             $twigContext = $enricher->enrich($twigContext, $locale);

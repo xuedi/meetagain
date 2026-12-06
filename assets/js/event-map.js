@@ -20,7 +20,7 @@ function eventMapDetail(feature) {
     const props = feature.properties;
     const values = {
         title: props.title,
-        start: props.start ? new Date(props.start).toLocaleString(document.documentElement.lang || undefined, {dateStyle: 'medium', timeStyle: 'short'}) : '',
+        start: props.startLabel || (props.start ? new Date(props.start).toLocaleString(document.documentElement.lang || undefined, {dateStyle: 'medium', timeStyle: 'short'}) : ''),
         where: [props.venue, props.city, props.where].filter(Boolean).join(', '),
         summary: props.summary || '',
         rsvpCount: props.rsvpCount === undefined ? '' : String(props.rsvpCount),

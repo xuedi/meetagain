@@ -11,7 +11,7 @@
                 <p class="subtitle has-text-centered">
                     <span class="tag is-light">{{ ballot.status.label()|trans }}</span>
                     <span class="tag is-light">{{ ballot.tallyMode.label()|trans }}</span>
-                    {{ 'ballot.closes'|trans({'%date%': ballot.deadline|date('Y-m-d H:i')}) }}
+                    {{ 'ballot.closes'|trans({'%date%': ballot.deadline|display_datetime}) }}
                     &middot; {{ 'ballot.voters'|trans({'%count%': ballot.voterCount}) }}
                 </p>
 

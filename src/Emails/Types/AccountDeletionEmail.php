@@ -12,6 +12,7 @@ use App\Service\Config\ConfigService;
 use App\Service\Member\Erasure;
 use DateTimeImmutable;
 use Module\Email\Contract\BlocklistInterface;
+use Module\Email\Contract\DateValue;
 use Module\Email\Contract\MailerInterface;
 use Module\Email\Contract\UrgentEmailInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
@@ -76,7 +77,7 @@ readonly class AccountDeletionEmail extends EmailAbstract implements UrgentEmail
         $email->locale($user->getLocale());
         $email->context([
             'username' => $user->getName(),
-            'erasureDate' => $requestedAt->modify(sprintf('+%d days', Erasure::ERASURE_WINDOW_DAYS))->format('Y-m-d'),
+            'erasureDate' => DateValue::date($requestedAt->modify(sprintf('+%d days', Erasure::ERASURE_WINDOW_DAYS))),
             'lang' => $user->getLocale(),
         ]);
 

@@ -16,12 +16,12 @@
             <p>
                 <span class="icon"><i class="fa fa-scroll"></i></span>
                 {% if bylaws.inForce %}
-                    {{ 'association_membership.bylaws_in_force'|trans({'%label%': bylaws.inForce.label, '%date%': bylaws.inForce.inForceOn|date('Y-m-d')}) }}
+                    {{ 'association_membership.bylaws_in_force'|trans({'%label%': bylaws.inForce.label, '%date%': bylaws.inForce.inForceOn|display_date}) }}
                 {% else %}
                     {{ 'association_membership.bylaws_none'|trans }}
                 {% endif %}
                 {% if bylaws.pending %}
-                    <span class="tag is-warning ml-2" id="association-bylaws-pending">{{ 'association_membership.bylaws_pending'|trans({'%date%': bylaws.pending.adoptedOn|date('Y-m-d')}) }}</span>
+                    <span class="tag is-warning ml-2" id="association-bylaws-pending">{{ 'association_membership.bylaws_pending'|trans({'%date%': bylaws.pending.adoptedOn|display_date}) }}</span>
                 {% endif %}
             </p>
             {% if isBoard %}
@@ -54,15 +54,15 @@
                                 </tr>
                                 <tr>
                                     <th>{{ 'association_membership.label_joined_on'|trans }}</th>
-                                    <td>{{ member.joinedOn|date('Y-m-d') }}</td>
+                                    <td>{{ member.joinedOn|display_date }}</td>
                                 </tr>
                                 <tr>
                                     <th>{{ 'association_membership.label_state'|trans }}</th>
                                     <td>
                                         {% if member.leaving(today) %}
-                                            <span class="tag is-warning">{{ 'association_membership.state_leaving'|trans({'%date%': member.exitOn|date('Y-m-d')}) }}</span>
+                                            <span class="tag is-warning">{{ 'association_membership.state_leaving'|trans({'%date%': member.exitOn|display_date}) }}</span>
                                         {% elseif member.former(today) %}
-                                            <span class="tag is-light">{{ 'association_membership.state_former'|trans({'%date%': member.exitOn|date('Y-m-d')}) }}</span>
+                                            <span class="tag is-light">{{ 'association_membership.state_former'|trans({'%date%': member.exitOn|display_date}) }}</span>
                                         {% else %}
                                             <span class="tag is-success">{{ 'association_membership.state_active'|trans }}</span>
                                         {% endif %}
@@ -73,7 +73,7 @@
                                         <th>{{ 'association_membership.label_listing'|trans }}</th>
                                         <td>
                                             {% if member.listed %}
-                                                {{ 'association_membership.listing_on'|trans({'%date%': member.listingConsentOn|date('Y-m-d')}) }}
+                                                {{ 'association_membership.listing_on'|trans({'%date%': member.listingConsentOn|display_date}) }}
                                             {% else %}
                                                 {{ 'association_membership.listing_off'|trans }}
                                             {% endif %}
@@ -108,13 +108,13 @@
                     <article class="message {{ claim.open ? 'is-info' : 'is-warning' }}" id="membership-claim">
                         <div class="message-body">
                             {% if claim.open %}
-                                <p class="mb-3">{{ 'association_membership.claim_open'|trans({'%date%': claim.createdAt|date('Y-m-d'), '%name%': claim.displayName}) }}</p>
+                                <p class="mb-3">{{ 'association_membership.claim_open'|trans({'%date%': claim.createdAt|display_date, '%name%': claim.displayName}) }}</p>
                                 <form method="post" action="{{ path('app_association_claim_withdraw') }}">
                                     <input type="hidden" name="_token" value="{{ csrf_token('association_claim_withdraw') }}">
                                     <button type="submit" class="button is-small">{{ 'association_membership.button_withdraw'|trans }}</button>
                                 </form>
                             {% else %}
-                                <p>{{ 'association_membership.claim_declined'|trans({'%date%': claim.expiresAt|date('Y-m-d')}) }}</p>
+                                <p>{{ 'association_membership.claim_declined'|trans({'%date%': claim.expiresAt|display_date}) }}</p>
                             {% endif %}
                         </div>
                     </article>
@@ -146,7 +146,7 @@
                 {% if membersArea %}
                     {% if meetingReport %}
                         <div class="box" id="association-meeting-report">
-                            <p class="heading">{{ 'association_membership.title_meeting'|trans({'%date%': (meetingReport.heldOn ?? meetingReport.publishedOn)|date('Y-m-d')}) }}</p>
+                            <p class="heading">{{ 'association_membership.title_meeting'|trans({'%date%': (meetingReport.heldOn ?? meetingReport.publishedOn)|display_date}) }}</p>
                             <h2 class="title is-5">{{ meetingReport.title }}</h2>
                             <div class="content">{{ meetingReport.body|safe_message }}</div>
                         </div>
@@ -160,7 +160,7 @@
                                     <span class="icon has-text-grey"><i class="fa fa-{{ entry.icon }}"></i></span>
                                 </div>
                                 <div class="media-content">
-                                    <p class="is-size-7 has-text-grey">{{ entry.date|date('Y-m-d') }}</p>
+                                    <p class="is-size-7 has-text-grey">{{ entry.date|display_date }}</p>
                                     {% if entry.bulletin %}
                                         <details>
                                             <summary><strong>{{ entry.message|trans }}</strong> <span class="is-size-7">{{ 'association_membership.timeline_read_more'|trans }}</span></summary>
@@ -219,7 +219,7 @@
                                         </th>
                                         <td>
                                             {{ term.member.displayName }}
-                                            <br><span class="is-size-7 has-text-grey">{{ 'association_membership.board_since'|trans({'%date%': term.startsOn|date('Y-m-d')}) }}</span>
+                                            <br><span class="is-size-7 has-text-grey">{{ 'association_membership.board_since'|trans({'%date%': term.startsOn|display_date}) }}</span>
                                         </td>
                                     </tr>
                                 {% endfor %}

@@ -2,14 +2,16 @@
 
 namespace App\Emails;
 
+use Module\Email\Contract\DateValue;
+
 final readonly class MockSampleDates
 {
     public function __construct(
-        public string $createdAt,
-        public string $expiresAt,
-        public string $chargeDate,
-        public string $retryDate,
-        public string $suspendedSince,
-        public string $erasureDate,
+        public DateValue $createdAt,
+        public DateValue $expiresAt,
+        public DateValue $chargeDate,
+        public DateValue $retryDate,
+        public DateValue $suspendedSince,
+        public DateValue $erasureDate,
     ) {}
 }

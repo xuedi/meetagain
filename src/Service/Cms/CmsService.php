@@ -2,6 +2,7 @@
 
 namespace App\Service\Cms;
 
+use App\DateFormat\Preference;
 use App\Entity\BlockType\BlockType;
 use App\Entity\BlockType\EventTeaser;
 use App\Entity\BlockType\Gallery;
@@ -43,6 +44,7 @@ readonly class CmsService
         private RequestStack $requestStack,
         private ImageRepository $imageRepo,
         private SiteNameResolver $siteNameResolver,
+        private Preference $datePreference,
     ) {}
 
     public function getSites(): array
@@ -148,6 +150,7 @@ readonly class CmsService
             'slug' => $slug,
             'host' => $host,
             'events' => $this->computeEventFilterFingerprint($eventIds),
+            'dates' => $this->datePreference->current()->key(),
         ];
 
         return 'cms_page.' . $pageId . '.' . md5(serialize($keyChunks));

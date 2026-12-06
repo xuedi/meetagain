@@ -1,0 +1,5 @@
+<script src="{{ asset('js/vendor/flatpickr.min.js') }}"></script>
+{% if app.request.locale in ['de', 'zh'] %}
+<script src="{{ asset('js/vendor/flatpickr-l10n/' ~ app.request.locale ~ '.js') }}"></script>
+{% endif %}
+<script src="{{ asset('js/date-picker.js') }}" defer></script>

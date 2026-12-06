@@ -47,11 +47,11 @@
                             <td>
                                 <a href="{{ path('app_admin_association_register_edit', {'id': term.member.id}) }}">{% include '@Association/_member_name.html.twig' with {'member': term.member, 'numbered': true} only %}</a>
                             </td>
-                            <td>{{ term.startsOn|date('Y-m-d') }}</td>
-                            <td>{{ term.plannedEndOn ? term.plannedEndOn|date('Y-m-d') : '-' }}</td>
+                            <td>{{ term.startsOn|display_date }}</td>
+                            <td>{{ term.plannedEndOn ? term.plannedEndOn|display_date : '-' }}</td>
                             <td>
                                 {% if term.endedOn %}
-                                    {{ term.endedOn|date('Y-m-d') }}
+                                    {{ term.endedOn|display_date }}
                                     <span class="tag is-light">{{ term.endReason.label|trans }}</span>
                                 {% else %}
                                     -
