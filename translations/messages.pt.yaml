@@ -46,7 +46,7 @@ chrome:
 security:
     page_title_login: 'Inicia sessão na tua conta'
     meta_description_login: 'Inicia sessão para te inscreveres em eventos, escreveres a outros membros e gerires o teu perfil, notificações e privacidade.'
-    meta_description_register: 'Cria a tua conta para te inscreveres em eventos, aderires a grupos e escreveres a outros membros, com o teu perfil e privacidade nas tuas mãos.'
+    meta_description_register: 'Cria a tua conta para te inscreveres em eventos, aderires a grupos e escreveres a membros, com o teu perfil e privacidade nas tuas mãos.'
     headline_login: 'Inicia sessão na tua conta'
     link_forgot_password: 'Esqueceste-te da palavra-passe?'
     login_error_reset_link: 'Repor a palavra-passe'

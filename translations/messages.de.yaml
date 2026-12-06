@@ -45,7 +45,7 @@ chrome:
     aria_close: 'Schließen'
 security:
     page_title_login: 'Bei deinem Konto anmelden'
-    meta_description_login: 'Melde dich an, um Terminen zuzusagen, anderen Mitgliedern zu schreiben und dein Profil, deine Benachrichtigungen und Privatsphäre zu verwalten.'
+    meta_description_login: 'Melde dich an, um Terminen zuzusagen, Mitgliedern zu schreiben und dein Profil, deine Benachrichtigungen und Privatsphäre zu verwalten.'
     meta_description_register: 'Erstelle dein Konto, um Terminen zuzusagen, Gruppen beizutreten und anderen Mitgliedern zu schreiben.'
     headline_login: 'Bei deinem Konto anmelden'
     link_forgot_password: 'Passwort vergessen?'
