@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Filter\Admin\Event\AdminEventListFilterService;
+use App\Item\AdminFilterService;
 use App\Item\AssociationService;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -16,6 +17,7 @@ final class EventItemController extends AbstractController
     public function __construct(
         private readonly AssociationService $itemAssociationService,
         private readonly AdminEventListFilterService $eventFilterService,
+        private readonly AdminFilterService $itemFilterService,
     ) {}
 
     #[Route('/attach', name: 'app_item_attach', requirements: ['id' => '\d+'], methods: ['POST'])]
@@ -32,6 +34,11 @@ final class EventItemController extends AbstractController
         $itemId = $request->request->getInt('item_id');
         if ($itemType === '' || $itemId <= 0) {
             throw new BadRequestHttpException('Missing item type or id.');
+        }
+
+        $allowedItemIds = $this->itemFilterService->getAllowedItemIds($itemType);
+        if ($allowedItemIds !== null && !in_array($itemId, $allowedItemIds, true)) {
+            throw $this->createNotFoundException();
         }
 
         $this->itemAssociationService->attach($id, $itemType, $itemId, (int) $this->getAuthedUser()->getId());

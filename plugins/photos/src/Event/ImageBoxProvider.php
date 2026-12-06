@@ -3,6 +3,7 @@
 namespace Plugin\Photos\Event;
 
 use App\Entity\Event;
+use App\Filter\Admin\Event\AdminEventListFilterService;
 use App\Item\AssociationService;
 use App\Repository\EventRepository;
 use App\Service\Event\ImageBoxProviderInterface;
@@ -26,6 +27,7 @@ final readonly class ImageBoxProvider implements ImageBoxProviderInterface
         private FormFactoryInterface $formFactory,
         private UrlGeneratorInterface $urlGenerator,
         private Environment $twig,
+        private AdminEventListFilterService $contextEventFilterService,
     ) {}
 
     #[Override]
@@ -42,10 +44,12 @@ final readonly class ImageBoxProvider implements ImageBoxProviderInterface
             return null;
         }
 
+        $mayUpload = $this->configService->canUpload() && $this->contextEventFilterService->isEventAccessible($eventId);
+
         return $this->twig->render('@Photos/event/image_box.html.twig', [
             'event' => $event,
             'photos' => $this->attached($eventId),
-            'uploadForm' => $this->configService->canUpload() ? $this->uploadForm($eventId) : null,
+            'uploadForm' => $mayUpload ? $this->uploadForm($eventId) : null,
         ]);
     }
 

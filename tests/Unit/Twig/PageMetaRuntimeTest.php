@@ -4,16 +4,19 @@ namespace Tests\Unit\Twig;
 
 use App\Publisher\MetaDescription\MetaDescriptionProviderInterface;
 use App\Publisher\OrganizationSchema\OrganizationSchemaProviderInterface;
+use App\Publisher\UrlOwner\UrlOwnerProviderInterface;
 use App\Service\Config\ConfigService;
 use App\Service\Config\SiteNameResolver;
 use App\Service\Seo\CanonicalUrlService;
 use App\Service\Seo\NoindexService;
+use App\Service\Seo\UrlOwnerService;
 use App\Twig\PageMetaRuntime;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Translation\IdentityTranslator;
 use Symfony\Component\Translation\Loader\ArrayLoader;
 use Symfony\Component\Translation\Translator;
@@ -25,6 +28,7 @@ class PageMetaRuntimeTest extends TestCase
     private Stub&CanonicalUrlService $canonicalUrlServiceStub;
     private Stub&SiteNameResolver $siteNameResolverStub;
     private Stub&NoindexService $noindexServiceStub;
+    private Stub&UrlGeneratorInterface $urlGeneratorStub;
     private PageMetaRuntime $subject;
 
     protected function setUp(): void
@@ -34,6 +38,7 @@ class PageMetaRuntimeTest extends TestCase
         $this->canonicalUrlServiceStub = $this->createStub(CanonicalUrlService::class);
         $this->siteNameResolverStub = $this->createStub(SiteNameResolver::class);
         $this->noindexServiceStub = $this->createStub(NoindexService::class);
+        $this->urlGeneratorStub = $this->createStub(UrlGeneratorInterface::class);
         $this->subject = new PageMetaRuntime(
             $this->requestStackStub,
             $this->configServiceStub,
@@ -41,7 +46,52 @@ class PageMetaRuntimeTest extends TestCase
             $this->siteNameResolverStub,
             $this->noindexServiceStub,
             new IdentityTranslator(),
+            new UrlOwnerService($this->configServiceStub, []),
+            $this->urlGeneratorStub,
         );
+    }
+
+    /**
+     * @return iterable<string, array{?string, ?string, string}>
+     */
+    public static function ownerUrlProvider(): iterable
+    {
+        yield 'an unclaimed url stays relative' => [null, 'https://dev.meetagain.local', '/en/books/7'];
+        yield 'a url claimed by the serving host stays relative' => ['https://books.example.org', 'https://books.example.org', '/en/books/7'];
+        yield 'a url claimed by another host is absolute on that host' => [
+            'https://books.example.org',
+            'https://meetagain.org',
+            'https://books.example.org/en/books/7',
+        ];
+        yield 'without a request a claimed url is absolute on its owner' => ['https://books.example.org', null, 'https://books.example.org/en/books/7'];
+        yield 'without a request an unclaimed url is absolute on the configured host' => [null, null, 'https://meetagain.org/en/books/7'];
+    }
+
+    #[DataProvider('ownerUrlProvider')]
+    public function testTheOwnerUrlIsRelativeOnlyWhereTheServingHostOwnsIt(?string $claim, ?string $servingOrigin, string $expected): void
+    {
+        // Arrange
+        $provider = $this->createStub(UrlOwnerProviderInterface::class);
+        $provider->method('getOwnerHost')->willReturn($claim);
+        $this->configServiceStub->method('getHost')->willReturn('https://meetagain.org/');
+        $this->requestStackStub->method('getCurrentRequest')->willReturn($servingOrigin === null ? null : Request::create($servingOrigin . '/en/event/3'));
+        $this->urlGeneratorStub->method('generate')->willReturn('/en/books/7');
+        $subject = new PageMetaRuntime(
+            $this->requestStackStub,
+            $this->configServiceStub,
+            $this->canonicalUrlServiceStub,
+            $this->siteNameResolverStub,
+            $this->noindexServiceStub,
+            new IdentityTranslator(),
+            new UrlOwnerService($this->configServiceStub, [$provider]),
+            $this->urlGeneratorStub,
+        );
+
+        // Act
+        $url = $subject->getOwnerUrl('app_plugin_books_book_show', ['id' => 7]);
+
+        // Assert
+        self::assertSame($expected, $url);
     }
 
     public function testIsNoindexDelegatesToTheChain(): void
@@ -121,6 +171,8 @@ class PageMetaRuntimeTest extends TestCase
             $this->siteNameResolverStub,
             $this->noindexServiceStub,
             new IdentityTranslator(),
+            new UrlOwnerService($this->configServiceStub, []),
+            $this->urlGeneratorStub,
             [$provider],
         );
 
@@ -169,6 +221,8 @@ class PageMetaRuntimeTest extends TestCase
             $this->siteNameResolverStub,
             $this->noindexServiceStub,
             new IdentityTranslator(),
+            new UrlOwnerService($this->configServiceStub, []),
+            $this->urlGeneratorStub,
             [$provider],
         );
 
@@ -243,6 +297,8 @@ class PageMetaRuntimeTest extends TestCase
             $this->siteNameResolverStub,
             $this->noindexServiceStub,
             new IdentityTranslator(),
+            new UrlOwnerService($this->configServiceStub, []),
+            $this->urlGeneratorStub,
             [],
             [$provider],
         );
@@ -387,6 +443,8 @@ class PageMetaRuntimeTest extends TestCase
             $siteNameResolver,
             $this->noindexServiceStub,
             $translator,
+            new UrlOwnerService($this->configServiceStub, []),
+            $this->urlGeneratorStub,
         );
     }
 }

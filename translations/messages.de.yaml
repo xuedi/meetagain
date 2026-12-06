@@ -45,7 +45,7 @@ chrome:
     aria_close: 'Schließen'
 security:
     page_title_login: 'Bei deinem Konto anmelden'
-    meta_description_login: 'Melde dich an, um Terminen zuzusagen, anderen Mitgliedern zu schreiben und dein Profil, deine Benachrichtigungen und Privatsphäre zu verwalten.'
+    meta_description_login: 'Melde dich an, um Terminen zuzusagen, Mitgliedern zu schreiben und dein Profil, deine Benachrichtigungen und Privatsphäre zu verwalten.'
     meta_description_register: 'Erstelle dein Konto, um Terminen zuzusagen, Gruppen beizutreten und anderen Mitgliedern zu schreiben.'
     headline_login: 'Bei deinem Konto anmelden'
     link_forgot_password: 'Passwort vergessen?'
@@ -211,6 +211,8 @@ events:
     featured_heading: 'Denkwürdige Events'
     featured_intro: 'Eine Auswahl vergangener Events, die uns besonders in Erinnerung geblieben sind.'
     featured_empty: 'Aktuell sind keine Events hervorgehoben.'
+    list_empty_upcoming: 'Noch keine anstehenden Veranstaltungen.'
+    list_empty_filtered: 'Keine Veranstaltungen passen zu diesen Filtern.'
     featured_recent_heading: 'Die letzten 3 Events'
     featured_recent_intro: 'Wenn du Personen von einem kürzlichen Event wieder treffen möchtest. Für mehr Events nutze den Filter auf unserer %events_link%-Seite.'
     featured_recent_link_label: 'Events'

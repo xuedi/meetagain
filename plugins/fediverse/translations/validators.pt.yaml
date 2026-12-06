@@ -1,0 +1,6 @@
+'fediverse_config.validator_username_format': 'Usa apenas letras minúsculas, dígitos e sublinhados.'
+'fediverse_config.validator_username_length': 'O nome de utilizador pode ter no máximo {{ limit }} caracteres.'
+'fediverse_config.validator_account_summary_length': 'A descrição pode ter no máximo {{ limit }} caracteres.'
+'fediverse_config.validator_blocked_server': 'Indica um domínio por linha, por exemplo example.social.'
+'fediverse_config.validator_username_taken': 'Este nome de utilizador está ocupado ou já foi usado.'
+'fediverse_config.validator_username_required': 'Escolhe um nome de utilizador antes de ativar a partilha.'

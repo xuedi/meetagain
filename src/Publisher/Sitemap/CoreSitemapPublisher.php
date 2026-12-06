@@ -2,10 +2,10 @@
 
 namespace App\Publisher\Sitemap;
 
+use App\Event\ListIndexing;
 use App\Filter\Cms\CmsFilterService;
 use App\Filter\Event\EventFilterService;
 use App\Filter\Member\MemberFilterService;
-use App\Filter\Sitemap\SitemapEventLocaleFilterInterface;
 use App\Repository\CmsRepository;
 use App\Repository\EventRepository;
 use App\Repository\UserRepository;
@@ -14,7 +14,6 @@ use App\Service\Seo\EventCanonicalResolver;
 use App\Service\Seo\UrlOwnerService;
 use DateTimeImmutable;
 use Override;
-use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 final readonly class CoreSitemapPublisher implements SitemapPublisherInterface
@@ -33,8 +32,7 @@ final readonly class CoreSitemapPublisher implements SitemapPublisherInterface
         private EventFilterService $eventFilterService,
         private EventCanonicalResolver $canonicalResolver,
         private UrlOwnerService $urlOwnerService,
-        #[AutowireIterator(SitemapEventLocaleFilterInterface::class)]
-        private iterable $eventLocaleFilters = [],
+        private ListIndexing $listIndexing,
     ) {}
 
     #[Override]
@@ -78,8 +76,13 @@ final readonly class CoreSitemapPublisher implements SitemapPublisherInterface
         $urls = [];
 
         foreach ($staticRoutes as $routeConfig) {
+            $routeLocales = $routeConfig['route'] === ListIndexing::LIST_ROUTE ? $this->listIndexing->indexedLocales() : $locales;
+            if ($routeLocales === []) {
+                continue;
+            }
+
             $localeUrls = [];
-            foreach ($locales as $locale) {
+            foreach ($routeLocales as $locale) {
                 $localeUrls[$locale] = $this->urlGenerator->generate(
                     $routeConfig['route'],
                     ['_locale' => $locale, ...$routeConfig['params']],
@@ -91,7 +94,7 @@ final readonly class CoreSitemapPublisher implements SitemapPublisherInterface
                 continue;
             }
 
-            foreach ($locales as $locale) {
+            foreach ($routeLocales as $locale) {
                 $urls[] = new SitemapUrl(
                     loc: $localeUrls[$locale],
                     changefreq: $routeConfig['changefreq'],
@@ -301,30 +304,10 @@ final readonly class CoreSitemapPublisher implements SitemapPublisherInterface
     private function resolveEmittableLocalesByEventId(array $eventIds, array $locales): array
     {
         $emittable = [];
-        foreach ($this->resolveAllowedLocalesByEventId($eventIds) as $eventId => $allowed) {
+        foreach ($this->listIndexing->allowedLocalesByEventId($eventIds) as $eventId => $allowed) {
             $emittable[$eventId] = array_values(array_intersect($locales, $allowed));
         }
 
         return $emittable;
-    }
-
-    /**
-     * @param int[] $eventIds
-     * @return array<int, string[]> eventId => allowed locales (only for restricted events)
-     */
-    private function resolveAllowedLocalesByEventId(array $eventIds): array
-    {
-        $result = [];
-        foreach ($this->eventLocaleFilters as $filter) {
-            $filterResult = $filter->getAllowedLocalesByEventId($eventIds);
-            if ($filterResult === null) {
-                continue;
-            }
-            foreach ($filterResult as $eventId => $locales) {
-                $result[(int) $eventId] = isset($result[$eventId]) ? array_values(array_intersect($result[$eventId], $locales)) : $locales;
-            }
-        }
-
-        return $result;
     }
 }

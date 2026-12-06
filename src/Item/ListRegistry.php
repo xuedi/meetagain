@@ -39,6 +39,17 @@ class ListRegistry implements ResetInterface
         return $this->getActive()[$itemType] ?? null;
     }
 
+    public function providerForIncludingInactive(string $itemType): ?ListProviderInterface
+    {
+        foreach ($this->providers as $provider) {
+            if ($provider->getKey() === $itemType) {
+                return $provider;
+            }
+        }
+
+        return null;
+    }
+
     public function itemTypeForDetailRouteIncludingInactive(string $route): ?string
     {
         $provider = $this->getByDetailRoute()[$route] ?? null;

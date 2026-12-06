@@ -32,6 +32,7 @@ final class PageMetaExtension extends AbstractExtension
                 ],
             ),
             new TwigFunction('page_noindex', [PageMetaRuntime::class, 'isNoindex']),
+            new TwigFunction('owner_url', [PageMetaRuntime::class, 'getOwnerUrl']),
         ];
     }
 }

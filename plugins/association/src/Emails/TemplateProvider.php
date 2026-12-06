@@ -20,6 +20,7 @@ readonly class TemplateProvider implements TemplateProviderInterface
         'zh' => [Invitation::IDENTIFIER => '将你在 {{association}} 的会员身份关联到你的账户'],
         'fr' => [Invitation::IDENTIFIER => 'Relie ton adhésion à {{association}} à ton compte'],
         'es' => [Invitation::IDENTIFIER => 'Vincula tu membresía de {{association}} con tu cuenta'],
+        'pt' => [Invitation::IDENTIFIER => 'Liga a tua inscrição de sócio de {{association}} à tua conta'],
     ];
 
     public function __construct(

@@ -75,7 +75,7 @@ class EventRepository extends ServiceEntityRepository implements ResetInterface
             ->andWhere('e.status IN (:statuses)')
             ->setParameter('statuses', EventStatus::visibleValues());
 
-        $cutoff = new DateTimeImmutable()->modify('-' . self::IN_PROGRESS_GRACE_HOURS . ' hours');
+        $cutoff = $this->inProgressCutoff();
         match ($time) {
             EventTimeFilter::Past => $qb->andWhere('COALESCE(e.stop, e.start) < :cutoff')->setParameter('cutoff', $cutoff),
             EventTimeFilter::Future => $qb->andWhere('COALESCE(e.stop, e.start) >= :cutoff')->setParameter('cutoff', $cutoff),
@@ -110,6 +110,35 @@ class EventRepository extends ServiceEntityRepository implements ResetInterface
         $qb->orderBy('e.start', $sort === EventSortFilter::NewToOld ? SortDirection::Descending : SortDirection::Ascending);
 
         return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * @return array<int, list<string>> event id => languages it has text in
+     */
+    public function findUpcomingTranslationLanguages(): array
+    {
+        $rows = $this
+            ->createQueryBuilder('e')
+            ->select('e.id AS id', 't.language AS language')
+            ->innerJoin('e.translations', 't')
+            ->andWhere('e.status IN (:statuses)')
+            ->andWhere('COALESCE(e.stop, e.start) >= :cutoff')
+            ->setParameter('statuses', EventStatus::visibleValues())
+            ->setParameter('cutoff', $this->inProgressCutoff())
+            ->getQuery()
+            ->getArrayResult();
+
+        $languagesByEventId = [];
+        foreach ($rows as $row) {
+            $languagesByEventId[(int) $row['id']][] = (string) $row['language'];
+        }
+
+        return $languagesByEventId;
+    }
+
+    private function inProgressCutoff(): DateTimeImmutable
+    {
+        return new DateTimeImmutable()->modify('-' . self::IN_PROGRESS_GRACE_HOURS . ' hours');
     }
 
     /**

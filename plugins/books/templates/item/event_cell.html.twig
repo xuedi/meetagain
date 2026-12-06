@@ -1,13 +1,14 @@
 {# Book cell rendered for one EventItemAssociation on the event detail page. #}
+{% set bookUrl = owner_url('app_plugin_books_book_show', {id: book.id}) %}
 <div class="media">
     <div class="media-left">
-        <a href="{{ path('app_plugin_books_book_show', {id: book.id}) }}">
+        <a href="{{ bookUrl }}">
             {% include '_components/image.html.twig' with {'image': book.coverImage, 'size': '100x150', 'alt': book.title} %}
         </a>
     </div>
     <div class="media-content">
         <p class="title is-6 mb-1">
-            <a href="{{ path('app_plugin_books_book_show', {id: book.id}) }}">{{ book.title }}</a>
+            <a href="{{ bookUrl }}">{{ book.title }}</a>
         </p>
         {% if book.author %}<p class="subtitle is-7 has-text-grey">{{ book.author }}</p>{% endif %}
         {% if is_granted('ROLE_ORGANIZER') %}

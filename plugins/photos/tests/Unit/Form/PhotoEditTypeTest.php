@@ -2,8 +2,8 @@
 
 namespace Plugin\Photos\Tests\Unit\Form;
 
+use App\Filter\Admin\Event\AdminEventListFilterService;
 use App\Filter\Event\EventFilterResult;
-use App\Filter\Event\EventFilterService;
 use App\Item\AssociationService;
 use App\Item\Tag\AssignmentFormHelper;
 use App\Item\Tag\TagService;
@@ -75,7 +75,7 @@ class PhotoEditTypeTest extends TestCase
         $eventRepository = $this->createStub(EventRepository::class);
         $eventRepository->method('getOccurrenceChoices')->willReturn(['2026-08-14 - Photo Walk' => 21]);
 
-        $eventFilterService = $this->createStub(EventFilterService::class);
+        $eventFilterService = $this->createStub(AdminEventListFilterService::class);
         $eventFilterService->method('getEventIdFilter')->willReturn(EventFilterResult::noFilter());
 
         $associations = $this->createStub(AssociationService::class);

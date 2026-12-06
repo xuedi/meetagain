@@ -1,0 +1,3 @@
+'glossary_import.validator_file_missing': 'Escolhe um ficheiro para enviar.'
+'glossary_import.validator_file_size': 'O ficheiro é demasiado grande. O limite é {{ limit }} {{ suffix }}.'
+'glossary_import.validator_file_type': 'Envia um ficheiro .txt, .csv ou .tsv.'

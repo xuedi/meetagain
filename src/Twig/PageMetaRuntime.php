@@ -8,9 +8,11 @@ use App\Service\Config\ConfigService;
 use App\Service\Config\SiteNameResolver;
 use App\Service\Seo\CanonicalUrlService;
 use App\Service\Seo\NoindexService;
+use App\Service\Seo\UrlOwnerService;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Extension\RuntimeExtensionInterface;
 use Twig\Markup;
@@ -33,6 +35,8 @@ final readonly class PageMetaRuntime implements RuntimeExtensionInterface
         private SiteNameResolver $siteNameResolver,
         private NoindexService $noindexService,
         private TranslatorInterface $translator,
+        private UrlOwnerService $urlOwnerService,
+        private UrlGeneratorInterface $urlGenerator,
         #[AutowireIterator(MetaDescriptionProviderInterface::class)]
         private iterable $metaDescriptionProviders = [],
         #[AutowireIterator(OrganizationSchemaProviderInterface::class)]
@@ -54,6 +58,20 @@ final readonly class PageMetaRuntime implements RuntimeExtensionInterface
         }
 
         return $this->canonicalUrlService->getCanonicalUrl($request);
+    }
+
+    /**
+     * @param array<string, mixed> $parameters
+     */
+    public function getOwnerUrl(string $route, array $parameters = []): string
+    {
+        $path = $this->urlGenerator->generate($route, $parameters);
+        $request = $this->requestStack->getCurrentRequest();
+        if ($request instanceof Request && $this->urlOwnerService->ownsUrl($route, $parameters, $request->getSchemeAndHttpHost())) {
+            return $path;
+        }
+
+        return $this->urlOwnerService->getOwnerHost($route, $parameters) . $path;
     }
 
     public function getSiteName(): string

@@ -7,6 +7,7 @@ use App\Controller\AbstractController;
 use App\Entity\Event;
 use App\Entity\User;
 use App\Enum\UserStatus;
+use App\Filter\Admin\Event\AdminEventListFilterService;
 use App\Filter\Event\EventFilterService;
 use App\Filter\Member\MemberFilterService;
 use App\Item\AssociationService;
@@ -153,11 +154,18 @@ final class PhotoController extends AbstractController
 
     #[Route('/event/{id}/upload', name: 'app_plugin_photos_event_upload', methods: ['POST'], requirements: ['id' => '\d+'])]
     #[IsGranted('ROLE_USER')]
-    public function eventUpload(int $id, Request $request, EventFilterService $eventFilterService, EventService $eventService): Response
-    {
+    public function eventUpload(
+        int $id,
+        Request $request,
+        EventFilterService $eventFilterService,
+        AdminEventListFilterService $contextEventFilterService,
+        EventService $eventService,
+    ): Response {
         $this->denyUnlessUploadAllowed();
         $event = $eventService->findEvent($id);
-        if (!$this->configService->getConfig()->isEventBox() || !$eventFilterService->isEventAccessible($id) || !$event instanceof Event) {
+        $isVisible = $eventFilterService->isEventAccessible($id);
+        $isInContext = $contextEventFilterService->isEventAccessible($id);
+        if (!$this->configService->getConfig()->isEventBox() || !$isVisible || !$isInContext || !$event instanceof Event) {
             throw $this->createNotFoundException();
         }
 
@@ -213,7 +221,7 @@ final class PhotoController extends AbstractController
 
     #[Route('/{id}/edit', name: 'app_plugin_photos_photo_edit', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
     #[IsGranted('ROLE_USER')]
-    public function edit(int $id, Request $request, EventFilterService $eventFilterService, EventService $eventService): Response
+    public function edit(int $id, Request $request, AdminEventListFilterService $contextEventFilterService, EventService $eventService): Response
     {
         $photo = $this->photoService->getManaged($id);
         if ($photo === null) {
@@ -227,7 +235,7 @@ final class PhotoController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $this->photoService->updateTranslations($photo, $this->translationFormHelper->extractTranslations($form, self::TRANSLATED_FIELDS));
             $this->tagService->setTags(PhotoService::ITEM_TYPE, (int) $photo->getId(), $this->assignmentFormHelper->extractAssignment($form));
-            $this->associationWriter->setEvent($photo, $this->selectedEvent($form, $eventFilterService, $eventService));
+            $this->associationWriter->setEvent($photo, $this->selectedEvent($form, $contextEventFilterService, $eventService));
             $this->addFlash('success', 'photos_photo.flash_updated');
 
             return $this->redirectToRoute('app_plugin_photos_photo_show', ['id' => $photo->getId()]);
@@ -284,10 +292,10 @@ final class PhotoController extends AbstractController
         return $added;
     }
 
-    private function selectedEvent(FormInterface $form, EventFilterService $eventFilterService, EventService $eventService): ?Event
+    private function selectedEvent(FormInterface $form, AdminEventListFilterService $contextEventFilterService, EventService $eventService): ?Event
     {
         $eventId = $form->get(PhotoEditType::EVENT_FIELD)->getData();
-        if (!is_numeric($eventId) || !$eventFilterService->isEventAccessible((int) $eventId)) {
+        if (!is_numeric($eventId) || !$contextEventFilterService->isEventAccessible((int) $eventId)) {
             return null;
         }
 

@@ -1,0 +1,8 @@
+'%count% year|%count% years': '%count% ano|%count% anos'
+'%count% month|%count% months': '%count% mês|%count% meses'
+'%count% day|%count% days': '%count% dia|%count% dias'
+'%count% hour|%count% hours': '%count% hora|%count% horas'
+'%count% minute|%count% minutes': '%count% minuto|%count% minutos'
+'The link to verify your email has expired. Please request a new link.': 'O link para verificar o teu email expirou. Pede um novo link.'
+'The link to verify your email is invalid. Please request a new link.': 'O link para verificar o teu email é inválido. Pede um novo link.'
+'The link to verify your email appears to be for a different account or email. Please request a new link.': 'O link para verificar o teu email parece ser de outra conta ou de outro email. Pede um novo link.'

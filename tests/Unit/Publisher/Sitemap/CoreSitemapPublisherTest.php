@@ -9,6 +9,7 @@ use App\Entity\EventCanonicalRoot;
 use App\Entity\EventSeries;
 use App\Entity\EventTranslation;
 use App\Enum\EventCanonicalRootType;
+use App\Event\ListIndexing;
 use App\Filter\Cms\CmsFilterResult;
 use App\Filter\Cms\CmsFilterService;
 use App\Filter\Event\EventFilterService;
@@ -37,6 +38,7 @@ use Tests\Unit\Stubs\EventStub;
 class CoreSitemapPublisherTest extends TestCase
 {
     private const int STATIC_ROUTE_COUNT = 7;
+    private const int UPCOMING_EVENT_ID = 9000;
 
     public function testEmitsStaticRoutesWithLocaleAlternates(): void
     {
@@ -52,6 +54,38 @@ class CoreSitemapPublisherTest extends TestCase
             self::assertArrayHasKey('en', $url->alternates);
             self::assertArrayHasKey('de', $url->alternates);
         }
+    }
+
+    public function testListsTheEventListOnlyInLocalesWithAnUpcomingEvent(): void
+    {
+        // Arrange
+        $publisher = $this->makePublisher(
+            locales: ['en', 'de', 'fr'],
+            cmsPages: [],
+            events: [],
+            cmsFilter: CmsFilterResult::noFilter(),
+            listedLocales: ['en', 'de'],
+        );
+
+        // Act
+        $eventListUrls = array_values(array_filter($publisher->getSitemapUrls(), static fn($url) => ($url->meta['route'] ?? null) === 'app_event'));
+
+        // Assert
+        self::assertSame(['https://example.com/en/app_event', 'https://example.com/de/app_event'], array_map(static fn($url) => $url->loc, $eventListUrls));
+        self::assertSame(['en' => 'https://example.com/en/app_event', 'de' => 'https://example.com/de/app_event'], $eventListUrls[0]->alternates);
+    }
+
+    public function testOmitsTheEventListWhenNoLocaleHasAnUpcomingEvent(): void
+    {
+        // Arrange
+        $publisher = $this->makePublisher(locales: ['en', 'fr'], cmsPages: [], events: [], cmsFilter: CmsFilterResult::noFilter(), listedLocales: []);
+
+        // Act
+        $routes = array_map(static fn($url) => $url->meta['route'] ?? null, $publisher->getSitemapUrls());
+
+        // Assert
+        self::assertNotContains('app_event', $routes);
+        self::assertContains('app_event_featured', $routes);
     }
 
     public function testEmitsAllExpectedStaticRoutes(): void
@@ -505,6 +539,7 @@ class CoreSitemapPublisherTest extends TestCase
      * @param array<int, string[]>|null $allowedLocalesByEventId null = no locale filter registered
      * @param array<EventCanonicalRoot> $markers
      * @param array<string> $foreignOwnedRoutes routes another host owns, so this feed must drop them
+     * @param array<string>|null $listedLocales locales whose event list has an upcoming event; null = every locale
      */
     private function makePublisher(
         array $locales,
@@ -518,6 +553,7 @@ class CoreSitemapPublisherTest extends TestCase
         array $markers = [],
         array $foreignOwnedRoutes = [],
         bool $directoryAvailable = true,
+        ?array $listedLocales = null,
     ): CoreSitemapPublisher {
         $eventRepo = $this->createStub(EventRepository::class);
         $eventRepo->method('findForSitemap')->willReturn($events);
@@ -582,8 +618,23 @@ class CoreSitemapPublisherTest extends TestCase
             eventFilterService: $eventFilterService,
             canonicalResolver: new EventCanonicalResolver($eventRepo, $markerRepo),
             urlOwnerService: $this->makeUrlOwnerService($foreignOwnedRoutes),
-            eventLocaleFilters: $localeFilters,
+            listIndexing: $this->makeListIndexing($language, $localeFilters, $listedLocales ?? $locales),
         );
+    }
+
+    /**
+     * @param array<SitemapEventLocaleFilterInterface> $localeFilters
+     * @param array<string> $listedLocales
+     */
+    private function makeListIndexing(LanguageService $language, array $localeFilters, array $listedLocales): ListIndexing
+    {
+        $upcomingRepo = $this->createStub(EventRepository::class);
+        $upcomingRepo->method('findUpcomingTranslationLanguages')->willReturn($listedLocales === [] ? [] : [self::UPCOMING_EVENT_ID => $listedLocales]);
+
+        $eventFilterService = $this->createStub(EventFilterService::class);
+        $eventFilterService->method('getAccessibleEventIds')->willReturnArgument(0);
+
+        return new ListIndexing($upcomingRepo, $eventFilterService, $language, $localeFilters);
     }
 
     /**

@@ -183,6 +183,18 @@
 
     {% endfor %}
 
+    {% if emptyState %}
+        {% if emptyState.html %}
+            {{ emptyState.html|raw }}
+        {% else %}
+            <section class="section py-5">
+                <div class="container">
+                    <p class="has-text-centered has-text-grey">{{ (emptyState.filtered ? 'events.list_empty_filtered' : 'events.list_empty_upcoming')|trans }}</p>
+                </div>
+            </section>
+        {% endif %}
+    {% endif %}
+
     {% set calendarFeedUrl = url('app_event_calendar_feed') %}
     <section class="section py-5">
         <div class="container">

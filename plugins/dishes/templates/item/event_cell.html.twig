@@ -1,8 +1,9 @@
 {# Dish cell rendered for one EventItemAssociation on the event detail page. The sectionLabel is the
    former dinner-course name; associations are position-ordered so same-section dishes cluster. #}
+{% set dishUrl = owner_url('app_plugin_dishes_dish_show', {id: dish.id}) %}
 <div class="media">
     <div class="media-left">
-        <a href="{{ path('app_plugin_dishes_dish_show', {id: dish.id}) }}">
+        <a href="{{ dishUrl }}">
             {% include '_components/image.html.twig' with {'image': dish.previewImage, 'size': '100x100'} %}
         </a>
     </div>
@@ -11,7 +12,7 @@
             <p class="is-size-7 has-text-grey has-text-weight-semibold is-uppercase mb-1">{{ sectionLabel }}</p>
         {% endif %}
         <p class="title is-6 mb-1">
-            <a href="{{ path('app_plugin_dishes_dish_show', {id: dish.id}) }}">{{ dish.getTranslatedName(app.locale) }}</a>
+            <a href="{{ dishUrl }}">{{ dish.getTranslatedName(app.locale) }}</a>
         </p>
         {% if dish.origin %}<p class="subtitle is-7 has-text-grey">{{ dish.origin }}</p>{% endif %}
         {% if is_granted('ROLE_ORGANIZER') %}
