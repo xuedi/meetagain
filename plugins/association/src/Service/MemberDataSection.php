@@ -12,11 +12,13 @@ use Plugin\Association\Entity\Elector;
 use Plugin\Association\Entity\Member;
 use Plugin\Association\Entity\Motion;
 use Plugin\Association\Entity\RegisterExport;
+use Plugin\Association\Entity\Signature;
 use Plugin\Association\Entity\Term;
 use Plugin\Association\Repository\CastRepository;
 use Plugin\Association\Repository\DeliveryRepository;
 use Plugin\Association\Repository\ElectorRepository;
 use Plugin\Association\Repository\MemberRepository;
+use Plugin\Association\Repository\MinutesRepository;
 use Plugin\Association\Repository\MotionRepository;
 use Plugin\Association\Repository\RegisterExportRepository;
 use Plugin\Association\Repository\TermRepository;
@@ -32,6 +34,7 @@ readonly class MemberDataSection implements DataSectionInterface
         private MotionRepository $motions,
         private ElectorRepository $voters,
         private CastRepository $casts,
+        private MinutesRepository $minutes,
     ) {}
 
     #[Override]
@@ -101,6 +104,16 @@ readonly class MemberDataSection implements DataSectionInterface
                 'weight' => $cast->getWeight(),
                 'cast_at' => $cast->getCastAt()->format('Y-m-d H:i:s'),
             ], $this->casts->findForUser($user)),
+            'association_minutes_signatures' => array_map(static fn(Signature $signature): array => [
+                'association' => $signature->getMinutes()->getMeeting()->getAssembly()->getOrganization()->getName(),
+                'assembly' => $signature->getMinutes()->getMeeting()->getAssembly()->getTitle(),
+                'version' => $signature->getMinutes()->getVersion(),
+                'role' => $signature->getRole()->value,
+                'kind' => $signature->getKind()->value,
+                'name' => $signature->getName(),
+                'signed_on' => $signature->getSignedOn()->format('Y-m-d'),
+                'checksum' => $signature->getChecksum(),
+            ], $this->minutes->findSignaturesOf($user)),
         ];
     }
 

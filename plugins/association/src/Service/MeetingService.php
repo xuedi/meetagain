@@ -109,8 +109,8 @@ readonly class MeetingService
             bylawsLabel: $this->bylaws->inForceOn($organization, $openedAt)?->getLabel(),
             jurisdiction: $rulebook->getJurisdiction(),
             rulebookVersion: $rulebook->version(),
-            quorumPercent: $parameters->quorumPercent,
-            proxiesPerHolder: $parameters->proxiesPerHolder,
+            quorumPercent: $parameters->votes->quorumPercent,
+            proxiesPerHolder: $parameters->votes->proxiesPerHolder,
         );
         foreach ($this->electorate($organization, $openedAt) as $member) {
             $meeting->addVoter(Elector::of($meeting, $member));

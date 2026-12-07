@@ -56,6 +56,7 @@
             <div class="column">{{ form_row(form.majorityDissolution) }}</div>
         </div>
         {{ form_row(form.proxiesPerHolder) }}
+        {{ form_row(form.minutesSigners) }}
 
         {% if is_granted('association.register') %}
             <div class="field mt-5">

@@ -336,13 +336,21 @@ final class MeetingController extends AbstractTabController implements AdminNavi
             htmlspecialchars($this->translator->trans($stateKey)),
         );
 
-        return new AdminTop(info: [new AdminTopInfoHtml($markup)], actions: [
-            new AdminTopActionButton(
-                label: $this->translator->trans('global.button_back'),
-                target: $this->generateUrl('app_admin_association_assemblies_show', ['id' => $assembly->getId()]),
-                icon: 'arrow-left',
-            ),
-        ]);
+        $actions = [];
+        if ($meeting?->isClosed() === true) {
+            $actions[] = new AdminTopActionButton(
+                label: $this->translator->trans('association_admin_meeting.button_minutes'),
+                target: $this->generateUrl('app_admin_association_minutes', ['id' => $assembly->getId()]),
+                icon: 'file-signature',
+            );
+        }
+        $actions[] = new AdminTopActionButton(
+            label: $this->translator->trans('global.button_back'),
+            target: $this->generateUrl('app_admin_association_assemblies_show', ['id' => $assembly->getId()]),
+            icon: 'arrow-left',
+        );
+
+        return new AdminTop(info: [new AdminTopInfoHtml($markup)], actions: $actions);
     }
 
     private function flashRefusal(?TranslatableMessage $refusal): void

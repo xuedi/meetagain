@@ -73,6 +73,11 @@ class Meeting
     #[ORM\OrderBy(['position' => SortDirection::Ascending, 'id' => SortDirection::Ascending])]
     private Collection $resolutions;
 
+    /** @var Collection<int, Minutes> */
+    #[ORM\OneToMany(targetEntity: Minutes::class, mappedBy: 'meeting', cascade: ['persist'])]
+    #[ORM\OrderBy(['version' => SortDirection::Ascending])]
+    private Collection $minutes;
+
     public function __construct(
         Assembly $assembly,
         DateTimeImmutable $openedAt,
@@ -101,6 +106,7 @@ class Meeting
         $this->proxiesPerHolder = $proxiesPerHolder;
         $this->voters = new ArrayCollection();
         $this->resolutions = new ArrayCollection();
+        $this->minutes = new ArrayCollection();
         $assembly->hold($this);
     }
 
@@ -224,5 +230,18 @@ class Meeting
     public function removeResolution(Resolution $resolution): void
     {
         $this->resolutions->removeElement($resolution);
+    }
+
+    /**
+     * @return list<Minutes>
+     */
+    public function getMinutes(): array
+    {
+        return array_values($this->minutes->toArray());
+    }
+
+    public function addMinutes(Minutes $minutes): void
+    {
+        $this->minutes->add($minutes);
     }
 }

@@ -1,0 +1,68 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <p class="has-text-grey mb-4">{{ 'association_admin_minutes.info_register'|trans }}</p>
+        <form method="get" action="{{ path('app_admin_association_resolutions') }}" class="mb-4" id="register-filter">
+            <div class="field is-grouped is-grouped-multiline">
+                <div class="control"><div class="select">
+                    <select name="year" aria-label="{{ 'association_admin_minutes.col_year'|trans }}">
+                        <option value="">{{ 'association_admin_minutes.filter_all_years'|trans }}</option>
+                        {% for year in years %}<option value="{{ year }}"{% if filter.year == year %} selected{% endif %}>{{ year }}</option>{% endfor %}
+                    </select>
+                </div></div>
+                <div class="control"><div class="select">
+                    <select name="kind" aria-label="{{ 'association_admin_minutes.col_kind'|trans }}">
+                        <option value="">{{ 'association_admin_minutes.filter_all_kinds'|trans }}</option>
+                        {% for kind in kinds %}<option value="{{ kind.value }}"{% if filter.kind == kind %} selected{% endif %}>{{ kind.label|trans }}</option>{% endfor %}
+                    </select>
+                </div></div>
+                <div class="control"><div class="select">
+                    <select name="outcome" aria-label="{{ 'association_admin_minutes.col_outcome'|trans }}">
+                        <option value="">{{ 'association_admin_minutes.filter_all_outcomes'|trans }}</option>
+                        {% for outcome in outcomes %}<option value="{{ outcome.value }}"{% if filter.outcome == outcome %} selected{% endif %}>{{ outcome.label|trans }}</option>{% endfor %}
+                    </select>
+                </div></div>
+                <div class="control"><button type="submit" class="button">{{ 'association_admin_minutes.button_filter'|trans }}</button></div>
+            </div>
+        </form>
+
+        <table class="table is-fullwidth" id="resolution-register">
+            <thead>
+                <tr>
+                    <th>{{ 'association_admin_minutes.col_register_number'|trans }}</th>
+                    <th>{{ 'association_admin_minutes.col_date'|trans }}</th>
+                    <th>{{ 'association_admin_minutes.col_meeting'|trans }}</th>
+                    <th>{{ 'association_admin_minutes.col_kind'|trans }}</th>
+                    <th>{{ 'association_admin_minutes.col_wording'|trans }}</th>
+                    <th>{{ 'association_admin_minutes.col_outcome'|trans }}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for resolution in resolutions %}
+                    {% set assembly = resolution.meeting.assembly %}
+                    <tr>
+                        <td><strong>{{ resolution.registerNumber }}</strong></td>
+                        <td>{{ resolution.meeting.openedAt|display_date }}</td>
+                        <td>{{ assembly.title }}</td>
+                        <td><span class="tag is-light">{{ resolution.kind.label|trans }}</span></td>
+                        <td>{{ resolution.wording|u.truncate(160, '...') }}</td>
+                        <td>{% if resolution.outcome %}<span class="tag {{ resolution.outcome.tagVariant }}">{{ resolution.outcome.label|trans }}</span>{% endif %}</td>
+                        <td>
+                            <a href="{{ path('app_admin_association_minutes', {'id': assembly.id}) }}" title="{{ 'association_admin_minutes.button_minutes'|trans }}">
+                                <span class="icon"><i class="fa fa-magnifying-glass"></i></span>
+                            </a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="7" class="has-text-grey">{{ 'association_admin_minutes.register_empty'|trans }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

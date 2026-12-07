@@ -174,6 +174,21 @@ readonly class OfficeService
     }
 
     /**
+     * @return list<Member>
+     */
+    public function boardMembersOn(Organization $organization, DateTimeImmutable $day): array
+    {
+        $members = [];
+        foreach ($this->terms->findForOrganization($organization) as $term) {
+            if ($term->getOffice()->isBoard() && $this->state($term, $day)->isInOffice()) {
+                $members[(int) $term->getMember()->getId()] = $term->getMember();
+            }
+        }
+
+        return array_values($members);
+    }
+
+    /**
      * @return list<Term>
      */
     public function holders(Office $office): array

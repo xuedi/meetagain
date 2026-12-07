@@ -5,10 +5,13 @@ namespace Plugin\Association\Tests\Unit\Jurisdiction;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Plugin\Association\Entity\ResolutionKind;
+use Plugin\Association\Entity\SignatureRole;
 use Plugin\Association\Jurisdiction\InvitationChannel;
 use Plugin\Association\Jurisdiction\Majority;
+use Plugin\Association\Jurisdiction\MinutesSigners;
 use Plugin\Association\Jurisdiction\Parameters;
 use Plugin\Association\Jurisdiction\Representation;
+use Plugin\Association\Jurisdiction\VoteRules;
 
 class ParametersTest extends TestCase
 {
@@ -102,7 +105,7 @@ class ParametersTest extends TestCase
         );
     }
 
-    public function testTheVoteRulesSurviveTheRoundTrip(): void
+    public function testTheVoteRulesAndSignersSurviveTheRoundTrip(): void
     {
         // Arrange
         $parameters = new Parameters(
@@ -113,10 +116,8 @@ class ParametersTest extends TestCase
             Representation::Majority,
             2,
             false,
-            quorumPercent: 25,
-            majorityOrdinary: Majority::TwoThirds,
-            majorityPurpose: Majority::ThreeQuarters,
-            proxiesPerHolder: 2,
+            votes: new VoteRules(quorumPercent: 25, ordinary: Majority::TwoThirds, purpose: Majority::ThreeQuarters, proxiesPerHolder: 2),
+            minutesSigners: MinutesSigners::MinuteTakerAndBoard,
         );
 
         // Act
@@ -126,10 +127,20 @@ class ParametersTest extends TestCase
         static::assertEquals($parameters, $restored);
     }
 
-    public function testAVersionStoredBeforeTheVoteRulesReadsTheDefaults(): void
+    public function testAVersionStoredBeforeTheVoteRulesAndSignersReadsTheDefaults(): void
     {
         // Arrange
-        $defaults = new Parameters(0, false, 1, 1, Representation::Majority, 2, false, quorumPercent: 10, proxiesPerHolder: 3);
+        $defaults = new Parameters(
+            0,
+            false,
+            1,
+            1,
+            Representation::Majority,
+            2,
+            false,
+            votes: new VoteRules(quorumPercent: 10, proxiesPerHolder: 3),
+            minutesSigners: MinutesSigners::Chair,
+        );
         $stored = new Parameters(0, false, 1, 1, Representation::Majority, 2, false)->toArray();
         foreach ([
             'quorum_percent',
@@ -139,6 +150,7 @@ class ParametersTest extends TestCase
             'majority_purpose',
             'majority_dissolution',
             'proxies_per_holder',
+            'minutes_signers',
         ] as $key) {
             unset($stored[$key]);
         }
@@ -147,11 +159,12 @@ class ParametersTest extends TestCase
         $parameters = Parameters::fromArray($stored, $defaults);
 
         // Assert
-        static::assertSame([10, 3, Majority::ThreeQuarters, Majority::AllMembers], [
-            $parameters->quorumPercent,
-            $parameters->proxiesPerHolder,
-            $parameters->majorityBylaws,
-            $parameters->majorityFor(ResolutionKind::PurposeChange),
+        static::assertSame([10, 3, Majority::ThreeQuarters, Majority::AllMembers, MinutesSigners::Chair], [
+            $parameters->votes->quorumPercent,
+            $parameters->votes->proxiesPerHolder,
+            $parameters->votes->bylaws,
+            $parameters->votes->majorityFor(ResolutionKind::PurposeChange),
+            $parameters->minutesSigners,
         ]);
     }
 
@@ -159,15 +172,15 @@ class ParametersTest extends TestCase
     public static function voteViolationProvider(): iterable
     {
         yield 'a quorum of zero percent' => [
-            new Parameters(0, false, 1, 1, Representation::Majority, 2, false, quorumPercent: 0),
+            new Parameters(0, false, 1, 1, Representation::Majority, 2, false, votes: new VoteRules(quorumPercent: 0)),
             'association_admin_bylaws.violation_quorum',
         ];
         yield 'a quorum above all members' => [
-            new Parameters(0, false, 1, 1, Representation::Majority, 2, false, quorumPercent: 101),
+            new Parameters(0, false, 1, 1, Representation::Majority, 2, false, votes: new VoteRules(quorumPercent: 101)),
             'association_admin_bylaws.violation_quorum',
         ];
         yield 'a proxy limit below one' => [
-            new Parameters(0, false, 1, 1, Representation::Majority, 2, false, proxiesPerHolder: 0),
+            new Parameters(0, false, 1, 1, Representation::Majority, 2, false, votes: new VoteRules(proxiesPerHolder: 0)),
             'association_admin_bylaws.violation_proxies_per_holder',
         ];
     }
@@ -180,5 +193,29 @@ class ParametersTest extends TestCase
 
         // Assert
         static::assertSame([$expected], array_map(static fn($violation): string => $violation->getMessage(), $violations));
+    }
+
+    public function testElectionsAndOrdinaryResolutionsShareOneMajority(): void
+    {
+        // Arrange
+        $votes = new VoteRules(ordinary: Majority::TwoThirds, procedural: Majority::Simple);
+
+        // Act
+        $majorities = [$votes->majorityFor(ResolutionKind::Election), $votes->majorityFor(ResolutionKind::Procedural)];
+
+        // Assert
+        static::assertSame([Majority::TwoThirds, Majority::Simple], $majorities);
+    }
+
+    public function testAnUnknownStoredSignerValueReadsTheDefault(): void
+    {
+        // Arrange
+        $stored = [...new Parameters(0, false, 1, 1, Representation::Majority, 2, false)->toArray(), 'minutes_signers' => 'notary'];
+
+        // Act
+        $parameters = Parameters::fromArray($stored, new Parameters(0, false, 1, 1, Representation::Majority, 2, false));
+
+        // Assert
+        static::assertSame([SignatureRole::Chair, SignatureRole::MinuteTaker], $parameters->minutesSigners->roles());
     }
 }

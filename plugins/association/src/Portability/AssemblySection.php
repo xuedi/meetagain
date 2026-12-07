@@ -78,6 +78,7 @@ readonly class AssemblySection implements PluginSectionInterface
             self::KIND_DELIVERIES => 'association_portability.kind_deliveries',
             self::KIND_MOTIONS => 'association_portability.kind_motions',
             MeetingRecords::KIND_MEETINGS => 'association_portability.kind_meetings',
+            MinutesRecords::KIND_MINUTES => 'association_portability.kind_minutes',
         ];
     }
 

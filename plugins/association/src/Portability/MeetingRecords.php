@@ -35,6 +35,7 @@ readonly class MeetingRecords
     public function __construct(
         private MeetingRepository $meetings,
         private CastRepository $casts,
+        private MinutesRecords $minutesRecords,
         private EntityManagerInterface $em,
     ) {}
 
@@ -81,6 +82,7 @@ readonly class MeetingRecords
             'proxies_per_holder' => $meeting->getProxiesPerHolder(),
             'voters' => array_map($this->voterRow(...), $meeting->getVoters()),
             'resolutions' => array_map(fn(Resolution $resolution): array => $this->resolutionRow($resolution, $casts), $meeting->getResolutions()),
+            'minutes' => array_map($this->minutesRecords->row(...), $meeting->getMinutes()),
         ];
     }
 
@@ -127,6 +129,7 @@ readonly class MeetingRecords
             'office_ref' => $resolution->getOffice()?->getId(),
             'round' => $resolution->getRound(),
             'previous_ref' => $resolution->getPrevious()?->getId(),
+            'register' => $resolution->getRegisterSequence() === null ? null : [$resolution->getRegisterYear(), $resolution->getRegisterSequence()],
             'candidates' => array_map($this->candidateRow(...), $resolution->getCandidates()),
             'assents' => array_map($this->assentRow(...), $resolution->getAssents()),
             'casts' => $casts[(int) $resolution->getId()] ?? [],
@@ -229,6 +232,7 @@ readonly class MeetingRecords
         foreach ($resolutions as [$resolution, $previousRef]) {
             $resolution->restorePrevious(isset($resolutions[(string) $previousRef]) ? $resolutions[(string) $previousRef][0] : null);
         }
+        $this->minutesRecords->import($meeting, is_array($row['minutes'] ?? null) ? array_values(array_filter($row['minutes'], is_array(...))) : [], $context);
 
         $this->em->persist($meeting);
         $context->count(self::KIND_MEETINGS, Outcome::Created);
@@ -294,6 +298,10 @@ readonly class MeetingRecords
         ]);
         $office = $context->resolveRef(Office::class, $row['office_ref'] ?? null);
         $resolution->setOffice($office instanceof Office ? $office : null);
+        $register = is_array($row['register'] ?? null) ? array_values($row['register']) : [];
+        if (is_int($register[0] ?? null) && is_int($register[1] ?? null)) {
+            $resolution->enter($register[0], $register[1]);
+        }
 
         $candidates = [];
         foreach (is_array($row['candidates'] ?? null) ? array_filter($row['candidates'], is_array(...)) : [] as $candidateRow) {

@@ -13,6 +13,7 @@ use SortDirection;
 
 #[ORM\Entity(repositoryClass: ResolutionRepository::class)]
 #[ORM\Table(name: 'plg_association_resolution')]
+#[ORM\Index(name: 'idx_association_resolution_register', columns: ['register_year', 'register_sequence'])]
 class Resolution
 {
     #[ORM\Id, ORM\GeneratedValue, ORM\Column]
@@ -87,6 +88,12 @@ class Resolution
     #[ORM\ManyToOne(targetEntity: self::class)]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?Resolution $previous = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?int $registerYear = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?int $registerSequence = null;
 
     /** @var Collection<int, Candidate> */
     #[ORM\OneToMany(targetEntity: Candidate::class, mappedBy: 'resolution', cascade: ['persist'])]
@@ -272,6 +279,31 @@ class Resolution
     public function setOffice(?Office $office): void
     {
         $this->office = $office;
+    }
+
+    public function getRegisterYear(): ?int
+    {
+        return $this->registerYear;
+    }
+
+    public function getRegisterSequence(): ?int
+    {
+        return $this->registerSequence;
+    }
+
+    public function registerNumber(): ?string
+    {
+        if ($this->registerYear === null || $this->registerSequence === null) {
+            return null;
+        }
+
+        return $this->registerYear . '/' . $this->registerSequence;
+    }
+
+    public function enter(int $year, int $sequence): void
+    {
+        $this->registerYear = $year;
+        $this->registerSequence = $sequence;
     }
 
     public function getRound(): int

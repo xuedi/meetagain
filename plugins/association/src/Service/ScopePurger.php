@@ -48,6 +48,11 @@ final readonly class ScopePurger implements ScopedDataInterface
 
     private function purgeMeetings(Connection $connection, ?string $scopeId): void
     {
+        $connection->executeStatement('DELETE FROM plg_association_signature WHERE minutes_id IN (SELECT id FROM plg_association_minutes WHERE '
+        . self::MEETING
+        . ')', [$scopeId]);
+        $connection->executeStatement('UPDATE plg_association_minutes SET supersedes_id = NULL WHERE ' . self::MEETING, [$scopeId]);
+        $connection->executeStatement('DELETE FROM plg_association_minutes WHERE ' . self::MEETING, [$scopeId]);
         $connection->executeStatement('DELETE FROM plg_association_cast WHERE ' . self::RESOLUTION, [$scopeId]);
         $connection->executeStatement('DELETE FROM plg_association_assent WHERE ' . self::RESOLUTION, [$scopeId]);
         $connection->executeStatement('DELETE FROM plg_association_candidate WHERE ' . self::RESOLUTION, [$scopeId]);

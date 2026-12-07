@@ -5,8 +5,10 @@ namespace Plugin\Association\Repository;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Plugin\Association\Entity\Motion;
+use Plugin\Association\Entity\Organization;
 use Plugin\Association\Entity\Resolution;
 use Plugin\Association\Entity\ResolutionKind;
+use Plugin\Association\Entity\ResolutionOutcome;
 use Plugin\Association\Entity\ResolutionState;
 use SortDirection;
 
@@ -56,5 +58,67 @@ class ResolutionRepository extends ServiceEntityRepository
         }
 
         return $decided;
+    }
+
+    public function lastRegisterSequence(Organization $organization, int $year): int
+    {
+        return (int) $this
+            ->createQueryBuilder('r')
+            ->select('MAX(r.registerSequence)')
+            ->innerJoin('r.meeting', 'm')
+            ->innerJoin('m.assembly', 'a')
+            ->where('a.organization = :organization')
+            ->andWhere('r.registerYear = :year')
+            ->setParameter('organization', $organization)
+            ->setParameter('year', $year)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * @return list<Resolution>
+     */
+    public function findRegister(Organization $organization, ?int $year, ?ResolutionKind $kind, ?ResolutionOutcome $outcome): array
+    {
+        $query = $this
+            ->createQueryBuilder('r')
+            ->innerJoin('r.meeting', 'm')
+            ->innerJoin('m.assembly', 'a')
+            ->where('a.organization = :organization')
+            ->andWhere('r.registerSequence IS NOT NULL')
+            ->setParameter('organization', $organization)
+            ->orderBy('r.registerYear', SortDirection::Descending)
+            ->addOrderBy('r.registerSequence', SortDirection::Descending);
+        if ($year !== null) {
+            $query->andWhere('r.registerYear = :year')->setParameter('year', $year);
+        }
+        if ($kind !== null) {
+            $query->andWhere('r.kind = :kind')->setParameter('kind', $kind);
+        }
+        if ($outcome !== null) {
+            $query->andWhere('r.outcome = :outcome')->setParameter('outcome', $outcome);
+        }
+
+        return $query->getQuery()->getResult();
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function registerYears(Organization $organization): array
+    {
+        $rows = $this
+            ->createQueryBuilder('r')
+            ->select('DISTINCT r.registerYear AS year')
+            ->innerJoin('r.meeting', 'm')
+            ->innerJoin('m.assembly', 'a')
+            ->where('a.organization = :organization')
+            ->andWhere('r.registerYear IS NOT NULL')
+            ->setParameter('organization', $organization)
+            ->orderBy('r.registerYear', SortDirection::Descending)
+            ->getQuery()
+            ->getScalarResult();
+
+        return array_map(static fn(array $row): int => (int) $row['year'], $rows);
     }
 }

@@ -4210,7 +4210,8 @@
                     "majority_bylaws": "three_quarters",
                     "majority_purpose": "all_members",
                     "majority_dissolution": "three_quarters",
-                    "proxies_per_holder": null
+                    "proxies_per_holder": null,
+                    "minutes_signers": "chair_and_minute_taker"
                 },
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4238,7 +4239,8 @@
                     "majority_bylaws": "three_quarters",
                     "majority_purpose": "all_members",
                     "majority_dissolution": "three_quarters",
-                    "proxies_per_holder": null
+                    "proxies_per_holder": null,
+                    "minutes_signers": "chair_and_minute_taker"
                 },
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4266,7 +4268,8 @@
                     "majority_bylaws": "three_quarters",
                     "majority_purpose": "all_members",
                     "majority_dissolution": "three_quarters",
-                    "proxies_per_holder": null
+                    "proxies_per_holder": null,
+                    "minutes_signers": "chair_and_minute_taker"
                 },
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4294,7 +4297,8 @@
                     "majority_bylaws": "three_quarters",
                     "majority_purpose": "all_members",
                     "majority_dissolution": "three_quarters",
-                    "proxies_per_holder": null
+                    "proxies_per_holder": null,
+                    "minutes_signers": "chair_and_minute_taker"
                 },
                 "created_at": "2025-11-10T00:00:00+01:00"
             }
@@ -10260,6 +10264,10 @@
                         "office_ref": null,
                         "round": 1,
                         "previous_ref": null,
+                        "register": [
+                            2026,
+                            1
+                        ],
                         "candidates": [],
                         "assents": [],
                         "casts": []
@@ -10291,6 +10299,10 @@
                         "office_ref": null,
                         "round": 1,
                         "previous_ref": null,
+                        "register": [
+                            2026,
+                            2
+                        ],
                         "candidates": [],
                         "assents": [],
                         "casts": []
@@ -10322,6 +10334,10 @@
                         "office_ref": null,
                         "round": 1,
                         "previous_ref": null,
+                        "register": [
+                            2026,
+                            3
+                        ],
                         "candidates": [],
                         "assents": [],
                         "casts": []
@@ -10353,6 +10369,10 @@
                         "office_ref": null,
                         "round": 1,
                         "previous_ref": null,
+                        "register": [
+                            2026,
+                            4
+                        ],
                         "candidates": [],
                         "assents": [],
                         "casts": []
@@ -10384,6 +10404,10 @@
                         "office_ref": null,
                         "round": 1,
                         "previous_ref": null,
+                        "register": [
+                            2026,
+                            5
+                        ],
                         "candidates": [],
                         "assents": [],
                         "casts": []
@@ -10415,6 +10439,10 @@
                         "office_ref": null,
                         "round": 1,
                         "previous_ref": null,
+                        "register": [
+                            2026,
+                            6
+                        ],
                         "candidates": [],
                         "assents": [],
                         "casts": []
@@ -10446,9 +10474,58 @@
                         "office_ref": null,
                         "round": 1,
                         "previous_ref": null,
+                        "register": [
+                            2026,
+                            7
+                        ],
                         "candidates": [],
                         "assents": [],
                         "casts": []
+                    }
+                ],
+                "minutes": [
+                    {
+                        "ref": 1,
+                        "version": 1,
+                        "state": "frozen",
+                        "notes": {
+                            "opening": "Der Vorsitzende begrüßt die Anwesenden, stellt die form- und fristgerechte Einladung fest und erklärt die Versammlung für beschlussfähig. Einwände gegen die Tagesordnung gibt es nicht.",
+                            "2": "Franklin Mays berichtet über 2025: 14 neue Mitglieder, zwei Gürtelprüfungen und der dritte Platz der Mannschaft beim Möwen-Pokal.",
+                            "3": "Clifford Jennings legt den Kassenbericht vor. Die Kassenprüfer haben die Kasse am 2. März geprüft und keine Beanstandungen gefunden.",
+                            "9": "Der Termin des Sommerfests wird im Vorstand abgestimmt und im Mitgliederbereich bekanntgegeben."
+                        },
+                        "signers": "chair_and_minute_taker",
+                        "body": "<h2>Judo-Club Möwe Hamburg von 1963 e.V.</h2>\n<h3>Protokoll: Jahreshauptversammlung 2026</h3>\n<p>\n    <strong>Tag:</strong> 20. März 2026<br>\n    <strong>Zeit:</strong> Eröffnet um 19:05 Uhr, geschlossen um 21:20 Uhr<br>\n    <strong>Ort:</strong> Turnhalle Schule am Osterbek, Hellbrookstraße 61, 22305 Hamburg<br>\n    <strong>Form:</strong> in Präsenz<br>\n    <strong>Versammlungsleitung:</strong> Franklin Mays<br>\n    <strong>Protokollführung:</strong> Anita Cruz<br>\n    <strong>Satzung:</strong> Satzungsänderung 2021\n</p>\n<h4>Anwesenheit</h4>\n<p>Stimmberechtigt: 62. Anwesend im Raum: 41, online: 0, vertreten durch Vollmacht: 0.</p>\n<p>Der Vorsitzende begrüßt die Anwesenden, stellt die form- und fristgerechte Einladung fest und erklärt die Versammlung für beschlussfähig. Einwände gegen die Tagesordnung gibt es nicht.</p>\n<h4>Tagesordnung</h4>\n<ol>\n    <li><strong>Begrüßung und Feststellung der Beschlussfähigkeit</strong></li>\n    <li><strong>Bericht des Vorstands</strong><p>Franklin Mays berichtet über 2025: 14 neue Mitglieder, zwei Gürtelprüfungen und der dritte Platz der Mannschaft beim Möwen-Pokal.</p></li>\n    <li><strong>Kassenbericht 2025 und Bericht der Kassenprüfer</strong><p>Clifford Jennings legt den Kassenbericht vor. Die Kassenprüfer haben die Kasse am 2. März geprüft und keine Beanstandungen gefunden.</p></li>\n    <li><strong>Entlastung des Vorstands</strong><p><em>Beschluss</em><br>Der Vorstand wird für das Geschäftsjahr 2025 entlastet.</p><p>Ja: 38, Nein: 0, Enthaltung: 3</p><p>Erforderlich: die einfache Mehrheit der abgegebenen Stimmen. <strong>Angenommen</strong></p></li>\n    <li><strong>Beiträge 2026</strong><p><em>Beschluss</em><br>Die Beiträge bleiben 2026 unverändert.</p><p>Ja: 37, Nein: 2, Enthaltung: 2</p><p>Erforderlich: die einfache Mehrheit der abgegebenen Stimmen. <strong>Angenommen</strong></p></li>\n    <li><strong>Satzungsänderung: Einladung auch per E-Mail</strong><p><em>Satzungsänderung</em><br>In § 7 Abs. 2 der Satzung werden die Wörter \"schriftlich per Brief\" durch \"in Textform, insbesondere per E-Mail,\" ersetzt.</p><p>Ja: 33, Nein: 6, Enthaltung: 2</p><p>Erforderlich: drei Viertel der abgegebenen Stimmen. <strong>Angenommen</strong></p></li>\n    <li><strong>Wahl der 2. Vorsitzenden</strong><p><em>Geschäftsordnung</em><br>Die Wahl der 2. Vorsitzenden wird auf eine außerordentliche Mitgliederversammlung vertagt.</p><p>Ja: 36, Nein: 3, Enthaltung: 2</p><p>Erforderlich: die einfache Mehrheit der abgegebenen Stimmen. <strong>Angenommen</strong></p></li>\n    <li><strong>Samstagstraining für die Gruppe 40+</strong><p><em>Beschluss</em><br>Die Mitgliederversammlung beschließt, ab Mai 2026 ein zusätzliches Training für die Gruppe 40+ am Samstag von 10 bis 11:30 Uhr anzubieten. Der Vorstand beantragt die Hallenzeit beim Bezirksamt.</p><p>Ja: 14, Nein: 22, Enthaltung: 5</p><p>Erforderlich: die einfache Mehrheit der abgegebenen Stimmen. <strong>Abgelehnt</strong></p></li>\n    <li><strong>Verschiedenes</strong><p>Der Termin des Sommerfests wird im Vorstand abgestimmt und im Mitgliederbereich bekanntgegeben.</p></li>\n    <li><strong>Ersatz der Matten nach dem Wasserschaden</strong><p><em>Geschäftsordnung</em><br>Die Versammlung lässt den Dringlichkeitsantrag zum Ersatz der Matten zur Behandlung zu.</p><p>Ja: 35, Nein: 4, Enthaltung: 2</p><p>Erforderlich: die einfache Mehrheit der abgegebenen Stimmen. <strong>Angenommen</strong></p><p><em>Beschluss</em><br>Die Mitgliederversammlung gibt bis zu 2.400 Euro aus der Rücklage für den Ersatz der Matten frei, die am 18. März durch einen Wasserschaden zerstört wurden.</p><p>Ja: 39, Nein: 1, Enthaltung: 1</p><p>Erforderlich: die einfache Mehrheit der abgegebenen Stimmen. <strong>Angenommen</strong></p></li>\n</ol>\n<p>Die Versammlungsleitung schloss die Versammlung um 21:20 Uhr.</p>",
+                        "checksum": "b14bc3c976b4d7b56c298f95278d8224c0ebe2e8a8dc52d0be87157962b3c473",
+                        "locale": "de",
+                        "bylaws_label": "Satzungsänderung 2021",
+                        "jurisdiction": "de",
+                        "rulebook_version": "2026-12.2",
+                        "started_at": "2026-03-22T10:15:00+01:00",
+                        "submitted_at": "2026-03-24T20:40:00+01:00",
+                        "frozen_at": "2026-03-26T19:30:00+01:00",
+                        "supersedes_ref": null,
+                        "correction_reason": null,
+                        "signatures": [
+                            {
+                                "role": "chair",
+                                "member_ref": 34,
+                                "name": "Franklin Mays",
+                                "kind": "online",
+                                "signed_at": "2026-03-25T00:00:00+01:00",
+                                "recorded_at": "2026-03-25T08:10:00+01:00",
+                                "checksum": "b14bc3c976b4d7b56c298f95278d8224c0ebe2e8a8dc52d0be87157962b3c473"
+                            },
+                            {
+                                "role": "minute_taker",
+                                "member_ref": 42,
+                                "name": "Anita Cruz",
+                                "kind": "paper",
+                                "signed_at": "2026-03-26T00:00:00+01:00",
+                                "recorded_at": "2026-03-26T19:30:00+01:00",
+                                "checksum": "b14bc3c976b4d7b56c298f95278d8224c0ebe2e8a8dc52d0be87157962b3c473"
+                            }
+                        ]
                     }
                 ]
             }

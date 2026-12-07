@@ -1,0 +1,88 @@
+<h2>{{ assembly.organization.name }}</h2>
+<h3>{{ 'association_minutes.doc_heading'|trans({'%title%': assembly.title}, null, locale) }}</h3>
+{% if minutes.supersedes %}
+    <p><em>{{ 'association_minutes.doc_correction'|trans({'%version%': minutes.supersedes.version, '%reason%': minutes.correctionReason}, null, locale) }}</em></p>
+{% endif %}
+<p>
+    <strong>{{ 'association_minutes.doc_label_day'|trans({}, null, locale) }}</strong> {{ day }}<br>
+    <strong>{{ 'association_minutes.doc_label_time'|trans({}, null, locale) }}</strong> {{ 'association_minutes.doc_time'|trans({'%opened%': openedAt, '%closed%': closedAt ?? '-'}, null, locale) }}<br>
+    {% if venue %}
+        <strong>{{ 'association_convocation.label_where'|trans({}, null, locale) }}</strong> {{ venue|join(', ') }}<br>
+    {% endif %}
+    <strong>{{ 'association_convocation.label_form'|trans({}, null, locale) }}</strong> {{ ('association_convocation.form_' ~ assembly.form.value)|trans({}, null, locale) }}<br>
+    <strong>{{ 'association_minutes.doc_label_chair'|trans({}, null, locale) }}</strong> {{ meeting.chairName }}<br>
+    {% if meeting.minuteTakerName %}
+        <strong>{{ 'association_minutes.doc_label_minute_taker'|trans({}, null, locale) }}</strong> {{ meeting.minuteTakerName }}<br>
+    {% endif %}
+    {% if minutes.bylawsLabel %}
+        <strong>{{ 'association_minutes.doc_label_bylaws'|trans({}, null, locale) }}</strong> {{ minutes.bylawsLabel }}
+    {% endif %}
+</p>
+<h4>{{ 'association_minutes.doc_label_attendance'|trans({}, null, locale) }}</h4>
+<p>
+    {{ 'association_minutes.doc_attendance'|trans({'%electorate%': meeting.electorate, '%room%': presence.room, '%online%': presence.online, '%proxies%': presence.proxies}, null, locale) }}
+    {% if quorumNeeded is not null %}
+        {{ 'association_minutes.doc_quorum'|trans({'%needed%': quorumNeeded}, null, locale) }}
+    {% endif %}
+</p>
+{% if minutes.note('opening') %}
+    <p>{{ minutes.note('opening')|nl2br }}</p>
+{% endif %}
+<h4>{{ 'association_convocation.label_agenda'|trans({}, null, locale) }}</h4>
+<ol>
+    {% for entry in items %}
+        <li>
+            <strong>{{ entry.item.title }}</strong>
+            {% if entry.note %}
+                <p>{{ entry.note|nl2br }}</p>
+            {% endif %}
+            {% for row in entry.resolutions %}
+                {% set resolution = row.resolution %}
+                <p>
+                    <em>{{ resolution.kind.label|trans({}, null, locale) }}{% if resolution.round > 1 %} - {{ 'association_minutes.doc_round'|trans({'%round%': resolution.round}, null, locale) }}{% endif %}{% if resolution.secret %} - {{ 'association_minutes.doc_secret'|trans({}, null, locale) }}{% endif %}</em><br>
+                    {{ resolution.wording|nl2br }}
+                </p>
+                {% if resolution.election %}
+                    {% if resolution.office %}
+                        <p>{{ 'association_minutes.doc_office'|trans({'%office%': resolution.office.name}, null, locale) }}</p>
+                    {% endif %}
+                    <ul>
+                        {% for candidate in resolution.candidates %}
+                            <li>{{ 'association_minutes.doc_candidate_votes'|trans({'%name%': candidate.name ?: '-', '%votes%': candidate.votes}, null, locale) }}</li>
+                        {% endfor %}
+                        <li>{{ 'association_resolution.choice_no'|trans({}, null, locale) }}: {{ resolution.no }}</li>
+                        <li>{{ 'association_resolution.choice_abstain'|trans({}, null, locale) }}: {{ resolution.abstain }}</li>
+                    </ul>
+                    {% set elected = resolution.electedCandidate %}
+                    {% if elected %}
+                        <p>
+                            {{ 'association_minutes.doc_elected'|trans({'%name%': elected.name}, null, locale) }}
+                            {% if elected.acceptedOn %}{{ 'association_minutes.doc_accepted'|trans({'%date%': row.answeredOn}, null, locale) }}{% endif %}
+                            {% if elected.refusedOn %}{{ 'association_minutes.doc_refused'|trans({'%date%': row.answeredOn}, null, locale) }}{% endif %}
+                        </p>
+                    {% else %}
+                        <p>{{ 'association_minutes.doc_nobody_elected'|trans({}, null, locale) }}</p>
+                    {% endif %}
+                {% else %}
+                    <p>{{ 'association_minutes.doc_counts'|trans({'%yes%': resolution.yes, '%no%': resolution.no, '%abstain%': resolution.abstain}, null, locale) }}</p>
+                {% endif %}
+                <p>
+                    {% if resolution.majority %}{{ 'association_minutes.doc_majority'|trans({'%majority%': resolution.majority.label|trans({}, null, locale)}, null, locale) }}{% endif %}
+                    {% if resolution.outcome %}<strong>{{ resolution.outcome.label|trans({}, null, locale) }}</strong>{% endif %}
+                </p>
+                {% if resolution.assents is not empty %}
+                    <p>{{ 'association_minutes.doc_assents'|trans({'%count%': resolution.assents|length}, null, locale) }}</p>
+                {% endif %}
+                {% if resolution.correction %}
+                    <p>{{ 'association_minutes.doc_corrected'|trans({'%reason%': resolution.correction}, null, locale) }}</p>
+                {% endif %}
+            {% endfor %}
+        </li>
+    {% endfor %}
+</ol>
+{% if minutes.note('closing') %}
+    <p>{{ minutes.note('closing')|nl2br }}</p>
+{% endif %}
+{% if closedAt %}
+    <p>{{ 'association_minutes.doc_closed'|trans({'%time%': closedAt}, null, locale) }}</p>
+{% endif %}

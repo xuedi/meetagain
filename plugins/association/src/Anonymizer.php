@@ -58,6 +58,12 @@ readonly class Anonymizer implements AnonymizerInterface
             Claim::columns('plg_association_resolution', rewritten: ['wording', 'correction'], kept: ['kind', 'state', 'outcome', 'majority']),
             Claim::columns('plg_association_candidate', rewritten: ['name']),
             Claim::columns('plg_association_cast', kept: ['choice']),
+            Claim::columns(
+                'plg_association_minutes',
+                rewritten: ['notes', 'body', 'checksum', 'correction_reason'],
+                kept: ['state', 'signers', 'locale', 'bylaws_label', 'jurisdiction', 'rulebook_version'],
+            ),
+            Claim::columns('plg_association_signature', rewritten: ['name', 'checksum'], kept: ['role', 'kind']),
             Claim::reference('plg_association_assent'),
         ];
     }
@@ -107,9 +113,19 @@ readonly class Anonymizer implements AnonymizerInterface
         $voters = $this->scrubber->rewrite('plg_association_voter', ['name' => "CASE WHEN name = '' THEN '' ELSE CONCAT('Member ', member_number) END"]);
         $candidates = $this->scrubber->rewrite('plg_association_candidate', ['name' => "CASE WHEN name = '' THEN '' ELSE CONCAT('Candidate ', id) END"]);
         $resolutions = $this->scrubber->fill('plg_association_resolution', 'wording', 'correction');
+        $minutes = $this->scrubber->rewrite('plg_association_minutes', [
+            'notes' => "'[]'",
+            'body' => "CASE WHEN body IS NULL THEN NULL ELSE '<p>Anonymized</p>' END",
+            'checksum' => "CASE WHEN body IS NULL THEN NULL ELSE SHA2('<p>Anonymized</p>', 256) END",
+            'correction_reason' => "CASE WHEN correction_reason IS NULL THEN NULL ELSE 'Anonymized' END",
+        ]);
+        $this->scrubber->rewrite('plg_association_signature', [
+            'name' => "CONCAT('Signer ', id)",
+            'checksum' => "SHA2('<p>Anonymized</p>', 256)",
+        ]);
 
         $context->report(sprintf(
-            'register members: %d, bulletin texts: %d, export log rows: %d, import log rows: %d, convocations: %d, delivery fields: %d, motion texts: %d, voters: %d, candidates: %d, resolution texts: %d',
+            'register members: %d, bulletin texts: %d, export log rows: %d, import log rows: %d, convocations: %d, delivery fields: %d, motion texts: %d, voters: %d, candidates: %d, resolution texts: %d, minutes: %d',
             $members,
             $bulletins,
             $exports,
@@ -120,6 +136,7 @@ readonly class Anonymizer implements AnonymizerInterface
             $voters,
             $candidates,
             $resolutions,
+            $minutes,
         ));
     }
 }

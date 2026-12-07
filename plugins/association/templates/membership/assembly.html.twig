@@ -5,6 +5,17 @@
 
 {% block main %}
     <h1 class="title is-4">{{ 'association_membership.menu_assembly'|trans }}</h1>
+    {% if toSign is not empty %}
+        <div class="box" id="association-to-sign">
+            <h2 class="title is-5">{{ 'association_membership.minutes_to_sign'|trans }}</h2>
+            {% for entry in toSign %}
+                <p>
+                    <a href="{{ path('app_association_minutes', {'minutes': entry.minutes.id}) }}">{{ entry.minutes.meeting.assembly.title }}</a>
+                    <span class="tag is-warning">{{ entry.roles|map(role => role.label|trans)|join(', ') }}</span>
+                </p>
+            {% endfor %}
+        </div>
+    {% endif %}
     {% if live %}
         <div class="box" id="association-live-meeting">
             <p class="heading">{{ 'association_membership.live_heading'|trans({'%time%': live.openedAt|display_datetime}) }}</p>
@@ -147,6 +158,18 @@
             {% endfor %}
         </div>
     {% endif %}
+
+    {% if protocols is not empty %}
+        <div class="box" id="association-minutes">
+            <h2 class="title is-5">{{ 'association_membership.minutes_heading'|trans }}</h2>
+            {% for protocol in protocols %}
+                <p>
+                    <a href="{{ path('app_association_minutes', {'minutes': protocol.id}) }}">{{ protocol.meeting.assembly.title }}</a>
+                    <span class="has-text-grey is-size-7">{{ protocol.meeting.openedAt|display_date }}{% if protocol.version > 1 %} - {{ 'association_membership.minutes_version'|trans({'%version%': protocol.version}) }}{% endif %}</span>
+                </p>
+            {% endfor %}
+        </div>
+    {% endif %}
 {% endblock %}
 
 {% block info %}
@@ -216,15 +239,18 @@
             <ul>
                 <li>{{ 'association_membership.voting_who'|trans }}</li>
                 {% if parameters %}
-                    <li>{{ 'association_membership.voting_majority'|trans({'%ordinary%': parameters.majorityOrdinary.label|trans, '%bylaws%': parameters.majorityBylaws.label|trans}) }}</li>
+                    <li>{{ 'association_membership.voting_majority'|trans({'%ordinary%': parameters.votes.ordinary.label|trans, '%bylaws%': parameters.votes.bylaws.label|trans}) }}</li>
                 {% endif %}
                 <li>{{ 'association_membership.voting_abstain'|trans }}</li>
-                {% if parameters and parameters.proxiesPerHolder is not null %}
-                    <li>{{ 'association_membership.voting_proxies'|trans({'%limit%': parameters.proxiesPerHolder}) }}</li>
+                {% if parameters and parameters.votes.proxiesPerHolder is not null %}
+                    <li>{{ 'association_membership.voting_proxies'|trans({'%limit%': parameters.votes.proxiesPerHolder}) }}</li>
                 {% else %}
                     <li>{{ 'association_membership.voting_no_proxies'|trans }}</li>
                 {% endif %}
                 <li>{{ 'association_membership.voting_secret'|trans }}</li>
+                {% if parameters %}
+                    <li>{{ 'association_membership.voting_minutes'|trans({'%signers%': parameters.minutesSigners.label|trans}) }}</li>
+                {% endif %}
             </ul>
         </div>
     </div>

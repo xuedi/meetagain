@@ -187,7 +187,7 @@ readonly class ResolutionService
 
         $meeting = $resolution->getMeeting();
         $parameters = $this->bylaws->parametersInForceOn($meeting->getAssembly()->getOrganization(), $meeting->getOpenedAt());
-        $resolution->open($secret, $parameters->majorityFor($resolution->getKind()), $this->meetings->weightPresent($meeting), $this->clock->now());
+        $resolution->open($secret, $parameters->votes->majorityFor($resolution->getKind()), $this->meetings->weightPresent($meeting), $this->clock->now());
         $this->entityManager->flush();
         $this->meetings->log($meeting, ResolutionChanged::VOTE_OPENED, $resolution, $actor);
 

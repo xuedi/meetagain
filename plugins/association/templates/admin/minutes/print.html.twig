@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ assembly.title }}{% endblock %}
+
+{% block body %}
+<section class="section">
+    <div class="container">
+        <p class="has-text-grey mb-5 association-letters-info">
+            {{ 'association_admin_minutes.info_print'|trans }}
+            <a href="{{ path('app_admin_association_minutes_version', {'id': assembly.id, 'minutes': minutes.id}) }}">{{ 'global.button_back'|trans }}</a>
+        </p>
+        <article class="association-letter content" lang="{{ minutes.locale }}">
+            {% if minutes.draft %}<p><strong>{{ 'association_admin_minutes.print_draft'|trans({}, null, minutes.locale) }}</strong></p>{% endif %}
+            {{ body|raw }}
+            {% if minutes.checksum %}<p><small>{{ 'association_admin_minutes.print_checksum'|trans({'%checksum%': minutes.checksum}, null, minutes.locale) }}</small></p>{% endif %}
+            {% for role in minutes.signers.roles %}
+                {% set signature = minutes.signatureFor(role) %}
+                <p class="mt-6">
+                    {% if signature and signature.online %}
+                        {{ 'association_admin_minutes.print_confirmed'|trans({'%name%': signature.name, '%date%': signature.signedOn|display_date}, null, minutes.locale) }}
+                    {% else %}
+                        ______________________________<br>
+                        {{ signature ? signature.name : (roleNames[role.value] ?: '') }}
+                    {% endif %}
+                    <br><small>{{ role.label|trans({}, null, minutes.locale) }}</small>
+                </p>
+            {% endfor %}
+        </article>
+    </div>
+</section>
+{% endblock %}

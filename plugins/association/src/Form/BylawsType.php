@@ -6,8 +6,10 @@ use Override;
 use Plugin\Association\Entity\Bylaws;
 use Plugin\Association\Jurisdiction\InvitationChannel;
 use Plugin\Association\Jurisdiction\Majority;
+use Plugin\Association\Jurisdiction\MinutesSigners;
 use Plugin\Association\Jurisdiction\Parameters;
 use Plugin\Association\Jurisdiction\Representation;
+use Plugin\Association\Jurisdiction\VoteRules;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -41,6 +43,7 @@ final class BylawsType extends AbstractType
     private const string FIELD_URGENT_MOTIONS_ALLOWED = 'urgentMotionsAllowed';
     private const string FIELD_QUORUM_PERCENT = 'quorumPercent';
     private const string FIELD_PROXIES_PER_HOLDER = 'proxiesPerHolder';
+    private const string FIELD_MINUTES_SIGNERS = 'minutesSigners';
     private const array MAJORITY_FIELDS = [
         'majorityOrdinary' => 'ordinary',
         'majorityProcedural' => 'procedural',
@@ -180,7 +183,7 @@ final class BylawsType extends AbstractType
                 'help' => 'association_admin_bylaws.help_quorum_percent',
                 'mapped' => false,
                 'required' => false,
-                'data' => $parameters->quorumPercent,
+                'data' => $parameters->votes->quorumPercent,
                 'attr' => ['min' => 1, 'max' => 100],
             ]);
         foreach (self::MAJORITY_FIELDS as $field => $key) {
@@ -189,7 +192,7 @@ final class BylawsType extends AbstractType
                 'class' => Majority::class,
                 'choice_label' => static fn(Majority $majority): string => $majority->label(),
                 'mapped' => false,
-                'data' => $parameters->{$field},
+                'data' => $parameters->votes->{$key},
                 'constraints' => [new NotNull()],
             ]);
         }
@@ -198,8 +201,17 @@ final class BylawsType extends AbstractType
             'help' => 'association_admin_bylaws.help_proxies_per_holder',
             'mapped' => false,
             'required' => false,
-            'data' => $parameters->proxiesPerHolder,
+            'data' => $parameters->votes->proxiesPerHolder,
             'attr' => ['min' => 1],
+        ]);
+        $builder->add(self::FIELD_MINUTES_SIGNERS, EnumType::class, [
+            'label' => 'association_admin_bylaws.field_minutes_signers',
+            'help' => 'association_admin_bylaws.help_minutes_signers',
+            'class' => MinutesSigners::class,
+            'choice_label' => static fn(MinutesSigners $signers): string => $signers->label(),
+            'mapped' => false,
+            'data' => $parameters->minutesSigners,
+            'constraints' => [new NotNull()],
         ]);
     }
 
@@ -227,13 +239,16 @@ final class BylawsType extends AbstractType
             virtualAllowed: (bool) $form->get(self::FIELD_VIRTUAL_ALLOWED)->getData(),
             motionDeadlineDays: $this->days($form, self::FIELD_MOTION_DEADLINE_DAYS),
             urgentMotionsAllowed: (bool) $form->get(self::FIELD_URGENT_MOTIONS_ALLOWED)->getData(),
-            quorumPercent: $this->days($form, self::FIELD_QUORUM_PERCENT),
-            majorityOrdinary: $this->majority($form, 'majorityOrdinary', Majority::Simple),
-            majorityProcedural: $this->majority($form, 'majorityProcedural', Majority::Simple),
-            majorityBylaws: $this->majority($form, 'majorityBylaws', Majority::ThreeQuarters),
-            majorityPurpose: $this->majority($form, 'majorityPurpose', Majority::AllMembers),
-            majorityDissolution: $this->majority($form, 'majorityDissolution', Majority::ThreeQuarters),
-            proxiesPerHolder: $this->days($form, self::FIELD_PROXIES_PER_HOLDER),
+            votes: new VoteRules(
+                quorumPercent: $this->days($form, self::FIELD_QUORUM_PERCENT),
+                ordinary: $this->majority($form, 'majorityOrdinary', Majority::Simple),
+                procedural: $this->majority($form, 'majorityProcedural', Majority::Simple),
+                bylaws: $this->majority($form, 'majorityBylaws', Majority::ThreeQuarters),
+                purpose: $this->majority($form, 'majorityPurpose', Majority::AllMembers),
+                dissolution: $this->majority($form, 'majorityDissolution', Majority::ThreeQuarters),
+                proxiesPerHolder: $this->days($form, self::FIELD_PROXIES_PER_HOLDER),
+            ),
+            minutesSigners: $this->minutesSigners($form),
         );
     }
 
@@ -242,6 +257,13 @@ final class BylawsType extends AbstractType
         $majority = $form->get($field)->getData();
 
         return $majority instanceof Majority ? $majority : $fallback;
+    }
+
+    private function minutesSigners(FormInterface $form): MinutesSigners
+    {
+        $signers = $form->get(self::FIELD_MINUTES_SIGNERS)->getData();
+
+        return $signers instanceof MinutesSigners ? $signers : MinutesSigners::ChairAndMinuteTaker;
     }
 
     private function days(FormInterface $form, string $field): ?int

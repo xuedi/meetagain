@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ assembly.title }}{% endblock %}
+
+{% block body %}
+<section class="section">
+    <div class="container">
+        <p class="has-text-grey mb-5 association-letters-info">
+            {{ 'association_admin_minutes.info_attendance'|trans({'%count%': meeting.electorate}) }}
+            <a href="{{ path('app_admin_association_minutes', {'id': assembly.id}) }}">{{ 'global.button_back'|trans }}</a>
+        </p>
+        <article class="association-letter content" lang="{{ assembly.locale }}">
+            <h2>{{ assembly.organization.name }}</h2>
+            <h3>{{ 'association_admin_minutes.attendance_heading'|trans({'%title%': assembly.title}, null, assembly.locale) }}</h3>
+            <p>{{ meeting.openedAt|display_date }}</p>
+            <table class="table is-fullwidth is-bordered" id="minutes-attendance">
+                <thead>
+                    <tr>
+                        <th>{{ 'association_admin_minutes.col_number'|trans({}, null, assembly.locale) }}</th>
+                        <th>{{ 'association_admin_minutes.col_name'|trans({}, null, assembly.locale) }}</th>
+                        <th>{{ 'association_admin_minutes.col_presence'|trans({}, null, assembly.locale) }}</th>
+                        <th>{{ 'association_admin_minutes.col_proxy'|trans({}, null, assembly.locale) }}</th>
+                        <th>{{ 'association_admin_minutes.col_sign'|trans({}, null, assembly.locale) }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for voter in meeting.voters %}
+                        <tr>
+                            <td>{{ voter.memberNumber }}</td>
+                            <td>{{ voter.name ?: '-' }}</td>
+                            <td>{{ voter.presence.label|trans({}, null, assembly.locale) }}</td>
+                            <td>{{ voter.proxyHolder ? voter.proxyHolder.name : '' }}</td>
+                            <td></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </article>
+    </div>
+</section>
+{% endblock %}
