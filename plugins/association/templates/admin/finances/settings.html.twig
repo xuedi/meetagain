@@ -1,0 +1,107 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <div class="columns">
+            <div class="column is-8">
+                {{ form_start(form) }}
+                {{ form_errors(form) }}
+
+                <h2 class="title is-5">{{ 'association_admin_finances.title_account'|trans }}</h2>
+                {{ form_row(form.postalAddress) }}
+                <div class="columns">
+                    <div class="column is-one-quarter">{{ form_row(form.currency) }}</div>
+                    <div class="column">{{ form_row(form.creditorName) }}</div>
+                </div>
+                <div class="columns">
+                    <div class="column">{{ form_row(form.iban) }}</div>
+                    <div class="column is-one-third">{{ form_row(form.bic) }}</div>
+                </div>
+
+                <h2 class="title is-5 mt-5">{{ 'association_admin_finances.title_sepa'|trans }}</h2>
+                <div class="columns">
+                    <div class="column">{{ form_row(form.creditorId) }}</div>
+                    <div class="column is-one-third">{{ form_row(form.referencePrefix) }}</div>
+                </div>
+                {{ form_row(form.preNotificationDays) }}
+                {{ form_row(form.onlineMandates) }}
+
+                <h2 class="title is-5 mt-5">{{ 'association_admin_finances.title_dunning'|trans }}</h2>
+                <div class="columns">
+                    <div class="column">{{ form_row(form.dunningLevels) }}</div>
+                    <div class="column">{{ form_row(form.dunningDays) }}</div>
+                </div>
+                <div class="columns is-multiline">
+                    {% for level in levels %}
+                        <div class="column is-one-fifth">{{ form_row(form['dunningFee' ~ level]) }}</div>
+                    {% endfor %}
+                </div>
+
+                <h2 class="title is-5 mt-5">{{ 'association_admin_finances.title_receipts'|trans }}</h2>
+                {{ form_row(form.machineReceiptsNotifiedOn) }}
+
+                {% if is_granted('association.finance') %}
+                    <div class="field mt-5">
+                        <button type="submit" class="button is-primary">
+                            <span>{{ 'association_admin_finances.button_save'|trans }}</span>
+                        </button>
+                    </div>
+                {% endif %}
+                {{ form_end(form) }}
+
+                <h2 class="title is-5 mt-6" id="exemption-notices">{{ 'association_admin_finances.title_notices'|trans }}</h2>
+                {% if not issuesReceipts %}
+                    <p class="has-text-grey mb-2">{{ 'association_admin_finances.info_no_receipts'|trans }}</p>
+                {% elseif lastDay %}
+                    <p class="mb-2" id="receipt-window">{{ 'association_admin_finances.info_window'|trans({'%date%': lastDay|display_date}) }}</p>
+                {% else %}
+                    <p class="has-text-warning-dark mb-2" id="receipt-window">{{ 'association_admin_finances.info_no_notice'|trans }}</p>
+                {% endif %}
+                <table class="table is-fullwidth">
+                    <thead>
+                        <tr>
+                            <th>{{ 'association_admin_finances.col_issued_on'|trans }}</th>
+                            <th>{{ 'association_admin_finances.col_kind'|trans }}</th>
+                            <th>{{ 'association_admin_finances.col_tax_office'|trans }}</th>
+                            <th>{{ 'association_admin_finances.col_purposes'|trans }}</th>
+                            <th>
+                                {% if is_granted('association.finance') %}
+                                    <a href="{{ path('app_admin_association_finances_notice') }}" title="{{ 'association_admin_finances.button_new_notice'|trans }}">
+                                        <span class="icon"><i class="fa fa-plus"></i></span>
+                                    </a>
+                                {% endif %}
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for notice in notices %}
+                            <tr>
+                                <td>{{ notice.issuedOn|display_date }}{% if loop.first %} <span class="tag is-success">{{ 'association_admin_finances.tag_applies'|trans }}</span>{% endif %}</td>
+                                <td>{{ notice.kind.label|trans }}</td>
+                                <td>{{ notice.taxOffice }}<br><span class="has-text-grey">{{ notice.taxNumber }}</span></td>
+                                <td>{{ notice.purposes }}{% if notice.correctionReason %}<br><span class="has-text-grey">{{ notice.correctionReason }}</span>{% endif %}</td>
+                                <td></td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="5" class="has-text-grey">{{ 'association_admin_finances.empty_notices'|trans }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="column is-4">
+                <div class="box has-background-info-light">
+                    <h2 class="title is-6">{{ 'association_admin_finances.info_heading'|trans }}</h2>
+                    <div class="content is-small">
+                        <p>{{ 'association_admin_finances.info_boundary'|trans }}</p>
+                        <p>{{ 'association_admin_finances.info_online_risk'|trans }}</p>
+                        <p>{{ 'association_admin_finances.info_simplified_proof'|trans }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

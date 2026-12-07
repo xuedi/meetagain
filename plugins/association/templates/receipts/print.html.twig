@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ receipt.number }}{% endblock %}
+
+{% block body %}
+<section class="section">
+    <div class="container">
+        <p class="has-text-grey mb-5 association-letters-info">
+            {{ 'association_admin_receipts.info_print'|trans }}
+            <a href="{{ back }}">{{ 'global.button_back'|trans }}</a>
+        </p>
+        <div class="association-letter content">
+            {% if receipt.cancelled %}<p><strong>{{ 'association_admin_receipts.print_cancelled'|trans({'%date%': receipt.cancelledOn|display_date}) }}</strong></p>{% endif %}
+            {{ receipt.body|raw }}
+            <p><small>{{ 'association_admin_receipts.print_checksum'|trans({'%checksum%': receipt.checksum}) }}</small></p>
+        </div>
+    </div>
+</section>
+{% endblock %}

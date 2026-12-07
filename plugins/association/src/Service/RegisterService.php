@@ -59,6 +59,8 @@ readonly class RegisterService
         private ActivityService $activity,
         private EntityManagerInterface $entityManager,
         private ClockInterface $clock,
+        private ChargeService $ledger,
+        private MandateService $mandates,
     ) {}
 
     public function today(): DateTimeImmutable
@@ -126,7 +128,26 @@ readonly class RegisterService
             return false;
         }
 
-        return !$member->isPseudonymised();
+        return !$member->isPseudonymised() && $this->financeHold($member) === null;
+    }
+
+    /**
+     * @return ?array{reason: string, until: ?DateTimeImmutable}
+     */
+    public function financeHold(Member $member): ?array
+    {
+        if ($member->getId() === null) {
+            return null;
+        }
+        if ($this->ledger->outstandingOf($member) !== []) {
+            return ['reason' => 'association_admin_register.hold_open_charges', 'until' => null];
+        }
+        $until = $this->mandates->retainedUntil($member);
+        if ($until !== null && $until > $this->today()) {
+            return ['reason' => 'association_admin_register.hold_mandate', 'until' => $until];
+        }
+
+        return null;
     }
 
     public function pseudonymise(Member $member, ?User $actor): bool
@@ -145,6 +166,7 @@ readonly class RegisterService
             $this->entityManager->remove($claim);
         }
         $member->pseudonymise($this->today());
+        $this->mandates->forgetAccounts($member);
         $this->entityManager->flush();
         $this->deliveries->forgetAddressesOf($member);
         $this->voters->forgetNamesOf($member);

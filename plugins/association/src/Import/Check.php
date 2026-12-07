@@ -7,6 +7,7 @@ use Plugin\Association\Entity\ExitReason;
 use Plugin\Association\Entity\Member;
 use Plugin\Association\Entity\Organization;
 use Plugin\Association\Repository\MemberRepository;
+use Plugin\Association\Sepa\Iban;
 use Plugin\Association\Service\RegisterService;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\Translation\TranslatableMessage;
@@ -22,6 +23,7 @@ readonly class Check
         private MemberRepository $members,
         private Parser $parser,
         private ClockInterface $clock,
+        private Iban $iban,
     ) {}
 
     /**
@@ -52,6 +54,9 @@ readonly class Check
         $this->assignNumbers($organization, $candidates);
         $this->linkPayers($organization, $candidates);
         foreach ($candidates as $candidate) {
+            if ($candidate->mandate !== null && $candidate->member->getPayer() !== null) {
+                $candidate->addWarning(self::KEY . 'finding_mandate_to_payer', ['%number%' => $candidate->member->getPayer()->getMemberNumber()]);
+            }
             $retentionEnd = $candidate->member->isFormer($today) ? $this->register->retentionEndFor($candidate->member) : null;
             if ($candidate->isValid() && $retentionEnd !== null && $retentionEnd < $today) {
                 $candidate->markForPseudonymisation();
@@ -89,6 +94,7 @@ readonly class Check
         $this->readContact($candidate, $row, $columns);
         $this->readDates($candidate, $row, $columns);
         $this->readConsents($candidate, $row, $columns);
+        $this->readFinance($candidate, $row, $columns);
 
         return $candidate;
     }
@@ -214,6 +220,49 @@ readonly class Check
             $candidate->addWarning(self::KEY . 'finding_privacy_notice_dropped', ['%value%' => $this->parser->text($notice)]);
         }
         $member->setPrivacyNoticeGivenOn($noticeOn);
+    }
+
+    /**
+     * @param list<string|DateTimeImmutable> $row
+     * @param array<string, int> $columns
+     */
+    private function readFinance(Candidate $candidate, array $row, array $columns): void
+    {
+        $birth = $this->cell($row, $columns, Field::BirthDate);
+        $birthDate = $this->parser->date($birth);
+        if ($birthDate === null && $this->parser->text($birth) !== '') {
+            $candidate->addWarning(self::KEY . 'finding_birth_date_dropped', ['%value%' => $this->parser->text($birth)]);
+        }
+        $candidate->setBirthDate($birthDate);
+
+        $iban = $this->iban->normalise($this->text($row, $columns, Field::Iban));
+        if ($iban === '') {
+            return;
+        }
+        $candidate->noteBankData();
+        if (!$this->iban->isValid($iban)) {
+            $candidate->addWarning(self::KEY . 'finding_mandate_iban_invalid');
+
+            return;
+        }
+        $signedOn = $this->parser->date($this->cell($row, $columns, Field::MandateSignedOn));
+        if ($signedOn === null) {
+            $candidate->addWarning(self::KEY . 'finding_mandate_no_date');
+
+            return;
+        }
+        $reference = $this->text($row, $columns, Field::MandateReference);
+        if ($reference === '') {
+            $candidate->addWarning(self::KEY . 'finding_mandate_reference_generated');
+        }
+        $bic = strtoupper($this->text($row, $columns, Field::Bic));
+        $candidate->setMandate([
+            'iban' => $iban,
+            'bic' => $bic === '' ? null : $bic,
+            'holder' => $this->nullable($this->text($row, $columns, Field::AccountHolder)),
+            'reference' => $this->nullable($reference),
+            'signedOn' => $signedOn,
+        ]);
     }
 
     /**

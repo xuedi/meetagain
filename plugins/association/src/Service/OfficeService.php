@@ -429,6 +429,25 @@ readonly class OfficeService
         return $access;
     }
 
+    public function financeAccessOf(Organization $organization, User $user): ?OfficeAccess
+    {
+        $access = null;
+        foreach ($this->terms->findOpenForUser($organization, $user, $this->today()) as $term) {
+            if (!$this->state($term)->isInOffice()) {
+                continue;
+            }
+            $granted = $term->getOffice()->getFinanceAccess();
+            if ($granted === OfficeAccess::Manage) {
+                return $granted;
+            }
+            if ($granted === OfficeAccess::Read) {
+                $access = $granted;
+            }
+        }
+
+        return $access;
+    }
+
     public function hasLinkedManager(Organization $organization): bool
     {
         foreach ($this->terms->findOpenWithAccount($organization, OfficeAccess::Manage, $this->today()) as $term) {

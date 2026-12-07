@@ -1,0 +1,81 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <div class="columns">
+            <div class="column is-6">
+                <table class="table is-fullwidth" id="entry-details">
+                    <tbody>
+                        <tr><th>{{ 'association_admin_bank.col_amount'|trans }}</th><td>{{ entry.amount|association_money(entry.currency) }}</td></tr>
+                        <tr><th>{{ 'association_admin_bank.col_booked_on'|trans }}</th><td>{{ entry.bookedOn|display_date }}{% if entry.valueOn %} ({{ entry.valueOn|display_date }}){% endif %}</td></tr>
+                        <tr><th>{{ 'association_admin_bank.col_counterparty'|trans }}</th><td>{{ entry.counterpartyName ?? '-' }}<br><code>{{ iban }}</code></td></tr>
+                        <tr><th>{{ 'association_admin_bank.col_remittance'|trans }}</th><td>{{ entry.remittance ?? '-' }}</td></tr>
+                        {% if entry.endToEndId %}<tr><th>{{ 'association_admin_bank.col_end_to_end'|trans }}</th><td>{{ entry.endToEndId }}</td></tr>{% endif %}
+                        {% if entry.returnReason %}<tr><th>{{ 'association_admin_bank.col_return_reason'|trans }}</th><td>{{ entry.returnReason }}</td></tr>{% endif %}
+                        {% if debit %}<tr><th>{{ 'association_admin_bank.col_debit'|trans }}</th><td><a href="{{ path('app_admin_association_collections_show', {'id': debit.collection.id}) }}">{{ debit.endToEndId }}</a></td></tr>{% endif %}
+                    </tbody>
+                </table>
+                {% if is_granted('association.finance') %}
+                    {% if mayRelease %}
+                        <form method="post" action="{{ path('app_admin_association_bank_release', {'id': entry.id}) }}" id="entry-release">
+                            <input type="hidden" name="_token" value="{{ csrf_token('association_bank_release' ~ entry.id) }}">
+                            <button type="submit" class="button is-warning">{{ 'association_admin_bank.button_release'|trans }}</button>
+                        </form>
+                    {% endif %}
+                    {% if returnFee %}
+                        <form method="post" action="{{ path('app_admin_association_bank_return_fee', {'id': entry.id}) }}" id="entry-return-fee" class="mt-3">
+                            <input type="hidden" name="_token" value="{{ csrf_token('association_bank_return_fee' ~ entry.id) }}">
+                            <button type="submit" class="button">{{ 'association_admin_bank.button_return_fee'|trans({'%fee%': returnFee|association_money(entry.currency)}) }}</button>
+                        </form>
+                    {% endif %}
+                {% endif %}
+            </div>
+            <div class="column is-6">
+                {% if entry.assignment is null and entry.credit and is_granted('association.finance') %}
+                    {% if suggested is not empty %}
+                        <div class="box" id="entry-suggestion">
+                            <h2 class="title is-6">{{ 'association_admin_bank.title_suggestion'|trans({'%name%': entry.suggestedPayer ? entry.suggestedPayer.displayName : '-'}) }}</h2>
+                            <ul class="mb-3">
+                                {% for charge in suggested %}<li>{{ charge.reference }} - {{ charge.description }}</li>{% endfor %}
+                            </ul>
+                            <form method="post" action="{{ path('app_admin_association_bank_confirm', {'id': entry.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('association_bank_confirm' ~ entry.id) }}">
+                                <button type="submit" class="button is-primary">{{ 'association_admin_bank.button_confirm'|trans }}</button>
+                            </form>
+                        </div>
+                    {% endif %}
+                    <div class="box">
+                        <h2 class="title is-6">{{ 'association_admin_bank.title_allocate'|trans }}</h2>
+                        <form method="post" action="{{ path('app_admin_association_bank_allocate', {'id': entry.id}) }}" id="entry-allocate">
+                            <input type="hidden" name="_token" value="{{ csrf_token('association_bank_allocate' ~ entry.id) }}">
+                            <table class="table is-fullwidth is-narrow">
+                                <tbody>
+                                    {% for row in outstanding %}
+                                        <tr>
+                                            <td>{{ row.charge.reference }}<br><span class="has-text-grey is-size-7">{{ row.charge.payer.displayName }} - {{ row.open|association_money(row.charge.currency) }}</span></td>
+                                            <td><input class="input is-small" type="text" name="amounts[{{ row.charge.id }}]" size="8"></td>
+                                        </tr>
+                                    {% else %}
+                                        <tr><td class="has-text-grey">{{ 'association_admin_bank.empty_outstanding'|trans }}</td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                            <button type="submit" class="button is-primary">{{ 'association_admin_bank.button_allocate'|trans }}</button>
+                        </form>
+                    </div>
+                    <div class="box">
+                        <a href="{{ path('app_admin_association_donations_new', {'entry': entry.id}) }}" class="button" id="entry-donation">{{ 'association_admin_bank.button_donation'|trans }}</a>
+                        <form method="post" action="{{ path('app_admin_association_bank_other', {'id': entry.id}) }}" class="is-inline" id="entry-other">
+                            <input type="hidden" name="_token" value="{{ csrf_token('association_bank_other' ~ entry.id) }}">
+                            <button type="submit" class="button">{{ 'association_admin_bank.button_other_income'|trans }}</button>
+                        </form>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

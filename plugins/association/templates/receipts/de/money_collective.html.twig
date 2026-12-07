@@ -1,0 +1,57 @@
+<article class="association-receipt" lang="de">
+    {% include '@Association/receipts/de/_issuer.html.twig' %}
+
+    <h1>Sammelbestätigung über Geldzuwendungen/Mitgliedsbeiträge</h1>
+    <p>im Sinne des § 10b des Einkommensteuergesetzes an eine der in § 5 Abs. 1 Nr. 9 des Körperschaftsteuergesetzes bezeichneten Körperschaften, Personenvereinigungen oder Vermögensmassen</p>
+
+    <p><small>Name und Anschrift des Zuwendenden:</small><br>{{ donorName }}<br>{{ donorAddress }}</p>
+
+    <table class="receipt-amount">
+        <tr>
+            <td><small>Gesamtbetrag der Zuwendung - in Ziffern -</small><br>{{ amount }}</td>
+            <td><small>- in Buchstaben -</small><br>{{ words }}</td>
+            <td><small>Zeitraum der Sammelbestätigung:</small><br>{{ periodFrom }} - {{ periodTo }}</td>
+        </tr>
+    </table>
+
+    {% include '@Association/receipts/de/_exemption.html.twig' %}
+
+    <p class="receipt-box">☒ Es wird bestätigt, dass es sich nicht um einen Mitgliedsbeitrag handelt, dessen Abzug nach § 10b Abs. 1 des Einkommensteuergesetzes ausgeschlossen ist.</p>
+
+    <p>Es wird bestätigt, dass über die in der Gesamtsumme enthaltenen Zuwendungen keine weiteren Bestätigungen, weder formelle Zuwendungsbestätigungen noch Beitragsquittungen oder Ähnliches ausgestellt wurden und werden.</p>
+
+    <p>Ob es sich um den Verzicht auf Erstattung von Aufwendungen handelt, ist der Anlage zur Sammelbestätigung zu entnehmen.</p>
+
+    {% include '@Association/receipts/de/_signature.html.twig' %}
+    {% include '@Association/receipts/de/_notes.html.twig' %}
+
+    <section class="receipt-annex">
+        <h2>Anlage zur Sammelbestätigung Nr. {{ number }}</h2>
+        <table class="receipt-rows">
+            <thead>
+                <tr>
+                    <th>Datum der Zuwendung</th>
+                    <th>Art der Zuwendung (Geldzuwendung/Mitgliedsbeitrag)</th>
+                    <th>Verzicht auf die Erstattung von Aufwendungen (ja/nein)</th>
+                    <th>Betrag</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                    <tr>
+                        <td>{{ row.date }}</td>
+                        <td>Geldzuwendung</td>
+                        <td>{{ row.waiver ? 'ja' : 'nein' }}</td>
+                        <td>{{ row.amount }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="3">Gesamtsumme</th>
+                    <th>{{ amount }}</th>
+                </tr>
+            </tfoot>
+        </table>
+    </section>
+</article>

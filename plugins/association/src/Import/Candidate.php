@@ -2,6 +2,7 @@
 
 namespace Plugin\Association\Import;
 
+use DateTimeImmutable;
 use Plugin\Association\Entity\Member;
 use Symfony\Component\Translation\TranslatableMessage;
 
@@ -18,6 +19,15 @@ final class Candidate
     public private(set) array $warnings = [];
 
     public private(set) bool $pseudonymise = false;
+
+    public private(set) ?DateTimeImmutable $birthDate = null;
+
+    /**
+     * @var ?array{iban: string, bic: ?string, holder: ?string, reference: ?string, signedOn: DateTimeImmutable}
+     */
+    public private(set) ?array $mandate = null;
+
+    public private(set) bool $bankData = false;
 
     public function __construct(
         public readonly int $row,
@@ -51,6 +61,24 @@ final class Candidate
     public function addWarning(string $key, array $parameters = []): void
     {
         $this->warnings[] = new TranslatableMessage($key, $parameters);
+    }
+
+    public function setBirthDate(?DateTimeImmutable $birthDate): void
+    {
+        $this->birthDate = $birthDate;
+    }
+
+    /**
+     * @param array{iban: string, bic: ?string, holder: ?string, reference: ?string, signedOn: DateTimeImmutable} $mandate
+     */
+    public function setMandate(array $mandate): void
+    {
+        $this->mandate = $mandate;
+    }
+
+    public function noteBankData(): void
+    {
+        $this->bankData = true;
     }
 
     public function markForPseudonymisation(): void

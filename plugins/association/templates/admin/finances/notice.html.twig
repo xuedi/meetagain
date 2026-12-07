@@ -1,0 +1,34 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <p class="has-text-grey mb-4">{{ 'association_admin_finances.info_notice_final'|trans }}</p>
+        {{ form_start(form) }}
+        {{ form_errors(form) }}
+        <div class="columns">
+            <div class="column">{{ form_row(form.kind) }}</div>
+            <div class="column">{{ form_row(form.issuedOn) }}</div>
+        </div>
+        <div class="columns">
+            <div class="column">{{ form_row(form.taxOffice) }}</div>
+            <div class="column">{{ form_row(form.taxNumber) }}</div>
+        </div>
+        {{ form_row(form.assessmentPeriod) }}
+        {{ form_row(form.purposes) }}
+        {% if hasEarlier %}
+            {{ form_row(form.correctionReason) }}
+        {% else %}
+            {% do form.correctionReason.setRendered %}
+        {% endif %}
+        <div class="field mt-5">
+            <button type="submit" class="button is-primary">
+                <span>{{ 'association_admin_finances.button_record_notice'|trans }}</span>
+            </button>
+        </div>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

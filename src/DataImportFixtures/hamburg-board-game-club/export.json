@@ -2144,6 +2144,39 @@
         "meetings": [],
         "demands": []
     },
+    "association_finances": {
+        "finance_settings": [
+            {
+                "postal_address": null,
+                "currency": "EUR",
+                "creditor_id": null,
+                "creditor_name": null,
+                "iban": null,
+                "bic": null,
+                "reference_prefix": "M",
+                "pre_notification_days": 14,
+                "online_mandates": false,
+                "dunning_levels": 3,
+                "dunning_days": 14,
+                "dunning_fees": [],
+                "machine_receipts_notified_on": null
+            }
+        ],
+        "dues_schedules": [],
+        "dues_runs": [],
+        "office_finance_access": [],
+        "birth_dates": [],
+        "charges": [],
+        "finance_notices": [],
+        "mandates": [],
+        "bank_statements": [],
+        "bank_entries": [],
+        "collections": [],
+        "exemption_notices": [],
+        "donors": [],
+        "receipts": [],
+        "donations": []
+    },
     "images": {
         "images/009e9394ecdc772b9c9827d1f61f0d43aa4418b8.jpg": {
             "attribution": "Yonghokim, CC BY-SA 4.0, via Wikimedia Commons",

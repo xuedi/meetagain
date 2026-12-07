@@ -1,0 +1,81 @@
+{% extends '@Association/membership/_layout.html.twig' %}
+
+{% block title %}{{ 'association_membership.menu_payments'|trans }} - {{ organization.name }}{% endblock %}
+
+{% block main %}
+    <h1 class="title is-4">{{ 'association_membership.menu_payments'|trans }}</h1>
+
+    <div class="box" id="association-charges">
+        <h2 class="title is-5">{{ 'association_membership.title_charges'|trans }}</h2>
+        {% if not paysOwn %}
+            <p id="association-paid-by-payer">{{ 'association_membership.info_paid_by_payer'|trans }}</p>
+        {% else %}
+            <table class="table is-fullwidth">
+                <tbody>
+                    {% for row in charges %}
+                        {% set charge = row.charge %}
+                        <tr>
+                            <td>{{ charge.description }}{% if charge.member.id != member.id %}<br><span class="has-text-grey">{{ charge.member.displayName }}</span>{% endif %}<br><span class="has-text-grey is-size-7">{{ charge.reference }}</span></td>
+                            <td>{{ charge.dueOn|display_date }}</td>
+                            <td>{{ charge.amount|association_money(charge.currency) }}</td>
+                            <td><span class="tag {{ row.state.tagVariant }}">{{ row.state.label|trans }}</span></td>
+                        </tr>
+                        {% if row.state.outstanding and charge.method.value == 'transfer' %}
+                            <tr><td colspan="4" class="has-text-grey is-size-7">{{ 'association_membership.info_transfer'|trans({'%account%': account, '%reference%': charge.reference, '%amount%': row.open|association_money(charge.currency)}) }}</td></tr>
+                        {% endif %}
+                    {% else %}
+                        <tr><td class="has-text-grey">{{ 'association_membership.empty_charges'|trans }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </div>
+
+    {% if paysOwn %}
+        <div class="box" id="association-mandate">
+            <h2 class="title is-5">{{ 'association_membership.title_mandate'|trans }}</h2>
+            {% if mandate %}
+                <p>{{ 'association_membership.info_mandate'|trans({'%reference%': mandate.reference, '%iban%': iban, '%date%': mandate.signedOn|display_date}) }}</p>
+                <form method="post" action="{{ path('app_association_payments_mandate_revoke') }}" class="mt-3">
+                    <input type="hidden" name="_token" value="{{ csrf_token('association_payments_mandate_revoke') }}">
+                    <button type="submit" class="button is-small is-warning" data-confirm="{{ 'association_membership.confirm_revoke'|trans }}">{{ 'association_membership.button_revoke_mandate'|trans }}</button>
+                </form>
+            {% elseif mayGrant %}
+                <p class="mb-3"><em>{{ 'association_mandate.text'|trans({'%creditor%': organization.creditorName ?? organization.name}) }}</em></p>
+                <p class="mb-3 is-size-7">{{ 'association_mandate.refund'|trans }}</p>
+                <p class="mb-3 is-size-7 has-text-grey">{{ 'association_membership.info_mandate_creditor'|trans({'%creditor%': organization.creditorId}) }}</p>
+                {{ form_start(form, {'attr': {'id': 'association-mandate-grant'}}) }}
+                <input type="hidden" name="_token" value="{{ csrf_token('association_payments_mandate') }}">
+                {{ form_errors(form) }}
+                {{ form_row(form.holder) }}
+                {{ form_row(form.iban) }}
+                {{ form_row(form.confirm) }}
+                <button type="submit" class="button is-primary">{{ 'association_membership.button_grant_mandate'|trans }}</button>
+                {{ form_end(form) }}
+            {% else %}
+                <p class="has-text-grey">{{ 'association_membership.info_no_mandate'|trans }}</p>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <div class="box" id="association-receipts">
+        <h2 class="title is-5">{{ 'association_membership.title_receipts'|trans }}</h2>
+        <ul>
+            {% for receipt in receipts %}
+                <li><a href="{{ path('app_association_payments_receipt', {'id': receipt.id}) }}">{{ receipt.number }}</a> - {{ receipt.issuedOn|display_date }} - {{ receipt.total|association_money(organization.currency) }}</li>
+            {% else %}
+                <li class="has-text-grey">{{ 'association_membership.empty_receipts'|trans }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endblock %}
+
+{% block info %}
+    <div class="box has-background-info-light">
+        <div class="content is-small">
+            <p>{{ 'association_membership.explain_mandate'|trans }}</p>
+            <p>{{ 'association_membership.explain_pre_notification'|trans }}</p>
+            <p>{{ 'association_membership.explain_receipts'|trans }}</p>
+        </div>
+    </div>
+{% endblock %}

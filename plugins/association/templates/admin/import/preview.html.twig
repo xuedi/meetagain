@@ -19,6 +19,24 @@
             {% endif %}
         </p>
 
+        {% set mandates = 0 %}
+        {% set birthDates = 0 %}
+        {% set bankData = 0 %}
+        {% for candidate in report.valid %}
+            {% set mandates = mandates + (candidate.mandate ? 1 : 0) %}
+            {% set birthDates = birthDates + (candidate.birthDate ? 1 : 0) %}
+            {% set bankData = bankData + (candidate.bankData or candidate.birthDate ? 1 : 0) %}
+        {% endfor %}
+        {% if bankData > 0 %}
+            <p class="has-text-grey mb-4" id="import-finance">
+                {% if is_granted('association.finance_read') %}
+                    {{ 'association_admin_import.summary_finance'|trans({'%mandates%': mandates, '%birthDates%': birthDates}) }}
+                {% else %}
+                    {{ 'association_admin_import.summary_finance_hidden'|trans }}
+                {% endif %}
+            </p>
+        {% endif %}
+
         {% if report.droppedColumns is not empty %}
             <p class="has-text-grey mb-4" id="import-dropped">
                 {{ 'association_admin_import.info_dropped'|trans }}

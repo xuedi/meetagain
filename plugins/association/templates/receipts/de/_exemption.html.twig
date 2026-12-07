@@ -1,0 +1,7 @@
+{% if determination %}
+    <p class="receipt-box">☒ Die Einhaltung der satzungsmäßigen Voraussetzungen nach den §§ 51, 59, 60 und 61 AO wurde vom Finanzamt {{ notice.tax_office }}, StNr. {{ notice.tax_number }} mit Bescheid vom {{ noticeDate }} nach § 60a AO gesondert festgestellt. Wir fördern nach unserer Satzung {{ notice.purposes }}.</p>
+{% else %}
+    <p class="receipt-box">☒ Wir sind wegen Förderung {{ notice.purposes }} nach dem Freistellungsbescheid bzw. nach der Anlage zum Körperschaftsteuerbescheid des Finanzamtes {{ notice.tax_office }} StNr. {{ notice.tax_number }}, vom {{ noticeDate }} für den letzten Veranlagungszeitraum {{ notice.assessment_period }} nach § 5 Abs. 1 Nr. 9 des Körperschaftsteuergesetzes von der Körperschaftsteuer und nach § 3 Nr. 6 des Gewerbesteuergesetzes von der Gewerbesteuer befreit.</p>
+{% endif %}
+
+<p>Es wird bestätigt, dass die Zuwendung nur zur Förderung {{ notice.purposes }} verwendet wird.</p>

@@ -306,6 +306,12 @@ final class OfficeController extends AbstractTabController implements AdminNavig
                 'class' => OfficeAccess::class,
                 'choice_label' => static fn(OfficeAccess $access): string => $access->label(),
             ])
+            ->add('financeAccess', EnumType::class, [
+                'label' => 'association_admin_offices.field_finance_access',
+                'help' => 'association_admin_offices.help_finance_access',
+                'class' => OfficeAccess::class,
+                'choice_label' => static fn(OfficeAccess $access): string => $access->label(),
+            ])
             ->add('seats', IntegerType::class, [
                 'label' => 'association_admin_offices.field_seats',
                 'attr' => ['min' => 1],

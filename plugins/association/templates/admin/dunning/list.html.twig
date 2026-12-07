@@ -1,0 +1,58 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <p class="has-text-grey mb-4">{{ 'association_admin_dunning.info_list'|trans }}</p>
+        <form method="post" action="{{ path('app_admin_association_dunning_send') }}" id="dunning-send">
+            <input type="hidden" name="_token" value="{{ csrf_token('association_dunning_send') }}">
+            <table class="table is-fullwidth" id="dunning">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>{{ 'association_admin_dunning.col_payer'|trans }}</th>
+                        <th>{{ 'association_admin_dunning.col_charges'|trans }}</th>
+                        <th>{{ 'association_admin_dunning.col_total'|trans }}</th>
+                        <th>{{ 'association_admin_dunning.col_last'|trans }}</th>
+                        <th>{{ 'association_admin_dunning.col_next'|trans }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for group in groups %}
+                        <tr id="dunning-payer-{{ group.payer.id }}">
+                            <td>
+                                {% if group.due and is_granted('association.finance') %}
+                                    <input type="checkbox" name="payers[]" value="{{ group.payer.id }}" checked>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ path('app_admin_association_register_edit', {'id': group.payer.id}) }}">{% include '@Association/_member_name.html.twig' with {'member': group.payer, 'numbered': true} only %}</a>
+                                {% if group.needsMandate %}<br><span class="tag is-warning">{{ 'association_admin_dunning.tag_needs_mandate'|trans }}</span>{% endif %}
+                            </td>
+                            <td>{% for row in group.rows %}<a href="{{ path('app_admin_association_charges_show', {'id': row.charge.id}) }}">{{ row.charge.reference }}</a> ({{ row.charge.dueOn|display_date }}){% if not loop.last %}<br>{% endif %}{% endfor %}</td>
+                            <td>{{ group.total|association_money(currency) }}</td>
+                            <td>{% if group.last %}{{ 'association_admin_dunning.level'|trans({'%level%': group.last.level}) }}{% if group.last.sentOn %} ({{ group.last.sentOn|display_date }}){% else %} <span class="tag is-warning">{{ 'association_admin_dunning.tag_letter_pending'|trans }}</span>{% endif %}{% else %}-{% endif %}</td>
+                            <td>
+                                {% if group.next is null %}
+                                    <span class="tag is-danger">{{ 'association_admin_dunning.tag_last_reminder'|trans }}</span>
+                                {% elseif group.due %}
+                                    <span class="tag is-warning">{{ group.next == levels ? 'association_admin_dunning.tag_final'|trans({'%level%': group.next}) : 'association_admin_dunning.level'|trans({'%level%': group.next}) }}</span>
+                                {% elseif group.dueFrom %}
+                                    {{ 'association_admin_dunning.due_from'|trans({'%date%': group.dueFrom|display_date}) }}
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="6" class="has-text-grey">{{ 'association_admin_dunning.empty'|trans }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% if is_granted('association.finance') and groups is not empty %}
+                <button type="submit" class="button is-primary">{{ 'association_admin_dunning.button_send'|trans }}</button>
+            {% endif %}
+        </form>
+    </div>
+{% endblock %}

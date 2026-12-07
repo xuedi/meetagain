@@ -25,7 +25,18 @@ enum Field: string
     case PhotoConsent = 'photo_consent';
     case PublicationConsent = 'publication_consent';
     case PrivacyNoticeGivenOn = 'privacy_notice_given_on';
+    case BirthDate = 'birth_date';
+    case Iban = 'iban';
+    case Bic = 'bic';
+    case AccountHolder = 'account_holder';
+    case MandateReference = 'mandate_reference';
+    case MandateSignedOn = 'mandate_signed_on';
     case Ignore = 'ignore';
+
+    public function isFinance(): bool
+    {
+        return in_array($this, [self::BirthDate, self::Iban, self::Bic, self::AccountHolder, self::MandateReference, self::MandateSignedOn], true);
+    }
 
     public function label(): string
     {

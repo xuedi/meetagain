@@ -5,6 +5,8 @@ namespace Plugin\Association\Jurisdiction\Rulebook;
 use DateTimeImmutable;
 use Override;
 use Plugin\Association\Entity\DeliveryChannel;
+use Plugin\Association\Entity\ExemptionNotice;
+use Plugin\Association\Entity\ReceiptKind;
 use Plugin\Association\Jurisdiction\Majority;
 use Plugin\Association\Jurisdiction\NoticeCalendar;
 use Plugin\Association\Jurisdiction\Parameters;
@@ -17,7 +19,7 @@ final readonly class Neutral implements RulebookInterface
 {
     public const string JURISDICTION = '';
 
-    public const string VERSION = '3';
+    public const string VERSION = '4';
 
     public function __construct(
         private NoticeCalendar $calendar,
@@ -102,6 +104,30 @@ final readonly class Neutral implements RulebookInterface
     public function minorityThreshold(int $members, Parameters $parameters): int
     {
         return $this->arithmetic->minorityThreshold($members, $parameters->minority->numerator, $parameters->minority->denominator);
+    }
+
+    #[Override]
+    public function issuesReceipts(): bool
+    {
+        return false;
+    }
+
+    #[Override]
+    public function receiptTemplate(ReceiptKind $kind): ?string
+    {
+        return null;
+    }
+
+    #[Override]
+    public function receiptTemplateVersion(): ?string
+    {
+        return null;
+    }
+
+    #[Override]
+    public function lastReceiptDay(ExemptionNotice $notice): ?DateTimeImmutable
+    {
+        return null;
     }
 
     #[Override]

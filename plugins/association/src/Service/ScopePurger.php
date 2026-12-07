@@ -33,9 +33,17 @@ final readonly class ScopePurger implements ScopedDataInterface
         });
     }
 
+    public function purgeFinanceRecords(?string $scopeId): void
+    {
+        $this->connection->transactional(function (Connection $connection) use ($scopeId): void {
+            $this->purgeFinances($connection, $scopeId);
+        });
+    }
+
     public function purge(?string $scopeId): void
     {
         $this->connection->transactional(function (Connection $connection) use ($scopeId): void {
+            $this->purgeFinances($connection, $scopeId);
             $this->purgeDemands($connection, $scopeId);
             $this->purgeMeetings($connection, $scopeId);
             $connection->executeStatement('DELETE FROM plg_association_motion WHERE ' . self::ORGANIZATION, [$scopeId]);
@@ -46,6 +54,36 @@ final readonly class ScopePurger implements ScopedDataInterface
             $connection->executeStatement('DELETE FROM plg_association_member WHERE ' . self::ORGANIZATION, [$scopeId]);
             $connection->executeStatement('DELETE FROM plg_association_organization WHERE scope_id <=> ?', [$scopeId]);
         });
+    }
+
+    private function purgeFinances(Connection $connection, ?string $scopeId): void
+    {
+        $charges = 'charge_id IN (SELECT id FROM plg_association_charge WHERE ' . self::ORGANIZATION . ')';
+        $collections = 'collection_id IN (SELECT id FROM plg_association_collection WHERE ' . self::ORGANIZATION . ')';
+        $statements = [
+            'DELETE FROM plg_association_allocation WHERE ' . $charges,
+            'DELETE FROM plg_association_debit_charge WHERE ' . $charges,
+            'DELETE FROM plg_association_notice_charge WHERE ' . $charges,
+            'DELETE FROM plg_association_debit WHERE ' . $collections,
+            'DELETE FROM plg_association_notice WHERE ' . self::ORGANIZATION,
+            'UPDATE plg_association_charge SET corrects_id = NULL WHERE ' . self::ORGANIZATION,
+            'DELETE FROM plg_association_charge WHERE ' . self::ORGANIZATION,
+            'DELETE FROM plg_association_dues_run WHERE ' . self::ORGANIZATION,
+            'DELETE FROM plg_association_dues_rate WHERE schedule_id IN (SELECT id FROM plg_association_dues_schedule WHERE ' . self::ORGANIZATION . ')',
+            'DELETE FROM plg_association_dues_schedule WHERE ' . self::ORGANIZATION,
+            'DELETE FROM plg_association_collection WHERE ' . self::ORGANIZATION,
+            'DELETE FROM plg_association_donation WHERE ' . self::ORGANIZATION,
+            'DELETE FROM plg_association_bank_entry WHERE ' . self::ORGANIZATION,
+            'DELETE FROM plg_association_bank_statement WHERE ' . self::ORGANIZATION,
+            'UPDATE plg_association_receipt SET replaces_id = NULL WHERE ' . self::ORGANIZATION,
+            'DELETE FROM plg_association_receipt WHERE ' . self::ORGANIZATION,
+            'DELETE FROM plg_association_donor WHERE ' . self::ORGANIZATION,
+            'DELETE FROM plg_association_mandate WHERE ' . self::ORGANIZATION,
+            'DELETE FROM plg_association_exemption_notice WHERE ' . self::ORGANIZATION,
+        ];
+        foreach ($statements as $statement) {
+            $connection->executeStatement($statement, [$scopeId]);
+        }
     }
 
     private function purgeDemands(Connection $connection, ?string $scopeId): void

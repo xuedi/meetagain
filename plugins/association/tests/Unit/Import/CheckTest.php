@@ -14,6 +14,7 @@ use Plugin\Association\Import\Parser;
 use Plugin\Association\Import\Report;
 use Plugin\Association\Import\Table;
 use Plugin\Association\Repository\MemberRepository;
+use Plugin\Association\Sepa\Iban;
 use Plugin\Association\Service\RegisterService;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Translation\TranslatableMessage;
@@ -192,10 +193,55 @@ class CheckTest extends TestCase
         static::assertSame(2, $leftOut->formerLeftOut);
     }
 
+    public function testBankDataBecomesAMandateOnlyWithAValidIbanAndASigningDay(): void
+    {
+        // Arrange
+        $header = ['Nr', 'Nachname', 'Eintritt', 'Geburtsdatum', 'IBAN', 'BIC', 'Mandatsreferenz', 'Mandatsdatum'];
+        $mapping = [
+            Field::MemberNumber,
+            Field::LastName,
+            Field::JoinedOn,
+            Field::BirthDate,
+            Field::Iban,
+            Field::Bic,
+            Field::MandateReference,
+            Field::MandateSignedOn,
+        ];
+        $rows = [
+            ['1', 'Dahl',   '01.01.2020', '07.01.1960', 'DE89 3704 0044 0532 0130 00', 'cobadeffxxx', 'M-1', '02.01.2020'],
+            ['2', 'Weg',    '01.01.2020', 'unbekannt',  'DE00 1234 5678 9012 3456 78', '',            '',    '02.01.2020'],
+            ['3', 'Timm',   '01.01.2020', '',           'DE89370400440532013000',      '',            '',    ''],
+            ['4', 'Siemer', '01.01.2020', '',           'DE89370400440532013000',      '',            '',    '03.03.2021'],
+        ];
+
+        // Act
+        $report = $this->check($rows, header: $header, mapping: $mapping);
+
+        // Assert
+        [$valid, $invalid, $undated, $unreferenced] = $report->candidates;
+        static::assertSame('1960-01-07', $valid->birthDate?->format('Y-m-d'));
+        static::assertSame('DE89370400440532013000', $valid->mandate['iban'] ?? null);
+        static::assertSame('COBADEFFXXX', $valid->mandate['bic'] ?? null);
+        static::assertSame('M-1', $valid->mandate['reference'] ?? null);
+        static::assertNull($invalid->mandate);
+        static::assertNull($invalid->birthDate);
+        static::assertSame(
+            ['association_admin_import.finding_birth_date_dropped', 'association_admin_import.finding_mandate_iban_invalid'],
+            $this->warningKeys($invalid),
+        );
+        static::assertNull($undated->mandate);
+        static::assertTrue($undated->bankData);
+        static::assertSame(['association_admin_import.finding_mandate_no_date'], $this->warningKeys($undated));
+        static::assertNull($unreferenced->mandate['reference'] ?? null);
+        static::assertSame(['association_admin_import.finding_mandate_reference_generated'], $this->warningKeys($unreferenced));
+    }
+
     /**
      * @param list<list<string>> $rows
+     * @param ?list<string> $header
+     * @param ?list<Field> $mapping
      */
-    private function check(array $rows, bool $includeFormer = true): Report
+    private function check(array $rows, bool $includeFormer = true, ?array $header = null, ?array $mapping = null): Report
     {
         $organization = new Organization('7', new DateTimeImmutable('2020-01-01'));
         $taken = new Member($organization, self::TAKEN_NUMBER, new DateTimeImmutable('2020-01-01'));
@@ -226,9 +272,9 @@ class CheckTest extends TestCase
             ? $taken
             : null);
         $clock = new MockClock('2026-11-30 10:00');
-        $check = new Check($register, $members, new Parser($clock), $clock);
+        $check = new Check($register, $members, new Parser($clock), $clock, new Iban());
 
-        return $check->run($organization, new Table(self::HEADER, $rows), self::MAPPING, $includeFormer);
+        return $check->run($organization, new Table($header ?? self::HEADER, $rows), $mapping ?? self::MAPPING, $includeFormer);
     }
 
     private function only(Report $report): Candidate

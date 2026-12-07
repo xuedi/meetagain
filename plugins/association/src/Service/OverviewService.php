@@ -21,6 +21,7 @@ readonly class OverviewService
     private const array PAGES = [
         'app_association' => ['association_membership.menu_overview', false],
         'app_association_membership' => ['association_membership.menu_membership', false],
+        'app_association_payments' => ['association_membership.menu_payments', false],
         'app_association_news' => ['association_membership.menu_news', true],
         'app_association_assembly' => ['association_membership.menu_assembly', true],
         'app_association_board' => ['association_membership.menu_board_page', true],
@@ -78,7 +79,8 @@ readonly class OverviewService
         $boardPage = $this->seesBoardPage($organization, $linked, $today);
         $entries = [];
         foreach (self::PAGES as $route => [$label, $membersOnly]) {
-            $hidden = $route === 'app_association_privacy' && !$hasNotice || $route === 'app_association_board' && !$boardPage;
+            $noPayments = $route === 'app_association_payments' && $linked === null;
+            $hidden = $route === 'app_association_privacy' && !$hasNotice || $route === 'app_association_board' && !$boardPage || $noPayments;
             if ($membersOnly && !$membersArea || $hidden) {
                 continue;
             }

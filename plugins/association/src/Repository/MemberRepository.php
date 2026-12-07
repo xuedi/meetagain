@@ -288,4 +288,23 @@ class MemberRepository extends ServiceEntityRepository
 
         return $numbers === [] ? null : (int) $numbers[0];
     }
+
+    /**
+     * @return list<Member>
+     */
+    public function findWithBirthDate(?Organization $organization = null): array
+    {
+        $query = $this->createQueryBuilder('m')->where('m.birthDate IS NOT NULL')->orderBy('m.id', SortDirection::Ascending);
+        if ($organization !== null) {
+            $query->andWhere('m.organization = :organization')->setParameter('organization', $organization);
+        }
+
+        /** @var list<Member> */
+        return $query->getQuery()->getResult();
+    }
+
+    public function countWithBirthDate(): int
+    {
+        return (int) $this->createQueryBuilder('m')->select('COUNT(m.id)')->where('m.birthDate IS NOT NULL')->getQuery()->getSingleScalarResult();
+    }
 }

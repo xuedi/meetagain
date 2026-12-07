@@ -5,6 +5,9 @@ namespace Plugin\Association\Jurisdiction\Rulebook;
 use DateTimeImmutable;
 use Override;
 use Plugin\Association\Entity\DeliveryChannel;
+use Plugin\Association\Entity\ExemptionKind;
+use Plugin\Association\Entity\ExemptionNotice;
+use Plugin\Association\Entity\ReceiptKind;
 use Plugin\Association\Jurisdiction\Majority;
 use Plugin\Association\Jurisdiction\NoticeCalendar;
 use Plugin\Association\Jurisdiction\Parameters;
@@ -26,7 +29,19 @@ final readonly class German implements RulebookInterface
 
     public const int LETTER_RECEIPT_DAYS = 3;
 
-    public const string VERSION = '2026-12.3';
+    public const int NOTICE_RECEIPT_YEARS = 5;
+
+    public const int DETERMINATION_RECEIPT_YEARS = 3;
+
+    public const string RECEIPT_TEMPLATE_VERSION = 'BMF 2013-11-07';
+
+    private const array RECEIPT_TEMPLATES = [
+        'money' => '@Association/receipts/de/money.html.twig',
+        'money_collective' => '@Association/receipts/de/money_collective.html.twig',
+        'in_kind' => '@Association/receipts/de/in_kind.html.twig',
+    ];
+
+    public const string VERSION = '2026-12.4';
 
     public function __construct(
         private NoticeCalendar $calendar,
@@ -125,6 +140,32 @@ final readonly class German implements RulebookInterface
     public function minorityThreshold(int $members, Parameters $parameters): int
     {
         return $this->arithmetic->minorityThreshold($members, $parameters->minority->numerator, $parameters->minority->denominator);
+    }
+
+    #[Override]
+    public function issuesReceipts(): bool
+    {
+        return true;
+    }
+
+    #[Override]
+    public function receiptTemplate(ReceiptKind $kind): ?string
+    {
+        return self::RECEIPT_TEMPLATES[$kind->value];
+    }
+
+    #[Override]
+    public function receiptTemplateVersion(): ?string
+    {
+        return self::RECEIPT_TEMPLATE_VERSION;
+    }
+
+    #[Override]
+    public function lastReceiptDay(ExemptionNotice $notice): ?DateTimeImmutable
+    {
+        $years = $notice->getKind() === ExemptionKind::Determination ? self::DETERMINATION_RECEIPT_YEARS : self::NOTICE_RECEIPT_YEARS;
+
+        return $this->calendar->addMonths($notice->getIssuedOn()->setTime(0, 0), $years * 12);
     }
 
     #[Override]

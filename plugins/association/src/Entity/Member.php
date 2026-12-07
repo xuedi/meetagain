@@ -45,6 +45,9 @@ class Member
     #[ORM\Column(length: 191, nullable: true)]
     private ?string $city = null;
 
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $birthDate = null;
+
     #[ORM\ManyToOne(targetEntity: MembershipType::class)]
     #[ORM\JoinColumn(nullable: true, onDelete: 'RESTRICT')]
     private ?MembershipType $membershipType = null;
@@ -204,6 +207,16 @@ class Member
         $this->city = $city;
     }
 
+    public function getEncryptedBirthDate(): ?string
+    {
+        return $this->birthDate;
+    }
+
+    public function setEncryptedBirthDate(?string $birthDate): void
+    {
+        $this->birthDate = $birthDate;
+    }
+
     public function getMembershipType(): ?MembershipType
     {
         return $this->membershipType;
@@ -344,6 +357,7 @@ class Member
         $this->street = null;
         $this->postalCode = null;
         $this->city = null;
+        $this->birthDate = null;
         $this->listingConsentOn = null;
         $this->photoConsentOn = null;
         $this->publicationConsentOn = null;

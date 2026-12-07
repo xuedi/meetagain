@@ -16,6 +16,7 @@ abstract class AbstractTabController extends AbstractController
     public const string GROUP_REGISTER = 'association_register';
     public const string GROUP_ASSEMBLIES = 'association_assemblies';
     public const string GROUP_ORGANIZATION = 'association_organization';
+    public const string GROUP_FINANCES = 'association_finances';
 
     private const array GROUPS = [
         'register' => self::GROUP_REGISTER,
@@ -30,7 +31,18 @@ abstract class AbstractTabController extends AbstractController
         'organization' => self::GROUP_ORGANIZATION,
         'bylaws' => self::GROUP_ORGANIZATION,
         'privacy' => self::GROUP_ORGANIZATION,
+        'finances' => self::GROUP_ORGANIZATION,
+        'dues' => self::GROUP_FINANCES,
+        'charges' => self::GROUP_FINANCES,
+        'mandates' => self::GROUP_FINANCES,
+        'collections' => self::GROUP_FINANCES,
+        'bank' => self::GROUP_FINANCES,
+        'dunning' => self::GROUP_FINANCES,
+        'donations' => self::GROUP_FINANCES,
+        'receipts' => self::GROUP_FINANCES,
     ];
+
+    private const array FINANCE_TABS = ['finances', 'dues', 'charges', 'mandates', 'collections', 'bank', 'dunning', 'donations', 'receipts'];
 
     public function __construct(
         protected readonly TranslatorInterface $translator,
@@ -53,6 +65,12 @@ abstract class AbstractTabController extends AbstractController
                     route: 'app_admin_association_assemblies',
                     active: self::GROUP_ASSEMBLIES,
                     role: RegisterChecker::READ_ATTRIBUTE,
+                ),
+                new AdminLink(
+                    label: 'association_admin.menu_finances',
+                    route: 'app_admin_association_dues',
+                    active: self::GROUP_FINANCES,
+                    role: RegisterChecker::FINANCE_READ_ATTRIBUTE,
                 ),
                 new AdminLink(
                     label: 'association_admin.menu_organization',
@@ -80,11 +98,21 @@ abstract class AbstractTabController extends AbstractController
             'organization' => ['association_admin.tab_organization', 'app_admin_association_organization', 'landmark'],
             'bylaws' => ['association_admin.tab_bylaws', 'app_admin_association_bylaws', 'scroll'],
             'privacy' => ['association_admin.tab_privacy', 'app_admin_association_privacy', 'user-shield'],
+            'finances' => ['association_admin.tab_finances', 'app_admin_association_finances', 'piggy-bank'],
+            'dues' => ['association_admin.tab_dues', 'app_admin_association_dues', 'list-ol'],
+            'charges' => ['association_admin.tab_charges', 'app_admin_association_charges', 'file-invoice'],
+            'mandates' => ['association_admin.tab_mandates', 'app_admin_association_mandates', 'signature'],
+            'collections' => ['association_admin.tab_collections', 'app_admin_association_collections', 'file-export'],
+            'bank' => ['association_admin.tab_bank', 'app_admin_association_bank', 'building-columns'],
+            'dunning' => ['association_admin.tab_dunning', 'app_admin_association_dunning', 'bell'],
+            'donations' => ['association_admin.tab_donations', 'app_admin_association_donations', 'hand-holding-heart'],
+            'receipts' => ['association_admin.tab_receipts', 'app_admin_association_receipts', 'receipt'],
         ];
 
         $group = [];
         foreach ($tabs as $key => [$label, $route, $icon]) {
-            if (self::GROUPS[$key] !== $this->active()) {
+            $hidden = in_array($key, self::FINANCE_TABS, true) && !$this->isGranted(RegisterChecker::FINANCE_READ_ATTRIBUTE);
+            if (self::GROUPS[$key] !== $this->active() || $hidden) {
                 continue;
             }
             $group[] = new AdminTab(

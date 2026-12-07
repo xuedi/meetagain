@@ -9,9 +9,12 @@ use Plugin\Association\Entity\Cast;
 use Plugin\Association\Entity\Claim;
 use Plugin\Association\Entity\Delivery;
 use Plugin\Association\Entity\Demand;
+use Plugin\Association\Entity\Donation;
 use Plugin\Association\Entity\Elector;
+use Plugin\Association\Entity\Mandate;
 use Plugin\Association\Entity\Member;
 use Plugin\Association\Entity\Motion;
+use Plugin\Association\Entity\Receipt;
 use Plugin\Association\Entity\RegisterExport;
 use Plugin\Association\Entity\Signature;
 use Plugin\Association\Entity\Supporter;
@@ -25,6 +28,7 @@ use Plugin\Association\Repository\MinutesRepository;
 use Plugin\Association\Repository\MotionRepository;
 use Plugin\Association\Repository\RegisterExportRepository;
 use Plugin\Association\Repository\TermRepository;
+use Plugin\Association\Security\FinanceCipher;
 
 readonly class MemberDataSection implements DataSectionInterface
 {
@@ -39,6 +43,11 @@ readonly class MemberDataSection implements DataSectionInterface
         private CastRepository $casts,
         private MinutesRepository $minutes,
         private DemandRepository $demands,
+        private FinanceCipher $cipher,
+        private ChargeService $ledger,
+        private MandateService $mandates,
+        private DonationService $donations,
+        private ReceiptService $receipts,
     ) {}
 
     #[Override]
@@ -164,6 +173,8 @@ readonly class MemberDataSection implements DataSectionInterface
             'photo_consent_on' => $member->getPhotoConsentOn()?->format('Y-m-d'),
             'publication_consent_on' => $member->getPublicationConsentOn()?->format('Y-m-d'),
             'privacy_notice_given_on' => $member->getPrivacyNoticeGivenOn()?->format('Y-m-d'),
+            'birth_date' => $this->cipher->birthDateOf($member)?->format('Y-m-d'),
+            ...$this->financeRows($member),
             'offices' => array_map(static fn(Term $term): array => [
                 'office' => $term->getOffice()->getName(),
                 'starts_on' => $term->getStartsOn()->format('Y-m-d'),
@@ -171,6 +182,57 @@ readonly class MemberDataSection implements DataSectionInterface
                 'ended_on' => $term->getEndedOn()?->format('Y-m-d'),
                 'end_reason' => $term->getEndReason()?->value,
             ], $this->terms->findForMember($member)),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function financeRows(Member $member): array
+    {
+        $charges = [];
+        $seen = [];
+        foreach ([...$this->ledger->ofMember($member), ...$this->ledger->ofPayer($member)] as $row) {
+            $charge = $row['charge'];
+            if (isset($seen[(int) $charge->getId()])) {
+                continue;
+            }
+            $seen[(int) $charge->getId()] = true;
+            $charges[] = [
+                'reference' => $charge->getReference(),
+                'description' => $charge->getDescription(),
+                'for_member_number' => $charge->getMember()->getMemberNumber(),
+                'amount' => $charge->getAmount(),
+                'currency' => $charge->getCurrency(),
+                'due_on' => $charge->getDueOn()->format('Y-m-d'),
+                'open' => $row['open'],
+                'state' => $row['state']->value,
+            ];
+        }
+
+        return [
+            'charges' => $charges,
+            'mandates' => array_map(fn(Mandate $mandate): array => [
+                'reference' => $mandate->getReference(),
+                'account' => $this->mandates->maskedIban($mandate),
+                'channel' => $mandate->getChannel()->value,
+                'signed_on' => $mandate->getSignedOn()->format('Y-m-d'),
+                'last_used_on' => $mandate->getLastUsedOn()?->format('Y-m-d'),
+                'revoked_on' => $mandate->getRevokedOn()?->format('Y-m-d'),
+                'state' => $this->mandates->stateOf($mandate)->value,
+            ], $this->mandates->ofPayer($member)),
+            'donations' => array_map(static fn(Donation $donation): array => [
+                'received_on' => $donation->getReceivedOn()->format('Y-m-d'),
+                'kind' => $donation->getKind()->value,
+                'amount' => $donation->getAmount(),
+                'receipt' => $donation->getReceipt()?->getNumber(),
+            ], $this->donations->ofMember($member)),
+            'receipts' => array_map(static fn(Receipt $receipt): array => [
+                'number' => $receipt->getNumber(),
+                'issued_on' => $receipt->getIssuedOn()->format('Y-m-d'),
+                'total' => $receipt->getTotal(),
+                'cancelled_on' => $receipt->getCancelledOn()?->format('Y-m-d'),
+            ], $this->receipts->ofMember($member)),
         ];
     }
 }

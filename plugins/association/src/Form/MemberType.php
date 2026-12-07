@@ -2,6 +2,7 @@
 
 namespace Plugin\Association\Form;
 
+use DateTimeImmutable;
 use Override;
 use Plugin\Association\Entity\Member;
 use Plugin\Association\Entity\MembershipType;
@@ -60,6 +61,18 @@ final class MemberType extends AbstractType
                 'label' => 'association_admin_register.field_city',
                 'required' => false,
                 'constraints' => [new Length(max: 191)],
+            ])
+            ->add('birthDate', DateType::class, [
+                'label' => 'association_admin_register.field_birth_date',
+                'help' => 'association_admin_register.help_birth_date',
+                'mapped' => false,
+                'data' => $options['birth_date'],
+                'disabled' => !$options['edit_birth_date'],
+                'required' => false,
+                'widget' => 'single_text',
+                'input' => 'datetime_immutable',
+                'html5' => false,
+                'format' => 'yyyy-MM-dd',
             ])
             ->add('membershipType', EntityType::class, [
                 'label' => 'association_admin_register.field_membership_type',
@@ -127,9 +140,11 @@ final class MemberType extends AbstractType
     #[Override]
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults(['data_class' => Member::class]);
+        $resolver->setDefaults(['data_class' => Member::class, 'birth_date' => null, 'edit_birth_date' => false]);
         $resolver->setRequired(['types', 'payers']);
         $resolver->setAllowedTypes('types', 'array');
         $resolver->setAllowedTypes('payers', 'array');
+        $resolver->setAllowedTypes('birth_date', ['null', DateTimeImmutable::class]);
+        $resolver->setAllowedTypes('edit_birth_date', 'bool');
     }
 }

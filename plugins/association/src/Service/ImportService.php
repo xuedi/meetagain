@@ -3,11 +3,14 @@
 namespace Plugin\Association\Service;
 
 use App\Entity\User;
+use App\Service\Security\SecretBoxException;
 use Doctrine\ORM\EntityManagerInterface;
 use League\Flysystem\FileAttributes;
 use League\Flysystem\FilesystemException;
 use League\Flysystem\FilesystemOperator;
 use Plugin\Association\Activity\Messages\RegisterChanged;
+use Plugin\Association\Entity\Mandate;
+use Plugin\Association\Entity\MandateChannel;
 use Plugin\Association\Entity\MembershipType;
 use Plugin\Association\Entity\Organization;
 use Plugin\Association\Entity\RegisterImport;
@@ -21,11 +24,14 @@ use Plugin\Association\Import\RejectedException;
 use Plugin\Association\Import\Report;
 use Plugin\Association\Import\Stash;
 use Plugin\Association\Import\Table;
+use Plugin\Association\Repository\ChargeRepository;
 use Plugin\Association\Repository\InvitationRepository;
+use Plugin\Association\Repository\MandateRepository;
 use Plugin\Association\Repository\MemberRepository;
 use Plugin\Association\Repository\RegisterExportRepository;
 use Plugin\Association\Repository\RegisterImportRepository;
 use Plugin\Association\Repository\TermRepository;
+use Plugin\Association\Security\FinanceCipher;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\DependencyInjection\Attribute\Target;
@@ -60,6 +66,10 @@ readonly class ImportService
         private RegisterExportRepository $exports,
         private EntityManagerInterface $entityManager,
         private ClockInterface $clock,
+        private FinanceCipher $cipher,
+        private MandateService $mandateService,
+        private MandateRepository $mandates,
+        private ChargeRepository $charges,
     ) {}
 
     public function upload(Organization $organization, User $uploader, string $fileName, string $contents): Stash
@@ -86,7 +96,7 @@ readonly class ImportService
         );
         $stash = $stash->withTypes($this->suggestTypes($organization, $stash, $table));
 
-        $this->storage->write($this->filePath($stash->id), $contents);
+        $this->storage->write($this->filePath($stash->id), (string) $this->cipher->encrypt($contents));
         $this->storage->write($this->sidecarPath($stash->id), $stash->toJson());
 
         return $stash;
@@ -99,7 +109,7 @@ readonly class ImportService
         }
         try {
             $stash = Stash::fromJson($id, $this->storage->read($this->sidecarPath($id)));
-            $hasFile = $this->storage->fileExists($this->filePath($id));
+            $hasFile = $this->contents($id) !== null;
         } catch (FilesystemException) {
             return null;
         }
@@ -114,7 +124,7 @@ readonly class ImportService
 
     public function table(Stash $stash): Table
     {
-        $contents = $this->storage->read($this->filePath($stash->id));
+        $contents = (string) $this->contents($stash->id);
         $table = $this->profiles->table($this->reader($contents)->read($contents));
 
         return ($this->profiles->find($stash->profileKey) ?? new Generic())->normalise($table);
@@ -203,6 +213,7 @@ readonly class ImportService
             foreach ($payers as [$member, $payer]) {
                 $member->setPayer($payer);
             }
+            $this->importFinance($valid, $batch);
             $batch->recordCounts(
                 count($valid),
                 count($report->rejected()) + $report->formerLeftOut,
@@ -238,6 +249,8 @@ readonly class ImportService
             'association_admin_import.undo_refused_invitation' => $this->invitations->findMemberNumberInImport(...),
             'association_admin_import.undo_refused_export' => $this->exports->findRequesterNumberInImport(...),
             'association_admin_import.undo_refused_payer' => $this->members->findPayeeNumberOutsideImport(...),
+            'association_admin_import.undo_refused_charge' => $this->charges->findMemberNumberInImport(...),
+            'association_admin_import.undo_refused_mandate' => $this->mandates->findUsedPayerNumberInImport(...),
         ];
         foreach ($refusals as $key => $find) {
             $number = $find($batch);
@@ -262,6 +275,9 @@ readonly class ImportService
             $changes[] = [(int) $member->getId(), $member->getMemberNumber(), RegisterChanged::IMPORT_UNDONE];
         }
         $this->entityManager->wrapInTransaction(function () use ($batch, $members): void {
+            foreach ($this->mandates->findForImport($batch) as $mandate) {
+                $this->entityManager->remove($mandate);
+            }
             foreach ($members as $member) {
                 $member->setPayer(null);
             }
@@ -381,6 +397,52 @@ readonly class ImportService
         }
 
         return [$types, $created];
+    }
+
+    /**
+     * @param list<Candidate> $valid
+     */
+    private function importFinance(array $valid, RegisterImport $batch): void
+    {
+        $taken = [];
+        $mandated = [];
+        foreach ($valid as $candidate) {
+            if ($candidate->pseudonymise) {
+                continue;
+            }
+            $member = $candidate->member;
+            $this->cipher->setBirthDate($member, $candidate->birthDate);
+            $data = $candidate->mandate;
+            $payer = $member->getPayer() ?? $member;
+            if ($data === null || isset($mandated[spl_object_id($payer)])) {
+                continue;
+            }
+            $reference = $data['reference'];
+            $isTaken = $reference === null || isset($taken[$reference]) || $this->mandates->findOneByReference($member->getOrganization(), $reference) !== null;
+            if ($isTaken) {
+                $reference = $this->mandateService->nextReference($payer);
+            }
+            if (isset($taken[$reference])) {
+                $reference = sprintf('%s-R%d', $reference, $candidate->row);
+            }
+            $mandate = new Mandate($payer, $reference, $data['signedOn'], MandateChannel::Paper, $this->clock->now());
+            $mandate->setHolder($data['holder'] ?? $payer->getDisplayName());
+            $this->cipher->setIban($mandate, $data['iban']);
+            $mandate->setBic($data['bic']);
+            $mandate->setRegisterImport($batch);
+            $this->entityManager->persist($mandate);
+            $taken[$reference] = true;
+            $mandated[spl_object_id($payer)] = true;
+        }
+    }
+
+    private function contents(string $id): ?string
+    {
+        try {
+            return $this->cipher->decrypt($this->storage->read($this->filePath($id)));
+        } catch (SecretBoxException|FilesystemException) {
+            return null;
+        }
     }
 
     private function save(Stash $stash): Stash

@@ -29,6 +29,9 @@ class Office
     #[ORM\Column(length: 16, enumType: OfficeAccess::class, options: ['default' => 'none'])]
     private OfficeAccess $access = OfficeAccess::None;
 
+    #[ORM\Column(length: 16, enumType: OfficeAccess::class, options: ['default' => 'none'])]
+    private OfficeAccess $financeAccess = OfficeAccess::None;
+
     #[ORM\Column(nullable: true)]
     private ?int $termYears = null;
 
@@ -95,6 +98,16 @@ class Office
     public function setAccess(OfficeAccess $access): void
     {
         $this->access = $access;
+    }
+
+    public function getFinanceAccess(): OfficeAccess
+    {
+        return $this->financeAccess;
+    }
+
+    public function setFinanceAccess(OfficeAccess $financeAccess): void
+    {
+        $this->financeAccess = $financeAccess;
     }
 
     public function getTermYears(): ?int

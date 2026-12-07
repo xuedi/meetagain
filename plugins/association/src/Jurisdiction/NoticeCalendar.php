@@ -14,7 +14,7 @@ final readonly class NoticeCalendar
         return $parameters->endOfBusinessYearOnly ? $this->businessYearEnd($periodEnd, $parameters) : $periodEnd;
     }
 
-    private function addMonths(DateTimeImmutable $date, int $months): DateTimeImmutable
+    public function addMonths(DateTimeImmutable $date, int $months): DateTimeImmutable
     {
         $index = ((int) $date->format('Y') * 12) + (int) $date->format('n') - 1 + $months;
         $year = intdiv($index, 12);

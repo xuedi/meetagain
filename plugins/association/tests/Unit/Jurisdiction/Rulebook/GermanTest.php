@@ -6,6 +6,10 @@ use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Plugin\Association\Entity\DeliveryChannel;
+use Plugin\Association\Entity\ExemptionKind;
+use Plugin\Association\Entity\ExemptionNotice;
+use Plugin\Association\Entity\Organization;
+use Plugin\Association\Entity\ReceiptKind;
 use Plugin\Association\Jurisdiction\Majority;
 use Plugin\Association\Jurisdiction\MinorityRules;
 use Plugin\Association\Jurisdiction\NoticeCalendar;
@@ -250,5 +254,26 @@ class GermanTest extends TestCase
 
         // Assert
         static::assertSame(34, $threshold);
+    }
+
+    public function testReceiptsMayBeIssuedForFiveYearsAfterANoticeAndThreeAfterADetermination(): void
+    {
+        // Arrange
+        $rulebook = new German(new NoticeCalendar(), new VoteArithmetic());
+        $organization = new Organization('7', new DateTimeImmutable('2020-01-01'));
+        $notice = new ExemptionNotice($organization, new DateTimeImmutable('2024-02-29'), new DateTimeImmutable('2024-03-01'));
+        $notice->setKind(ExemptionKind::Notice);
+        $determination = new ExemptionNotice($organization, new DateTimeImmutable('2025-08-15'), new DateTimeImmutable('2025-08-16'));
+        $determination->setKind(ExemptionKind::Determination);
+
+        // Act
+        $noticeDay = $rulebook->lastReceiptDay($notice);
+        $determinationDay = $rulebook->lastReceiptDay($determination);
+
+        // Assert
+        static::assertSame('2029-02-28', $noticeDay?->format('Y-m-d'));
+        static::assertSame('2028-08-15', $determinationDay?->format('Y-m-d'));
+        static::assertTrue($rulebook->issuesReceipts());
+        static::assertSame('@Association/receipts/de/money_collective.html.twig', $rulebook->receiptTemplate(ReceiptKind::MoneyCollective));
     }
 }

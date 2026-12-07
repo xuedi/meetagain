@@ -1,0 +1,98 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <h2 class="title is-5">{{ 'association_admin_bank.title_unassigned'|trans }}</h2>
+        <table class="table is-fullwidth" id="bank-unassigned">
+            <thead>
+                <tr>
+                    <th>{{ 'association_admin_bank.col_booked_on'|trans }}</th>
+                    <th>{{ 'association_admin_bank.col_counterparty'|trans }}</th>
+                    <th>{{ 'association_admin_bank.col_remittance'|trans }}</th>
+                    <th>{{ 'association_admin_bank.col_amount'|trans }}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entry in unassigned %}
+                    <tr id="entry-{{ entry.id }}">
+                        <td>{{ entry.bookedOn|display_date }}</td>
+                        <td>{{ entry.counterpartyName ?? '-' }}</td>
+                        <td>
+                            {{ entry.remittance ?? '-' }}
+                            {% if entry.suggestedPayer %}<br><span class="tag is-warning">{{ 'association_admin_bank.tag_suggestion'|trans({'%name%': entry.suggestedPayer.displayName}) }}</span>{% endif %}
+                        </td>
+                        <td>{{ entry.amount|association_money(entry.currency) }}</td>
+                        <td>
+                            <a href="{{ path('app_admin_association_bank_entry', {'id': entry.id}) }}" title="{{ 'association_admin_bank.button_show'|trans }}">
+                                <span class="icon"><i class="fa fa-magnifying-glass"></i></span>
+                            </a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5" class="has-text-grey">{{ 'association_admin_bank.empty_unassigned'|trans }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <h2 class="title is-5 mt-6">{{ 'association_admin_bank.title_entries'|trans }}</h2>
+        <table id="filteredTable" class="table is-fullwidth">
+            <thead>
+                <tr>
+                    <th>{{ 'association_admin_bank.col_booked_on'|trans }}</th>
+                    <th>{{ 'association_admin_bank.col_counterparty'|trans }}</th>
+                    <th>{{ 'association_admin_bank.col_remittance'|trans }}</th>
+                    <th>{{ 'association_admin_bank.col_amount'|trans }}</th>
+                    <th>{{ 'association_admin_bank.col_assignment'|trans }}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entry in entries %}
+                    <tr>
+                        <td>{{ entry.bookedOn|display_date }}</td>
+                        <td>{{ entry.counterpartyName ?? '-' }}</td>
+                        <td>{{ entry.remittance ?? entry.endToEndId ?? '-' }}</td>
+                        <td>{{ entry.amount|association_money(entry.currency) }}</td>
+                        <td>{% if entry.assignment %}<span class="tag is-light">{{ entry.assignment.label|trans }}</span>{% elseif not entry.credit %}<span class="tag is-light">{{ 'association_admin_bank.tag_outgoing'|trans }}</span>{% endif %}</td>
+                        <td>
+                            <a href="{{ path('app_admin_association_bank_entry', {'id': entry.id}) }}" title="{{ 'association_admin_bank.button_show'|trans }}">
+                                <span class="icon"><i class="fa fa-magnifying-glass"></i></span>
+                            </a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6" class="has-text-grey">{{ 'association_admin_bank.empty_entries'|trans }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <h2 class="title is-5 mt-6">{{ 'association_admin_bank.title_statements'|trans }}</h2>
+        <table class="table is-fullwidth" id="bank-statements">
+            <thead>
+                <tr>
+                    <th>{{ 'association_admin_bank.col_imported_at'|trans }}</th>
+                    <th>{{ 'association_admin_bank.col_period'|trans }}</th>
+                    <th>{{ 'association_admin_bank.col_format'|trans }}</th>
+                    <th>{{ 'association_admin_bank.col_counts'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for statement in statements %}
+                    <tr>
+                        <td>{{ statement.importedAt|display_date }}<br><span class="has-text-grey">{{ statement.importedBy }}</span></td>
+                        <td>{{ statement.fromOn ? statement.fromOn|display_date : '-' }} - {{ statement.toOn ? statement.toOn|display_date : '-' }}</td>
+                        <td>{{ statement.format }}</td>
+                        <td>{{ 'association_admin_bank.counts'|trans({'%entries%': statement.entryCount, '%new%': statement.newCount, '%duplicates%': statement.duplicateCount, '%refused%': statement.refusedCount}) }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="4" class="has-text-grey">{{ 'association_admin_bank.empty_statements'|trans }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

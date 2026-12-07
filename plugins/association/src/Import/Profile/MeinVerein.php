@@ -29,6 +29,6 @@ final readonly class MeinVerein extends Generic
 
     public function vocabulary(): array
     {
-        return [...parent::vocabulary(), ...self::HEADERS];
+        return [...parent::vocabulary(), ...self::FINANCE_VOCABULARY, ...self::HEADERS];
     }
 }

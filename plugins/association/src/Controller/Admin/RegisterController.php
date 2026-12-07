@@ -11,21 +11,32 @@ use App\Admin\Top\Actions\AdminTopActionForm;
 use App\Admin\Top\AdminTop;
 use App\Admin\Top\Infos\AdminTopInfoHtml;
 use App\Entity\User;
+use DateTimeImmutable;
+use Plugin\Association\Entity\Charge;
+use Plugin\Association\Entity\ChargeState;
+use Plugin\Association\Entity\Mandate;
+use Plugin\Association\Entity\MandateState;
 use Plugin\Association\Entity\Member;
 use Plugin\Association\Entity\Organization;
+use Plugin\Association\Entity\Receipt;
 use Plugin\Association\Entity\RegisterExport;
 use Plugin\Association\Entity\Term;
 use Plugin\Association\Entity\TermState;
 use Plugin\Association\Form\MemberType;
 use Plugin\Association\Privacy\Consent;
 use Plugin\Association\Privacy\ExportPurpose;
+use Plugin\Association\Security\FinanceCipher;
 use Plugin\Association\Security\RegisterChecker;
+use Plugin\Association\Service\ChargeService;
 use Plugin\Association\Service\ClaimService;
+use Plugin\Association\Service\DonationService;
 use Plugin\Association\Service\ExportService;
 use Plugin\Association\Service\InvitationService;
+use Plugin\Association\Service\MandateService;
 use Plugin\Association\Service\MembershipTypeService;
 use Plugin\Association\Service\OfficeService;
 use Plugin\Association\Service\OrganizationService;
+use Plugin\Association\Service\ReceiptService;
 use Plugin\Association\Service\RegisterService;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -57,6 +68,11 @@ final class RegisterController extends AbstractTabController implements AdminNav
         private readonly ClaimService $claims,
         private readonly InvitationService $invitations,
         private readonly ExportService $exports,
+        private readonly FinanceCipher $cipher,
+        private readonly ChargeService $ledger,
+        private readonly MandateService $mandates,
+        private readonly DonationService $donations,
+        private readonly ReceiptService $receipts,
     ) {
         parent::__construct($translator, 'register');
     }
@@ -171,9 +187,14 @@ final class RegisterController extends AbstractTabController implements AdminNav
     private function form(Request $request, Member $member): Response
     {
         $consentsBefore = $this->register->consentStates($member);
+        $readsFinance = $this->isGranted(RegisterChecker::FINANCE_READ_ATTRIBUTE);
+        $mayBeHeld = $member->isFormer($this->register->today()) && !$member->isPseudonymised();
+        $birthDateBefore = $this->cipher->birthDateOf($member);
         $form = $this->createForm(MemberType::class, $member, [
             'types' => $this->types->choosable($member->getOrganization(), $member->getMembershipType()),
             'payers' => $this->register->payerChoices($member),
+            'birth_date' => $readsFinance ? $birthDateBefore : null,
+            'edit_birth_date' => $this->isGranted(RegisterChecker::FINANCE_ATTRIBUTE),
             'disabled' => !$this->mayManage($request) || $member->isPseudonymised(),
         ]);
         $form->handleRequest($request);
@@ -186,6 +207,10 @@ final class RegisterController extends AbstractTabController implements AdminNav
             if ($violations === []) {
                 $actor = $this->getUser();
                 $actor = $actor instanceof User ? $actor : null;
+                if ($this->isGranted(RegisterChecker::FINANCE_ATTRIBUTE)) {
+                    $birthDate = $form->get('birthDate')->getData();
+                    $this->cipher->setBirthDate($member, $birthDate instanceof DateTimeImmutable ? $birthDate : null);
+                }
                 $this->register->save($member, $actor);
                 foreach ($this->register->consentStates($member) as $kind => $given) {
                     if ($given !== $consentsBefore[$kind]) {
@@ -207,10 +232,37 @@ final class RegisterController extends AbstractTabController implements AdminNav
             'suggestions' => $this->isGranted(RegisterChecker::ATTRIBUTE) ? $this->register->accountSuggestions($member) : [],
             'retentionEnd' => $member->isFormer($this->register->today()) ? $this->register->retentionEndFor($member) : null,
             'requests' => $this->exports->requestsOf($member),
+            'hasBirthDate' => $member->getEncryptedBirthDate() !== null,
+            'hold' => $mayBeHeld ? $this->register->financeHold($member) : null,
+            'finance' => $readsFinance ? $this->finance($member) : null,
             'today' => $this->register->today(),
             'adminTabs' => $this->getTabs(),
             'adminTop' => $this->top($member),
         ]);
+    }
+
+    /**
+     * @return array{charges: list<array{charge: Charge, open: int, state: ChargeState}>, open: int, mandate: ?Mandate, mandateState: ?MandateState, iban: ?string, donations: int, receipts: list<Receipt>}
+     */
+    private function finance(Member $member): array
+    {
+        $payer = $member->getPayer() ?? $member;
+        $charges = $this->ledger->ofMember($member);
+        $open = 0;
+        foreach ($charges as $row) {
+            $open += $row['state']->isOutstanding() ? $row['open'] : 0;
+        }
+        $mandate = $this->mandates->latestOf($payer);
+
+        return [
+            'charges' => $charges,
+            'open' => $open,
+            'mandate' => $mandate,
+            'mandateState' => $mandate === null ? null : $this->mandates->stateOf($mandate),
+            'iban' => $mandate === null ? null : $this->mandates->maskedIban($mandate),
+            'donations' => count($this->donations->ofMember($member)),
+            'receipts' => $this->receipts->ofMember($member),
+        ];
     }
 
     /**

@@ -6,12 +6,19 @@ use App\Anonymization\AnonymizerInterface;
 use App\Anonymization\Claim;
 use App\Anonymization\Context;
 use App\Anonymization\Scrubber;
+use DateTimeImmutable;
+use Doctrine\DBAL\Connection;
 use Override;
+use Plugin\Association\Security\FinanceCipher;
+use Plugin\Association\Sepa\Iban;
 
 readonly class Anonymizer implements AnonymizerInterface
 {
     public function __construct(
         private Scrubber $scrubber,
+        private Connection $connection,
+        private FinanceCipher $cipher,
+        private Iban $iban,
     ) {}
 
     #[Override]
@@ -27,7 +34,24 @@ readonly class Anonymizer implements AnonymizerInterface
             Claim::columns(
                 'plg_association_organization',
                 cleared: ['privacy_contact', 'data_protection_officer', 'recipients', 'technical_measures', 'notice_addendum'],
-                kept: ['scope_id', 'name', 'seat', 'register_court', 'register_number', 'jurisdiction', 'virtual_enabled_by', 'board_virtual_enabled_by'],
+                kept: [
+                    'scope_id',
+                    'name',
+                    'seat',
+                    'register_court',
+                    'register_number',
+                    'jurisdiction',
+                    'virtual_enabled_by',
+                    'board_virtual_enabled_by',
+                    'postal_address',
+                    'currency',
+                    'creditor_id',
+                    'creditor_name',
+                    'iban',
+                    'bic',
+                    'reference_prefix',
+                    'dunning_fees',
+                ],
             ),
             Claim::columns('plg_association_privacy_notice', rewritten: ['published_by'], kept: ['locale', 'body', 'checksum']),
             Claim::columns('plg_association_register_export', rewritten: ['exporter_name'], cleared: ['reason'], kept: ['fields']),
@@ -38,7 +62,11 @@ readonly class Anonymizer implements AnonymizerInterface
             Claim::columns('plg_association_term', kept: ['end_reason']),
             Claim::emptied('plg_association_claim'),
             Claim::emptied('plg_association_invitation'),
-            Claim::columns('plg_association_member', rewritten: ['first_name', 'last_name', 'email'], cleared: ['phone', 'street', 'postal_code', 'city']),
+            Claim::columns(
+                'plg_association_member',
+                rewritten: ['first_name', 'last_name', 'email', 'birth_date'],
+                cleared: ['phone', 'street', 'postal_code', 'city'],
+            ),
             Claim::columns('plg_association_bulletin', rewritten: ['title', 'body'], kept: ['kind']),
             Claim::columns('plg_association_assembly', rewritten: ['circular_wording'], cleared: ['access_instructions', 'place'], kept: ['title', 'locale']),
             Claim::columns('plg_association_agenda_item', rewritten: ['description'], kept: ['title']),
@@ -68,6 +96,33 @@ readonly class Anonymizer implements AnonymizerInterface
             ),
             Claim::columns('plg_association_signature', rewritten: ['name', 'checksum'], kept: ['role', 'kind']),
             Claim::reference('plg_association_assent'),
+            Claim::columns('plg_association_dues_schedule', kept: ['label']),
+            Claim::columns('plg_association_dues_rate'),
+            Claim::columns('plg_association_dues_run', rewritten: ['issued_by', 'exclusions']),
+            Claim::columns('plg_association_charge', rewritten: ['description', 'note'], kept: ['reference', 'currency']),
+            Claim::columns('plg_association_allocation', rewritten: ['note'], kept: ['return_reason']),
+            Claim::columns('plg_association_mandate', rewritten: ['holder', 'iban', 'revoke_reason'], kept: ['reference', 'bic', 'unusable_reason']),
+            Claim::columns('plg_association_collection', rewritten: ['file', 'checksum', 'exported_by'], kept: ['message_id']),
+            Claim::columns('plg_association_debit', kept: ['end_to_end_id', 'return_reason']),
+            Claim::columns('plg_association_notice'),
+            Claim::columns('plg_association_bank_statement', rewritten: ['imported_by'], kept: ['account', 'format', 'checksum']),
+            Claim::columns(
+                'plg_association_bank_entry',
+                rewritten: ['counterparty_name', 'counterparty_iban', 'remittance'],
+                kept: ['fingerprint', 'bank_reference', 'currency', 'end_to_end_id', 'mandate_reference', 'return_reason', 'suggested_charges'],
+            ),
+            Claim::columns('plg_association_donor', rewritten: ['name', 'email'], cleared: ['street', 'postal_code', 'city']),
+            Claim::columns('plg_association_donation', rewritten: ['description', 'valuation']),
+            Claim::columns(
+                'plg_association_receipt',
+                rewritten: ['body', 'checksum', 'issued_by', 'cancel_reason'],
+                kept: ['template_version', 'rulebook_version', 'exemption'],
+            ),
+            Claim::columns(
+                'plg_association_exemption_notice',
+                rewritten: ['recorded_by', 'correction_reason'],
+                kept: ['tax_office', 'tax_number', 'assessment_period', 'purposes'],
+            ),
         ];
     }
 
@@ -135,8 +190,11 @@ readonly class Anonymizer implements AnonymizerInterface
             'checksum' => "SHA2('<p>Anonymized</p>', 256)",
         ]);
 
+        $finance = $this->anonymizeFinances();
+
         $context->report(sprintf(
-            'register members: %d, bulletin texts: %d, export log rows: %d, import log rows: %d, convocations: %d, delivery fields: %d, motion texts: %d, voters: %d, candidates: %d, resolution texts: %d, minutes: %d, demands: %d, supporters: %d',
+            'finance rows: %d, register members: %d, bulletin texts: %d, export log rows: %d, import log rows: %d, convocations: %d, delivery fields: %d, motion texts: %d, voters: %d, candidates: %d, resolution texts: %d, minutes: %d, demands: %d, supporters: %d',
+            $finance,
             $members,
             $bulletins,
             $exports,
@@ -151,5 +209,109 @@ readonly class Anonymizer implements AnonymizerInterface
             $demands,
             $supporters,
         ));
+    }
+
+    private function anonymizeFinances(): int
+    {
+        $placeholder = '<p>Anonymized</p>';
+        $count = $this->scrubber->rewrite('plg_association_dues_run', [
+            'issued_by' => "CASE WHEN issued_by IS NULL THEN NULL ELSE CONCAT('Treasurer ', id) END",
+        ]);
+        $count += $this->scrubber->rewrite('plg_association_charge', ['description' => "'Anonymized'"], "kind IN ('manual', 'credit')");
+        $count += $this->scrubber->fill('plg_association_charge', 'note');
+        $count += $this->scrubber->fill('plg_association_allocation', 'note');
+        $count += $this->scrubber->rewrite('plg_association_mandate', [
+            'holder' => "CONCAT('Holder ', id)",
+            'revoke_reason' => "CASE WHEN revoke_reason IS NULL OR revoke_reason = 'replaced' THEN revoke_reason ELSE 'Anonymized' END",
+        ]);
+        $count += $this->scrubber->rewrite(
+            'plg_association_collection',
+            ['file' => ':file', 'checksum' => 'SHA2(:file, 256)', 'exported_by' => "CONCAT('Treasurer ', id)"],
+            'file IS NOT NULL',
+            ['file' => '<Document/>'],
+        );
+        $count += $this->scrubber->rewrite('plg_association_bank_statement', ['imported_by' => "CONCAT('Treasurer ', id)"]);
+        $count += $this->scrubber->rewrite('plg_association_bank_entry', [
+            'counterparty_name' => "CASE WHEN counterparty_name IS NULL THEN NULL ELSE CONCAT('Party ', id) END",
+        ]);
+        $count += $this->scrubber->fill('plg_association_bank_entry', 'remittance');
+        $count += $this->scrubber->rewrite('plg_association_donor', [
+            'name' => "CONCAT('Donor ', id)",
+            'email' => sprintf('CASE WHEN email IS NULL THEN NULL ELSE %s END', $this->scrubber->address('donor')),
+        ]);
+        $this->scrubber->clear('plg_association_donor', 'street', 'postal_code', 'city');
+        $count += $this->scrubber->fill('plg_association_donation', 'description', 'valuation');
+        $count += $this->scrubber->rewrite(
+            'plg_association_receipt',
+            [
+                'body' => ':body',
+                'checksum' => 'SHA2(:body, 256)',
+                'issued_by' => "CONCAT('Treasurer ', id)",
+                'cancel_reason' => "CASE WHEN cancel_reason IS NULL THEN NULL ELSE 'Anonymized' END",
+            ],
+            '1 = 1',
+            ['body' => $placeholder],
+        );
+        $count += $this->scrubber->rewrite('plg_association_exemption_notice', [
+            'recorded_by' => "CONCAT('Treasurer ', id)",
+            'correction_reason' => "CASE WHEN correction_reason IS NULL THEN NULL ELSE 'Anonymized' END",
+        ]);
+        $count += $this->rewriteExclusions();
+        $count += $this->rewriteEncrypted('plg_association_mandate', 'iban', fn(string $iban): string => $this->iban->fake($iban));
+        $count += $this->rewriteEncrypted('plg_association_bank_entry', 'counterparty_iban', fn(string $iban): string => $this->iban->fake($iban));
+
+        return $count + $this->rewriteEncrypted('plg_association_member', 'birth_date', $this->shiftBirthDate(...));
+    }
+
+    private function rewriteExclusions(): int
+    {
+        $count = 0;
+        $rows = $this->connection->fetchAllAssociative("SELECT id, exclusions FROM plg_association_dues_run WHERE exclusions <> '[]' AND exclusions <> '{}'");
+        foreach ($rows as $row) {
+            $exclusions = json_decode((string) $row['exclusions'], true);
+            if (!is_array($exclusions)) {
+                continue;
+            }
+            $rewritten = [];
+            foreach (array_keys($exclusions) as $number) {
+                $rewritten[$number] = 'Anonymized';
+            }
+            $count += $this->connection->update(
+                'plg_association_dues_run',
+                ['exclusions' => json_encode($rewritten, JSON_THROW_ON_ERROR)],
+                ['id' => $row['id']],
+            );
+        }
+
+        return $count;
+    }
+
+    /**
+     * @param callable(string): string $rewrite
+     */
+    private function rewriteEncrypted(string $table, string $column, callable $rewrite): int
+    {
+        $count = 0;
+        $rows = $this->connection->fetchAllAssociative(sprintf('SELECT id, %1$s AS value FROM %2$s WHERE %1$s IS NOT NULL', $column, $table));
+        foreach ($rows as $row) {
+            $cleartext = $this->cipher->decrypt((string) $row['value']);
+            if ($cleartext === null) {
+                continue;
+            }
+            $count += $this->connection->update($table, [$column => $this->cipher->encrypt($rewrite($cleartext))], ['id' => $row['id']]);
+        }
+
+        return $count;
+    }
+
+    private function shiftBirthDate(string $birthDate): string
+    {
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d', $birthDate);
+        if ($date === false) {
+            return $birthDate;
+        }
+        $day = random_int(1, (int) $date->format('t'));
+
+        return sprintf('%s%02d', $date->format('Y-m-'), $day);
     }
 }
