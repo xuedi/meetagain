@@ -56,4 +56,46 @@ class ParametersTest extends TestCase
             array_map(static fn($violation): string => $violation->getMessage(), $violations),
         );
     }
+
+    public function testAVersionStoredBeforeTheMotionRulesReadsTheDefaults(): void
+    {
+        // Arrange
+        $defaults = new Parameters(0, false, 1, 1, Representation::Majority, 2, false, motionDeadlineDays: 7, urgentMotionsAllowed: true);
+        $stored = new Parameters(0, false, 1, 1, Representation::Majority, 2, false, 14)->toArray();
+        unset($stored['motion_deadline_days'], $stored['urgent_motions_allowed']);
+
+        // Act
+        $parameters = Parameters::fromArray($stored, $defaults);
+
+        // Assert
+        static::assertSame([7, true, 14], [$parameters->motionDeadlineDays, $parameters->urgentMotionsAllowed, $parameters->assemblyNoticeDays]);
+    }
+
+    public function testAMotionDeadlineStoredAsUnsetStaysUnsetAgainstADefault(): void
+    {
+        // Arrange
+        $defaults = new Parameters(0, false, 1, 1, Representation::Majority, 2, false, motionDeadlineDays: 7);
+        $stored = new Parameters(0, false, 1, 1, Representation::Majority, 2, false, motionDeadlineDays: null, urgentMotionsAllowed: true)->toArray();
+
+        // Act
+        $parameters = Parameters::fromArray($stored, $defaults);
+
+        // Assert
+        static::assertSame([null, true], [$parameters->motionDeadlineDays, $parameters->urgentMotionsAllowed]);
+    }
+
+    public function testANegativeMotionDeadlineIsRefused(): void
+    {
+        // Arrange
+        $parameters = new Parameters(0, false, 1, 1, Representation::Majority, 2, false, motionDeadlineDays: -1);
+
+        // Act
+        $violations = $parameters->violations();
+
+        // Assert
+        static::assertSame(
+            ['association_admin_bylaws.violation_motion_deadline_negative'],
+            array_map(static fn($violation): string => $violation->getMessage(), $violations),
+        );
+    }
 }

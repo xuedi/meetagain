@@ -39,6 +39,10 @@
         {{ form_row(form.hybridAllowed) }}
         {{ form_row(form.virtualAllowed) }}
 
+        <h2 class="title is-6 mt-5">{{ 'association_admin_bylaws.title_motions'|trans }}</h2>
+        {{ form_row(form.motionDeadlineDays) }}
+        {{ form_row(form.urgentMotionsAllowed) }}
+
         {% if is_granted('association.register') %}
             <div class="field mt-5">
                 <button type="submit" class="button is-primary">

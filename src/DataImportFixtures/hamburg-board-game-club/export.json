@@ -1444,7 +1444,9 @@
                     "assembly_notice_days": null,
                     "invitation_channel": "text_form",
                     "hybrid_allowed": true,
-                    "virtual_allowed": false
+                    "virtual_allowed": false,
+                    "motion_deadline_days": null,
+                    "urgent_motions_allowed": false
                 },
                 "created_at": "2024-11-11T00:00:00+01:00"
             },
@@ -1463,7 +1465,9 @@
                     "assembly_notice_days": null,
                     "invitation_channel": "text_form",
                     "hybrid_allowed": true,
-                    "virtual_allowed": false
+                    "virtual_allowed": false,
+                    "motion_deadline_days": null,
+                    "urgent_motions_allowed": false
                 },
                 "created_at": "2025-10-27T00:00:00+01:00"
             }
@@ -2089,7 +2093,8 @@
     "ballots": [],
     "association_assemblies": {
         "assemblies": [],
-        "deliveries": []
+        "deliveries": [],
+        "motions": []
     },
     "images": {
         "images/009e9394ecdc772b9c9827d1f61f0d43aa4418b8.jpg": {

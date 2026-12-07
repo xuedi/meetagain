@@ -22,10 +22,15 @@ use Plugin\Association\Entity\Convocation;
 use Plugin\Association\Entity\Delivery;
 use Plugin\Association\Entity\DeliveryChannel;
 use Plugin\Association\Entity\Member;
+use Plugin\Association\Entity\Motion;
+use Plugin\Association\Entity\MotionChannel;
+use Plugin\Association\Entity\MotionKind;
+use Plugin\Association\Entity\MotionState;
 use Plugin\Association\Entity\Organization;
 use Plugin\Association\Kernel;
 use Plugin\Association\Repository\AssemblyRepository;
 use Plugin\Association\Repository\DeliveryRepository;
+use Plugin\Association\Repository\MotionRepository;
 use Plugin\Association\Service\OrganizationService;
 use Plugin\Association\Service\ScopePurger;
 
@@ -34,11 +39,13 @@ readonly class AssemblySection implements PluginSectionInterface
     public const string KEY = 'association_assemblies';
     public const string KIND_ASSEMBLIES = 'association_assemblies';
     public const string KIND_DELIVERIES = 'association_deliveries';
+    public const string KIND_MOTIONS = 'association_motions';
 
     public function __construct(
         private OrganizationService $organizations,
         private AssemblyRepository $assemblies,
         private DeliveryRepository $deliveries,
+        private MotionRepository $motions,
         private ScopePurger $purger,
         private Resolver $resolver,
         private EntityManagerInterface $em,
@@ -68,6 +75,7 @@ readonly class AssemblySection implements PluginSectionInterface
         return [
             self::KIND_ASSEMBLIES => 'association_portability.kind_assemblies',
             self::KIND_DELIVERIES => 'association_portability.kind_deliveries',
+            self::KIND_MOTIONS => 'association_portability.kind_motions',
         ];
     }
 
@@ -95,6 +103,7 @@ readonly class AssemblySection implements PluginSectionInterface
                 'note' => $delivery->getNote(),
                 'created_at' => $delivery->getCreatedAt()->format(DateTimeInterface::ATOM),
             ], $this->deliveries->findForOrganization($organization)),
+            'motions' => array_map($this->motionRow(...), array_reverse($this->motions->findForOrganization($organization))),
         ];
     }
 
@@ -111,6 +120,9 @@ readonly class AssemblySection implements PluginSectionInterface
         }
         foreach ($this->rowsOf($rows, 'deliveries') as $row) {
             $this->importDelivery($row, $context);
+        }
+        foreach ($this->rowsOf($rows, 'motions') as $row) {
+            $this->importMotion($row, $organization, $context);
         }
     }
 
@@ -140,9 +152,11 @@ readonly class AssemblySection implements PluginSectionInterface
             'cancelled_at' => $assembly->getCancelledAt()?->format(DateTimeInterface::ATOM),
             'created_at' => $assembly->getCreatedAt()->format(DateTimeInterface::ATOM),
             'agenda' => array_map(static fn(AgendaItem $item): array => [
+                'ref' => $item->getId(),
                 'position' => $item->getPosition(),
                 'title' => $item->getTitle(),
                 'description' => $item->getDescription(),
+                'supplement' => $item->isSupplement(),
             ], $assembly->getAgenda()),
             'convocation' => $convocation === null
                 ? null
@@ -181,8 +195,10 @@ readonly class AssemblySection implements PluginSectionInterface
         $event = $event instanceof Event ? $event : null;
         $createdAt = $this->timestamp($row['created_at'] ?? null);
         $existing = $this->match($organization, $event, $title, $createdAt);
+        $agendaRows = is_array($row['agenda'] ?? null) ? array_values(array_filter($row['agenda'], is_array(...))) : [];
         if ($existing !== null) {
             $context->mapRef(Assembly::class, $ref, $existing);
+            $this->mapAgendaByPosition($existing, $agendaRows, $context);
             $context->count(self::KIND_ASSEMBLIES, Outcome::Matched);
 
             return;
@@ -201,10 +217,19 @@ readonly class AssemblySection implements PluginSectionInterface
         $assembly->setTitle($title);
         $assembly->setForm($form);
         $assembly->setAccessInstructions($this->text($row['access_instructions'] ?? null));
-        foreach (is_array($row['agenda'] ?? null) ? array_filter($row['agenda'], is_array(...)) : [] as $item) {
-            $assembly->addAgendaItem(
-                new AgendaItem($assembly, (int) ($item['position'] ?? 0), (string) ($item['title'] ?? ''), $this->text($item['description'] ?? null)),
+        foreach ($agendaRows as $itemRow) {
+            $item = new AgendaItem(
+                $assembly,
+                (int) ($itemRow['position'] ?? 0),
+                (string) ($itemRow['title'] ?? ''),
+                $this->text($itemRow['description'] ?? null),
+                (bool) ($itemRow['supplement'] ?? false),
             );
+            $assembly->addAgendaItem($item);
+            $itemRef = $itemRow['ref'] ?? null;
+            if (is_int($itemRef) || is_string($itemRef)) {
+                $context->mapRef(AgendaItem::class, $itemRef, $item);
+            }
         }
 
         if ($convocationRow !== null) {
@@ -280,6 +305,111 @@ readonly class AssemblySection implements PluginSectionInterface
         }
         $this->em->persist($delivery);
         $context->count(self::KIND_DELIVERIES, Outcome::Created);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function motionRow(Motion $motion): array
+    {
+        return [
+            'ref' => $motion->getId(),
+            'assembly_ref' => $motion->getAssembly()?->getId(),
+            'member_ref' => $motion->getMember()->getId(),
+            'agenda_item_ref' => $motion->getAgendaItem()?->getId(),
+            'number' => $motion->getNumber(),
+            'kind' => $motion->getKind()->value,
+            'channel' => $motion->getChannel()->value,
+            'urgent' => $motion->isUrgent(),
+            'title' => $motion->getTitle(),
+            'wording' => $motion->getWording(),
+            'reasoning' => $motion->getReasoning(),
+            'received_at' => $motion->getReceivedAt()->format(DateTimeInterface::ATOM),
+            'state' => $motion->getState()->value,
+            'decided_at' => $motion->getDecidedAt()?->format(DateTimeInterface::ATOM),
+            'refusal_reason' => $motion->getRefusalReason(),
+        ];
+    }
+
+    /**
+     * @param array<array-key, mixed> $row
+     */
+    private function importMotion(array $row, Organization $organization, ImportContext $context): void
+    {
+        $member = $context->resolveRef(Member::class, $row['member_ref'] ?? null);
+        $kind = MotionKind::tryFrom((string) ($row['kind'] ?? ''));
+        $channel = MotionChannel::tryFrom((string) ($row['channel'] ?? ''));
+        $state = MotionState::tryFrom((string) ($row['state'] ?? ''));
+        $number = (int) ($row['number'] ?? 0);
+        $title = (string) ($row['title'] ?? '');
+        $wording = (string) ($row['wording'] ?? '');
+        $valid = $kind !== null && $channel !== null && $state !== null && $number > 0;
+        if (!$member instanceof Member || !$valid || $title === '' || $wording === '') {
+            $context->count(self::KIND_MOTIONS, Outcome::Dropped);
+
+            return;
+        }
+        if ($organization->getId() !== null && $this->motions->findOneBy(['organization' => $organization, 'number' => $number]) !== null) {
+            $context->count(self::KIND_MOTIONS, Outcome::Matched);
+
+            return;
+        }
+
+        $assembly = $context->resolveRef(Assembly::class, $row['assembly_ref'] ?? null);
+        $assembly = $assembly instanceof Assembly ? $assembly : null;
+        $motion = new Motion(
+            $member,
+            $assembly,
+            $number,
+            $kind,
+            $channel,
+            (bool) ($row['urgent'] ?? false),
+            $title,
+            $wording,
+            $this->text($row['reasoning'] ?? null),
+            $this->timestamp($row['received_at'] ?? null),
+            null,
+        );
+        $this->restoreDecision($motion, $state, $row, $context);
+        $this->em->persist($motion);
+        $context->count(self::KIND_MOTIONS, Outcome::Created);
+    }
+
+    /**
+     * @param array<array-key, mixed> $row
+     */
+    private function restoreDecision(Motion $motion, MotionState $state, array $row, ImportContext $context): void
+    {
+        $decidedAt = $this->timestamp($row['decided_at'] ?? null);
+        $item = $context->resolveRef(AgendaItem::class, $row['agenda_item_ref'] ?? null);
+        $assembly = $motion->getAssembly();
+        if ($state === MotionState::Admitted && $item instanceof AgendaItem && $assembly !== null) {
+            $motion->admit($assembly, $item, null, $decidedAt);
+        }
+        if ($state === MotionState::Refused) {
+            $motion->refuse((string) ($row['refusal_reason'] ?? ''), null, $decidedAt);
+        }
+        if ($state === MotionState::Withdrawn) {
+            $motion->withdraw(null, $decidedAt);
+        }
+    }
+
+    /**
+     * @param list<array<array-key, mixed>> $agendaRows
+     */
+    private function mapAgendaByPosition(Assembly $assembly, array $agendaRows, ImportContext $context): void
+    {
+        $byPosition = [];
+        foreach ($assembly->getAgenda() as $item) {
+            $byPosition[$item->getPosition()] = $item;
+        }
+        foreach ($agendaRows as $itemRow) {
+            $itemRef = $itemRow['ref'] ?? null;
+            $item = $byPosition[(int) ($itemRow['position'] ?? 0)] ?? null;
+            if ($item !== null && (is_int($itemRef) || is_string($itemRef))) {
+                $context->mapRef(AgendaItem::class, $itemRef, $item);
+            }
+        }
     }
 
     private function match(Organization $organization, ?Event $event, string $title, DateTimeImmutable $createdAt): ?Assembly

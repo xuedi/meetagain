@@ -120,4 +120,25 @@ class GermanTest extends TestCase
         // Assert
         static::assertSame($expected, $lastDay->format('Y-m-d'));
     }
+
+    /** @return iterable<string, array{string, int, string}> */
+    public static function motionProvider(): iterable
+    {
+        yield 'seven days before a meeting on 30 April, the meeting day not counted' => ['2026-04-30 19:00', 7, '2026-04-22'];
+        yield 'counting back across the turn of the month' => ['2026-03-03 19:00', 7, '2026-02-23'];
+        yield 'no days still keeps the meeting day apart' => ['2026-04-30 19:00', 0, '2026-04-29'];
+    }
+
+    #[DataProvider('motionProvider')]
+    public function testTheLastMotionDayLeavesTheFullPeriodBeforeTheMeetingDay(string $meeting, int $days, string $expected): void
+    {
+        // Arrange
+        $rulebook = new German(new NoticeCalendar());
+
+        // Act
+        $lastDay = $rulebook->lastMotionDay(new DateTimeImmutable($meeting), $days);
+
+        // Assert
+        static::assertSame($expected, $lastDay->format('Y-m-d'));
+    }
 }

@@ -8,10 +8,12 @@ use Override;
 use Plugin\Association\Entity\Claim;
 use Plugin\Association\Entity\Delivery;
 use Plugin\Association\Entity\Member;
+use Plugin\Association\Entity\Motion;
 use Plugin\Association\Entity\RegisterExport;
 use Plugin\Association\Entity\Term;
 use Plugin\Association\Repository\DeliveryRepository;
 use Plugin\Association\Repository\MemberRepository;
+use Plugin\Association\Repository\MotionRepository;
 use Plugin\Association\Repository\RegisterExportRepository;
 use Plugin\Association\Repository\TermRepository;
 
@@ -23,6 +25,7 @@ readonly class MemberDataSection implements DataSectionInterface
         private ClaimService $claims,
         private RegisterExportRepository $exports,
         private DeliveryRepository $deliveries,
+        private MotionRepository $motions,
     ) {}
 
     #[Override]
@@ -58,6 +61,21 @@ readonly class MemberDataSection implements DataSectionInterface
                 'delivered_on' => $delivery->getDeliveredOn()?->format('Y-m-d'),
                 'note' => $delivery->getNote(),
             ], $this->deliveries->findForUser($user)),
+            'association_motions' => array_map(static fn(Motion $motion): array => [
+                'association' => $motion->getOrganization()->getName(),
+                'number' => $motion->getNumber(),
+                'assembly' => $motion->getAssembly()?->getTitle(),
+                'kind' => $motion->getKind()->value,
+                'channel' => $motion->getChannel()->value,
+                'urgent' => $motion->isUrgent(),
+                'title' => $motion->getTitle(),
+                'wording' => $motion->getWording(),
+                'reasoning' => $motion->getReasoning(),
+                'received_at' => $motion->getReceivedAt()->format('Y-m-d H:i:s'),
+                'state' => $motion->getState()->value,
+                'decided_at' => $motion->getDecidedAt()?->format('Y-m-d H:i:s'),
+                'refusal_reason' => $motion->getRefusalReason(),
+            ], $this->motions->findForUser($user)),
         ];
     }
 

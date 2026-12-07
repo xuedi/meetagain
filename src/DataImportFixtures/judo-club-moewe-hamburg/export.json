@@ -4174,7 +4174,9 @@
                     "assembly_notice_days": null,
                     "invitation_channel": "text_form",
                     "hybrid_allowed": true,
-                    "virtual_allowed": false
+                    "virtual_allowed": false,
+                    "motion_deadline_days": 7,
+                    "urgent_motions_allowed": true
                 },
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4193,7 +4195,9 @@
                     "assembly_notice_days": 14,
                     "invitation_channel": "written",
                     "hybrid_allowed": true,
-                    "virtual_allowed": false
+                    "virtual_allowed": false,
+                    "motion_deadline_days": 7,
+                    "urgent_motions_allowed": true
                 },
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4212,7 +4216,9 @@
                     "assembly_notice_days": 14,
                     "invitation_channel": "written",
                     "hybrid_allowed": true,
-                    "virtual_allowed": false
+                    "virtual_allowed": false,
+                    "motion_deadline_days": 7,
+                    "urgent_motions_allowed": true
                 },
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4231,7 +4237,9 @@
                     "assembly_notice_days": 14,
                     "invitation_channel": "text_form",
                     "hybrid_allowed": true,
-                    "virtual_allowed": false
+                    "virtual_allowed": false,
+                    "motion_deadline_days": 7,
+                    "urgent_motions_allowed": true
                 },
                 "created_at": "2025-11-10T00:00:00+01:00"
             }
@@ -7351,49 +7359,79 @@
                 "created_at": "2025-03-31T00:00:00+02:00",
                 "agenda": [
                     {
+                        "ref": 1,
                         "position": 1,
                         "title": "Begrüßung und Feststellung der Beschlussfähigkeit",
-                        "description": null
+                        "description": null,
+                        "supplement": false
                     },
                     {
+                        "ref": 2,
                         "position": 2,
                         "title": "Bericht des Vorstands",
-                        "description": null
+                        "description": null,
+                        "supplement": false
                     },
                     {
+                        "ref": 3,
                         "position": 3,
                         "title": "Kassenbericht 2025 und Bericht der Kassenprüfer",
-                        "description": null
+                        "description": null,
+                        "supplement": false
                     },
                     {
+                        "ref": 4,
                         "position": 4,
                         "title": "Entlastung des Vorstands",
-                        "description": null
+                        "description": null,
+                        "supplement": false
                     },
                     {
+                        "ref": 5,
                         "position": 5,
                         "title": "Beiträge 2026",
-                        "description": "Der Vorstand schlägt vor, die Beiträge unverändert zu lassen."
+                        "description": "Der Vorstand schlägt vor, die Beiträge unverändert zu lassen.",
+                        "supplement": false
                     },
                     {
+                        "ref": 6,
                         "position": 6,
                         "title": "Satzungsänderung: Einladung auch per E-Mail",
-                        "description": "Der Wortlaut der Änderung liegt dieser Einladung bei und hängt in der Halle aus."
+                        "description": "Der Wortlaut der Änderung liegt dieser Einladung bei und hängt in der Halle aus.",
+                        "supplement": false
                     },
                     {
+                        "ref": 7,
                         "position": 7,
                         "title": "Wahl der 2. Vorsitzenden",
-                        "description": null
+                        "description": null,
+                        "supplement": false
                     },
                     {
+                        "ref": 8,
                         "position": 8,
+                        "title": "Samstagstraining für die Gruppe 40+",
+                        "description": null,
+                        "supplement": false
+                    },
+                    {
+                        "ref": 9,
+                        "position": 9,
                         "title": "Verschiedenes",
-                        "description": null
+                        "description": null,
+                        "supplement": false
+                    },
+                    {
+                        "ref": 10,
+                        "position": 10,
+                        "title": "Ersatz der Matten nach dem Wasserschaden",
+                        "description": null,
+                        "supplement": true
                     }
                 ],
                 "convocation": {
-                    "body": "<h2>Judo-Club Möwe Hamburg von 1963 e.V.</h2>\n<h3>Einladung: Jahreshauptversammlung 2026</h3>\n<p>Der Vorstand beruft die Mitgliederversammlung des Vereins ein.</p>\n<p>\n    <strong>Datum und Uhrzeit:</strong> 20. März 2026 um 19:00<br>\n    <strong>Ort:</strong> Turnhalle Schule am Osterbek, Hellbrookstraße 61, 22305 Hamburg<br>\n    <strong>Form:</strong> in Präsenz\n</p>\n<h4>Tagesordnung</h4>\n<ol>\n    <li><strong>Begrüßung und Feststellung der Beschlussfähigkeit</strong></li>\n    <li><strong>Bericht des Vorstands</strong></li>\n    <li><strong>Kassenbericht 2025 und Bericht der Kassenprüfer</strong></li>\n    <li><strong>Entlastung des Vorstands</strong></li>\n    <li><strong>Beiträge 2026</strong><br>Der Vorstand schlägt vor, die Beiträge unverändert zu lassen.</li>\n    <li><strong>Satzungsänderung: Einladung auch per E-Mail</strong><br>Der Wortlaut der Änderung liegt dieser Einladung bei und hängt in der Halle aus.</li>\n    <li><strong>Wahl der 2. Vorsitzenden</strong></li>\n    <li><strong>Verschiedenes</strong></li>\n</ol>\n<p>\n    Für den Vorstand:<br>\n    Franklin Mays (1. Vorsitzender)<br>\n    Sarah Page (2. Vorsitzende)<br>\n    Clifford Jennings (Kassenwart)\n</p>",
-                    "checksum": "73b093b6c51866a6e3ad7bbeed9645315447e6a7ccf508b2616fea4b4f937f47",
+                    "body": "<h2>Judo-Club Möwe Hamburg von 1963 e.V.</h2>\n<h3>Einladung: Jahreshauptversammlung 2026</h3>\n<p>Der Vorstand beruft die Mitgliederversammlung des Vereins ein.</p>\n<p>\n    <strong>Datum und Uhrzeit:</strong> 20. März 2026 um 19:00<br>\n    <strong>Ort:</strong> Turnhalle Schule am Osterbek, Hellbrookstraße 61, 22305 Hamburg<br>\n    <strong>Form:</strong> in Präsenz\n</p>\n<h4>Tagesordnung</h4>\n<ol>\n    <li><strong>Begrüßung und Feststellung der Beschlussfähigkeit</strong></li>\n    <li><strong>Bericht des Vorstands</strong></li>\n    <li><strong>Kassenbericht 2025 und Bericht der Kassenprüfer</strong></li>\n    <li><strong>Entlastung des Vorstands</strong></li>\n    <li><strong>Beiträge 2026</strong><br>Der Vorstand schlägt vor, die Beiträge unverändert zu lassen.</li>\n    <li><strong>Satzungsänderung: Einladung auch per E-Mail</strong><br>Der Wortlaut der Änderung liegt dieser Einladung bei und hängt in der Halle aus.</li>\n    <li><strong>Wahl der 2. Vorsitzenden</strong></li>\n    <li><strong>Samstagstraining für die Gruppe 40+</strong><br><em>Antrag Nr. 1 von einem Mitglied</em><br>Die Mitgliederversammlung beschließt, ab Mai 2026 ein zusätzliches Training für die Gruppe 40+ am Samstag von 10 bis 11:30 Uhr anzubieten. Der Vorstand beantragt die Hallenzeit beim Bezirksamt.</li>\n    <li><strong>Verschiedenes</strong></li>\n</ol>\n<p>\n    Für den Vorstand:<br>\n    Franklin Mays (1. Vorsitzender)<br>\n    Sarah Page (2. Vorsitzende)<br>\n    Clifford Jennings (Kassenwart)\n</p>",
+                    "checksum": "a2190461bff1f9fedada27a93c3cb7e665af2b25cbd2690af326abb2b350e60b",
                     "locale": "de",
                     "meeting_starts_at": "2026-03-20T19:00:00+01:00",
                     "notice_days": 14,
@@ -7417,14 +7455,18 @@
                 "created_at": "2025-12-29T00:00:00+01:00",
                 "agenda": [
                     {
+                        "ref": 11,
                         "position": 1,
                         "title": "Wahl der 2. Vorsitzenden",
-                        "description": "Die Wahl wurde auf der Jahreshauptversammlung 2026 vertagt."
+                        "description": "Die Wahl wurde auf der Jahreshauptversammlung 2026 vertagt.",
+                        "supplement": false
                     },
                     {
+                        "ref": 12,
                         "position": 2,
                         "title": "Anschaffung eines Mattenwagens",
-                        "description": "Angebot über 1.480 Euro, zu zahlen aus der Rücklage."
+                        "description": "Angebot über 1.480 Euro, zu zahlen aus der Rücklage.",
+                        "supplement": false
                     }
                 ],
                 "convocation": null
@@ -8366,6 +8408,76 @@
                 "delivered_at": "2026-03-02T00:00:00+01:00",
                 "note": null,
                 "created_at": "2026-03-02T18:45:00+01:00"
+            }
+        ],
+        "motions": [
+            {
+                "ref": 1,
+                "assembly_ref": 1,
+                "member_ref": 96,
+                "agenda_item_ref": 8,
+                "number": 1,
+                "kind": "ordinary",
+                "channel": "online",
+                "urgent": false,
+                "title": "Samstagstraining für die Gruppe 40+",
+                "wording": "Die Mitgliederversammlung beschließt, ab Mai 2026 ein zusätzliches Training für die Gruppe 40+ am Samstag von 10 bis 11:30 Uhr anzubieten. Der Vorstand beantragt die Hallenzeit beim Bezirksamt.",
+                "reasoning": "Viele in der Gruppe 40+ schaffen es unter der Woche nicht zum Training. Ein Termin am Wochenende würde die Gruppe zusammenhalten.",
+                "received_at": "2026-02-21T20:14:00+01:00",
+                "state": "admitted",
+                "decided_at": "2026-02-26T18:30:00+01:00",
+                "refusal_reason": null
+            },
+            {
+                "ref": 2,
+                "assembly_ref": 1,
+                "member_ref": 45,
+                "agenda_item_ref": null,
+                "number": 2,
+                "kind": "ordinary",
+                "channel": "letter",
+                "urgent": false,
+                "title": "Vereinsfahrt zum Grand Prix nach Düsseldorf",
+                "wording": "Der Verein organisiert für die Jugend eine gemeinsame Fahrt zum Judo-Grand-Prix in Düsseldorf und übernimmt die Hälfte der Fahrtkosten.",
+                "reasoning": null,
+                "received_at": "2026-03-16T00:00:00+01:00",
+                "state": "refused",
+                "decided_at": "2026-03-17T19:05:00+01:00",
+                "refusal_reason": "Der Antrag ist am 16. März eingegangen, nach Ablauf der Antragsfrist am 12. März. Stell ihn gern für die nächste Mitgliederversammlung erneut."
+            },
+            {
+                "ref": 3,
+                "assembly_ref": 1,
+                "member_ref": 27,
+                "agenda_item_ref": 10,
+                "number": 3,
+                "kind": "ordinary",
+                "channel": "meeting",
+                "urgent": true,
+                "title": "Ersatz der Matten nach dem Wasserschaden",
+                "wording": "Die Mitgliederversammlung gibt bis zu 2.400 Euro aus der Rücklage für den Ersatz der Matten frei, die am 18. März durch einen Wasserschaden zerstört wurden.",
+                "reasoning": "Der Wasserschaden ist erst zwei Tage vor der Versammlung entstanden. Ohne neue Matten fällt das Kindertraining aus.",
+                "received_at": "2026-03-20T19:40:00+01:00",
+                "state": "admitted",
+                "decided_at": "2026-03-20T19:50:00+01:00",
+                "refusal_reason": null
+            },
+            {
+                "ref": 4,
+                "assembly_ref": null,
+                "member_ref": 73,
+                "agenda_item_ref": null,
+                "number": 4,
+                "kind": "ordinary",
+                "channel": "online",
+                "urgent": false,
+                "title": "Beitragsermäßigung für Geschwisterkinder",
+                "wording": "Die Mitgliederversammlung beschließt, dass ab dem zweiten Kind einer Familie der Beitrag um 25 Prozent ermäßigt wird.",
+                "reasoning": "Familien mit mehreren Kindern zahlen heute den vollen Beitrag für jedes Kind. Eine Ermäßigung hält sie im Verein.",
+                "received_at": "2026-11-25T21:12:00+01:00",
+                "state": "received",
+                "decided_at": null,
+                "refusal_reason": null
             }
         ]
     },

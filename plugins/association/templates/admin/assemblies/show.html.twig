@@ -41,6 +41,11 @@
                             <td>{{ item.position }}.</td>
                             <td>
                                 <strong>{{ item.title }}</strong>
+                                {% if item.supplement %}<span class="tag is-light">{{ 'association_admin_assemblies.tag_supplement'|trans }}</span>{% endif %}
+                                {% if item.motion %}
+                                    <a href="{{ path('app_admin_association_motions_show', {'id': item.motion.id}) }}" class="tag is-light">{{ 'association_admin_assemblies.tag_motion'|trans({'%number%': item.motion.number}) }}</a>
+                                    {% if item.motion.state.value == 'withdrawn' %}<span class="tag is-light">{{ item.motion.state.label|trans }}</span>{% endif %}
+                                {% endif %}
                                 {% if item.description %}<br><span class="has-text-grey">{{ item.description|nl2br }}</span>{% endif %}
                             </td>
                             <td>
@@ -92,6 +97,47 @@
                     <button type="submit" class="button">{{ 'association_admin_assemblies.button_agenda_add'|trans }}</button>
                 </form>
             {% endif %}
+        {% endif %}
+
+        {% if assembly.id %}
+            <h2 class="title is-5 mt-6">{{ 'association_admin_assemblies.title_motions'|trans }}</h2>
+            <div id="assembly-motions">
+                <p class="has-text-grey mb-2">
+                    {% if motionsLastDay %}
+                        {{ 'association_admin_assemblies.motions_last_day'|trans({'%date%': motionsLastDay|display_date}) }}
+                    {% else %}
+                        {{ 'association_admin_assemblies.motions_no_deadline'|trans }}
+                    {% endif %}
+                    {{ 'association_admin_assemblies.info_supplements'|trans }}
+                </p>
+                {% if inbox > 0 %}
+                    <p class="mb-2">
+                        <a href="{{ path('app_admin_association_motions', {'assembly': 'inbox'}) }}">{{ 'association_admin_assemblies.motions_inbox'|trans({'%count%': inbox}) }}</a>
+                    </p>
+                {% endif %}
+                <table class="table is-fullwidth">
+                    <tbody>
+                        {% for motion in motions %}
+                            <tr>
+                                <td>{{ motion.number }}</td>
+                                <td>
+                                    {{ motion.title }}
+                                    {% if motion.urgent %}<span class="tag is-light">{{ 'association_admin_assemblies.tag_urgent'|trans }}</span>{% endif %}
+                                </td>
+                                <td>{% include '@Association/_member_name.html.twig' with {'member': motion.member} only %}</td>
+                                <td><span class="tag {{ motion.state.tagVariant }}">{{ motion.state.label|trans }}</span></td>
+                                <td>
+                                    <a href="{{ path('app_admin_association_motions_show', {'id': motion.id}) }}" title="{{ 'association_admin_assemblies.button_open_motion'|trans }}">
+                                        <span class="icon"><i class="fa fa-magnifying-glass"></i></span>
+                                    </a>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="5" class="has-text-grey">{{ 'association_admin_assemblies.motions_empty'|trans }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         {% endif %}
 
         {% if readiness %}

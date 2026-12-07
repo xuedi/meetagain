@@ -109,6 +109,10 @@ readonly class ConvocationService
                 }
             }
         }
+        $undecided = $this->assemblies->undecidedMotions($assembly);
+        if ($undecided > 0) {
+            $warnings[] = new TranslatableMessage('association_admin_assemblies.warning_motions_undecided', ['%count%' => $undecided]);
+        }
         // The bylaws name who convenes; a dispatcher without a board office only warns, the document then names none.
         if ($actor !== null && $this->dispatcherOffice($assembly, $actor) === null) {
             $warnings[] = new TranslatableMessage('association_admin_assemblies.warning_not_board');
@@ -341,7 +345,7 @@ readonly class ConvocationService
         }
 
         $assembly->cancel($this->clock->now());
-        $this->entityManager->flush();
+        $this->assemblies->releaseMotions($assembly, $actor);
         foreach ($this->deliveries($assembly) as $delivery) {
             if ($delivery->getChannel() === DeliveryChannel::Email) {
                 $this->cancellationMail->send(['delivery' => $delivery], false);

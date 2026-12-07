@@ -71,6 +71,12 @@ final readonly class Neutral implements RulebookInterface
     }
 
     #[Override]
+    public function lastMotionDay(DateTimeImmutable $meetingOn, int $days): DateTimeImmutable
+    {
+        return $meetingOn->setTime(0, 0)->modify(sprintf('-%d days', $days));
+    }
+
+    #[Override]
     public function version(): string
     {
         return self::VERSION;

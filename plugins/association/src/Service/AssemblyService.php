@@ -12,10 +12,13 @@ use App\Service\Security\ContentSanitizer;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Plugin\Association\Activity\Messages\AssemblyChanged;
+use Plugin\Association\Activity\Messages\MotionChanged;
 use Plugin\Association\Entity\AgendaItem;
 use Plugin\Association\Entity\Assembly;
+use Plugin\Association\Entity\MotionState;
 use Plugin\Association\Entity\Organization;
 use Plugin\Association\Repository\AssemblyRepository;
+use Plugin\Association\Repository\MotionRepository;
 use Symfony\Component\Clock\ClockInterface;
 
 readonly class AssemblyService
@@ -24,6 +27,7 @@ readonly class AssemblyService
 
     public function __construct(
         private AssemblyRepository $assemblies,
+        private MotionRepository $motions,
         private EventRepository $events,
         private EventFilterService $eventFilter,
         private LanguageService $languages,
@@ -131,6 +135,7 @@ readonly class AssemblyService
         }
 
         $this->log($assembly, AssemblyChanged::DELETED, $actor);
+        $this->releaseMotions($assembly, $actor);
         $this->entityManager->remove($assembly);
         $this->entityManager->flush();
 
@@ -154,15 +159,52 @@ readonly class AssemblyService
     public function removeAgendaItem(Assembly $assembly, int $itemId): bool
     {
         $item = $this->agendaItem($assembly, $itemId);
-        if (!$assembly->isDraft() || $item === null) {
+        if (!$assembly->isDraft() || $item === null || $item->isSupplement()) {
             return false;
         }
 
-        $assembly->removeAgendaItem($item);
-        $this->renumber(array_values(array_filter($assembly->getAgenda(), static fn(AgendaItem $other): bool => $other !== $item)));
+        $this->detachAgendaItem($assembly, $item);
         $this->entityManager->flush();
 
         return true;
+    }
+
+    public function detachAgendaItem(Assembly $assembly, AgendaItem $item): void
+    {
+        $item->getMotion()?->reopen();
+        $assembly->removeAgendaItem($item);
+        $this->renumber(array_values(array_filter($assembly->getAgenda(), static fn(AgendaItem $other): bool => $other !== $item)));
+    }
+
+    public function releaseMotions(Assembly $assembly, ?User $actor): void
+    {
+        $released = [];
+        foreach ($this->motions->findForAssembly($assembly) as $motion) {
+            if ($motion->isReceived() || $motion->isAdmitted()) {
+                $motion->returnToInbox();
+                $released[] = $motion;
+            }
+        }
+        $this->entityManager->flush();
+        foreach ($released as $motion) {
+            $this->activity->log(MotionChanged::TYPE, $actor, [
+                'motion_id' => $motion->getId(),
+                'number' => $motion->getNumber(),
+                'change' => MotionChanged::RETURNED,
+            ]);
+        }
+    }
+
+    public function undecidedMotions(Assembly $assembly): int
+    {
+        $count = $this->motions->countReceivedInInbox($assembly->getOrganization());
+        foreach ($this->motions->findForAssembly($assembly) as $motion) {
+            if ($motion->getState() === MotionState::Received) {
+                ++$count;
+            }
+        }
+
+        return $count;
     }
 
     public function moveAgendaItem(Assembly $assembly, int $itemId, int $offset): bool
@@ -171,7 +213,8 @@ readonly class AssemblyService
         $item = $this->agendaItem($assembly, $itemId);
         $index = $item === null ? false : array_search($item, $agenda, true);
         $target = $index === false ? -1 : $index + $offset;
-        if (!$assembly->isDraft() || $index === false || !isset($agenda[$target])) {
+        $isSupplement = $item !== null && $item->isSupplement();
+        if (!$assembly->isDraft() || $index === false || !isset($agenda[$target]) || $isSupplement) {
             return false;
         }
 

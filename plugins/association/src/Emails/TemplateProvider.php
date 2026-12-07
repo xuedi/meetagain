@@ -19,31 +19,49 @@ readonly class TemplateProvider implements TemplateProviderInterface
             Invitation::IDENTIFIER => 'Link your membership of {{association}} to your account',
             AssemblyInvitation::IDENTIFIER => 'Invitation: {{title}} - {{association}}',
             AssemblyCancellation::IDENTIFIER => 'Cancelled: {{title}} - {{association}}',
+            MotionReceived::IDENTIFIER => 'Motion no. {{number}} received - {{association}}',
+            MotionAdmitted::IDENTIFIER => 'Motion no. {{number}} admitted - {{association}}',
+            MotionRefused::IDENTIFIER => 'Motion no. {{number}} not admitted - {{association}}',
         ],
         'de' => [
             Invitation::IDENTIFIER => 'Verknüpfe deine Mitgliedschaft bei {{association}} mit deinem Konto',
             AssemblyInvitation::IDENTIFIER => 'Einladung: {{title}} - {{association}}',
             AssemblyCancellation::IDENTIFIER => 'Abgesagt: {{title}} - {{association}}',
+            MotionReceived::IDENTIFIER => 'Antrag Nr. {{number}} eingegangen - {{association}}',
+            MotionAdmitted::IDENTIFIER => 'Antrag Nr. {{number}} zugelassen - {{association}}',
+            MotionRefused::IDENTIFIER => 'Antrag Nr. {{number}} nicht zugelassen - {{association}}',
         ],
         'zh' => [
             Invitation::IDENTIFIER => '将你在 {{association}} 的会员身份关联到你的账户',
             AssemblyInvitation::IDENTIFIER => '邀请：{{title}} - {{association}}',
             AssemblyCancellation::IDENTIFIER => '已取消：{{title}} - {{association}}',
+            MotionReceived::IDENTIFIER => '已收到第 {{number}} 号动议 - {{association}}',
+            MotionAdmitted::IDENTIFIER => '第 {{number}} 号动议已受理 - {{association}}',
+            MotionRefused::IDENTIFIER => '第 {{number}} 号动议未获受理 - {{association}}',
         ],
         'fr' => [
             Invitation::IDENTIFIER => 'Relie ton adhésion à {{association}} à ton compte',
             AssemblyInvitation::IDENTIFIER => 'Convocation : {{title}} - {{association}}',
             AssemblyCancellation::IDENTIFIER => 'Annulée : {{title}} - {{association}}',
+            MotionReceived::IDENTIFIER => 'Motion n° {{number}} reçue - {{association}}',
+            MotionAdmitted::IDENTIFIER => 'Motion n° {{number}} admise - {{association}}',
+            MotionRefused::IDENTIFIER => 'Motion n° {{number}} non admise - {{association}}',
         ],
         'es' => [
             Invitation::IDENTIFIER => 'Vincula tu membresía de {{association}} con tu cuenta',
             AssemblyInvitation::IDENTIFIER => 'Convocatoria: {{title}} - {{association}}',
             AssemblyCancellation::IDENTIFIER => 'Cancelada: {{title}} - {{association}}',
+            MotionReceived::IDENTIFIER => 'Moción n.º {{number}} recibida - {{association}}',
+            MotionAdmitted::IDENTIFIER => 'Moción n.º {{number}} admitida - {{association}}',
+            MotionRefused::IDENTIFIER => 'Moción n.º {{number}} no admitida - {{association}}',
         ],
         'pt' => [
             Invitation::IDENTIFIER => 'Liga a tua inscrição de sócio de {{association}} à tua conta',
             AssemblyInvitation::IDENTIFIER => 'Convocatória: {{title}} - {{association}}',
             AssemblyCancellation::IDENTIFIER => 'Cancelada: {{title}} - {{association}}',
+            MotionReceived::IDENTIFIER => 'Proposta n.º {{number}} recebida - {{association}}',
+            MotionAdmitted::IDENTIFIER => 'Proposta n.º {{number}} admitida - {{association}}',
+            MotionRefused::IDENTIFIER => 'Proposta n.º {{number}} não admitida - {{association}}',
         ],
     ];
 
@@ -56,7 +74,7 @@ readonly class TemplateProvider implements TemplateProviderInterface
     {
         $subjects = self::SUBJECTS[$language] ?? self::SUBJECTS[self::FALLBACK_LANGUAGE];
 
-        return [
+        $definitions = [
             new TemplateDefinition(
                 identifier: Invitation::IDENTIFIER,
                 subject: $subjects[Invitation::IDENTIFIER],
@@ -77,6 +95,16 @@ readonly class TemplateProvider implements TemplateProviderInterface
                 variables: AssemblyCancellation::VARIABLES,
             ),
         ];
+        foreach ([MotionReceived::IDENTIFIER, MotionAdmitted::IDENTIFIER, MotionRefused::IDENTIFIER] as $identifier) {
+            $definitions[] = new TemplateDefinition(
+                identifier: $identifier,
+                subject: $subjects[$identifier],
+                body: $this->loadBody($identifier, $language),
+                variables: AbstractMotion::VARIABLES,
+            );
+        }
+
+        return $definitions;
     }
 
     private function loadBody(string $identifier, string $language): string

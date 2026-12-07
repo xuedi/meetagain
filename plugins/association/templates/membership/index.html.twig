@@ -144,6 +144,12 @@
                 {% endif %}
 
                 {% if membersArea %}
+                    {% if member and not member.former(today) %}
+                        <p class="mb-4" id="association-motions-link">
+                            <span class="icon"><i class="fa fa-file-signature"></i></span>
+                            <a href="{{ path('app_association_motions') }}">{{ 'association_membership.link_motions'|trans }}</a>
+                        </p>
+                    {% endif %}
                     {% if assembly %}
                         <div class="box" id="association-next-assembly">
                             <p class="heading">{{ 'association_membership.title_next_assembly'|trans({'%date%': assembly.convocation.meetingStartsAt|display_datetime}) }}</p>

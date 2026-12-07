@@ -42,6 +42,7 @@ readonly class Anonymizer implements AnonymizerInterface
             Claim::columns('plg_association_bulletin', rewritten: ['title', 'body'], kept: ['kind']),
             Claim::columns('plg_association_assembly', cleared: ['access_instructions'], kept: ['title', 'locale']),
             Claim::columns('plg_association_agenda_item', rewritten: ['description'], kept: ['title']),
+            Claim::columns('plg_association_motion', rewritten: ['title', 'wording', 'reasoning', 'refusal_reason'], kept: ['kind', 'channel', 'state']),
             Claim::columns(
                 'plg_association_convocation',
                 rewritten: ['body', 'checksum', 'dispatcher_name'],
@@ -88,15 +89,17 @@ readonly class Anonymizer implements AnonymizerInterface
             'dispatcher_name' => "CONCAT('Board ', id)",
         ]);
         $deliveries = $this->scrubber->clear('plg_association_delivery', 'address', 'note');
+        $motions = $this->scrubber->fill('plg_association_motion', 'title', 'wording', 'reasoning', 'refusal_reason');
 
         $context->report(sprintf(
-            'register members: %d, bulletin texts: %d, export log rows: %d, import log rows: %d, convocations: %d, delivery fields: %d',
+            'register members: %d, bulletin texts: %d, export log rows: %d, import log rows: %d, convocations: %d, delivery fields: %d, motion texts: %d',
             $members,
             $bulletins,
             $exports,
             $imports,
             $convocations,
             $deliveries,
+            $motions,
         ));
     }
 }

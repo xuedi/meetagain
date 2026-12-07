@@ -1,0 +1,141 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        {% set mayManage = is_granted('association.register') %}
+        {% set assembly = motion.assembly %}
+
+        <table class="table is-fullwidth" id="motion-facts">
+            <tbody>
+                <tr>
+                    <th>{{ 'association_admin_motions.label_member'|trans }}</th>
+                    <td>{% include '@Association/_member_name.html.twig' with {'member': motion.member, 'numbered': true} only %}</td>
+                </tr>
+                <tr>
+                    <th>{{ 'association_admin_motions.label_received'|trans }}</th>
+                    <td>
+                        {{ motion.receivedAt|display_datetime }}
+                        <span class="tag is-light">{{ motion.channel.label|trans }}</span>
+                        {% if motion.enteredBy and motion.channel.value != 'online' %}
+                            <br><span class="is-size-7 has-text-grey">{{ 'association_admin_motions.entered_by'|trans({'%name%': motion.enteredBy.name}) }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                <tr>
+                    <th>{{ 'association_admin_motions.label_assembly'|trans }}</th>
+                    <td id="motion-assembly">
+                        {% if assembly %}
+                            <a href="{{ path('app_admin_association_assemblies_show', {'id': assembly.id}) }}">{{ assembly.title }}</a>
+                            {% if lastDay %}
+                                <br><span class="is-size-7">{{ 'association_admin_motions.last_day'|trans({'%date%': lastDay|display_date}) }}</span>
+                                {% if timely %}
+                                    <span class="tag is-success">{{ 'association_admin_motions.tag_timely'|trans }}</span>
+                                {% else %}
+                                    <span class="tag is-danger">{{ 'association_admin_motions.tag_late'|trans }}</span>
+                                {% endif %}
+                            {% else %}
+                                <br><span class="is-size-7 has-text-grey">{{ 'association_admin_motions.no_deadline'|trans }}</span>
+                            {% endif %}
+                        {% else %}
+                            {{ 'association_admin_motions.inbox'|trans }}
+                            <br><span class="is-size-7 has-text-grey">{{ 'association_admin_motions.info_inbox'|trans }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                <tr>
+                    <th>{{ 'association_admin_motions.label_kind'|trans }}</th>
+                    <td>
+                        {{ motion.kind.label|trans }}
+                        {% if motion.urgent %}<span class="tag is-light">{{ 'association_admin_motions.tag_urgent'|trans }}</span>{% endif %}
+                        {% if motion.kind.fundamental %}<br><span class="is-size-7 has-text-grey">{{ 'association_admin_motions.info_fundamental'|trans }}</span>{% endif %}
+                    </td>
+                </tr>
+                {% if motion.decidedAt %}
+                    <tr>
+                        <th>{{ 'association_admin_motions.label_decided'|trans }}</th>
+                        <td>
+                            {{ motion.decidedAt|display_datetime }}{% if motion.decidedBy %} - {{ motion.decidedBy.name }}{% endif %}
+                            {% if motion.refusalReason %}<br>{{ motion.refusalReason|nl2br }}{% endif %}
+                        </td>
+                    </tr>
+                {% endif %}
+                {% if motion.agendaItem %}
+                    <tr>
+                        <th>{{ 'association_admin_motions.label_agenda_item'|trans }}</th>
+                        <td>
+                            {{ motion.agendaItem.position }}. {{ motion.agendaItem.title }}
+                            {% if motion.agendaItem.supplement %}<span class="tag is-light">{{ 'association_admin_motions.tag_supplement'|trans }}</span>{% endif %}
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+
+        <h2 class="title is-5 mt-5">{{ 'association_admin_motions.title_text'|trans }}</h2>
+        {% if form %}
+            <p class="has-text-grey mb-3">{{ 'association_admin_motions.info_edit'|trans }}</p>
+            {{ form_start(form, {'attr': {'id': 'motion-edit'}}) }}
+            {{ form_errors(form) }}
+            {{ form_row(form.kind) }}
+            {{ form_row(form.title) }}
+            {{ form_row(form.wording) }}
+            {{ form_row(form.reasoning) }}
+            <div class="field mt-4">
+                <button type="submit" class="button is-primary">{{ 'association_admin_motions.button_save'|trans }}</button>
+            </div>
+            {{ form_end(form) }}
+        {% else %}
+            <div class="content" id="motion-text">
+                <p><strong>{{ motion.title }}</strong></p>
+                <p>{{ motion.wording|nl2br }}</p>
+                {% if motion.reasoning %}
+                    <p class="has-text-weight-semibold">{{ 'association_admin_motions.label_reasoning'|trans }}</p>
+                    <p>{{ motion.reasoning|nl2br }}</p>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        {% if mayManage and motion.received %}
+            <h2 class="title is-5 mt-6">{{ 'association_admin_motions.title_decide'|trans }}</h2>
+            <div class="columns" id="motion-decide">
+                <div class="column">
+                    <form method="post" action="{{ path('app_admin_association_motions_admit', {'id': motion.id}) }}" id="motion-admit">
+                        <input type="hidden" name="_token" value="{{ csrf_token('association_motions_admit' ~ motion.id) }}">
+                        <div class="field">
+                            <label class="label" for="motion-admit-assembly">{{ 'association_admin_motions.field_admit_into'|trans }}</label>
+                            <div class="control">
+                                <div class="select is-fullwidth">
+                                    <select id="motion-admit-assembly" name="assembly" required>
+                                        {% for choice in choices %}
+                                            <option value="{{ choice.id }}"{% if assembly and assembly.id == choice.id %} selected{% endif %}>
+                                                {{ choice.title }} - {{ (choice.draft ? 'association_admin_motions.admit_draft' : 'association_admin_motions.admit_supplement')|trans }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <p class="help">{{ 'association_admin_motions.help_admit'|trans }}</p>
+                        </div>
+                        <button type="submit" class="button is-primary"{% if choices is empty %} disabled{% endif %}>{{ 'association_admin_motions.button_admit'|trans }}</button>
+                    </form>
+                </div>
+                <div class="column">
+                    <form method="post" action="{{ path('app_admin_association_motions_refuse', {'id': motion.id}) }}" id="motion-refuse">
+                        <input type="hidden" name="_token" value="{{ csrf_token('association_motions_refuse' ~ motion.id) }}">
+                        <div class="field">
+                            <label class="label" for="motion-refuse-reason">{{ 'association_admin_motions.field_reason'|trans }}</label>
+                            <div class="control"><textarea class="textarea" id="motion-refuse-reason" name="reason" rows="3" required></textarea></div>
+                            <p class="help">{{ 'association_admin_motions.help_reason'|trans }}</p>
+                        </div>
+                        <button type="submit" class="button">{{ 'association_admin_motions.button_refuse'|trans }}</button>
+                    </form>
+                </div>
+            </div>
+        {% endif %}
+
+    </div>
+{% endblock %}

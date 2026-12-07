@@ -36,6 +36,8 @@ final class BylawsType extends AbstractType
     private const string FIELD_INVITATION_CHANNEL = 'invitationChannel';
     private const string FIELD_HYBRID_ALLOWED = 'hybridAllowed';
     private const string FIELD_VIRTUAL_ALLOWED = 'virtualAllowed';
+    private const string FIELD_MOTION_DEADLINE_DAYS = 'motionDeadlineDays';
+    private const string FIELD_URGENT_MOTIONS_ALLOWED = 'urgentMotionsAllowed';
 
     #[Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
@@ -147,6 +149,21 @@ final class BylawsType extends AbstractType
                 'mapped' => false,
                 'required' => false,
                 'data' => $parameters->virtualAllowed,
+            ])
+            ->add(self::FIELD_MOTION_DEADLINE_DAYS, IntegerType::class, [
+                'label' => 'association_admin_bylaws.field_motion_deadline_days',
+                'help' => 'association_admin_bylaws.help_motion_deadline_days',
+                'mapped' => false,
+                'required' => false,
+                'data' => $parameters->motionDeadlineDays,
+                'attr' => ['min' => 0],
+            ])
+            ->add(self::FIELD_URGENT_MOTIONS_ALLOWED, CheckboxType::class, [
+                'label' => 'association_admin_bylaws.field_urgent_motions_allowed',
+                'help' => 'association_admin_bylaws.help_urgent_motions_allowed',
+                'mapped' => false,
+                'required' => false,
+                'data' => $parameters->urgentMotionsAllowed,
             ]);
     }
 
@@ -168,16 +185,18 @@ final class BylawsType extends AbstractType
             representation: $this->representation($form),
             jointSignatories: (int) $form->get(self::FIELD_JOINT_SIGNATORIES)->getData(),
             termHoldover: (bool) $form->get(self::FIELD_TERM_HOLDOVER)->getData(),
-            assemblyNoticeDays: $this->noticeDays($form),
+            assemblyNoticeDays: $this->days($form, self::FIELD_ASSEMBLY_NOTICE_DAYS),
             invitationChannel: $this->invitationChannel($form),
             hybridAllowed: (bool) $form->get(self::FIELD_HYBRID_ALLOWED)->getData(),
             virtualAllowed: (bool) $form->get(self::FIELD_VIRTUAL_ALLOWED)->getData(),
+            motionDeadlineDays: $this->days($form, self::FIELD_MOTION_DEADLINE_DAYS),
+            urgentMotionsAllowed: (bool) $form->get(self::FIELD_URGENT_MOTIONS_ALLOWED)->getData(),
         );
     }
 
-    private function noticeDays(FormInterface $form): ?int
+    private function days(FormInterface $form, string $field): ?int
     {
-        $days = $form->get(self::FIELD_ASSEMBLY_NOTICE_DAYS)->getData();
+        $days = $form->get($field)->getData();
 
         return $days === null ? null : (int) $days;
     }

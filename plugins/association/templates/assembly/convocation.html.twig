@@ -20,6 +20,11 @@
         <li>
             <strong>{{ item.title }}</strong>
             {% if item.description %}<br>{{ item.description|nl2br }}{% endif %}
+            {% if item.motion %}
+                {% set proposer = item.motion.member.listed ? item.motion.member.displayName : 'association_convocation.proposer_member'|trans({}, null, locale) %}
+                <br><em>{{ 'association_convocation.motion_of'|trans({'%number%': item.motion.number, '%proposer%': proposer}, null, locale) }}</em>
+                <br>{{ item.motion.wording|nl2br }}
+            {% endif %}
         </li>
     {% endfor %}
 </ol>

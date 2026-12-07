@@ -17,6 +17,7 @@ use Plugin\Association\Entity\Organization;
 use Plugin\Association\Security\RegisterChecker;
 use Plugin\Association\Service\AssemblyService;
 use Plugin\Association\Service\ConvocationService;
+use Plugin\Association\Service\MotionService;
 use Plugin\Association\Service\OrganizationService;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
@@ -44,6 +45,7 @@ final class AssemblyController extends AbstractTabController implements AdminNav
         private readonly OrganizationService $organizations,
         private readonly AssemblyService $assemblies,
         private readonly ConvocationService $convocations,
+        private readonly MotionService $motions,
     ) {
         parent::__construct($translator, 'assemblies');
     }
@@ -297,6 +299,9 @@ final class AssemblyController extends AbstractTabController implements AdminNav
                 'latecomers' => $latecomers,
                 'eventMoved' => $eventMoved,
                 'isOpen' => $isOpen,
+                'motions' => $assembly->getId() === null ? [] : $this->motions->forAssembly($assembly),
+                'inbox' => $this->motions->inboxCount($organization),
+                'motionsLastDay' => $assembly->getId() === null ? null : $this->motions->lastMotionDay($assembly),
                 'today' => $now->setTime(0, 0),
                 'adminTabs' => $this->getTabs(),
                 'adminTop' => $top,

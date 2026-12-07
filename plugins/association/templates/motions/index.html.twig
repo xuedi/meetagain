@@ -1,0 +1,83 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'association_motions.title'|trans }} - {{ organization.name }}{% endblock %}
+
+{% block body %}
+<section class="section">
+    <div class="container">
+        <div class="mb-5">
+            <h1 class="title">{{ 'association_motions.title'|trans }}</h1>
+            <p class="subtitle is-6 has-text-grey">{{ organization.name }}</p>
+            <p><a href="{{ path('app_association') }}">{{ 'association_motions.link_members_area'|trans }}</a></p>
+        </div>
+
+        <div class="columns">
+            <div class="column is-7">
+                <div class="box" id="motions-window">
+                    {% if not window.open %}
+                        <p id="motions-closed">{{ 'association_motions.info_closed'|trans }}</p>
+                    {% elseif window.assembly is null %}
+                        <p id="motions-inbox">{{ 'association_motions.info_inbox'|trans }}</p>
+                    {% elseif not window.late %}
+                        <p id="motions-deadline">{{ 'association_motions.info_deadline'|trans({'%assembly%': window.assembly.title, '%date%': window.lastDay|display_date}) }}</p>
+                    {% else %}
+                        <p id="motions-late">{{ 'association_motions.info_late'|trans({'%assembly%': window.assembly.title, '%date%': window.lastDay|display_date}) }}</p>
+                        {% if window.urgentAllowed %}
+                            <p class="mt-2">{{ 'association_motions.info_urgent'|trans }}</p>
+                        {% endif %}
+                    {% endif %}
+                </div>
+
+                {% if form %}
+                    <div class="box" id="motions-form">
+                        <h2 class="title is-5">{{ 'association_motions.title_form'|trans }}</h2>
+                        {{ form_start(form) }}
+                        {{ form_errors(form) }}
+                        {{ form_row(form.kind) }}
+                        <p class="is-size-7 has-text-grey mb-3">{{ 'association_motions.info_fundamental'|trans }}</p>
+                        {{ form_row(form.title) }}
+                        {{ form_row(form.wording) }}
+                        {{ form_row(form.reasoning) }}
+                        {% if form.urgent is defined %}
+                            {{ form_row(form.urgent) }}
+                        {% endif %}
+                        <button type="submit" class="button is-primary">{{ 'association_motions.button_submit'|trans }}</button>
+                        {{ form_end(form) }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="column is-5">
+                <div class="box" id="motions-own">
+                    <h2 class="title is-5">{{ 'association_motions.title_own'|trans }}</h2>
+                    {% for motion in motions %}
+                        <article class="mb-4">
+                            <p>
+                                <strong>{{ 'association_motions.number'|trans({'%number%': motion.number}) }}</strong>
+                                <span class="tag {{ motion.state.tagVariant }}">{{ motion.state.label|trans }}</span>
+                                {% if motion.urgent %}<span class="tag is-light">{{ 'association_motions.tag_urgent'|trans }}</span>{% endif %}
+                            </p>
+                            <p>{{ motion.title }}</p>
+                            <p class="is-size-7 has-text-grey">
+                                {{ 'association_motions.received_at'|trans({'%date%': motion.receivedAt|display_datetime}) }}
+                                - {{ motion.assembly ? motion.assembly.title : 'association_motions.inbox'|trans }}
+                            </p>
+                            {% if motion.refusalReason %}
+                                <p class="is-size-7">{{ 'association_motions.refusal_reason'|trans }} {{ motion.refusalReason }}</p>
+                            {% endif %}
+                            {% if withdrawable[motion.id] is defined %}
+                                <form method="post" action="{{ path('app_association_motions_withdraw', {'id': motion.id}) }}" class="mt-2">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('association_motions_withdraw' ~ motion.id) }}">
+                                    <button type="submit" class="button is-small">{{ 'association_motions.button_withdraw'|trans }}</button>
+                                </form>
+                            {% endif %}
+                        </article>
+                    {% else %}
+                        <p class="has-text-grey">{{ 'association_motions.own_empty'|trans }}</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -90,6 +90,12 @@ final readonly class German implements RulebookInterface
     }
 
     #[Override]
+    public function lastMotionDay(DateTimeImmutable $meetingOn, int $days): DateTimeImmutable
+    {
+        return $meetingOn->setTime(0, 0)->modify(sprintf('-%d days', $days + 1));
+    }
+
+    #[Override]
     public function version(): string
     {
         return self::VERSION;

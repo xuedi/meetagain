@@ -25,12 +25,19 @@ class AgendaItem
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $description;
 
-    public function __construct(Assembly $assembly, int $position, string $title, ?string $description)
+    #[ORM\Column(options: ['default' => false])]
+    private bool $supplement;
+
+    #[ORM\OneToOne(targetEntity: Motion::class, mappedBy: 'agendaItem')]
+    private ?Motion $motion = null;
+
+    public function __construct(Assembly $assembly, int $position, string $title, ?string $description, bool $supplement = false)
     {
         $this->assembly = $assembly;
         $this->position = $position;
         $this->title = $title;
         $this->description = $description;
+        $this->supplement = $supplement;
     }
 
     public function getId(): ?int
@@ -61,5 +68,20 @@ class AgendaItem
     public function getDescription(): ?string
     {
         return $this->description;
+    }
+
+    public function isSupplement(): bool
+    {
+        return $this->supplement;
+    }
+
+    public function getMotion(): ?Motion
+    {
+        return $this->motion;
+    }
+
+    public function setMotion(?Motion $motion): void
+    {
+        $this->motion = $motion;
     }
 }

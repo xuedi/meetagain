@@ -179,6 +179,14 @@ class Assembly
         $this->agenda->add($item);
     }
 
+    public function appendSupplement(string $title, ?string $description): AgendaItem
+    {
+        $item = new AgendaItem($this, count($this->agenda) + 1, $title, $description, true);
+        $this->agenda->add($item);
+
+        return $item;
+    }
+
     public function removeAgendaItem(AgendaItem $item): void
     {
         $this->agenda->removeElement($item);

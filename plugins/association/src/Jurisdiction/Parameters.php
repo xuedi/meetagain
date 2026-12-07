@@ -20,6 +20,8 @@ final readonly class Parameters
         public InvitationChannel $invitationChannel = InvitationChannel::TextForm,
         public bool $hybridAllowed = true,
         public bool $virtualAllowed = false,
+        public ?int $motionDeadlineDays = null,
+        public bool $urgentMotionsAllowed = false,
     ) {}
 
     /**
@@ -31,6 +33,11 @@ final readonly class Parameters
         if (array_key_exists('assembly_notice_days', $data)) {
             $stored = $data['assembly_notice_days'];
             $noticeDays = $stored === null ? null : (int) $stored;
+        }
+        $motionDays = $defaults->motionDeadlineDays;
+        if (array_key_exists('motion_deadline_days', $data)) {
+            $stored = $data['motion_deadline_days'];
+            $motionDays = $stored === null ? null : (int) $stored;
         }
 
         return new self(
@@ -45,11 +52,13 @@ final readonly class Parameters
             invitationChannel: InvitationChannel::tryFrom((string) ($data['invitation_channel'] ?? '')) ?? $defaults->invitationChannel,
             hybridAllowed: (bool) ($data['hybrid_allowed'] ?? $defaults->hybridAllowed),
             virtualAllowed: (bool) ($data['virtual_allowed'] ?? $defaults->virtualAllowed),
+            motionDeadlineDays: $motionDays,
+            urgentMotionsAllowed: (bool) ($data['urgent_motions_allowed'] ?? $defaults->urgentMotionsAllowed),
         );
     }
 
     /**
-     * @return array{notice_months: int, end_of_business_year_only: bool, business_year_start_month: int, business_year_start_day: int, representation: string, joint_signatories: int, term_holdover: bool, assembly_notice_days: ?int, invitation_channel: string, hybrid_allowed: bool, virtual_allowed: bool}
+     * @return array{notice_months: int, end_of_business_year_only: bool, business_year_start_month: int, business_year_start_day: int, representation: string, joint_signatories: int, term_holdover: bool, assembly_notice_days: ?int, invitation_channel: string, hybrid_allowed: bool, virtual_allowed: bool, motion_deadline_days: ?int, urgent_motions_allowed: bool}
      */
     public function toArray(): array
     {
@@ -65,6 +74,8 @@ final readonly class Parameters
             'invitation_channel' => $this->invitationChannel->value,
             'hybrid_allowed' => $this->hybridAllowed,
             'virtual_allowed' => $this->virtualAllowed,
+            'motion_deadline_days' => $this->motionDeadlineDays,
+            'urgent_motions_allowed' => $this->urgentMotionsAllowed,
         ];
     }
 
@@ -86,6 +97,9 @@ final readonly class Parameters
         }
         if ($this->assemblyNoticeDays !== null && $this->assemblyNoticeDays < 0) {
             $violations[] = new TranslatableMessage('association_admin_bylaws.violation_assembly_notice_negative');
+        }
+        if ($this->motionDeadlineDays !== null && $this->motionDeadlineDays < 0) {
+            $violations[] = new TranslatableMessage('association_admin_bylaws.violation_motion_deadline_negative');
         }
 
         return $violations;

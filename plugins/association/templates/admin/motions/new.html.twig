@@ -1,0 +1,32 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <p class="has-text-grey mb-4">{{ 'association_admin_motions.info_record'|trans }}</p>
+
+        {{ form_start(form, {'attr': {'id': 'motion-record'}}) }}
+        {{ form_errors(form) }}
+        <div class="columns">
+            <div class="column">{{ form_row(form.member) }}</div>
+            <div class="column">{{ form_row(form.assembly) }}</div>
+        </div>
+        <div class="columns">
+            <div class="column">{{ form_row(form.channel) }}</div>
+            <div class="column">{{ form_row(form.receivedOn) }}</div>
+            <div class="column">{{ form_row(form.kind) }}</div>
+        </div>
+        {{ form_row(form.urgent) }}
+        {{ form_row(form.title) }}
+        {{ form_row(form.wording) }}
+        {{ form_row(form.reasoning) }}
+        <div class="field mt-4">
+            <button type="submit" class="button is-primary">{{ 'association_admin_motions.button_record'|trans }}</button>
+        </div>
+        {{ form_end(form) }}
+
+    </div>
+{% endblock %}
