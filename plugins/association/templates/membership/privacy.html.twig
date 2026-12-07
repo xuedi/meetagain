@@ -1,14 +1,40 @@
-{% extends 'base.html.twig' %}
+{% extends '@Association/membership/_layout.html.twig' %}
 
-{% block title %}{{ 'association_membership.privacy_title'|trans({'%name%': notice.organization.name}) }}{% endblock %}
+{% block title %}{{ 'association_membership.privacy_title'|trans({'%name%': organization.name}) }}{% endblock %}
 
-{% block body %}
-<section class="section">
-    <div class="container">
-        <div class="content" id="association-privacy-notice">
-            {{ notice.body|raw }}
-        </div>
-        <p class="is-size-7 has-text-grey" id="association-privacy-version">{{ 'association_membership.privacy_version'|trans({'%version%': notice.version, '%date%': notice.publishedOn|display_date}) }}</p>
+{% block main %}
+    <div class="content" id="association-privacy-notice">
+        {{ notice.body|raw }}
     </div>
-</section>
+    <p class="is-size-7 has-text-grey" id="association-privacy-version">{{ 'association_membership.privacy_version'|trans({'%version%': notice.version, '%date%': notice.publishedOn|display_date}) }}</p>
+{% endblock %}
+
+{% block info %}
+    {% if menu %}
+        <div class="box has-background-info-light" id="association-privacy-consents">
+            <h2 class="title is-5">{{ 'association_membership.consents_heading'|trans }}</h2>
+            <div class="content">
+                <p>{{ 'association_membership.consents_intro'|trans }}</p>
+                <ul>
+                    <li>
+                        <strong>{{ 'association_membership.toggle_listing'|trans }}</strong>{% if member %} ({{ member.listed ? 'association_membership.consent_given'|trans : 'association_membership.consent_not_given'|trans }}){% endif %}:
+                        {{ 'association_membership.consents_listing'|trans }}
+                    </li>
+                    <li>
+                        <strong>{{ 'association_membership.toggle_photos'|trans }}</strong>{% if member %} ({{ (consents.photos ?? false) ? 'association_membership.consent_given'|trans : 'association_membership.consent_not_given'|trans }}){% endif %}:
+                        {{ 'association_membership.consents_photos'|trans }}
+                    </li>
+                    <li>
+                        <strong>{{ 'association_membership.toggle_publication'|trans }}</strong>{% if member %} ({{ (consents.publication ?? false) ? 'association_membership.consent_given'|trans : 'association_membership.consent_not_given'|trans }}){% endif %}:
+                        {{ 'association_membership.consents_publication'|trans }}
+                    </li>
+                </ul>
+                {% if member %}
+                    <p><a href="{{ path('app_profile_config') }}">{{ 'association_membership.listing_change'|trans }}</a></p>
+                {% else %}
+                    <p>{{ 'association_membership.consents_linked_only'|trans }}</p>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
 {% endblock %}

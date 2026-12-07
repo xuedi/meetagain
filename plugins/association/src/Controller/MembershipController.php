@@ -8,8 +8,8 @@ use Plugin\Association\Entity\Organization;
 use Plugin\Association\Form\ClaimType;
 use Plugin\Association\Privacy\Consent;
 use Plugin\Association\Service\AssemblyService;
-use Plugin\Association\Service\BulletinService;
 use Plugin\Association\Service\ClaimService;
+use Plugin\Association\Service\MotionService;
 use Plugin\Association\Service\OfficeService;
 use Plugin\Association\Service\OrganizationService;
 use Plugin\Association\Service\OverviewService;
@@ -31,27 +31,65 @@ final class MembershipController extends AbstractController
         private readonly ClaimService $claims,
         private readonly OfficeService $offices,
         private readonly OverviewService $overview,
-        private readonly BulletinService $bulletins,
         private readonly PrivacyService $privacy,
         private readonly AssemblyService $assemblies,
+        private readonly MotionService $motions,
     ) {}
 
     #[Route('', name: 'app_association', methods: ['GET'])]
     #[IsGranted('ROLE_USER')]
     public function index(): Response
     {
-        return $this->page($this->requireOrganization(), $this->getAuthedUser(), null);
+        $organization = $this->requireOrganization();
+        $user = $this->getAuthedUser();
+        $today = $this->register->today();
+        $member = $this->register->linkedMember($organization, $user);
+        $claim = $member === null ? $this->claims->ownClaim($organization, $user) : null;
+        $membersArea = $this->overview->seesMembersArea($member, $today);
+        $timeline = $membersArea ? $this->overview->timeline($organization, $today, null) : [];
+
+        return $this->render('@Association/membership/index.html.twig', [
+            'organization' => $organization,
+            'menu' => $this->overview->menu($organization, $member, $today, 'app_association'),
+            'today' => $today,
+            'member' => $member,
+            'claim' => $claim,
+            'mayClaim' => $member === null && $claim === null && $this->claims->mayClaim($organization, $user),
+            'membersArea' => $membersArea,
+            'bylaws' => $this->overview->bylaws($organization, $today),
+            'assembly' => $membersArea ? $this->assemblies->nextConvened($organization) : null,
+            'window' => $membersArea ? $this->motions->window($organization) : null,
+            'latest' => $timeline[0] ?? null,
+        ]);
+    }
+
+    #[Route('/membership', name: 'app_association_membership', methods: ['GET'])]
+    #[IsGranted('ROLE_USER')]
+    public function membership(): Response
+    {
+        return $this->membershipPage($this->requireOrganization(), $this->getAuthedUser(), null);
     }
 
     #[Route('/privacy', name: 'app_association_privacy', methods: ['GET'])]
     public function privacy(): Response
     {
-        $notice = $this->privacy->latest($this->requireOrganization());
+        $organization = $this->requireOrganization();
+        $notice = $this->privacy->latest($organization);
         if ($notice === null) {
             throw $this->createNotFoundException('No privacy notice published in this scope.');
         }
+        $user = $this->getUser();
+        $today = $this->register->today();
+        $member = $user instanceof User ? $this->register->linkedMember($organization, $user) : null;
+        $currentMember = $member !== null && !$member->isFormer($today) ? $member : null;
 
-        return $this->render('@Association/membership/privacy.html.twig', ['notice' => $notice]);
+        return $this->render('@Association/membership/privacy.html.twig', [
+            'organization' => $organization,
+            'notice' => $notice,
+            'menu' => $user instanceof User ? $this->overview->menu($organization, $member, $today, 'app_association_privacy') : null,
+            'member' => $currentMember,
+            'consents' => $currentMember === null ? [] : $this->register->consentStates($currentMember),
+        ]);
     }
 
     #[Route('/claim', name: 'app_association_claim', methods: ['POST'])]
@@ -69,7 +107,7 @@ final class MembershipController extends AbstractController
         $form->handleRequest($request);
 
         if (!$form->isSubmitted() || !$form->isValid()) {
-            return $this->page($organization, $user, $form);
+            return $this->membershipPage($organization, $user, $form);
         }
 
         /** @var array{firstName: string, lastName: string, memberNumber: ?int, note: ?string} $data */
@@ -77,7 +115,7 @@ final class MembershipController extends AbstractController
         $this->claims->submit($organization, $user, $data['firstName'], $data['lastName'], $data['memberNumber'], $data['note']);
         $this->addFlash('success', 'association_membership.flash_claim_sent');
 
-        return $this->redirectToRoute('app_association');
+        return $this->redirectToRoute('app_association_membership');
     }
 
     #[Route('/claim/withdraw', name: 'app_association_claim_withdraw', methods: ['POST'])]
@@ -94,7 +132,7 @@ final class MembershipController extends AbstractController
             $this->claims->withdraw($claim);
         }
 
-        return $this->redirectToRoute('app_association');
+        return $this->redirectToRoute('app_association_membership');
     }
 
     #[Route('/consent/{kind}', name: 'app_association_consent', requirements: ['kind' => 'listing|photos|publication'], methods: ['POST'])]
@@ -121,12 +159,16 @@ final class MembershipController extends AbstractController
         return $this->redirectToRoute('app_profile_config');
     }
 
-    private function page(Organization $organization, User $user, ?FormInterface $form): Response
+    private function membershipPage(Organization $organization, User $user, ?FormInterface $form): Response
     {
         $today = $this->register->today();
         $member = $this->register->linkedMember($organization, $user);
         $claim = $member === null ? $this->claims->ownClaim($organization, $user) : null;
         $mayClaim = $member === null && $claim === null && $this->claims->mayClaim($organization, $user);
+        $exitDate = null;
+        if ($member !== null && !$member->isFormer($today) && !$member->isLeaving($today)) {
+            $exitDate = $this->register->exitDateFor($member, $today);
+        }
 
         $terms = [];
         if ($member !== null) {
@@ -134,35 +176,24 @@ final class MembershipController extends AbstractController
                 $terms[] = ['term' => $term, 'state' => $this->offices->state($term)];
             }
         }
-
-        $current = $this->register->current($organization);
-        $membersArea = $this->overview->seesMembersArea($member, $today);
-        $meetingReport = $membersArea ? $this->bulletins->latestMeetingReport($organization, $today) : null;
-        $response = new Response(status: $form !== null && $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK);
+        $status = $form !== null && $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK;
 
         return $this->render(
-            '@Association/membership/index.html.twig',
+            '@Association/membership/membership.html.twig',
             [
                 'organization' => $organization,
+                'menu' => $this->overview->menu($organization, $member, $today, 'app_association_membership'),
                 'member' => $member,
                 'terms' => $terms,
                 'claim' => $claim,
                 'form' => $mayClaim ? $form ?? $this->claimForm() : null,
                 'today' => $today,
-                'isBoard' => $this->overview->isBoard(),
-                'membersArea' => $membersArea,
-                'bylaws' => $this->overview->bylaws($organization, $today),
-                'holders' => $this->offices->currentHolders($organization),
-                'representation' => $this->offices->representation($organization),
-                'figures' => $this->overview->figures($current, $today),
-                'meetingReport' => $meetingReport,
-                'assembly' => $membersArea ? $this->assemblies->nextConvened($organization) : null,
-                'timeline' => $membersArea ? $this->overview->timeline($organization, $today, $meetingReport) : [],
-                'directory' => $membersArea ? $this->overview->directory($current) : null,
                 'consents' => $member === null ? [] : $this->register->consentStates($member),
                 'notice' => $this->privacy->latest($organization),
+                'exitDate' => $exitDate,
+                'parameters' => $this->overview->parametersInForce($organization, $today),
             ],
-            $response,
+            new Response(status: $status),
         );
     }
 

@@ -326,6 +326,8 @@ admin_system_gallery:
     section_item_filter_caption: 'Filas de chips para categoria e etiquetas, contagens por opção, opções com zero esbatidas, cabeçalho de resultados.'
     section_comp_usercard_title: 'Componente de cartão de membro'
     section_comp_usercard_caption: 'Mosaico de membro com a faixa de distintivos sobre o avatar e o nome limitado a uma linha.'
+    section_comp_side_menu_title: 'Componente de menu lateral'
+    section_comp_side_menu_caption: 'Navegação de uma área com várias páginas: lista de menu no computador e, abaixo disso, um menu suspenso com a página atual.'
     usercard_demo_badge: 'Um segundo distintivo, para mostrar como a faixa cresce'
     item_filter_body: 'As duas facetas combinam-se com AND. Cada chip é uma ligação real para um URL de faceta; o JavaScript interceta o clique e troca a zona da lista no lugar.'
     conventions_col_rule: 'Regra'

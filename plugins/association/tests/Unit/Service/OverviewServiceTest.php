@@ -13,12 +13,15 @@ use Plugin\Association\Entity\ExitReason;
 use Plugin\Association\Entity\Member;
 use Plugin\Association\Entity\MembershipType;
 use Plugin\Association\Entity\Organization;
+use Plugin\Association\Entity\PrivacyNotice;
 use Plugin\Association\Jurisdiction\Parameters;
 use Plugin\Association\Jurisdiction\Representation;
 use Plugin\Association\Service\BylawsService;
 use Plugin\Association\Service\OverviewService;
+use Plugin\Association\Service\PrivacyService;
 use Plugin\Association\Timeline\Collector;
 use ReflectionProperty;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 class OverviewServiceTest extends TestCase
@@ -59,6 +62,40 @@ class OverviewServiceTest extends TestCase
 
         // Assert
         static::assertSame($expected, $sees);
+    }
+
+    public function testTheMenuLeavesOutMemberPagesAndAMissingNoticeForAnAccountWithoutAnEntry(): void
+    {
+        // Arrange
+        $service = $this->service();
+
+        // Act
+        $menu = $service->menu($this->organization, null, new DateTimeImmutable(self::TODAY), 'app_association_club');
+
+        // Assert
+        static::assertCount(1, $menu);
+        static::assertSame(
+            [
+                ['/app_association',            false],
+                ['/app_association_membership', false],
+                ['/app_association_club',       true],
+            ],
+            array_map(static fn(array $entry): array => [$entry['url'], $entry['active']], $menu[0]['entries']),
+        );
+    }
+
+    public function testTheBoardGetsEveryPageAndItsOwnGroup(): void
+    {
+        // Arrange
+        $service = $this->service(board: true, notice: true);
+
+        // Act
+        $menu = $service->menu($this->organization, null, new DateTimeImmutable(self::TODAY), 'app_association');
+
+        // Assert
+        static::assertCount(8, $menu[0]['entries']);
+        static::assertSame('association_membership.menu_board', $menu[1]['label']);
+        static::assertCount(5, $menu[1]['entries']);
     }
 
     public function testFiguresCountMembersJoinersAndTypes(): void
@@ -131,7 +168,7 @@ class OverviewServiceTest extends TestCase
      * @param list<int> $accessible
      * @param list<Bylaws> $versions
      */
-    private function service(bool $board = false, array $accessible = [], array $versions = [], ?Bylaws $inForce = null): OverviewService
+    private function service(bool $board = false, array $accessible = [], array $versions = [], ?Bylaws $inForce = null, bool $notice = false): OverviewService
     {
         $authorization = $this->createStub(AuthorizationCheckerInterface::class);
         $authorization->method('isGranted')->willReturn($board);
@@ -141,7 +178,12 @@ class OverviewServiceTest extends TestCase
         $bylaws->method('versions')->willReturn($versions);
         $bylaws->method('inForceOn')->willReturn($inForce);
 
-        return new OverviewService($bylaws, new Collector([]), $memberFilter, $authorization);
+        $privacy = $this->createStub(PrivacyService::class);
+        $privacy->method('latest')->willReturn($notice ? $this->createStub(PrivacyNotice::class) : null);
+        $urls = $this->createStub(UrlGeneratorInterface::class);
+        $urls->method('generate')->willReturnCallback(static fn(string $route): string => '/' . $route);
+
+        return new OverviewService($bylaws, new Collector([]), $memberFilter, $authorization, $privacy, $urls);
     }
 
     private function member(

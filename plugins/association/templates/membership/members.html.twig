@@ -1,0 +1,45 @@
+{% extends '@Association/membership/_layout.html.twig' %}
+
+{% block title %}{{ 'association_membership.menu_members'|trans }} - {{ organization.name }}{% endblock %}
+
+{% block main %}
+    <h1 class="title is-4">{{ 'association_membership.menu_members'|trans }}</h1>
+    <div class="box" id="association-directory">
+        <h2 class="title is-5">{{ 'association_membership.title_directory'|trans }}</h2>
+        {% if directory.listed is empty %}
+            <p class="has-text-grey">{{ 'association_membership.directory_empty'|trans }}</p>
+        {% else %}
+            <div class="columns is-multiline is-mobile">
+                {% for entry in directory.listed %}
+                    <div class="column is-6-mobile is-4-tablet">
+                        {% if entry.profileId %}
+                            <a href="{{ path('app_member_view', {'id': entry.profileId}) }}">{{ entry.member.displayName }}</a>
+                        {% else %}
+                            {{ entry.member.displayName }}
+                        {% endif %}
+                        <br><span class="is-size-7 has-text-grey">{{ 'association_membership.directory_since'|trans({'%year%': entry.member.joinedOn|date('Y')}) }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% if directory.unlisted > 0 %}
+            <p class="is-size-7 has-text-grey mt-3">{{ 'association_membership.directory_unlisted'|trans({'%count%': directory.unlisted}) }}</p>
+        {% endif %}
+    </div>
+{% endblock %}
+
+{% block info %}
+    <div class="box has-background-info-light" id="association-members-info">
+        <h2 class="title is-5">{{ 'association_membership.members_heading'|trans }}</h2>
+        <div class="content">
+            <p>{{ 'association_membership.members_consent'|trans }}</p>
+            <p>{{ 'association_membership.members_contact'|trans }}</p>
+            {% if member %}
+                <p id="association-members-own">
+                    {{ member.listed ? 'association_membership.members_own_listed'|trans : 'association_membership.members_own_unlisted'|trans }}
+                    <a href="{{ path('app_profile_config') }}">{{ 'association_membership.listing_change'|trans }}</a>
+                </p>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

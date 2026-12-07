@@ -35,7 +35,7 @@
         {% if isBoard %}
             <a href="{{ path('app_admin_association_assemblies_show', {'id': assembly.id}) }}" class="is-size-7">{{ 'association_assembly.tile_admin'|trans }}</a>
         {% else %}
-            <a href="{{ path('app_association') }}" class="is-size-7">{{ 'association_assembly.tile_members_area'|trans }}</a>
+            <a href="{{ path('app_association_assembly') }}" class="is-size-7">{{ 'association_assembly.tile_members_area'|trans }}</a>
         {% endif %}
     {% else %}
         <p class="has-text-grey">{{ 'association_assembly.tile_neutral'|trans }}</p>

@@ -1,0 +1,32 @@
+{#
+    Gallery: Side menu component -- the navigation of a settings-style area
+
+    Source: templates/_components/side_menu.html.twig.
+    Two groups, the second with a heading and a danger entry. Narrow the window to see the dropdown.
+
+    Used in:    admin/system/theme/gallery/index.html.twig
+    Parameters: none
+    Depends on: _components/side_menu.html.twig
+#}
+<p class="is-size-7 has-text-grey">
+    {{ 'admin_system_gallery.source_of_truth'|trans }}
+    <code>templates/_components/side_menu.html.twig</code>
+</p>
+
+<div class="columns mt-3">
+    <div class="column is-3-desktop">
+        {% include '_components/side_menu.html.twig' with {
+            groups: [
+                {label: null, entries: [
+                    {label: 'profile_config.menu_settings', url: '#', active: true},
+                    {label: 'profile_config.menu_password', url: '#', active: false},
+                ]},
+                {label: 'admin_system_gallery.section_comp_side_menu_title', entries: [
+                    {label: 'profile_config.menu_delete', url: '#', active: false, danger: true},
+                ]},
+            ],
+            ariaLabel: 'profile_config.menu_aria'|trans,
+            summary: 'profile_config.menu_settings'|trans,
+        } only %}
+    </div>
+</div>

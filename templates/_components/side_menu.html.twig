@@ -1,0 +1,49 @@
+{#
+    Side Menu -- the navigation of a settings-style area, a list at desktop width and a dropdown below it
+
+    Renders the menu of an area whose pages share one layout: a Bulma nav.menu for the desktop column and, below
+    the desktop width, the same entries folded into a details.is-menu-dropdown whose summary names the current page.
+    The dropdown needs no JavaScript. Groups after the first sit below a divider and may carry a heading.
+
+    Used in:    templates/profile/config/_menu.html.twig, plugin page layouts
+    Parameters:
+        - groups (list, required)    -- each {label: ?string, entries: list}; label is a translation key or null;
+                                        each entry is {label: string (translation key), url: string, active: bool,
+                                        danger: bool (optional)}
+        - ariaLabel (string, required) -- accessible name of the menu (already translated)
+        - summary (string, required)   -- dropdown summary when no entry is active (already translated)
+        - action (string, optional)    -- data-action marker on the dropdown; default: none
+#}
+{% macro entries(groups) %}
+    {% for group in groups|filter(group => group.entries is not empty) %}
+        {% if not loop.first %}<hr class="my-3">{% endif %}
+        {% if group.label ?? null %}<p class="menu-label">{{ group.label|trans }}</p>{% endif %}
+        <ul class="menu-list">
+            {% for entry in group.entries %}
+                {% set classes = entry.active ? 'is-active' : ((entry.danger ?? false) ? 'has-text-danger' : '') %}
+                <li><a href="{{ entry.url }}"{% if classes %} class="{{ classes }}"{% endif %}{% if entry.active %} aria-current="page"{% endif %}>{{ entry.label|trans }}</a></li>
+            {% endfor %}
+        </ul>
+    {% endfor %}
+{% endmacro %}
+
+{% import _self as side_menu %}
+{% set activeEntry = null %}
+{% for group in groups %}
+    {% for entry in group.entries|filter(entry => entry.active) %}
+        {% set activeEntry = activeEntry ?? entry %}
+    {% endfor %}
+{% endfor %}
+
+<nav class="menu is-hidden-touch" aria-label="{{ ariaLabel }}">
+    {{ side_menu.entries(groups) }}
+</nav>
+
+<details{% if action ?? null %} data-action="{{ action }}"{% endif %} class="box p-0 is-hidden-desktop is-menu-dropdown">
+    <summary class="px-4 py-3 has-text-weight-semibold">
+        {{ activeEntry ? activeEntry.label|trans : summary }}
+    </summary>
+    <nav class="menu px-2 pb-3" aria-label="{{ ariaLabel }}">
+        {{ side_menu.entries(groups) }}
+    </nav>
+</details>

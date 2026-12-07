@@ -18,6 +18,8 @@ final readonly class DirectoryCaption implements DirectoryCaptionProviderInterfa
         private Security $security,
         private ClockInterface $clock,
         private Environment $twig,
+        private RegisterService $register,
+        private OverviewService $overview,
     ) {}
 
     #[Override]
@@ -28,9 +30,13 @@ final readonly class DirectoryCaption implements DirectoryCaptionProviderInterfa
             return null;
         }
 
+        $user = $this->security->getUser();
+        $linked = $user instanceof User ? $this->register->linkedMember($organization, $user) : null;
+
         return $this->twig->render('@Association/membership/_directory_caption.html.twig', [
             'memberCount' => $this->members->countCurrent($organization, $this->clock->now()),
-            'loggedIn' => $this->security->getUser() instanceof User,
+            'loggedIn' => $user instanceof User,
+            'membersArea' => $user instanceof User && $this->overview->seesMembersArea($linked, $this->register->today()),
         ]);
     }
 }

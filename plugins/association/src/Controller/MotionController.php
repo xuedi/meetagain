@@ -9,6 +9,7 @@ use Plugin\Association\Entity\Organization;
 use Plugin\Association\Form\MotionType;
 use Plugin\Association\Service\MotionService;
 use Plugin\Association\Service\OrganizationService;
+use Plugin\Association\Service\OverviewService;
 use Plugin\Association\Service\RegisterService;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
@@ -28,14 +29,22 @@ final class MotionController extends AbstractController
         private readonly RegisterService $register,
         private readonly MotionService $motions,
         private readonly TranslatorInterface $translator,
+        private readonly OverviewService $overview,
     ) {}
 
     #[Route('', name: 'app_association_motions', methods: ['GET'])]
     public function index(): Response
     {
-        $member = $this->requireMember();
+        $organization = $this->requireOrganization();
+        $member = $this->register->linkedMember($organization, $this->getAuthedUser());
+        if ($member !== null && !$member->isFormer($this->register->today())) {
+            return $this->page($organization, $member, null);
+        }
+        if (!$this->overview->isBoard()) {
+            throw $this->createNotFoundException('No current register entry linked to this account.');
+        }
 
-        return $this->page($member, null);
+        return $this->page($organization, null, null);
     }
 
     #[Route('', name: 'app_association_motions_submit', methods: ['POST'])]
@@ -49,7 +58,7 @@ final class MotionController extends AbstractController
         $form = $this->motionForm($member->getOrganization());
         $form->handleRequest($request);
         if (!$form->isSubmitted() || !$form->isValid()) {
-            return $this->page($member, $form);
+            return $this->page($member->getOrganization(), $member, $form);
         }
 
         /** @var array{kind: MotionKind, title: string, wording: string, reasoning: ?string, urgent?: bool} $data */
@@ -59,7 +68,7 @@ final class MotionController extends AbstractController
         if ($result instanceof TranslatableMessage) {
             $form->addError(new FormError($result->trans($this->translator)));
 
-            return $this->page($member, $form);
+            return $this->page($member->getOrganization(), $member, $form);
         }
         $this->addFlash('success', 'association_motions.flash_received');
 
@@ -82,11 +91,11 @@ final class MotionController extends AbstractController
         return $this->redirectToRoute('app_association_motions');
     }
 
-    private function page(Member $member, ?FormInterface $form): Response
+    private function page(Organization $organization, ?Member $member, ?FormInterface $form): Response
     {
-        $organization = $member->getOrganization();
+        $today = $this->register->today();
         $window = $this->motions->window($organization);
-        $motions = $this->motions->forMember($member);
+        $motions = $member === null ? [] : $this->motions->forMember($member);
         $withdrawable = [];
         foreach ($motions as $motion) {
             if ($this->motions->mayWithdraw($motion)) {
@@ -94,15 +103,19 @@ final class MotionController extends AbstractController
             }
         }
         $status = $form !== null && $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK;
+        $mayPropose = $member !== null && $window['open'];
 
         return $this->render(
             '@Association/motions/index.html.twig',
             [
                 'organization' => $organization,
+                'menu' => $this->overview->menu($organization, $member, $today, 'app_association_motions'),
                 'window' => $window,
-                'form' => $window['open'] ? $form ?? $this->motionForm($organization) : null,
+                'form' => $mayPropose ? $form ?? $this->motionForm($organization) : null,
                 'motions' => $motions,
                 'withdrawable' => $withdrawable,
+                'boardOnly' => $member === null,
+                'parameters' => $this->overview->parametersInForce($organization, $today),
             ],
             new Response(status: $status),
         );
@@ -122,10 +135,19 @@ final class MotionController extends AbstractController
         );
     }
 
-    private function requireMember(): Member
+    private function requireOrganization(): Organization
     {
         $organization = $this->organizations->currentWhereActive();
-        $member = $organization === null ? null : $this->register->linkedMember($organization, $this->getAuthedUser());
+        if ($organization === null) {
+            throw $this->createNotFoundException('No association in this scope.');
+        }
+
+        return $organization;
+    }
+
+    private function requireMember(): Member
+    {
+        $member = $this->register->linkedMember($this->requireOrganization(), $this->getAuthedUser());
         if ($member === null || $member->isFormer($this->register->today())) {
             throw $this->createNotFoundException('No current register entry linked to this account.');
         }

@@ -1,6 +1,6 @@
 <div id="association-directory-caption">
     <p class="has-text-grey is-size-7">{{ 'association_membership.caption_accounts'|trans }}</p>
     {% if loggedIn %}
-        <p class="is-size-7"><a href="{{ path('app_association') }}">{{ 'association_membership.caption_link'|trans({'%count%': memberCount}) }}</a></p>
+        <p class="is-size-7"><a href="{{ path(membersArea ? 'app_association_members' : 'app_association') }}">{{ 'association_membership.caption_link'|trans({'%count%': memberCount}) }}</a></p>
     {% endif %}
 </div>
