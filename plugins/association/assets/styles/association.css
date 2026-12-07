@@ -1,0 +1,17 @@
+.association-letter + .association-letter {
+    margin-top: 3rem;
+}
+
+@media print {
+    .association-letter {
+        break-after: page;
+    }
+
+    .association-letter + .association-letter {
+        margin-top: 0;
+    }
+
+    .association-letters-info {
+        display: none;
+    }
+}

@@ -88,7 +88,7 @@ final class PrivacyController extends AbstractTabController implements AdminNavi
         ];
 
         return $this->render('@Association/admin/privacy/settings.html.twig', [
-            'active' => self::ACTIVE,
+            'active' => $this->active(),
             'form' => $form,
             'notice' => $notice,
             'retentionYears' => $this->register->retentionYears($organization),
@@ -106,7 +106,7 @@ final class PrivacyController extends AbstractTabController implements AdminNavi
         $organization = $this->requireOrganization();
 
         return $this->render('@Association/admin/privacy/record.html.twig', [
-            'active' => self::ACTIVE,
+            'active' => $this->active(),
             'organization' => $organization,
             'activities' => $this->privacy->activities(),
             'retentionYears' => $this->register->retentionYears($organization),
@@ -156,7 +156,7 @@ final class PrivacyController extends AbstractTabController implements AdminNavi
         $actions[] = $this->back();
 
         return $this->render('@Association/admin/privacy/notice.html.twig', [
-            'active' => self::ACTIVE,
+            'active' => $this->active(),
             'form' => $form,
             'draft' => $this->privacy->render($organization, $locale),
             'versions' => $this->privacy->versions($organization),
@@ -174,7 +174,7 @@ final class PrivacyController extends AbstractTabController implements AdminNavi
         }
 
         return $this->render('@Association/admin/privacy/show.html.twig', [
-            'active' => self::ACTIVE,
+            'active' => $this->active(),
             'notice' => $notice,
             'adminTabs' => $this->getTabs(),
             'adminTop' => new AdminTop(info: $this->noticeInfo($notice), actions: [new AdminTopActionButton(
@@ -194,7 +194,7 @@ final class PrivacyController extends AbstractTabController implements AdminNavi
         $info = [new AdminTopInfoHtml(sprintf('<strong>%d</strong>&nbsp;%s', count($log), $summary))];
 
         return $this->render('@Association/admin/privacy/exports.html.twig', [
-            'active' => self::ACTIVE,
+            'active' => $this->active(),
             'exports' => $log,
             'imports' => $this->imports->logOf($organization),
             'adminTabs' => $this->getTabs(),

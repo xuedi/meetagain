@@ -7,6 +7,7 @@ use App\Entity\User;
 use Plugin\Association\Entity\Organization;
 use Plugin\Association\Form\ClaimType;
 use Plugin\Association\Privacy\Consent;
+use Plugin\Association\Service\AssemblyService;
 use Plugin\Association\Service\BulletinService;
 use Plugin\Association\Service\ClaimService;
 use Plugin\Association\Service\OfficeService;
@@ -32,6 +33,7 @@ final class MembershipController extends AbstractController
         private readonly OverviewService $overview,
         private readonly BulletinService $bulletins,
         private readonly PrivacyService $privacy,
+        private readonly AssemblyService $assemblies,
     ) {}
 
     #[Route('', name: 'app_association', methods: ['GET'])]
@@ -154,6 +156,7 @@ final class MembershipController extends AbstractController
                 'representation' => $this->offices->representation($organization),
                 'figures' => $this->overview->figures($current, $today),
                 'meetingReport' => $meetingReport,
+                'assembly' => $membersArea ? $this->assemblies->nextConvened($organization) : null,
                 'timeline' => $membersArea ? $this->overview->timeline($organization, $today, $meetingReport) : [],
                 'directory' => $membersArea ? $this->overview->directory($current) : null,
                 'consents' => $member === null ? [] : $this->register->consentStates($member),

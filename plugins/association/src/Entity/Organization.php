@@ -51,6 +51,12 @@ class Organization
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $noticeAddendum = null;
 
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?DateTimeImmutable $virtualEnabledOn = null;
+
+    #[ORM\Column(length: 191, nullable: true)]
+    private ?string $virtualEnabledBy = null;
+
     #[ORM\Column]
     private DateTimeImmutable $createdAt;
 
@@ -183,6 +189,26 @@ class Organization
     public function setNoticeAddendum(?string $noticeAddendum): void
     {
         $this->noticeAddendum = $noticeAddendum;
+    }
+
+    public function getVirtualEnabledOn(): ?DateTimeImmutable
+    {
+        return $this->virtualEnabledOn;
+    }
+
+    public function setVirtualEnabledOn(?DateTimeImmutable $virtualEnabledOn): void
+    {
+        $this->virtualEnabledOn = $virtualEnabledOn;
+    }
+
+    public function getVirtualEnabledBy(): ?string
+    {
+        return $this->virtualEnabledBy;
+    }
+
+    public function setVirtualEnabledBy(?string $virtualEnabledBy): void
+    {
+        $this->virtualEnabledBy = $virtualEnabledBy;
     }
 
     public function getCreatedAt(): DateTimeImmutable

@@ -20,6 +20,7 @@ use Plugin\Association\Jurisdiction\Rulebook\German;
 use Plugin\Association\Jurisdiction\Rulebook\Neutral;
 use Plugin\Association\Jurisdiction\RulebookInterface;
 use Plugin\Association\Repository\ClaimRepository;
+use Plugin\Association\Repository\DeliveryRepository;
 use Plugin\Association\Repository\InvitationRepository;
 use Plugin\Association\Repository\MemberRepository;
 use Plugin\Association\Repository\OrganizationRepository;
@@ -330,6 +331,7 @@ class RegisterServiceTest extends TestCase
             $invitations ?? $this->createStub(InvitationRepository::class),
             $claims ?? $this->createStub(ClaimRepository::class),
             $this->createStub(PrivacyNoticeRepository::class),
+            $this->createStub(DeliveryRepository::class),
             $bylaws ?? $this->createStub(BylawsService::class),
             $this->createStub(MemberFilterService::class),
             $this->createStub(ActivityService::class),

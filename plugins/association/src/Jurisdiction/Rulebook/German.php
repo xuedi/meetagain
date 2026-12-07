@@ -4,6 +4,7 @@ namespace Plugin\Association\Jurisdiction\Rulebook;
 
 use DateTimeImmutable;
 use Override;
+use Plugin\Association\Entity\DeliveryChannel;
 use Plugin\Association\Jurisdiction\NoticeCalendar;
 use Plugin\Association\Jurisdiction\Parameters;
 use Plugin\Association\Jurisdiction\Representation;
@@ -17,6 +18,12 @@ final readonly class German implements RulebookInterface
     public const int MAXIMUM_NOTICE_MONTHS = 24;
 
     public const int FORMER_MEMBER_RETENTION_YEARS = 3;
+
+    public const int EMAIL_RECEIPT_DAYS = 1;
+
+    public const int LETTER_RECEIPT_DAYS = 3;
+
+    public const string VERSION = '2026-12';
 
     public function __construct(
         private NoticeCalendar $calendar,
@@ -68,5 +75,23 @@ final readonly class German implements RulebookInterface
     public function formerRetentionYears(): ?int
     {
         return self::FORMER_MEMBER_RETENTION_YEARS;
+    }
+
+    #[Override]
+    public function lastDispatchDay(DateTimeImmutable $meetingOn, int $noticeDays, DeliveryChannel $channel): DateTimeImmutable
+    {
+        $receiptDays = match ($channel) {
+            DeliveryChannel::Email => self::EMAIL_RECEIPT_DAYS,
+            DeliveryChannel::Letter => self::LETTER_RECEIPT_DAYS,
+            DeliveryChannel::Handover => 0,
+        };
+
+        return $meetingOn->setTime(0, 0)->modify(sprintf('-%d days', $noticeDays + 1 + $receiptDays));
+    }
+
+    #[Override]
+    public function version(): string
+    {
+        return self::VERSION;
     }
 }

@@ -75,7 +75,7 @@ final class RegisterController extends AbstractTabController implements AdminNav
         $top = $this->listTop(count($current), count($former), $showFormer, $this->claims->countOpen($organization));
 
         return $this->render('@Association/admin/register/list.html.twig', [
-            'active' => self::ACTIVE,
+            'active' => $this->active(),
             'members' => $showFormer ? $former : $current,
             'showFormer' => $showFormer,
             'consents' => Consent::cases(),
@@ -147,7 +147,7 @@ final class RegisterController extends AbstractTabController implements AdminNav
         return $this->render(
             '@Association/admin/register/export.html.twig',
             [
-                'active' => self::ACTIVE,
+                'active' => $this->active(),
                 'form' => $form,
                 'adminTabs' => $this->getTabs(),
                 'adminTop' => new AdminTop(info: $info, actions: $actions),
@@ -198,7 +198,7 @@ final class RegisterController extends AbstractTabController implements AdminNav
         }
 
         return $this->render('@Association/admin/register/edit.html.twig', [
-            'active' => self::ACTIVE,
+            'active' => $this->active(),
             'form' => $form,
             'member' => $member,
             'payees' => $this->register->payees($member),

@@ -4,6 +4,7 @@ namespace Plugin\Association\Form;
 
 use Override;
 use Plugin\Association\Entity\Bylaws;
+use Plugin\Association\Jurisdiction\InvitationChannel;
 use Plugin\Association\Jurisdiction\Parameters;
 use Plugin\Association\Jurisdiction\Representation;
 use Symfony\Component\Form\AbstractType;
@@ -31,6 +32,10 @@ final class BylawsType extends AbstractType
     private const string FIELD_REPRESENTATION = 'representation';
     private const string FIELD_JOINT_SIGNATORIES = 'jointSignatories';
     private const string FIELD_TERM_HOLDOVER = 'termHoldover';
+    private const string FIELD_ASSEMBLY_NOTICE_DAYS = 'assemblyNoticeDays';
+    private const string FIELD_INVITATION_CHANNEL = 'invitationChannel';
+    private const string FIELD_HYBRID_ALLOWED = 'hybridAllowed';
+    private const string FIELD_VIRTUAL_ALLOWED = 'virtualAllowed';
 
     #[Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
@@ -111,6 +116,37 @@ final class BylawsType extends AbstractType
                 'mapped' => false,
                 'required' => false,
                 'data' => $parameters->termHoldover,
+            ])
+            ->add(self::FIELD_ASSEMBLY_NOTICE_DAYS, IntegerType::class, [
+                'label' => 'association_admin_bylaws.field_assembly_notice_days',
+                'help' => 'association_admin_bylaws.help_assembly_notice_days',
+                'mapped' => false,
+                'required' => false,
+                'data' => $parameters->assemblyNoticeDays,
+                'attr' => ['min' => 0],
+            ])
+            ->add(self::FIELD_INVITATION_CHANNEL, EnumType::class, [
+                'label' => 'association_admin_bylaws.field_invitation_channel',
+                'help' => 'association_admin_bylaws.help_invitation_channel',
+                'class' => InvitationChannel::class,
+                'choice_label' => static fn(InvitationChannel $channel): string => $channel->label(),
+                'mapped' => false,
+                'data' => $parameters->invitationChannel,
+                'constraints' => [new NotNull()],
+            ])
+            ->add(self::FIELD_HYBRID_ALLOWED, CheckboxType::class, [
+                'label' => 'association_admin_bylaws.field_hybrid_allowed',
+                'help' => 'association_admin_bylaws.help_hybrid_allowed',
+                'mapped' => false,
+                'required' => false,
+                'data' => $parameters->hybridAllowed,
+            ])
+            ->add(self::FIELD_VIRTUAL_ALLOWED, CheckboxType::class, [
+                'label' => 'association_admin_bylaws.field_virtual_allowed',
+                'help' => 'association_admin_bylaws.help_virtual_allowed',
+                'mapped' => false,
+                'required' => false,
+                'data' => $parameters->virtualAllowed,
             ]);
     }
 
@@ -132,7 +168,25 @@ final class BylawsType extends AbstractType
             representation: $this->representation($form),
             jointSignatories: (int) $form->get(self::FIELD_JOINT_SIGNATORIES)->getData(),
             termHoldover: (bool) $form->get(self::FIELD_TERM_HOLDOVER)->getData(),
+            assemblyNoticeDays: $this->noticeDays($form),
+            invitationChannel: $this->invitationChannel($form),
+            hybridAllowed: (bool) $form->get(self::FIELD_HYBRID_ALLOWED)->getData(),
+            virtualAllowed: (bool) $form->get(self::FIELD_VIRTUAL_ALLOWED)->getData(),
         );
+    }
+
+    private function noticeDays(FormInterface $form): ?int
+    {
+        $days = $form->get(self::FIELD_ASSEMBLY_NOTICE_DAYS)->getData();
+
+        return $days === null ? null : (int) $days;
+    }
+
+    private function invitationChannel(FormInterface $form): InvitationChannel
+    {
+        $channel = $form->get(self::FIELD_INVITATION_CHANNEL)->getData();
+
+        return $channel instanceof InvitationChannel ? $channel : InvitationChannel::TextForm;
     }
 
     private function representation(FormInterface $form): Representation

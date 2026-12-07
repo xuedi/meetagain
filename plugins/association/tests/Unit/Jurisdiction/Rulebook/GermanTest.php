@@ -5,6 +5,7 @@ namespace Plugin\Association\Tests\Unit\Jurisdiction\Rulebook;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Plugin\Association\Entity\DeliveryChannel;
 use Plugin\Association\Jurisdiction\NoticeCalendar;
 use Plugin\Association\Jurisdiction\Parameters;
 use Plugin\Association\Jurisdiction\Representation;
@@ -90,5 +91,33 @@ class GermanTest extends TestCase
 
         // Assert
         static::assertSame($valid, $violations === []);
+    }
+
+    /** @return iterable<string, array{string, int, DeliveryChannel, string}> */
+    public static function dispatchProvider(): iterable
+    {
+        yield 'an e-mail counts as received the next day, and neither end day counts' => ['2026-03-20 19:00', 14, DeliveryChannel::Email, '2026-03-04'];
+        yield 'a letter counts as received on the third day' => ['2026-03-20 19:00', 14, DeliveryChannel::Letter, '2026-03-02'];
+        yield 'a hand-over is received on the day' => ['2026-03-20 19:00', 14, DeliveryChannel::Handover, '2026-03-05'];
+        yield 'counting back across a leap day' => ['2028-03-10 18:00', 14, DeliveryChannel::Email, '2028-02-23'];
+        yield 'counting back across the turn of the year' => ['2027-01-08 19:00', 21, DeliveryChannel::Letter, '2026-12-14'];
+        yield 'no notice period still keeps the day of receipt apart' => ['2026-03-20 19:00', 0, DeliveryChannel::Email, '2026-03-18'];
+    }
+
+    #[DataProvider('dispatchProvider')]
+    public function testTheLastDispatchDayLeavesTheFullNoticePeriodBetweenReceiptAndAssembly(
+        string $meeting,
+        int $noticeDays,
+        DeliveryChannel $channel,
+        string $expected,
+    ): void {
+        // Arrange
+        $rulebook = new German(new NoticeCalendar());
+
+        // Act
+        $lastDay = $rulebook->lastDispatchDay(new DateTimeImmutable($meeting), $noticeDays, $channel);
+
+        // Assert
+        static::assertSame($expected, $lastDay->format('Y-m-d'));
     }
 }

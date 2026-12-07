@@ -689,6 +689,60 @@
         },
         {
             "ref": 129,
+            "initial": true,
+            "titles": {
+                "de": "Jahreshauptversammlung 2026",
+                "en": "Annual General Meeting 2026"
+            },
+            "descriptions": {
+                "de": "Eingeladen sind alle Mitglieder. Die Einladung mit der Tagesordnung kam per Post.",
+                "en": "Every member is invited. The invitation with the agenda came by post."
+            },
+            "teasers": {
+                "de": "Die Mitgliederversammlung des Judo-Club Möwe: Berichte, Entlastung, Beiträge und eine Satzungsänderung.",
+                "en": "The general assembly of the Judo-Club Möwe: reports, discharge of the board, fees and an amendment to the bylaws."
+            },
+            "start": "2026-03-20T19:00:00+01:00",
+            "stop": "2026-03-20T21:30:00+01:00",
+            "status": "published",
+            "type": "Regular",
+            "series_ref": null,
+            "featured": false,
+            "location_ref": 22,
+            "host_refs": [],
+            "external_rsvp": 0,
+            "creator_email": "Franklin.Mays@example.org",
+            "image_file": null
+        },
+        {
+            "ref": 130,
+            "initial": true,
+            "titles": {
+                "de": "Außerordentliche Mitgliederversammlung",
+                "en": "Extraordinary General Meeting"
+            },
+            "descriptions": {
+                "de": "Die Einladung mit der Tagesordnung folgt rechtzeitig per Post.",
+                "en": "The invitation with the agenda follows by post in good time."
+            },
+            "teasers": {
+                "de": "Wahl der 2. Vorsitzenden und die Anschaffung eines Mattenwagens.",
+                "en": "Electing the deputy chair and buying a mat trolley."
+            },
+            "start": "2026-05-29T19:00:00+02:00",
+            "stop": "2026-05-29T20:30:00+02:00",
+            "status": "published",
+            "type": "Regular",
+            "series_ref": null,
+            "featured": false,
+            "location_ref": 22,
+            "host_refs": [],
+            "external_rsvp": 0,
+            "creator_email": "Franklin.Mays@example.org",
+            "image_file": null
+        },
+        {
+            "ref": 131,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -717,7 +771,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 130,
+            "ref": 132,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -746,7 +800,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 131,
+            "ref": 133,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -775,7 +829,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 132,
+            "ref": 134,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -804,7 +858,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 133,
+            "ref": 135,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -833,7 +887,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 134,
+            "ref": 136,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -862,7 +916,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 135,
+            "ref": 137,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -891,7 +945,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 136,
+            "ref": 138,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -920,7 +974,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 137,
+            "ref": 139,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -949,7 +1003,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 138,
+            "ref": 140,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -978,7 +1032,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 139,
+            "ref": 141,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1007,7 +1061,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 140,
+            "ref": 142,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1036,7 +1090,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 141,
+            "ref": 143,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1065,7 +1119,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 142,
+            "ref": 144,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1094,7 +1148,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 143,
+            "ref": 145,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1123,7 +1177,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 144,
+            "ref": 146,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1152,7 +1206,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 145,
+            "ref": 147,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1181,7 +1235,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 146,
+            "ref": 148,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1210,7 +1264,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 147,
+            "ref": 149,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1239,7 +1293,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 148,
+            "ref": 150,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1268,7 +1322,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 149,
+            "ref": 151,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1297,7 +1351,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 150,
+            "ref": 152,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1326,7 +1380,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 151,
+            "ref": 153,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1355,7 +1409,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 152,
+            "ref": 154,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1384,7 +1438,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 153,
+            "ref": 155,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1413,7 +1467,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 154,
+            "ref": 156,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1442,7 +1496,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 155,
+            "ref": 157,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1471,7 +1525,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 156,
+            "ref": 158,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1500,7 +1554,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 157,
+            "ref": 159,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1529,7 +1583,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 158,
+            "ref": 160,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1558,7 +1612,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 159,
+            "ref": 161,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1587,7 +1641,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 160,
+            "ref": 162,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1616,7 +1670,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 161,
+            "ref": 163,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1645,7 +1699,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 162,
+            "ref": 164,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1674,7 +1728,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 163,
+            "ref": 165,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1703,7 +1757,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 164,
+            "ref": 166,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1732,7 +1786,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 165,
+            "ref": 167,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1761,7 +1815,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 166,
+            "ref": 168,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1790,7 +1844,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 167,
+            "ref": 169,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1819,7 +1873,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 168,
+            "ref": 170,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1848,7 +1902,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 169,
+            "ref": 171,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1877,7 +1931,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 170,
+            "ref": 172,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1906,7 +1960,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 171,
+            "ref": 173,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1935,7 +1989,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 172,
+            "ref": 174,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1964,7 +2018,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 173,
+            "ref": 175,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1993,7 +2047,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 174,
+            "ref": 176,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -2022,7 +2076,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 175,
+            "ref": 177,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -2051,7 +2105,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 176,
+            "ref": 178,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -2080,7 +2134,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 177,
+            "ref": 179,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -2109,7 +2163,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 178,
+            "ref": 180,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -2138,7 +2192,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 179,
+            "ref": 181,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -2167,7 +2221,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 180,
+            "ref": 182,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -2196,7 +2250,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 181,
+            "ref": 183,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2225,7 +2279,7 @@
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 182,
+            "ref": 184,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2254,7 +2308,7 @@
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 183,
+            "ref": 185,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2283,7 +2337,7 @@
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 184,
+            "ref": 186,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2312,7 +2366,7 @@
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 185,
+            "ref": 187,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2341,7 +2395,7 @@
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 186,
+            "ref": 188,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2370,7 +2424,7 @@
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 187,
+            "ref": 189,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2399,7 +2453,7 @@
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 188,
+            "ref": 190,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2428,7 +2482,7 @@
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 189,
+            "ref": 191,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2457,7 +2511,7 @@
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 190,
+            "ref": 192,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2486,7 +2540,7 @@
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 191,
+            "ref": 193,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2515,7 +2569,7 @@
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 192,
+            "ref": 194,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2544,7 +2598,7 @@
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 193,
+            "ref": 195,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2573,7 +2627,7 @@
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 194,
+            "ref": 196,
             "initial": false,
             "titles": {
                 "de": "Möwen-Pokal",
@@ -2603,7 +2657,7 @@
             "image_file": "images/2cc39e5b8e564f5008f7bc21adf65e4d27974cd4.jpg"
         },
         {
-            "ref": 195,
+            "ref": 197,
             "initial": false,
             "titles": {
                 "de": "Möwen-Pokal",
@@ -2633,7 +2687,7 @@
             "image_file": "images/2cc39e5b8e564f5008f7bc21adf65e4d27974cd4.jpg"
         },
         {
-            "ref": 196,
+            "ref": 198,
             "initial": false,
             "titles": {
                 "de": "Möwen-Pokal",
@@ -2663,7 +2717,7 @@
             "image_file": "images/2cc39e5b8e564f5008f7bc21adf65e4d27974cd4.jpg"
         },
         {
-            "ref": 197,
+            "ref": 199,
             "initial": false,
             "titles": {
                 "de": "Möwen-Pokal",
@@ -2693,7 +2747,7 @@
             "image_file": "images/2cc39e5b8e564f5008f7bc21adf65e4d27974cd4.jpg"
         },
         {
-            "ref": 198,
+            "ref": 200,
             "initial": false,
             "titles": {
                 "de": "Möwen-Pokal",
@@ -2723,7 +2777,7 @@
             "image_file": "images/2cc39e5b8e564f5008f7bc21adf65e4d27974cd4.jpg"
         },
         {
-            "ref": 199,
+            "ref": 201,
             "initial": false,
             "titles": {
                 "de": "Hanse-Mannschaftsturnier",
@@ -2752,7 +2806,7 @@
             "image_file": "images/f95d5c8f6a90e65d073527893022e752e9ab80b8.jpg"
         },
         {
-            "ref": 200,
+            "ref": 202,
             "initial": false,
             "titles": {
                 "de": "Hanse-Mannschaftsturnier",
@@ -2781,7 +2835,7 @@
             "image_file": "images/f95d5c8f6a90e65d073527893022e752e9ab80b8.jpg"
         },
         {
-            "ref": 201,
+            "ref": 203,
             "initial": false,
             "titles": {
                 "de": "Hanse-Mannschaftsturnier",
@@ -2810,7 +2864,7 @@
             "image_file": "images/f95d5c8f6a90e65d073527893022e752e9ab80b8.jpg"
         },
         {
-            "ref": 202,
+            "ref": 204,
             "initial": false,
             "titles": {
                 "de": "Hanse-Mannschaftsturnier",
@@ -2839,7 +2893,7 @@
             "image_file": "images/f95d5c8f6a90e65d073527893022e752e9ab80b8.jpg"
         },
         {
-            "ref": 203,
+            "ref": 205,
             "initial": false,
             "titles": {
                 "de": "Hanse-Mannschaftsturnier",
@@ -2868,7 +2922,7 @@
             "image_file": "images/f95d5c8f6a90e65d073527893022e752e9ab80b8.jpg"
         },
         {
-            "ref": 204,
+            "ref": 206,
             "initial": false,
             "titles": {
                 "de": "Kata-Tag",
@@ -2897,7 +2951,7 @@
             "image_file": "images/f24117622cccc54bffd4e87d6ef731317d6024e0.jpg"
         },
         {
-            "ref": 205,
+            "ref": 207,
             "initial": false,
             "titles": {
                 "de": "Kata-Tag",
@@ -2926,7 +2980,7 @@
             "image_file": "images/f24117622cccc54bffd4e87d6ef731317d6024e0.jpg"
         },
         {
-            "ref": 206,
+            "ref": 208,
             "initial": false,
             "titles": {
                 "de": "Kata-Tag",
@@ -2955,7 +3009,7 @@
             "image_file": "images/f24117622cccc54bffd4e87d6ef731317d6024e0.jpg"
         },
         {
-            "ref": 207,
+            "ref": 209,
             "initial": false,
             "titles": {
                 "de": "Kata-Tag",
@@ -2984,7 +3038,7 @@
             "image_file": "images/f24117622cccc54bffd4e87d6ef731317d6024e0.jpg"
         },
         {
-            "ref": 208,
+            "ref": 210,
             "initial": false,
             "titles": {
                 "de": "Kata-Tag",
@@ -3013,7 +3067,7 @@
             "image_file": "images/f24117622cccc54bffd4e87d6ef731317d6024e0.jpg"
         },
         {
-            "ref": 209,
+            "ref": 211,
             "initial": false,
             "titles": {
                 "de": "Nikolausturnier",
@@ -3042,7 +3096,7 @@
             "image_file": "images/3ee70b0c4caaab79004f176d2b19e1e5752de676.jpg"
         },
         {
-            "ref": 210,
+            "ref": 212,
             "initial": false,
             "titles": {
                 "de": "Nikolausturnier",
@@ -3071,7 +3125,7 @@
             "image_file": "images/3ee70b0c4caaab79004f176d2b19e1e5752de676.jpg"
         },
         {
-            "ref": 211,
+            "ref": 213,
             "initial": false,
             "titles": {
                 "de": "Nikolausturnier",
@@ -3100,7 +3154,7 @@
             "image_file": "images/3ee70b0c4caaab79004f176d2b19e1e5752de676.jpg"
         },
         {
-            "ref": 212,
+            "ref": 214,
             "initial": false,
             "titles": {
                 "de": "Nikolausturnier",
@@ -3129,7 +3183,7 @@
             "image_file": "images/3ee70b0c4caaab79004f176d2b19e1e5752de676.jpg"
         },
         {
-            "ref": 213,
+            "ref": 215,
             "initial": false,
             "titles": {
                 "de": "Nikolausturnier",
@@ -3485,107 +3539,107 @@
             "guests": 0
         },
         {
-            "event_ref": 129,
+            "event_ref": 131,
             "email": "Caitlyn.King@example.org",
             "guests": 0
         },
         {
-            "event_ref": 129,
+            "event_ref": 131,
             "email": "Joshua.Wilson@example.org",
             "guests": 0
         },
         {
-            "event_ref": 129,
+            "event_ref": 131,
             "email": "Kelly.Williams@example.org",
             "guests": 0
         },
         {
-            "event_ref": 129,
+            "event_ref": 131,
             "email": "Liam.Hood@example.org",
             "guests": 0
         },
         {
-            "event_ref": 129,
+            "event_ref": 131,
             "email": "Lucy.Bond@example.org",
             "guests": 0
         },
         {
-            "event_ref": 129,
+            "event_ref": 131,
             "email": "Sarah.Page@example.org",
             "guests": 0
         },
         {
-            "event_ref": 155,
+            "event_ref": 157,
             "email": "Anita.Cruz@example.org",
             "guests": 0
         },
         {
-            "event_ref": 155,
+            "event_ref": 157,
             "email": "Franklin.Mays@example.org",
             "guests": 0
         },
         {
-            "event_ref": 155,
+            "event_ref": 157,
             "email": "Mikey.Lawrence@example.org",
             "guests": 0
         },
         {
-            "event_ref": 155,
+            "event_ref": 157,
             "email": "Rhianna.Shepard@example.org",
             "guests": 0
         },
         {
-            "event_ref": 155,
+            "event_ref": 157,
             "email": "Scott.Clayton@example.org",
             "guests": 0
         },
         {
-            "event_ref": 181,
+            "event_ref": 183,
             "email": "Benedict.Doherty@example.org",
             "guests": 0
         },
         {
-            "event_ref": 181,
+            "event_ref": 183,
             "email": "Clifford.Jennings@example.org",
             "guests": 0
         },
         {
-            "event_ref": 181,
+            "event_ref": 183,
             "email": "Frank.Whitaker@example.org",
             "guests": 0
         },
         {
-            "event_ref": 181,
+            "event_ref": 183,
             "email": "Herbert.Fowler@example.org",
             "guests": 0
         },
         {
-            "event_ref": 209,
+            "event_ref": 211,
             "email": "Franklin.Mays@example.org",
             "guests": 0
         },
         {
-            "event_ref": 209,
+            "event_ref": 211,
             "email": "Jordan.Burgess@example.org",
             "guests": 0
         },
         {
-            "event_ref": 209,
+            "event_ref": 211,
             "email": "Joshua.Wilson@example.org",
             "guests": 0
         },
         {
-            "event_ref": 209,
+            "event_ref": 211,
             "email": "Lucy.Bond@example.org",
             "guests": 0
         },
         {
-            "event_ref": 209,
+            "event_ref": 211,
             "email": "Rhea.Levine@example.org",
             "guests": 0
         },
         {
-            "event_ref": 209,
+            "event_ref": 211,
             "email": "Sarah.Page@example.org",
             "guests": 0
         }
@@ -4116,7 +4170,11 @@
                     "business_year_start_day": 1,
                     "representation": "majority",
                     "joint_signatories": 2,
-                    "term_holdover": false
+                    "term_holdover": false,
+                    "assembly_notice_days": null,
+                    "invitation_channel": "text_form",
+                    "hybrid_allowed": true,
+                    "virtual_allowed": false
                 },
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4131,7 +4189,11 @@
                     "business_year_start_day": 1,
                     "representation": "majority",
                     "joint_signatories": 2,
-                    "term_holdover": false
+                    "term_holdover": false,
+                    "assembly_notice_days": 14,
+                    "invitation_channel": "written",
+                    "hybrid_allowed": true,
+                    "virtual_allowed": false
                 },
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4146,7 +4208,11 @@
                     "business_year_start_day": 1,
                     "representation": "joint",
                     "joint_signatories": 2,
-                    "term_holdover": true
+                    "term_holdover": true,
+                    "assembly_notice_days": 14,
+                    "invitation_channel": "written",
+                    "hybrid_allowed": true,
+                    "virtual_allowed": false
                 },
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4161,7 +4227,11 @@
                     "business_year_start_day": 1,
                     "representation": "joint",
                     "joint_signatories": 2,
-                    "term_holdover": true
+                    "term_holdover": true,
+                    "assembly_notice_days": 14,
+                    "invitation_channel": "text_form",
+                    "hybrid_allowed": true,
+                    "virtual_allowed": false
                 },
                 "created_at": "2025-11-10T00:00:00+01:00"
             }
@@ -7267,6 +7337,1038 @@
     },
     "wishlist": [],
     "ballots": [],
+    "association_assemblies": {
+        "assemblies": [
+            {
+                "ref": 1,
+                "event_ref": 129,
+                "title": "Jahreshauptversammlung 2026",
+                "form": "in_person",
+                "access_instructions": null,
+                "locale": "de",
+                "state": "convened",
+                "cancelled_at": null,
+                "created_at": "2025-03-31T00:00:00+02:00",
+                "agenda": [
+                    {
+                        "position": 1,
+                        "title": "Begrüßung und Feststellung der Beschlussfähigkeit",
+                        "description": null
+                    },
+                    {
+                        "position": 2,
+                        "title": "Bericht des Vorstands",
+                        "description": null
+                    },
+                    {
+                        "position": 3,
+                        "title": "Kassenbericht 2025 und Bericht der Kassenprüfer",
+                        "description": null
+                    },
+                    {
+                        "position": 4,
+                        "title": "Entlastung des Vorstands",
+                        "description": null
+                    },
+                    {
+                        "position": 5,
+                        "title": "Beiträge 2026",
+                        "description": "Der Vorstand schlägt vor, die Beiträge unverändert zu lassen."
+                    },
+                    {
+                        "position": 6,
+                        "title": "Satzungsänderung: Einladung auch per E-Mail",
+                        "description": "Der Wortlaut der Änderung liegt dieser Einladung bei und hängt in der Halle aus."
+                    },
+                    {
+                        "position": 7,
+                        "title": "Wahl der 2. Vorsitzenden",
+                        "description": null
+                    },
+                    {
+                        "position": 8,
+                        "title": "Verschiedenes",
+                        "description": null
+                    }
+                ],
+                "convocation": {
+                    "body": "<h2>Judo-Club Möwe Hamburg von 1963 e.V.</h2>\n<h3>Einladung: Jahreshauptversammlung 2026</h3>\n<p>Der Vorstand beruft die Mitgliederversammlung des Vereins ein.</p>\n<p>\n    <strong>Datum und Uhrzeit:</strong> 20. März 2026 um 19:00<br>\n    <strong>Ort:</strong> Turnhalle Schule am Osterbek, Hellbrookstraße 61, 22305 Hamburg<br>\n    <strong>Form:</strong> in Präsenz\n</p>\n<h4>Tagesordnung</h4>\n<ol>\n    <li><strong>Begrüßung und Feststellung der Beschlussfähigkeit</strong></li>\n    <li><strong>Bericht des Vorstands</strong></li>\n    <li><strong>Kassenbericht 2025 und Bericht der Kassenprüfer</strong></li>\n    <li><strong>Entlastung des Vorstands</strong></li>\n    <li><strong>Beiträge 2026</strong><br>Der Vorstand schlägt vor, die Beiträge unverändert zu lassen.</li>\n    <li><strong>Satzungsänderung: Einladung auch per E-Mail</strong><br>Der Wortlaut der Änderung liegt dieser Einladung bei und hängt in der Halle aus.</li>\n    <li><strong>Wahl der 2. Vorsitzenden</strong></li>\n    <li><strong>Verschiedenes</strong></li>\n</ol>\n<p>\n    Für den Vorstand:<br>\n    Franklin Mays (1. Vorsitzender)<br>\n    Sarah Page (2. Vorsitzende)<br>\n    Clifford Jennings (Kassenwart)\n</p>",
+                    "checksum": "73b093b6c51866a6e3ad7bbeed9645315447e6a7ccf508b2616fea4b4f937f47",
+                    "locale": "de",
+                    "meeting_starts_at": "2026-03-20T19:00:00+01:00",
+                    "notice_days": 14,
+                    "bylaws_label": "Satzungsänderung 2021",
+                    "jurisdiction": "de",
+                    "rulebook_version": "2026-12",
+                    "dispatcher_name": "Franklin Mays",
+                    "dispatcher_office": "1. Vorsitzender",
+                    "dispatched_at": "2026-03-02T18:45:00+01:00"
+                }
+            },
+            {
+                "ref": 2,
+                "event_ref": 130,
+                "title": "Außerordentliche Mitgliederversammlung",
+                "form": "in_person",
+                "access_instructions": null,
+                "locale": "de",
+                "state": "draft",
+                "cancelled_at": null,
+                "created_at": "2025-12-29T00:00:00+01:00",
+                "agenda": [
+                    {
+                        "position": 1,
+                        "title": "Wahl der 2. Vorsitzenden",
+                        "description": "Die Wahl wurde auf der Jahreshauptversammlung 2026 vertagt."
+                    },
+                    {
+                        "position": 2,
+                        "title": "Anschaffung eines Mattenwagens",
+                        "description": "Angebot über 1.480 Euro, zu zahlen aus der Rücklage."
+                    }
+                ],
+                "convocation": null
+            }
+        ],
+        "deliveries": [
+            {
+                "assembly_ref": 1,
+                "member_ref": 11,
+                "channel": "handover",
+                "address": null,
+                "delivered_at": "2026-03-04T00:00:00+01:00",
+                "note": "Beim Training übergeben",
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 12,
+                "channel": "letter",
+                "address": "Jürgen Lüders\nWeidestraße 40\n22083 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 14,
+                "channel": "letter",
+                "address": "Dieter Behrens\nBarmbeker Straße 66\n22303 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 15,
+                "channel": "letter",
+                "address": "Gisela Hartmann\nBrucknerstraße 79\n22083 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 16,
+                "channel": "letter",
+                "address": "Uwe Rathjen\nFuhlsbüttler Straße 92\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 17,
+                "channel": "letter",
+                "address": "Karin Wulf\nElsastraße 105\n22083 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 18,
+                "channel": "letter",
+                "address": "Bernd Ohlsen\nKrausestraße 118\n22049 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 19,
+                "channel": "letter",
+                "address": "Petra Göttsche\nBramfelder Straße 131\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 20,
+                "channel": "letter",
+                "address": "Holger Timm\nDrosselstraße 4\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 22,
+                "channel": "letter",
+                "address": "Herbert Fowler\nHeitmannstraße 30\n22083 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 23,
+                "channel": "letter",
+                "address": "Svenja Lüders\nBachstraße 43\n22083 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 24,
+                "channel": "letter",
+                "address": "Ralf Peters\nLohkoppelstraße 56\n22083 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 25,
+                "channel": "letter",
+                "address": "Angelika Möller\nStraßburger Straße 69\n22049 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 26,
+                "channel": "letter",
+                "address": "Thomas Kühl\nGluckstraße 82\n22081 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 27,
+                "channel": "letter",
+                "address": "Scott Clayton\nHabichtstraße 95\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 28,
+                "channel": "letter",
+                "address": "Sabine Petersen\nHofweg 108\n22085 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 29,
+                "channel": "letter",
+                "address": "Andreas Kowalski\nPestalozzistraße 121\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 30,
+                "channel": "letter",
+                "address": "Frank Mertens\nHufnerstraße 134\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 31,
+                "channel": "letter",
+                "address": "Sarah Page\nWiesendamm 7\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 32,
+                "channel": "letter",
+                "address": "Ute Clausen\nWandsbeker Chaussee 20\n22089 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 34,
+                "channel": "letter",
+                "address": "Franklin Mays\nSteilshooper Straße 46\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 35,
+                "channel": "letter",
+                "address": "Stefan Voß\nOsterbekstraße 59\n22083 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 36,
+                "channel": "letter",
+                "address": "Jan Ehlers\nWeidestraße 72\n22083 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 37,
+                "channel": "letter",
+                "address": "Mehmet Yılmaz\nDehnhaide 85\n22081 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 38,
+                "channel": "letter",
+                "address": "Clifford Jennings\nBarmbeker Straße 98\n22303 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 40,
+                "channel": "letter",
+                "address": "Claudia Brandt\nFuhlsbüttler Straße 124\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 42,
+                "channel": "letter",
+                "address": "Anita Cruz\nKrausestraße 10\n22049 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 43,
+                "channel": "letter",
+                "address": "Lena Kowalski\nPestalozzistraße 121\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 45,
+                "channel": "letter",
+                "address": "Elif Yılmaz\nDehnhaide 85\n22081 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 46,
+                "channel": "letter",
+                "address": "Sally Mason\nHeitmannstraße 62\n22083 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 47,
+                "channel": "letter",
+                "address": "Benedict Doherty\nBachstraße 75\n22083 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 49,
+                "channel": "letter",
+                "address": "Lucy Bond\nStraßburger Straße 101\n22049 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 50,
+                "channel": "letter",
+                "address": "Nils Fock\nGluckstraße 114\n22081 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 51,
+                "channel": "letter",
+                "address": "Jannik Petersen\nHofweg 108\n22085 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 52,
+                "channel": "letter",
+                "address": "Tim Kowalski\nPestalozzistraße 121\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 54,
+                "channel": "letter",
+                "address": "Hamza Aydın\nHufnerstraße 26\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 55,
+                "channel": "letter",
+                "address": "Charlotte Vogt\nWiesendamm 39\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 56,
+                "channel": "letter",
+                "address": "Fergus Gray\nWandsbeker Chaussee 52\n22089 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 57,
+                "channel": "letter",
+                "address": "Kelly Williams\nHellbrookstraße 65\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 58,
+                "channel": "letter",
+                "address": "Leon Williams\nHellbrookstraße 65\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 60,
+                "channel": "letter",
+                "address": "Billie Wright\nWeidestraße 104\n22083 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 61,
+                "channel": "letter",
+                "address": "Marie Steffens\nDehnhaide 117\n22081 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 62,
+                "channel": "letter",
+                "address": "Birgit Lange\nBarmbeker Straße 130\n22303 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 63,
+                "channel": "letter",
+                "address": "Nic Fassbender\nBrucknerstraße 3\n22083 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 64,
+                "channel": "letter",
+                "address": "Pia Rohwer\nFuhlsbüttler Straße 16\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 65,
+                "channel": "letter",
+                "address": "Henning Ketels\nElsastraße 29\n22083 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 67,
+                "channel": "letter",
+                "address": "Can Yılmaz\nDehnhaide 85\n22081 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 68,
+                "channel": "letter",
+                "address": "Mia Bond\nStraßburger Straße 101\n22049 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 69,
+                "channel": "letter",
+                "address": "Emma Williams\nHellbrookstraße 65\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 70,
+                "channel": "letter",
+                "address": "Marvin Robbins\nHeitmannstraße 94\n22083 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 72,
+                "channel": "letter",
+                "address": "Rhianna Shepard\nLohkoppelstraße 120\n22083 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 73,
+                "channel": "letter",
+                "address": "Rhea Levine\nStraßburger Straße 133\n22049 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 74,
+                "channel": "letter",
+                "address": "Frank Whitaker\nGluckstraße 6\n22081 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 75,
+                "channel": "letter",
+                "address": "Jonte Tiedemann\nHabichtstraße 19\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 76,
+                "channel": "letter",
+                "address": "Hannah Brandt\nFuhlsbüttler Straße 124\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 77,
+                "channel": "letter",
+                "address": "Joshua Wilson\nPestalozzistraße 45\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 78,
+                "channel": "letter",
+                "address": "Lina Wilson\nPestalozzistraße 45\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 79,
+                "channel": "letter",
+                "address": "Madeleine Pitts\nWiesendamm 71\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 80,
+                "channel": "letter",
+                "address": "Katrin Bode\nWandsbeker Chaussee 84\n22089 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 81,
+                "channel": "letter",
+                "address": "Mikey Lawrence\nHellbrookstraße 97\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 82,
+                "channel": "letter",
+                "address": "Theo Lindemann\nSteilshooper Straße 110\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 83,
+                "channel": "letter",
+                "address": "Smilla Hauschild\nOsterbekstraße 123\n22083 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 84,
+                "channel": "letter",
+                "address": "Nele Kowalski\nPestalozzistraße 121\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 85,
+                "channel": "letter",
+                "address": "Noah Levine\nStraßburger Straße 133\n22049 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 86,
+                "channel": "letter",
+                "address": "Malte Sievers\nBarmbeker Straße 22\n22303 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 87,
+                "channel": "letter",
+                "address": "Ole Hansen\nBrucknerstraße 35\n22083 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 88,
+                "channel": "letter",
+                "address": "Paul Bond\nStraßburger Straße 101\n22049 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 89,
+                "channel": "letter",
+                "address": "Kelsey Lowe\nElsastraße 61\n22083 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 90,
+                "channel": "letter",
+                "address": "Oskar Wegner\nKrausestraße 74\n22049 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 91,
+                "channel": "letter",
+                "address": "Olly Schroeder\nBramfelder Straße 87\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 92,
+                "channel": "letter",
+                "address": "Jakob Brüggemann\nDrosselstraße 100\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 93,
+                "channel": "letter",
+                "address": "Mats Lüders\nBachstraße 43\n22083 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 94,
+                "channel": "letter",
+                "address": "Ben Wilson\nPestalozzistraße 45\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 95,
+                "channel": "letter",
+                "address": "Aylin Demir\nBachstraße 139\n22083 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 96,
+                "channel": "letter",
+                "address": "Bailey Richards\nLohkoppelstraße 12\n22083 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 97,
+                "channel": "letter",
+                "address": "Frieda Carstens\nStraßburger Straße 25\n22049 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 98,
+                "channel": "letter",
+                "address": "Luis Brandt\nFuhlsbüttler Straße 124\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 99,
+                "channel": "letter",
+                "address": "Jordan Burgess\nHabichtstraße 51\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 100,
+                "channel": "letter",
+                "address": "Ella Burgess\nHabichtstraße 51\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 101,
+                "channel": "letter",
+                "address": "Merle Schütt\nPestalozzistraße 77\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 102,
+                "channel": "letter",
+                "address": "Emil Thiessen\nHufnerstraße 90\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 103,
+                "channel": "letter",
+                "address": "Ida Schwarz\nWiesendamm 103\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 104,
+                "channel": "letter",
+                "address": "Finn Williams\nHellbrookstraße 65\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 105,
+                "channel": "letter",
+                "address": "Isobel Carroll\nHellbrookstraße 129\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 106,
+                "channel": "letter",
+                "address": "Arne Jessen\nSteilshooper Straße 2\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 107,
+                "channel": "letter",
+                "address": "Greta Wichmann\nOsterbekstraße 15\n22083 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 108,
+                "channel": "letter",
+                "address": "Lukas Meier\nWeidestraße 28\n22083 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 109,
+                "channel": "letter",
+                "address": "Lotta Matthiesen\nDehnhaide 41\n22081 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 110,
+                "channel": "letter",
+                "address": "Eva Bond\nBarmbeker Straße 54\n22303 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 111,
+                "channel": "letter",
+                "address": "Jackson Reed\nBrucknerstraße 67\n22083 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 112,
+                "channel": "letter",
+                "address": "Anton Rieck\nFuhlsbüttler Straße 80\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 113,
+                "channel": "letter",
+                "address": "Ida Lüders\nBachstraße 43\n22083 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 114,
+                "channel": "letter",
+                "address": "Jonas Burgess\nHabichtstraße 51\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 115,
+                "channel": "letter",
+                "address": "Lulu Meyers\nBramfelder Straße 119\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 116,
+                "channel": "letter",
+                "address": "Clara Stoltenberg\nDrosselstraße 132\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 117,
+                "channel": "letter",
+                "address": "Karl Lemke\nMühlenkamp 5\n22303 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 118,
+                "channel": "letter",
+                "address": "Liam Hood\nHeitmannstraße 18\n22083 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 119,
+                "channel": "letter",
+                "address": "Fynn Lorenzen\nBachstraße 31\n22083 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 120,
+                "channel": "letter",
+                "address": "Felix Dreyer\nLohkoppelstraße 44\n22083 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 121,
+                "channel": "letter",
+                "address": "Mila Ahrens\nStraßburger Straße 57\n22049 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 122,
+                "channel": "letter",
+                "address": "Maja Paulsen\nGluckstraße 70\n22081 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 123,
+                "channel": "letter",
+                "address": "Caitlyn King\nHabichtstraße 83\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 124,
+                "channel": "letter",
+                "address": "Ben Asmussen\nHofweg 96\n22085 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            },
+            {
+                "assembly_ref": 1,
+                "member_ref": 125,
+                "channel": "letter",
+                "address": "Dirk Harms\nPestalozzistraße 109\n22305 Hamburg",
+                "delivered_at": "2026-03-02T00:00:00+01:00",
+                "note": null,
+                "created_at": "2026-03-02T18:45:00+01:00"
+            }
+        ]
+    },
     "images": {
         "images/09784e053f745cd2960c804bc7aca9b3a9053d6b.jpg": {
             "attribution": "Norkiña, CC BY-SA 4.0, via Wikimedia Commons",

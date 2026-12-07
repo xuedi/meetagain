@@ -15,12 +15,36 @@ readonly class TemplateProvider implements TemplateProviderInterface
 
     /** @var array<string, array<string, string>> */
     public const array SUBJECTS = [
-        'en' => [Invitation::IDENTIFIER => 'Link your membership of {{association}} to your account'],
-        'de' => [Invitation::IDENTIFIER => 'Verknüpfe deine Mitgliedschaft bei {{association}} mit deinem Konto'],
-        'zh' => [Invitation::IDENTIFIER => '将你在 {{association}} 的会员身份关联到你的账户'],
-        'fr' => [Invitation::IDENTIFIER => 'Relie ton adhésion à {{association}} à ton compte'],
-        'es' => [Invitation::IDENTIFIER => 'Vincula tu membresía de {{association}} con tu cuenta'],
-        'pt' => [Invitation::IDENTIFIER => 'Liga a tua inscrição de sócio de {{association}} à tua conta'],
+        'en' => [
+            Invitation::IDENTIFIER => 'Link your membership of {{association}} to your account',
+            AssemblyInvitation::IDENTIFIER => 'Invitation: {{title}} - {{association}}',
+            AssemblyCancellation::IDENTIFIER => 'Cancelled: {{title}} - {{association}}',
+        ],
+        'de' => [
+            Invitation::IDENTIFIER => 'Verknüpfe deine Mitgliedschaft bei {{association}} mit deinem Konto',
+            AssemblyInvitation::IDENTIFIER => 'Einladung: {{title}} - {{association}}',
+            AssemblyCancellation::IDENTIFIER => 'Abgesagt: {{title}} - {{association}}',
+        ],
+        'zh' => [
+            Invitation::IDENTIFIER => '将你在 {{association}} 的会员身份关联到你的账户',
+            AssemblyInvitation::IDENTIFIER => '邀请：{{title}} - {{association}}',
+            AssemblyCancellation::IDENTIFIER => '已取消：{{title}} - {{association}}',
+        ],
+        'fr' => [
+            Invitation::IDENTIFIER => 'Relie ton adhésion à {{association}} à ton compte',
+            AssemblyInvitation::IDENTIFIER => 'Convocation : {{title}} - {{association}}',
+            AssemblyCancellation::IDENTIFIER => 'Annulée : {{title}} - {{association}}',
+        ],
+        'es' => [
+            Invitation::IDENTIFIER => 'Vincula tu membresía de {{association}} con tu cuenta',
+            AssemblyInvitation::IDENTIFIER => 'Convocatoria: {{title}} - {{association}}',
+            AssemblyCancellation::IDENTIFIER => 'Cancelada: {{title}} - {{association}}',
+        ],
+        'pt' => [
+            Invitation::IDENTIFIER => 'Liga a tua inscrição de sócio de {{association}} à tua conta',
+            AssemblyInvitation::IDENTIFIER => 'Convocatória: {{title}} - {{association}}',
+            AssemblyCancellation::IDENTIFIER => 'Cancelada: {{title}} - {{association}}',
+        ],
     ];
 
     public function __construct(
@@ -38,6 +62,19 @@ readonly class TemplateProvider implements TemplateProviderInterface
                 subject: $subjects[Invitation::IDENTIFIER],
                 body: $this->loadBody(Invitation::IDENTIFIER, $language),
                 variables: Invitation::VARIABLES,
+            ),
+            new TemplateDefinition(
+                identifier: AssemblyInvitation::IDENTIFIER,
+                subject: $subjects[AssemblyInvitation::IDENTIFIER],
+                body: $this->loadBody(AssemblyInvitation::IDENTIFIER, $language),
+                variables: AssemblyInvitation::VARIABLES,
+                htmlVariables: AssemblyInvitation::HTML_VARIABLES,
+            ),
+            new TemplateDefinition(
+                identifier: AssemblyCancellation::IDENTIFIER,
+                subject: $subjects[AssemblyCancellation::IDENTIFIER],
+                body: $this->loadBody(AssemblyCancellation::IDENTIFIER, $language),
+                variables: AssemblyCancellation::VARIABLES,
             ),
         ];
     }

@@ -51,7 +51,7 @@ final class BulletinController extends AbstractTabController implements AdminNav
         $bulletins = $this->bulletins->all($organization);
 
         return $this->render('@Association/admin/bulletins/list.html.twig', [
-            'active' => self::ACTIVE,
+            'active' => $this->active(),
             'bulletins' => $bulletins,
             'adminTabs' => $this->getTabs(),
             'adminTop' => $this->listTop(count($bulletins)),
@@ -130,7 +130,7 @@ final class BulletinController extends AbstractTabController implements AdminNav
         )];
 
         return $this->render('@Association/admin/bulletins/edit.html.twig', [
-            'active' => self::ACTIVE,
+            'active' => $this->active(),
             'form' => $form,
             'adminTabs' => $this->getTabs(),
             'adminTop' => new AdminTop(info: $info, actions: $actions),

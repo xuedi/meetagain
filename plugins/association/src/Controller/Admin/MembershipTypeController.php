@@ -48,7 +48,7 @@ final class MembershipTypeController extends AbstractTabController implements Ad
         $top = $this->listTop(count($types));
 
         return $this->render('@Association/admin/types/list.html.twig', [
-            'active' => self::ACTIVE,
+            'active' => $this->active(),
             'types' => $types,
             'counts' => $counts,
             'adminTabs' => $this->getTabs(),
@@ -127,7 +127,7 @@ final class MembershipTypeController extends AbstractTabController implements Ad
         )];
 
         return $this->render('@Association/admin/types/edit.html.twig', [
-            'active' => self::ACTIVE,
+            'active' => $this->active(),
             'form' => $form,
             'adminTabs' => $this->getTabs(),
             'adminTop' => new AdminTop(info: $info, actions: $actions),

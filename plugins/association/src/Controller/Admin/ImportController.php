@@ -91,7 +91,7 @@ final class ImportController extends AbstractTabController implements AdminNavig
         return $this->render(
             '@Association/admin/import/upload.html.twig',
             [
-                'active' => self::ACTIVE,
+                'active' => $this->active(),
                 'form' => $form,
                 'maxRows' => Table::MAX_ROWS,
                 'imports' => $this->imports->logOf($organization),
@@ -143,7 +143,7 @@ final class ImportController extends AbstractTabController implements AdminNavig
         return $this->render(
             '@Association/admin/import/columns.html.twig',
             [
-                'active' => self::ACTIVE,
+                'active' => $this->active(),
                 'form' => $form,
                 'header' => $table->header,
                 'samples' => $this->samples($table),
@@ -195,7 +195,7 @@ final class ImportController extends AbstractTabController implements AdminNavig
         }
 
         return $this->render('@Association/admin/import/types.html.twig', [
-            'active' => self::ACTIVE,
+            'active' => $this->active(),
             'form' => $form,
             'adminTabs' => $this->getTabs(),
             'adminTop' => $this->top($stash, 'app_admin_association_import_columns'),
@@ -209,7 +209,7 @@ final class ImportController extends AbstractTabController implements AdminNavig
         $report = $this->imports->check($organization, $stash);
 
         return $this->render('@Association/admin/import/preview.html.twig', [
-            'active' => self::ACTIVE,
+            'active' => $this->active(),
             'report' => $report,
             'noted' => array_slice($report->noted(), 0, self::PREVIEW_NOTED),
             'typesCreated' => $this->typesCreated($stash, $report),
@@ -274,7 +274,7 @@ final class ImportController extends AbstractTabController implements AdminNavig
         ];
 
         return $this->render('@Association/admin/import/show.html.twig', [
-            'active' => self::ACTIVE,
+            'active' => $this->active(),
             'import' => $import,
             'refusal' => $refusal,
             'adminTabs' => $this->getTabs(),

@@ -1,0 +1,32 @@
+<div id="association-assembly-tile">
+    <p class="heading">{{ 'association_assembly.tile_heading'|trans({'%association%': assembly.organization.name}) }}</p>
+    <h2 class="title is-5">
+        {{ assembly.title }}
+        {% if state.value != 'convened' %}<span class="tag {{ state.tagVariant }}">{{ state.label|trans }}</span>{% endif %}
+    </h2>
+    {% if detailed %}
+        {% if eventMoved %}
+            <p class="has-text-danger mb-3">{{ 'association_assembly.tile_moved'|trans }}</p>
+        {% endif %}
+        <p class="mb-3"><span class="tag is-light">{{ assembly.form.label|trans }}</span></p>
+        {% if assembly.agenda is not empty %}
+            <p class="has-text-weight-semibold">{{ 'association_assembly.tile_agenda'|trans }}</p>
+            <ol class="ml-5 mb-3">
+                {% for item in assembly.agenda %}
+                    <li>{{ item.title }}</li>
+                {% endfor %}
+            </ol>
+        {% endif %}
+        {% if assembly.form.online and assembly.accessInstructions and state.value == 'convened' %}
+            <p class="has-text-weight-semibold">{{ 'association_assembly.tile_access'|trans }}</p>
+            <p class="mb-3">{{ assembly.accessInstructions|nl2br }}</p>
+        {% endif %}
+        {% if isBoard %}
+            <a href="{{ path('app_admin_association_assemblies_show', {'id': assembly.id}) }}" class="is-size-7">{{ 'association_assembly.tile_admin'|trans }}</a>
+        {% else %}
+            <a href="{{ path('app_association') }}" class="is-size-7">{{ 'association_assembly.tile_members_area'|trans }}</a>
+        {% endif %}
+    {% else %}
+        <p class="has-text-grey">{{ 'association_assembly.tile_neutral'|trans }}</p>
+    {% endif %}
+</div>

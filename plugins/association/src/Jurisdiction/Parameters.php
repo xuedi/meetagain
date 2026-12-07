@@ -16,6 +16,10 @@ final readonly class Parameters
         public Representation $representation,
         public int $jointSignatories,
         public bool $termHoldover,
+        public ?int $assemblyNoticeDays = null,
+        public InvitationChannel $invitationChannel = InvitationChannel::TextForm,
+        public bool $hybridAllowed = true,
+        public bool $virtualAllowed = false,
     ) {}
 
     /**
@@ -23,6 +27,12 @@ final readonly class Parameters
      */
     public static function fromArray(array $data, self $defaults): self
     {
+        $noticeDays = $defaults->assemblyNoticeDays;
+        if (array_key_exists('assembly_notice_days', $data)) {
+            $stored = $data['assembly_notice_days'];
+            $noticeDays = $stored === null ? null : (int) $stored;
+        }
+
         return new self(
             noticeMonths: (int) ($data['notice_months'] ?? $defaults->noticeMonths),
             endOfBusinessYearOnly: (bool) ($data['end_of_business_year_only'] ?? $defaults->endOfBusinessYearOnly),
@@ -31,11 +41,15 @@ final readonly class Parameters
             representation: Representation::tryFrom((string) ($data['representation'] ?? '')) ?? $defaults->representation,
             jointSignatories: (int) ($data['joint_signatories'] ?? $defaults->jointSignatories),
             termHoldover: (bool) ($data['term_holdover'] ?? $defaults->termHoldover),
+            assemblyNoticeDays: $noticeDays,
+            invitationChannel: InvitationChannel::tryFrom((string) ($data['invitation_channel'] ?? '')) ?? $defaults->invitationChannel,
+            hybridAllowed: (bool) ($data['hybrid_allowed'] ?? $defaults->hybridAllowed),
+            virtualAllowed: (bool) ($data['virtual_allowed'] ?? $defaults->virtualAllowed),
         );
     }
 
     /**
-     * @return array{notice_months: int, end_of_business_year_only: bool, business_year_start_month: int, business_year_start_day: int, representation: string, joint_signatories: int, term_holdover: bool}
+     * @return array{notice_months: int, end_of_business_year_only: bool, business_year_start_month: int, business_year_start_day: int, representation: string, joint_signatories: int, term_holdover: bool, assembly_notice_days: ?int, invitation_channel: string, hybrid_allowed: bool, virtual_allowed: bool}
      */
     public function toArray(): array
     {
@@ -47,6 +61,10 @@ final readonly class Parameters
             'representation' => $this->representation->value,
             'joint_signatories' => $this->jointSignatories,
             'term_holdover' => $this->termHoldover,
+            'assembly_notice_days' => $this->assemblyNoticeDays,
+            'invitation_channel' => $this->invitationChannel->value,
+            'hybrid_allowed' => $this->hybridAllowed,
+            'virtual_allowed' => $this->virtualAllowed,
         ];
     }
 
@@ -65,6 +83,9 @@ final readonly class Parameters
         }
         if ($this->representation === Representation::Joint && $this->jointSignatories < 2) {
             $violations[] = new TranslatableMessage('association_admin_bylaws.violation_joint_signatories');
+        }
+        if ($this->assemblyNoticeDays !== null && $this->assemblyNoticeDays < 0) {
+            $violations[] = new TranslatableMessage('association_admin_bylaws.violation_assembly_notice_negative');
         }
 
         return $violations;

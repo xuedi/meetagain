@@ -14,6 +14,7 @@ use Plugin\Association\Entity\Member;
 use Plugin\Association\Entity\Organization;
 use Plugin\Association\Privacy\Consent;
 use Plugin\Association\Repository\ClaimRepository;
+use Plugin\Association\Repository\DeliveryRepository;
 use Plugin\Association\Repository\InvitationRepository;
 use Plugin\Association\Repository\MemberRepository;
 use Plugin\Association\Repository\OrganizationRepository;
@@ -46,6 +47,7 @@ readonly class RegisterService
         private InvitationRepository $invitations,
         private ClaimRepository $claims,
         private PrivacyNoticeRepository $notices,
+        private DeliveryRepository $deliveries,
         private BylawsService $bylaws,
         private MemberFilterService $memberFilter,
         private ActivityService $activity,
@@ -138,6 +140,7 @@ readonly class RegisterService
         }
         $member->pseudonymise($this->today());
         $this->entityManager->flush();
+        $this->deliveries->forgetAddressesOf($member);
         $this->logChange($member, RegisterChanged::PSEUDONYMISED, $actor);
 
         return true;

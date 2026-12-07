@@ -4,6 +4,7 @@ namespace Plugin\Association\Jurisdiction\Rulebook;
 
 use DateTimeImmutable;
 use Override;
+use Plugin\Association\Entity\DeliveryChannel;
 use Plugin\Association\Jurisdiction\NoticeCalendar;
 use Plugin\Association\Jurisdiction\Parameters;
 use Plugin\Association\Jurisdiction\Representation;
@@ -12,6 +13,8 @@ use Plugin\Association\Jurisdiction\RulebookInterface;
 final readonly class Neutral implements RulebookInterface
 {
     public const string JURISDICTION = '';
+
+    public const string VERSION = '1';
 
     public function __construct(
         private NoticeCalendar $calendar,
@@ -59,5 +62,17 @@ final readonly class Neutral implements RulebookInterface
     public function formerRetentionYears(): ?int
     {
         return null;
+    }
+
+    #[Override]
+    public function lastDispatchDay(DateTimeImmutable $meetingOn, int $noticeDays, DeliveryChannel $channel): DateTimeImmutable
+    {
+        return $meetingOn->setTime(0, 0)->modify(sprintf('-%d days', $noticeDays));
+    }
+
+    #[Override]
+    public function version(): string
+    {
+        return self::VERSION;
     }
 }

@@ -1440,7 +1440,11 @@
                     "business_year_start_day": 1,
                     "representation": "majority",
                     "joint_signatories": 2,
-                    "term_holdover": false
+                    "term_holdover": false,
+                    "assembly_notice_days": null,
+                    "invitation_channel": "text_form",
+                    "hybrid_allowed": true,
+                    "virtual_allowed": false
                 },
                 "created_at": "2024-11-11T00:00:00+01:00"
             },
@@ -1455,7 +1459,11 @@
                     "business_year_start_day": 1,
                     "representation": "majority",
                     "joint_signatories": 2,
-                    "term_holdover": false
+                    "term_holdover": false,
+                    "assembly_notice_days": null,
+                    "invitation_channel": "text_form",
+                    "hybrid_allowed": true,
+                    "virtual_allowed": false
                 },
                 "created_at": "2025-10-27T00:00:00+01:00"
             }
@@ -2079,6 +2087,10 @@
     },
     "wishlist": [],
     "ballots": [],
+    "association_assemblies": {
+        "assemblies": [],
+        "deliveries": []
+    },
     "images": {
         "images/009e9394ecdc772b9c9827d1f61f0d43aa4418b8.jpg": {
             "attribution": "Yonghokim, CC BY-SA 4.0, via Wikimedia Commons",

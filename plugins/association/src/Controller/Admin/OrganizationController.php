@@ -45,7 +45,7 @@ final class OrganizationController extends AbstractTabController implements Admi
         }
 
         return $this->render('@Association/admin/organization/edit.html.twig', [
-            'active' => self::ACTIVE,
+            'active' => $this->active(),
             'form' => $form,
             'adminTabs' => $this->getTabs(),
             'adminTop' => $this->top($organization),

@@ -6,9 +6,11 @@ use App\Entity\User;
 use App\Service\Member\DataSectionInterface;
 use Override;
 use Plugin\Association\Entity\Claim;
+use Plugin\Association\Entity\Delivery;
 use Plugin\Association\Entity\Member;
 use Plugin\Association\Entity\RegisterExport;
 use Plugin\Association\Entity\Term;
+use Plugin\Association\Repository\DeliveryRepository;
 use Plugin\Association\Repository\MemberRepository;
 use Plugin\Association\Repository\RegisterExportRepository;
 use Plugin\Association\Repository\TermRepository;
@@ -20,6 +22,7 @@ readonly class MemberDataSection implements DataSectionInterface
         private TermRepository $terms,
         private ClaimService $claims,
         private RegisterExportRepository $exports,
+        private DeliveryRepository $deliveries,
     ) {}
 
     #[Override]
@@ -46,6 +49,15 @@ readonly class MemberDataSection implements DataSectionInterface
                 'row_count' => $export->getRowCount(),
                 'reason' => $export->getReason(),
             ], $this->exports->findRequestedByUser($user)),
+            'association_assembly_invitations' => array_map(static fn(Delivery $delivery): array => [
+                'association' => $delivery->getAssembly()->getOrganization()->getName(),
+                'assembly' => $delivery->getAssembly()->getTitle(),
+                'meeting_starts_at' => $delivery->getAssembly()->getConvocation()?->getMeetingStartsAt()->format('Y-m-d H:i:s'),
+                'channel' => $delivery->getChannel()->value,
+                'address' => $delivery->getAddress(),
+                'delivered_on' => $delivery->getDeliveredOn()?->format('Y-m-d'),
+                'note' => $delivery->getNote(),
+            ], $this->deliveries->findForUser($user)),
         ];
     }
 

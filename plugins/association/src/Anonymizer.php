@@ -27,7 +27,7 @@ readonly class Anonymizer implements AnonymizerInterface
             Claim::columns(
                 'plg_association_organization',
                 cleared: ['privacy_contact', 'data_protection_officer', 'recipients', 'technical_measures', 'notice_addendum'],
-                kept: ['scope_id', 'name', 'seat', 'register_court', 'register_number', 'jurisdiction'],
+                kept: ['scope_id', 'name', 'seat', 'register_court', 'register_number', 'jurisdiction', 'virtual_enabled_by'],
             ),
             Claim::columns('plg_association_privacy_notice', rewritten: ['published_by'], kept: ['locale', 'body', 'checksum']),
             Claim::columns('plg_association_register_export', rewritten: ['exporter_name'], cleared: ['reason'], kept: ['fields']),
@@ -40,6 +40,14 @@ readonly class Anonymizer implements AnonymizerInterface
             Claim::emptied('plg_association_invitation'),
             Claim::columns('plg_association_member', rewritten: ['first_name', 'last_name', 'email'], cleared: ['phone', 'street', 'postal_code', 'city']),
             Claim::columns('plg_association_bulletin', rewritten: ['title', 'body'], kept: ['kind']),
+            Claim::columns('plg_association_assembly', cleared: ['access_instructions'], kept: ['title', 'locale']),
+            Claim::columns('plg_association_agenda_item', rewritten: ['description'], kept: ['title']),
+            Claim::columns(
+                'plg_association_convocation',
+                rewritten: ['body', 'checksum', 'dispatcher_name'],
+                kept: ['locale', 'bylaws_label', 'jurisdiction', 'rulebook_version', 'dispatcher_office'],
+            ),
+            Claim::columns('plg_association_delivery', cleared: ['address', 'note']),
         ];
     }
 
@@ -72,13 +80,23 @@ readonly class Anonymizer implements AnonymizerInterface
         $this->scrubber->empty('plg_association_claim');
         $this->scrubber->empty('plg_association_invitation');
         $bulletins = $this->scrubber->fill('plg_association_bulletin', 'title', 'body');
+        $this->scrubber->clear('plg_association_assembly', 'access_instructions');
+        $this->scrubber->fill('plg_association_agenda_item', 'description');
+        $convocations = $this->scrubber->rewrite('plg_association_convocation', [
+            'body' => "'<p>Anonymized</p>'",
+            'checksum' => "''",
+            'dispatcher_name' => "CONCAT('Board ', id)",
+        ]);
+        $deliveries = $this->scrubber->clear('plg_association_delivery', 'address', 'note');
 
         $context->report(sprintf(
-            'register members: %d, bulletin texts: %d, export log rows: %d, import log rows: %d',
+            'register members: %d, bulletin texts: %d, export log rows: %d, import log rows: %d, convocations: %d, delivery fields: %d',
             $members,
             $bulletins,
             $exports,
             $imports,
+            $convocations,
+            $deliveries,
         ));
     }
 }

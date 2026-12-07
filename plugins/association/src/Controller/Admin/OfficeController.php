@@ -67,7 +67,7 @@ final class OfficeController extends AbstractTabController implements AdminNavig
         $top = $this->listTop(count($offices), count($warnings));
 
         return $this->render('@Association/admin/offices/list.html.twig', [
-            'active' => self::ACTIVE,
+            'active' => $this->active(),
             'offices' => $offices,
             'holders' => $holders,
             'heldOver' => $heldOver,
@@ -180,7 +180,7 @@ final class OfficeController extends AbstractTabController implements AdminNavig
         }
 
         return $this->render('@Association/admin/offices/appoint.html.twig', [
-            'active' => self::ACTIVE,
+            'active' => $this->active(),
             'form' => $form,
             'adminTabs' => $this->getTabs(),
             'adminTop' => $this->top($office, true),
@@ -232,7 +232,7 @@ final class OfficeController extends AbstractTabController implements AdminNavig
         }
 
         return $this->render('@Association/admin/offices/end.html.twig', [
-            'active' => self::ACTIVE,
+            'active' => $this->active(),
             'form' => $form,
             'term' => $term,
             'adminTabs' => $this->getTabs(),
@@ -276,7 +276,7 @@ final class OfficeController extends AbstractTabController implements AdminNavig
         }
 
         return $this->render('@Association/admin/offices/edit.html.twig', [
-            'active' => self::ACTIVE,
+            'active' => $this->active(),
             'form' => $form,
             'office' => $office,
             'terms' => $terms,

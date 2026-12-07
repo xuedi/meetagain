@@ -144,6 +144,21 @@
                 {% endif %}
 
                 {% if membersArea %}
+                    {% if assembly %}
+                        <div class="box" id="association-next-assembly">
+                            <p class="heading">{{ 'association_membership.title_next_assembly'|trans({'%date%': assembly.convocation.meetingStartsAt|display_datetime}) }}</p>
+                            <h2 class="title is-5">{{ assembly.title }}</h2>
+                            <p class="mb-3"><span class="tag is-light">{{ assembly.form.label|trans }}</span></p>
+                            <ol class="ml-5 mb-3">
+                                {% for item in assembly.agenda %}
+                                    <li>{{ item.title }}</li>
+                                {% endfor %}
+                            </ol>
+                            {% if assembly.event %}
+                                <a href="{{ path('app_event_details', {'id': assembly.event.id}) }}" class="is-size-7">{{ 'association_membership.link_assembly_event'|trans }}</a>
+                            {% endif %}
+                        </div>
+                    {% endif %}
                     {% if meetingReport %}
                         <div class="box" id="association-meeting-report">
                             <p class="heading">{{ 'association_membership.title_meeting'|trans({'%date%': (meetingReport.heldOn ?? meetingReport.publishedOn)|display_date}) }}</p>

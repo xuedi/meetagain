@@ -31,6 +31,14 @@
         <p class="has-text-grey mb-4">{{ 'association_admin_bylaws.info_representation_limits'|trans }}</p>
         {{ form_row(form.termHoldover) }}
 
+        <h2 class="title is-6 mt-5">{{ 'association_admin_bylaws.title_assembly'|trans }}</h2>
+        <div class="columns">
+            <div class="column">{{ form_row(form.assemblyNoticeDays) }}</div>
+            <div class="column">{{ form_row(form.invitationChannel) }}</div>
+        </div>
+        {{ form_row(form.hybridAllowed) }}
+        {{ form_row(form.virtualAllowed) }}
+
         {% if is_granted('association.register') %}
             <div class="field mt-5">
                 <button type="submit" class="button is-primary">
