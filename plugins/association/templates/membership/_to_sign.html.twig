@@ -1,0 +1,11 @@
+{% if toSign is not empty %}
+    <div class="box" id="association-to-sign">
+        <h2 class="title is-5">{{ 'association_membership.minutes_to_sign'|trans }}</h2>
+        {% for entry in toSign %}
+            <p>
+                <a href="{{ path('app_association_minutes', {'minutes': entry.minutes.id}) }}">{{ entry.minutes.meeting.assembly.title }}</a>
+                <span class="tag is-warning">{{ entry.roles|map(role => role.label|trans)|join(', ') }}</span>
+            </p>
+        {% endfor %}
+    </div>
+{% endif %}

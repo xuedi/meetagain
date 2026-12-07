@@ -7,6 +7,7 @@ enum AssemblyForm: string
     case InPerson = 'in_person';
     case Hybrid = 'hybrid';
     case Virtual = 'virtual';
+    case Circular = 'circular';
 
     public function label(): string
     {
@@ -15,6 +16,11 @@ enum AssemblyForm: string
 
     public function isOnline(): bool
     {
-        return $this !== self::InPerson;
+        return $this === self::Hybrid || $this === self::Virtual;
+    }
+
+    public function isCircular(): bool
+    {
+        return $this === self::Circular;
     }
 }

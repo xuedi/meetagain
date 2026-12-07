@@ -10,6 +10,12 @@
         <form method="get" action="{{ path('app_admin_association_resolutions') }}" class="mb-4" id="register-filter">
             <div class="field is-grouped is-grouped-multiline">
                 <div class="control"><div class="select">
+                    <select name="body" aria-label="{{ 'association_admin_minutes.col_body'|trans }}">
+                        <option value="">{{ 'association_admin_minutes.filter_all_bodies'|trans }}</option>
+                        {% for body in bodies %}<option value="{{ body.value }}"{% if filter.body == body %} selected{% endif %}>{{ body.label|trans }}</option>{% endfor %}
+                    </select>
+                </div></div>
+                <div class="control"><div class="select">
                     <select name="year" aria-label="{{ 'association_admin_minutes.col_year'|trans }}">
                         <option value="">{{ 'association_admin_minutes.filter_all_years'|trans }}</option>
                         {% for year in years %}<option value="{{ year }}"{% if filter.year == year %} selected{% endif %}>{{ year }}</option>{% endfor %}
@@ -48,13 +54,13 @@
                     {% set assembly = resolution.meeting.assembly %}
                     <tr>
                         <td><strong>{{ resolution.registerNumber }}</strong></td>
-                        <td>{{ resolution.meeting.openedAt|display_date }}</td>
+                        <td>{{ (assembly.circular ? resolution.closedAt : resolution.meeting.openedAt)|display_date }}</td>
                         <td>{{ assembly.title }}</td>
                         <td><span class="tag is-light">{{ resolution.kind.label|trans }}</span></td>
                         <td>{{ resolution.wording|u.truncate(160, '...') }}</td>
                         <td>{% if resolution.outcome %}<span class="tag {{ resolution.outcome.tagVariant }}">{{ resolution.outcome.label|trans }}</span>{% endif %}</td>
                         <td>
-                            <a href="{{ path('app_admin_association_minutes', {'id': assembly.id}) }}" title="{{ 'association_admin_minutes.button_minutes'|trans }}">
+                            <a href="{{ assembly.circular ? path('app_admin_association_meeting', {'id': assembly.id}) : path('app_admin_association_minutes', {'id': assembly.id}) }}" title="{{ 'association_admin_minutes.button_minutes'|trans }}">
                                 <span class="icon"><i class="fa fa-magnifying-glass"></i></span>
                             </a>
                         </td>

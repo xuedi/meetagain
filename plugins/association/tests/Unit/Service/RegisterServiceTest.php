@@ -23,6 +23,7 @@ use Plugin\Association\Jurisdiction\VoteArithmetic;
 use Plugin\Association\Repository\CandidateRepository;
 use Plugin\Association\Repository\ClaimRepository;
 use Plugin\Association\Repository\DeliveryRepository;
+use Plugin\Association\Repository\DemandRepository;
 use Plugin\Association\Repository\ElectorRepository;
 use Plugin\Association\Repository\InvitationRepository;
 use Plugin\Association\Repository\MemberRepository;
@@ -337,6 +338,7 @@ class RegisterServiceTest extends TestCase
             $this->createStub(DeliveryRepository::class),
             $this->createStub(ElectorRepository::class),
             $this->createStub(CandidateRepository::class),
+            $this->createStub(DemandRepository::class),
             $bylaws ?? $this->createStub(BylawsService::class),
             $this->createStub(MemberFilterService::class),
             $this->createStub(ActivityService::class),

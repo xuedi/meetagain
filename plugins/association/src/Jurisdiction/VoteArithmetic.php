@@ -45,4 +45,13 @@ final readonly class VoteArithmetic
 
         return $this->carried($majority, new Tally($top, $against, $abstain, 0, 0)) ? $leaders[0] : null;
     }
+
+    public function minorityThreshold(int $members, int $numerator, int $denominator): int
+    {
+        if ($denominator < 1) {
+            return max(1, $members);
+        }
+
+        return max(1, intdiv(($members * $numerator) + $denominator - 1, $denominator));
+    }
 }

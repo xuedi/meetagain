@@ -13,4 +13,11 @@ enum Majority: string
     {
         return 'association_resolution.majority_' . $this->value;
     }
+
+    public function stricter(self $other): self
+    {
+        $cases = self::cases();
+
+        return array_search($other, $cases, true) > array_search($this, $cases, true) ? $other : $this;
+    }
 }

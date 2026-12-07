@@ -23,6 +23,7 @@ readonly class OverviewService
         'app_association_membership' => ['association_membership.menu_membership', false],
         'app_association_news' => ['association_membership.menu_news', true],
         'app_association_assembly' => ['association_membership.menu_assembly', true],
+        'app_association_board' => ['association_membership.menu_board_page', true],
         'app_association_motions' => ['association_membership.menu_motions', true],
         'app_association_members' => ['association_membership.menu_members', true],
         'app_association_club' => ['association_membership.menu_club', false],
@@ -43,6 +44,7 @@ readonly class OverviewService
         private MemberFilterService $memberFilter,
         private AuthorizationCheckerInterface $authorization,
         private PrivacyService $privacy,
+        private OfficeService $offices,
         private UrlGeneratorInterface $urlGenerator,
     ) {}
 
@@ -56,6 +58,16 @@ readonly class OverviewService
         return $this->isBoard() || $linked !== null && !$linked->isFormer($today);
     }
 
+    public function seesBoardPage(Organization $organization, ?Member $linked, DateTimeImmutable $today): bool
+    {
+        return $linked !== null && in_array($linked, $this->offices->boardMembersOn($organization, $today), true);
+    }
+
+    public function seesBoardRecords(Organization $organization, ?Member $linked, DateTimeImmutable $today): bool
+    {
+        return $this->isBoard() || $this->seesBoardPage($organization, $linked, $today);
+    }
+
     /**
      * @return list<array{label: ?string, entries: list<array{label: string, url: string, active: bool}>}>
      */
@@ -63,9 +75,11 @@ readonly class OverviewService
     {
         $membersArea = $this->seesMembersArea($linked, $today);
         $hasNotice = $this->privacy->latest($organization) !== null;
+        $boardPage = $this->seesBoardPage($organization, $linked, $today);
         $entries = [];
         foreach (self::PAGES as $route => [$label, $membersOnly]) {
-            if ($membersOnly && !$membersArea || $route === 'app_association_privacy' && !$hasNotice) {
+            $hidden = $route === 'app_association_privacy' && !$hasNotice || $route === 'app_association_board' && !$boardPage;
+            if ($membersOnly && !$membersArea || $hidden) {
                 continue;
             }
             $entries[] = ['label' => $label, 'url' => $this->urlGenerator->generate($route), 'active' => $route === $active];

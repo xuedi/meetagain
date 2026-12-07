@@ -1454,7 +1454,18 @@
                     "majority_purpose": "all_members",
                     "majority_dissolution": "three_quarters",
                     "proxies_per_holder": null,
-                    "minutes_signers": "chair_and_minute_taker"
+                    "board_quorum_percent": null,
+                    "board_majority": "simple",
+                    "circular_majority": "all_members",
+                    "circular_quorum_percent": null,
+                    "minutes_signers": "chair_and_minute_taker",
+                    "board_notice_days": null,
+                    "board_virtual_allowed": false,
+                    "board_minutes_signers": "chair_and_minute_taker",
+                    "circular_minimum_days": null,
+                    "minority_numerator": 1,
+                    "minority_denominator": 10,
+                    "minority_text_form": false
                 },
                 "created_at": "2024-11-11T00:00:00+01:00"
             },
@@ -1483,7 +1494,18 @@
                     "majority_purpose": "all_members",
                     "majority_dissolution": "three_quarters",
                     "proxies_per_holder": null,
-                    "minutes_signers": "chair_and_minute_taker"
+                    "board_quorum_percent": null,
+                    "board_majority": "simple",
+                    "circular_majority": "all_members",
+                    "circular_quorum_percent": null,
+                    "minutes_signers": "chair_and_minute_taker",
+                    "board_notice_days": null,
+                    "board_virtual_allowed": false,
+                    "board_minutes_signers": "chair_and_minute_taker",
+                    "circular_minimum_days": null,
+                    "minority_numerator": 1,
+                    "minority_denominator": 10,
+                    "minority_text_form": false
                 },
                 "created_at": "2025-10-27T00:00:00+01:00"
             }
@@ -2119,7 +2141,8 @@
         "assemblies": [],
         "deliveries": [],
         "motions": [],
-        "meetings": []
+        "meetings": [],
+        "demands": []
     },
     "images": {
         "images/009e9394ecdc772b9c9827d1f61f0d43aa4418b8.jpg": {

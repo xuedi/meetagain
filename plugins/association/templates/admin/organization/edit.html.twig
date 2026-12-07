@@ -19,6 +19,10 @@
             <div class="column is-4">{{ form_row(form.virtualEnabledOn) }}</div>
             <div class="column">{{ form_row(form.virtualEnabledBy) }}</div>
         </div>
+        <div class="columns">
+            <div class="column is-4">{{ form_row(form.boardVirtualEnabledOn) }}</div>
+            <div class="column">{{ form_row(form.boardVirtualEnabledBy) }}</div>
+        </div>
 
         {% if is_granted('association.register') %}
             <div class="field mt-5">

@@ -16,13 +16,26 @@
         {{ form_errors(form) }}
         <div class="columns">
             <div class="column">{{ form_row(form.title) }}</div>
-            <div class="column">{{ form_row(form.event) }}</div>
-        </div>
-        <div class="columns">
             <div class="column">{{ form_row(form.form) }}</div>
             <div class="column">{{ form_row(form.locale) }}</div>
         </div>
+        <h2 class="title is-6 mt-4">{{ 'association_admin_assemblies.title_meeting_details'|trans }}</h2>
+        {% if form.event is defined %}
+            {{ form_row(form.event) }}
+        {% else %}
+            <div class="columns">
+                <div class="column">{{ form_row(form.startsAt) }}</div>
+                <div class="column">{{ form_row(form.place) }}</div>
+            </div>
+        {% endif %}
         {{ form_row(form.accessInstructions) }}
+        <h2 class="title is-6 mt-4">{{ 'association_admin_assemblies.title_circular_details'|trans }}</h2>
+        <p class="has-text-grey mb-3">{{ 'association_admin_assemblies.info_circular'|trans }}</p>
+        <div class="columns">
+            <div class="column">{{ form_row(form.respondBy) }}</div>
+            <div class="column">{{ form_row(form.circularKind) }}</div>
+        </div>
+        {{ form_row(form.circularWording) }}
         {% if mayManage and assembly.draft %}
             <div class="field mt-4">
                 <button type="submit" class="button is-primary">
@@ -99,7 +112,7 @@
             {% endif %}
         {% endif %}
 
-        {% if assembly.id %}
+        {% if assembly.id and assembly.generalMeeting %}
             <h2 class="title is-5 mt-6">{{ 'association_admin_assemblies.title_motions'|trans }}</h2>
             <div id="assembly-motions">
                 <p class="has-text-grey mb-2">
@@ -158,10 +171,12 @@
                         <tr>
                             <th>{{ 'association_admin_assemblies.label_notice'|trans }}</th>
                             <td>
-                                {% if readiness.parameters.assemblyNoticeDays is null %}
+                                {% if assembly.circular %}
+                                    {{ assembly.respondBy ? 'association_admin_assemblies.respond_by_short'|trans({'%date%': assembly.respondBy|display_date}) : '-' }}
+                                {% elseif readiness.noticeDays is null %}
                                     {{ 'association_admin_assemblies.notice_missing'|trans }}
                                 {% else %}
-                                    {{ 'association_admin_assemblies.notice_days'|trans({'%days%': readiness.parameters.assemblyNoticeDays}) }}
+                                    {{ 'association_admin_assemblies.notice_days'|trans({'%days%': readiness.noticeDays}) }}
                                 {% endif %}
                                 - {{ readiness.parameters.invitationChannel.label|trans }}
                             </td>
@@ -225,8 +240,8 @@
                         </td>
                     </tr>
                     <tr>
-                        <th>{{ 'association_admin_assemblies.label_meeting'|trans }}</th>
-                        <td>{{ convocation.meetingStartsAt|display_datetime }}</td>
+                        <th>{{ (assembly.circular ? 'association_admin_assemblies.label_respond_by' : 'association_admin_assemblies.label_meeting')|trans }}</th>
+                        <td>{{ assembly.circular ? convocation.respondBy|display_date : convocation.meetingStartsAt|display_datetime }}</td>
                     </tr>
                     <tr>
                         <th>{{ 'association_admin_assemblies.label_basis'|trans }}</th>

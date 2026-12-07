@@ -6,17 +6,18 @@ use App\DateFormat\DateStyle;
 use App\DateFormat\Kind;
 use App\DateFormat\Styles;
 use App\DateFormat\TimeStyle;
-use App\Entity\Event;
 use App\Entity\User;
 use App\Filter\Event\EventFilterService;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Module\Email\Contract\BlocklistInterface;
 use Plugin\Association\Activity\Messages\AssemblyChanged;
+use Plugin\Association\Activity\Messages\ResolutionChanged;
 use Plugin\Association\Assembly\Readiness;
 use Plugin\Association\Assembly\Recipient;
 use Plugin\Association\Emails\AssemblyCancellation;
 use Plugin\Association\Emails\AssemblyInvitation;
+use Plugin\Association\Emails\CircularRequest;
 use Plugin\Association\Entity\Assembly;
 use Plugin\Association\Entity\AssemblyForm;
 use Plugin\Association\Entity\AssemblyState;
@@ -24,6 +25,8 @@ use Plugin\Association\Entity\Convocation;
 use Plugin\Association\Entity\Delivery;
 use Plugin\Association\Entity\DeliveryChannel;
 use Plugin\Association\Entity\Member;
+use Plugin\Association\Entity\Resolution;
+use Plugin\Association\Entity\ResolutionKind;
 use Plugin\Association\Jurisdiction\InvitationChannel;
 use Plugin\Association\Jurisdiction\Parameters;
 use Plugin\Association\Repository\DeliveryRepository;
@@ -39,10 +42,12 @@ readonly class ConvocationService
         private OfficeService $offices,
         private RegisterService $register,
         private MeetingService $meetings,
+        private ResolutionService $resolutions,
         private DeliveryRepository $deliveries,
         private EventFilterService $eventFilter,
         private BlocklistInterface $blocklist,
         private AssemblyInvitation $invitationMail,
+        private CircularRequest $circularMail,
         private AssemblyCancellation $cancellationMail,
         private Environment $twig,
         private EntityManagerInterface $entityManager,
@@ -65,12 +70,7 @@ readonly class ConvocationService
         if (!$assembly->isDraft()) {
             $refusals[] = new TranslatableMessage('association_admin_assemblies.refusal_not_draft');
         }
-        // The event carries date and venue; it must be upcoming, live and visible in this scope.
-        $event = $assembly->getEvent();
-        $eventRefusal = $this->eventRefusal($event, $now);
-        if ($eventRefusal !== null) {
-            $refusals[] = $eventRefusal;
-        }
+        array_push($refusals, ...$this->scheduleRefusals($assembly, $parameters, $now));
         // § 32 Abs. 1 S. 2 BGB: a resolution is valid only on an item the invitation names.
         if ($assembly->getAgenda() === []) {
             $refusals[] = new TranslatableMessage('association_admin_assemblies.refusal_agenda_empty');
@@ -92,15 +92,20 @@ readonly class ConvocationService
         }
 
         // § 58 Nr. 4 BGB leaves the period to the bylaws; without one the board confirms, with one the slowest channel decides.
+        $noticeDays = $this->noticeDays($assembly, $parameters);
+        $startsAt = $assembly->meetingStartsAt();
         $lastDays = [];
-        if ($parameters->assemblyNoticeDays === null) {
-            $warnings[] = new TranslatableMessage('association_admin_assemblies.warning_notice_missing');
-        } elseif ($event !== null) {
+        if ($noticeDays === null && !$assembly->isCircular()) {
+            $warnings[] = new TranslatableMessage(
+                $assembly->isBoard() ? 'association_admin_assemblies.warning_board_notice_missing' : 'association_admin_assemblies.warning_notice_missing',
+            );
+        }
+        if ($noticeDays !== null && $startsAt !== null) {
             foreach (DeliveryChannel::cases() as $channel) {
                 if (!$this->uses($recipients, $channel)) {
                     continue;
                 }
-                $lastDay = $this->lastDispatchDay($assembly, $event->getStart(), $parameters->assemblyNoticeDays, $channel);
+                $lastDay = $this->lastDispatchDay($assembly, $startsAt, $noticeDays, $channel);
                 $lastDays[$channel->value] = $lastDay;
                 if ($today > $lastDay) {
                     $refusals[] = new TranslatableMessage('association_admin_assemblies.refusal_too_late', [
@@ -110,7 +115,7 @@ readonly class ConvocationService
                 }
             }
         }
-        $undecided = $this->assemblies->undecidedMotions($assembly);
+        $undecided = $assembly->isGeneralMeeting() ? $this->assemblies->undecidedMotions($assembly) : 0;
         if ($undecided > 0) {
             $warnings[] = new TranslatableMessage('association_admin_assemblies.warning_motions_undecided', ['%count%' => $undecided]);
         }
@@ -119,8 +124,9 @@ readonly class ConvocationService
             $warnings[] = new TranslatableMessage('association_admin_assemblies.warning_not_board');
         }
         array_push($warnings, ...$this->meetings->warnings($assembly));
+        $needsConfirmation = $assembly->isGeneralMeeting() && $noticeDays === null;
 
-        return new Readiness($refusals, $warnings, $parameters->assemblyNoticeDays === null, $recipients, $lastDays, $parameters);
+        return new Readiness($refusals, $warnings, $needsConfirmation, $recipients, $lastDays, $parameters, $noticeDays);
     }
 
     /**
@@ -137,21 +143,16 @@ readonly class ConvocationService
             return [new TranslatableMessage('association_admin_assemblies.refusal_confirm')];
         }
 
-        $event = $assembly->getEvent();
-        if ($event === null) {
-            return [new TranslatableMessage('association_admin_assemblies.refusal_event_missing')];
-        }
-
         $now = $this->clock->now();
         $organization = $assembly->getOrganization();
         $bylaws = $this->bylaws->inForceOn($organization, $now);
         $rulebook = $this->bylaws->rulebook($organization);
         $convocation = new Convocation(
             assembly: $assembly,
-            body: $this->render($assembly, $event),
+            body: $this->render($assembly, $readiness->parameters),
             locale: $assembly->getLocale(),
-            meetingStartsAt: $event->getStart(),
-            noticeDays: $readiness->parameters->assemblyNoticeDays,
+            meetingStartsAt: $assembly->meetingStartsAt(),
+            noticeDays: $this->noticeDays($assembly, $readiness->parameters),
             bylawsLabel: $bylaws?->getLabel(),
             jurisdiction: $rulebook->getJurisdiction(),
             rulebookVersion: $rulebook->version(),
@@ -159,6 +160,7 @@ readonly class ConvocationService
             dispatcherName: trim((string) $actor->getName()),
             dispatcherOffice: $this->dispatcherOffice($assembly, $actor),
             dispatchedAt: $now,
+            respondBy: $assembly->isCircular() ? $assembly->getRespondBy() : null,
         );
         $this->entityManager->persist($convocation);
         $assembly->convene($convocation);
@@ -176,9 +178,13 @@ readonly class ConvocationService
             $this->entityManager->persist($delivery);
         }
         $this->entityManager->flush();
+        if ($assembly->isCircular()) {
+            $this->openCircular($assembly, $actor);
+        }
 
+        $mail = $assembly->isCircular() ? $this->circularMail : $this->invitationMail;
         foreach ($mails as $delivery) {
-            $this->invitationMail->send(['delivery' => $delivery], false);
+            $mail->send(['delivery' => $delivery], false);
         }
         $this->entityManager->flush();
         $this->assemblies->log($assembly, AssemblyChanged::CONVENED, $actor);
@@ -210,10 +216,14 @@ readonly class ConvocationService
             return [];
         }
 
+        $startsAt = $convocation->getMeetingStartsAt();
+        if ($startsAt === null) {
+            return [];
+        }
         $late = [];
         foreach ($this->deliveries($assembly) as $delivery) {
             $deliveredOn = $delivery->getDeliveredOn();
-            $lastDay = $this->lastDispatchDay($assembly, $convocation->getMeetingStartsAt(), $noticeDays, $delivery->getChannel());
+            $lastDay = $this->lastDispatchDay($assembly, $startsAt, $noticeDays, $delivery->getChannel());
             if ($deliveredOn !== null && $deliveredOn > $lastDay) {
                 $late[(int) $delivery->getId()] = true;
             }
@@ -231,11 +241,11 @@ readonly class ConvocationService
     {
         $convocation = $assembly->getConvocation();
         $event = $assembly->getEvent();
-        if ($convocation === null || $assembly->getStoredState() !== AssemblyState::Convened) {
+        if ($convocation === null || !$assembly->isGeneralMeeting() || $assembly->getStoredState() !== AssemblyState::Convened) {
             return false;
         }
 
-        return $event === null || $event->getStart()->format('Y-m-d H:i') !== $convocation->getMeetingStartsAt()->format('Y-m-d H:i');
+        return $event === null || $event->getStart()->format('Y-m-d H:i') !== $convocation->getMeetingStartsAt()?->format('Y-m-d H:i');
     }
 
     /**
@@ -243,7 +253,7 @@ readonly class ConvocationService
      */
     public function latecomers(Assembly $assembly): array
     {
-        if (!$this->isOpen($assembly)) {
+        if (!$this->isOpen($assembly) || $assembly->isCircular()) {
             return [];
         }
 
@@ -254,7 +264,7 @@ readonly class ConvocationService
         $parameters = $this->bylaws->parametersInForceOn($assembly->getOrganization(), $this->register->today());
 
         $latecomers = [];
-        foreach ($this->register->current($assembly->getOrganization()) as $member) {
+        foreach ($this->invitees($assembly, $this->register->today()) as $member) {
             if (!isset($invited[(int) $member->getId()])) {
                 $latecomers[] = $this->recipient($member, $parameters->invitationChannel, false);
             }
@@ -346,8 +356,17 @@ readonly class ConvocationService
             return false;
         }
 
-        $assembly->cancel($this->clock->now());
+        $now = $this->clock->now();
+        $assembly->cancel($now);
         $this->assemblies->releaseMotions($assembly, $actor);
+        $meeting = $assembly->getMeeting();
+        if ($assembly->isCircular() && $meeting !== null) {
+            foreach ($meeting->getResolutions() as $resolution) {
+                $resolution->cancel($now);
+            }
+            $meeting->close($now);
+            $this->meetings->log($meeting, ResolutionChanged::CIRCULAR_CANCELLED, null, $actor);
+        }
         foreach ($this->deliveries($assembly) as $delivery) {
             if ($delivery->getChannel() === DeliveryChannel::Email) {
                 $this->cancellationMail->send(['delivery' => $delivery], false);
@@ -387,25 +406,68 @@ readonly class ConvocationService
         return $date >= $convocation->getDispatchedAt()->format('Y-m-d') && $date <= $this->register->today()->format('Y-m-d');
     }
 
-    private function eventRefusal(?Event $event, DateTimeImmutable $now): ?TranslatableMessage
+    /**
+     * @return list<TranslatableMessage>
+     */
+    private function scheduleRefusals(Assembly $assembly, Parameters $parameters, DateTimeImmutable $now): array
     {
+        if ($assembly->isCircular()) {
+            return $this->circularRefusals($assembly, $parameters, $now);
+        }
+        if ($assembly->isBoard()) {
+            $startsAt = $assembly->getStartsAt();
+            if ($startsAt === null) {
+                return [new TranslatableMessage('association_admin_assemblies.refusal_start_missing')];
+            }
+
+            return $startsAt <= $now ? [new TranslatableMessage('association_admin_assemblies.refusal_event_past')] : [];
+        }
+        $event = $assembly->getEvent();
         if ($event === null || !$this->eventFilter->isEventAccessible((int) $event->getId())) {
-            return new TranslatableMessage('association_admin_assemblies.refusal_event_missing');
+            return [new TranslatableMessage('association_admin_assemblies.refusal_event_missing')];
         }
         if ($event->isCanceled()) {
-            return new TranslatableMessage('association_admin_assemblies.refusal_event_canceled');
+            return [new TranslatableMessage('association_admin_assemblies.refusal_event_canceled')];
         }
 
-        return $event->getStart() <= $now ? new TranslatableMessage('association_admin_assemblies.refusal_event_past') : null;
+        return $event->getStart() <= $now ? [new TranslatableMessage('association_admin_assemblies.refusal_event_past')] : [];
+    }
+
+    /**
+     * @return list<TranslatableMessage>
+     */
+    private function circularRefusals(Assembly $assembly, Parameters $parameters, DateTimeImmutable $now): array
+    {
+        $refusals = [];
+        $respondBy = $assembly->getRespondBy();
+        $earliest = $now->setTime(0, 0)->modify(sprintf('+%d days', $parameters->circularMinimumDays ?? 0));
+        if ($respondBy === null) {
+            $refusals[] = new TranslatableMessage('association_admin_assemblies.refusal_respond_missing');
+        } elseif ($respondBy < $earliest) {
+            $refusals[] = new TranslatableMessage('association_admin_assemblies.refusal_respond_too_soon', ['%date%' => $earliest->format('Y-m-d')]);
+        }
+        if (count($assembly->getAgenda()) > 1) {
+            $refusals[] = new TranslatableMessage('association_admin_assemblies.refusal_circular_agenda');
+        }
+        $kind = $assembly->getCircularKind();
+        $wording = trim((string) $assembly->getCircularWording());
+        if ($kind === null || $wording === '' || !in_array($kind, $this->resolutions->kindsFor($assembly), true)) {
+            $refusals[] = new TranslatableMessage('association_admin_assemblies.refusal_circular_resolution');
+        }
+
+        return $refusals;
     }
 
     private function formRefusal(Assembly $assembly, Parameters $parameters): ?TranslatableMessage
     {
         $form = $assembly->getForm();
-        if ($form === AssemblyForm::Hybrid && !$parameters->hybridAllowed) {
+        $organization = $assembly->getOrganization();
+        if ($form === AssemblyForm::Hybrid && !$assembly->isBoard() && !$parameters->hybridAllowed) {
             return new TranslatableMessage('association_admin_assemblies.refusal_hybrid');
         }
-        $virtualEnabled = $parameters->virtualAllowed || $assembly->getOrganization()->getVirtualEnabledOn() !== null;
+        $virtualEnabled = $assembly->isBoard()
+            ? $parameters->board->virtualAllowed || $organization->getBoardVirtualEnabledOn() !== null
+            : $parameters->virtualAllowed || $organization->getVirtualEnabledOn() !== null;
         if ($form === AssemblyForm::Virtual && !$virtualEnabled) {
             return new TranslatableMessage('association_admin_assemblies.refusal_virtual');
         }
@@ -424,7 +486,7 @@ readonly class ConvocationService
     {
         $handover = array_flip($handoverIds);
         $recipients = [];
-        foreach ($this->register->current($assembly->getOrganization()) as $member) {
+        foreach ($this->invitees($assembly, $this->clock->now()) as $member) {
             $recipients[] = $this->recipient($member, $parameters->invitationChannel, isset($handover[(int) $member->getId()]));
         }
 
@@ -474,29 +536,85 @@ readonly class ConvocationService
         return null;
     }
 
-    private function render(Assembly $assembly, Event $event): string
+    /**
+     * @return list<Member>
+     */
+    private function invitees(Assembly $assembly, DateTimeImmutable $at): array
+    {
+        $organization = $assembly->getOrganization();
+        if ($assembly->isBoard()) {
+            return $this->offices->boardMembersOn($organization, $at);
+        }
+
+        return $assembly->isCircular() ? $this->meetings->electorate($organization, $at) : $this->register->current($organization);
+    }
+
+    private function noticeDays(Assembly $assembly, Parameters $parameters): ?int
+    {
+        if ($assembly->isCircular()) {
+            return null;
+        }
+
+        return $assembly->isBoard() ? $parameters->board->noticeDays : $parameters->assemblyNoticeDays;
+    }
+
+    private function openCircular(Assembly $assembly, User $actor): void
+    {
+        $meeting = $this->meetings->openCircular($assembly, $actor, $this->register->linkedMember($assembly->getOrganization(), $actor));
+        $item = $assembly->getAgenda()[0];
+        $resolution = new Resolution($meeting, $item, $assembly->getCircularKind() ?? ResolutionKind::Ordinary, (string) $assembly->getCircularWording(), 1);
+        $meeting->addResolution($resolution);
+        $this->entityManager->persist($resolution);
+        $this->entityManager->flush();
+        $this->meetings->log($meeting, ResolutionChanged::MEETING_OPENED, null, $actor);
+        $this->resolutions->openVote($resolution, false, $actor);
+    }
+
+    private function render(Assembly $assembly, Parameters $parameters): string
     {
         $locale = $assembly->getLocale();
-        $location = $event->getLocation();
+        $styles = new Styles(DateStyle::Written, TimeStyle::H24);
+        $startsAt = $assembly->meetingStartsAt();
+        $respondBy = $assembly->getRespondBy();
         $conveners = [];
         foreach ($this->offices->currentHolders($assembly->getOrganization()) as $term) {
             if ($term->getOffice()->isBoard()) {
                 $conveners[] = ['office' => $term->getOffice()->getName(), 'name' => $term->getMember()->getDisplayName()];
             }
         }
+        $kind = $assembly->getCircularKind() ?? ResolutionKind::Ordinary;
 
         return $this->twig->render('@Association/assembly/convocation.html.twig', [
             'assembly' => $assembly,
             'locale' => $locale,
-            'startsAt' => new Styles(DateStyle::Written, TimeStyle::H24)->format($event->getStart(), Kind::DateTime, $locale),
-            'venue' => $location === null
-                ? null
-                : array_values(array_filter([
-                    $location->getName(),
-                    $location->getStreet(),
-                    trim(sprintf('%s %s', (string) $location->getPostcode(), (string) $location->getCity())),
-                ])),
+            'startsAt' => $startsAt === null ? null : $styles->format($startsAt, Kind::DateTime, $locale),
+            'respondBy' => $respondBy === null ? null : $styles->format($respondBy, Kind::Date, $locale),
+            'venue' => $this->venue($assembly),
             'conveners' => $conveners,
+            'majority' => $parameters->votes->majorityFor($kind, $assembly->getBody(), true),
+            'quorumPercent' => $parameters->votes->quorumFor($assembly->getBody(), true),
         ]);
+    }
+
+    /**
+     * @return list<string>|null
+     */
+    private function venue(Assembly $assembly): ?array
+    {
+        if ($assembly->isBoard()) {
+            $place = trim((string) $assembly->getPlace());
+
+            return $place === '' ? null : [$place];
+        }
+        $location = $assembly->getEvent()?->getLocation();
+        if ($location === null) {
+            return null;
+        }
+
+        return array_values(array_filter([
+            $location->getName(),
+            $location->getStreet(),
+            trim(sprintf('%s %s', (string) $location->getPostcode(), (string) $location->getCity())),
+        ]));
     }
 }

@@ -4,6 +4,7 @@ namespace Plugin\Association\Timeline\Source;
 
 use DateTimeImmutable;
 use Override;
+use Plugin\Association\Entity\Body;
 use Plugin\Association\Entity\Organization;
 use Plugin\Association\Repository\AssemblyRepository;
 use Plugin\Association\Timeline\Entry;
@@ -20,7 +21,7 @@ final readonly class AssemblySource implements SourceInterface
     public function entries(Organization $organization, DateTimeImmutable $since, DateTimeImmutable $today): array
     {
         $entries = [];
-        foreach ($this->assemblies->findConvenedForOrganization($organization) as $assembly) {
+        foreach ($this->assemblies->findConvenedForOrganization($organization, Body::Members) as $assembly) {
             $convocation = $assembly->getConvocation();
             if ($convocation === null) {
                 continue;

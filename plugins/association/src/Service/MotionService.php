@@ -15,6 +15,7 @@ use Plugin\Association\Emails\MotionRefused;
 use Plugin\Association\Entity\AgendaItem;
 use Plugin\Association\Entity\Assembly;
 use Plugin\Association\Entity\AssemblyState;
+use Plugin\Association\Entity\Body;
 use Plugin\Association\Entity\Member;
 use Plugin\Association\Entity\Motion;
 use Plugin\Association\Entity\MotionChannel;
@@ -110,7 +111,7 @@ readonly class MotionService
     public function lastMotionDay(Assembly $assembly): ?DateTimeImmutable
     {
         $convocation = $assembly->getConvocation();
-        $meeting = $convocation === null ? $assembly->getEvent()?->getStart() : $convocation->getMeetingStartsAt();
+        $meeting = $convocation === null ? $assembly->meetingStartsAt() : $convocation->getMeetingStartsAt();
         $organization = $assembly->getOrganization();
         $days = $this->bylaws->parametersInForceOn($organization, $this->today())->motionDeadlineDays;
         if ($meeting === null || $days === null) {
@@ -220,9 +221,9 @@ readonly class MotionService
     public function admissionChoices(Organization $organization): array
     {
         $choices = [];
-        foreach ($this->assemblies->all($organization) as $assembly) {
+        foreach ($this->assemblies->all($organization, Body::Members) as $assembly) {
             $state = $assembly->getStoredState();
-            if ($state === AssemblyState::Draft || $state === AssemblyState::Convened) {
+            if ($assembly->isGeneralMeeting() && ($state === AssemblyState::Draft || $state === AssemblyState::Convened)) {
                 $choices[] = $assembly;
             }
         }
@@ -309,7 +310,8 @@ readonly class MotionService
         if (!$motion->isReceived()) {
             return new TranslatableMessage('association_admin_motions.refusal_decided');
         }
-        if ($assembly->getOrganization() !== $motion->getOrganization() || $assembly->getStoredState() === AssemblyState::Cancelled) {
+        $closed = $assembly->getStoredState() === AssemblyState::Cancelled || !$assembly->isGeneralMeeting();
+        if ($assembly->getOrganization() !== $motion->getOrganization() || $closed) {
             return new TranslatableMessage('association_admin_motions.refusal_assembly_closed');
         }
         if ($assembly->isDraft()) {

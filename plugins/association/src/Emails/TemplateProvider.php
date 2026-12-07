@@ -22,6 +22,8 @@ readonly class TemplateProvider implements TemplateProviderInterface
             MotionReceived::IDENTIFIER => 'Motion no. {{number}} received - {{association}}',
             MotionAdmitted::IDENTIFIER => 'Motion no. {{number}} admitted - {{association}}',
             MotionRefused::IDENTIFIER => 'Motion no. {{number}} not admitted - {{association}}',
+            CircularRequest::IDENTIFIER => 'Please reply: {{title}} - {{association}}',
+            ReplyReceipt::IDENTIFIER => 'Your reply has been received - {{association}}',
         ],
         'de' => [
             Invitation::IDENTIFIER => 'Verknüpfe deine Mitgliedschaft bei {{association}} mit deinem Konto',
@@ -30,6 +32,8 @@ readonly class TemplateProvider implements TemplateProviderInterface
             MotionReceived::IDENTIFIER => 'Antrag Nr. {{number}} eingegangen - {{association}}',
             MotionAdmitted::IDENTIFIER => 'Antrag Nr. {{number}} zugelassen - {{association}}',
             MotionRefused::IDENTIFIER => 'Antrag Nr. {{number}} nicht zugelassen - {{association}}',
+            CircularRequest::IDENTIFIER => 'Bitte antworten: {{title}} - {{association}}',
+            ReplyReceipt::IDENTIFIER => 'Deine Erklärung ist eingegangen - {{association}}',
         ],
         'zh' => [
             Invitation::IDENTIFIER => '将你在 {{association}} 的会员身份关联到你的账户',
@@ -38,6 +42,8 @@ readonly class TemplateProvider implements TemplateProviderInterface
             MotionReceived::IDENTIFIER => '已收到第 {{number}} 号动议 - {{association}}',
             MotionAdmitted::IDENTIFIER => '第 {{number}} 号动议已受理 - {{association}}',
             MotionRefused::IDENTIFIER => '第 {{number}} 号动议未获受理 - {{association}}',
+            CircularRequest::IDENTIFIER => '请回复：{{title}} - {{association}}',
+            ReplyReceipt::IDENTIFIER => '已收到你的回复 - {{association}}',
         ],
         'fr' => [
             Invitation::IDENTIFIER => 'Relie ton adhésion à {{association}} à ton compte',
@@ -46,6 +52,8 @@ readonly class TemplateProvider implements TemplateProviderInterface
             MotionReceived::IDENTIFIER => 'Motion n° {{number}} reçue - {{association}}',
             MotionAdmitted::IDENTIFIER => 'Motion n° {{number}} admise - {{association}}',
             MotionRefused::IDENTIFIER => 'Motion n° {{number}} non admise - {{association}}',
+            CircularRequest::IDENTIFIER => 'Merci de répondre : {{title}} - {{association}}',
+            ReplyReceipt::IDENTIFIER => 'Ta réponse a été reçue - {{association}}',
         ],
         'es' => [
             Invitation::IDENTIFIER => 'Vincula tu membresía de {{association}} con tu cuenta',
@@ -54,6 +62,8 @@ readonly class TemplateProvider implements TemplateProviderInterface
             MotionReceived::IDENTIFIER => 'Moción n.º {{number}} recibida - {{association}}',
             MotionAdmitted::IDENTIFIER => 'Moción n.º {{number}} admitida - {{association}}',
             MotionRefused::IDENTIFIER => 'Moción n.º {{number}} no admitida - {{association}}',
+            CircularRequest::IDENTIFIER => 'Responde, por favor: {{title}} - {{association}}',
+            ReplyReceipt::IDENTIFIER => 'Hemos recibido tu respuesta - {{association}}',
         ],
         'pt' => [
             Invitation::IDENTIFIER => 'Liga a tua inscrição de sócio de {{association}} à tua conta',
@@ -62,6 +72,8 @@ readonly class TemplateProvider implements TemplateProviderInterface
             MotionReceived::IDENTIFIER => 'Proposta n.º {{number}} recebida - {{association}}',
             MotionAdmitted::IDENTIFIER => 'Proposta n.º {{number}} admitida - {{association}}',
             MotionRefused::IDENTIFIER => 'Proposta n.º {{number}} não admitida - {{association}}',
+            CircularRequest::IDENTIFIER => 'Por favor responde: {{title}} - {{association}}',
+            ReplyReceipt::IDENTIFIER => 'A tua resposta foi recebida - {{association}}',
         ],
     ];
 
@@ -95,6 +107,19 @@ readonly class TemplateProvider implements TemplateProviderInterface
                 variables: AssemblyCancellation::VARIABLES,
             ),
         ];
+        $definitions[] = new TemplateDefinition(
+            identifier: CircularRequest::IDENTIFIER,
+            subject: $subjects[CircularRequest::IDENTIFIER],
+            body: $this->loadBody(CircularRequest::IDENTIFIER, $language),
+            variables: CircularRequest::VARIABLES,
+            htmlVariables: CircularRequest::HTML_VARIABLES,
+        );
+        $definitions[] = new TemplateDefinition(
+            identifier: ReplyReceipt::IDENTIFIER,
+            subject: $subjects[ReplyReceipt::IDENTIFIER],
+            body: $this->loadBody(ReplyReceipt::IDENTIFIER, $language),
+            variables: ReplyReceipt::VARIABLES,
+        );
         foreach ([MotionReceived::IDENTIFIER, MotionAdmitted::IDENTIFIER, MotionRefused::IDENTIFIER] as $identifier) {
             $definitions[] = new TemplateDefinition(
                 identifier: $identifier,

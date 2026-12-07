@@ -7,6 +7,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Plugin\Association\Entity\DeliveryChannel;
 use Plugin\Association\Jurisdiction\Majority;
+use Plugin\Association\Jurisdiction\MinorityRules;
 use Plugin\Association\Jurisdiction\NoticeCalendar;
 use Plugin\Association\Jurisdiction\Parameters;
 use Plugin\Association\Jurisdiction\Representation;
@@ -220,5 +221,34 @@ class GermanTest extends TestCase
 
         // Assert
         static::assertSame($expected, $elected);
+    }
+
+    public function testAShareAboveHalfOfTheMembersIsRefused(): void
+    {
+        // Arrange
+        $rulebook = new German(new NoticeCalendar(), new VoteArithmetic());
+        $parameters = new Parameters(0, false, 1, 1, Representation::Majority, 2, false, minority: new MinorityRules(2, 3));
+
+        // Act
+        $violations = $rulebook->violations($parameters);
+
+        // Assert
+        static::assertSame(
+            ['association_admin_bylaws.violation_minority_cap_de'],
+            array_map(static fn($violation): string => $violation->getMessage(), $violations),
+        );
+    }
+
+    public function testTheThresholdReadsTheBylawsShare(): void
+    {
+        // Arrange
+        $rulebook = new German(new NoticeCalendar(), new VoteArithmetic());
+        $parameters = new Parameters(0, false, 1, 1, Representation::Majority, 2, false, minority: new MinorityRules(1, 3));
+
+        // Act
+        $threshold = $rulebook->minorityThreshold(100, $parameters);
+
+        // Assert
+        static::assertSame(34, $threshold);
     }
 }

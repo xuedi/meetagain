@@ -8,14 +8,17 @@ use Override;
 use Plugin\Association\Entity\Cast;
 use Plugin\Association\Entity\Claim;
 use Plugin\Association\Entity\Delivery;
+use Plugin\Association\Entity\Demand;
 use Plugin\Association\Entity\Elector;
 use Plugin\Association\Entity\Member;
 use Plugin\Association\Entity\Motion;
 use Plugin\Association\Entity\RegisterExport;
 use Plugin\Association\Entity\Signature;
+use Plugin\Association\Entity\Supporter;
 use Plugin\Association\Entity\Term;
 use Plugin\Association\Repository\CastRepository;
 use Plugin\Association\Repository\DeliveryRepository;
+use Plugin\Association\Repository\DemandRepository;
 use Plugin\Association\Repository\ElectorRepository;
 use Plugin\Association\Repository\MemberRepository;
 use Plugin\Association\Repository\MinutesRepository;
@@ -35,6 +38,7 @@ readonly class MemberDataSection implements DataSectionInterface
         private ElectorRepository $voters,
         private CastRepository $casts,
         private MinutesRepository $minutes,
+        private DemandRepository $demands,
     ) {}
 
     #[Override]
@@ -64,7 +68,8 @@ readonly class MemberDataSection implements DataSectionInterface
             'association_assembly_invitations' => array_map(static fn(Delivery $delivery): array => [
                 'association' => $delivery->getAssembly()->getOrganization()->getName(),
                 'assembly' => $delivery->getAssembly()->getTitle(),
-                'meeting_starts_at' => $delivery->getAssembly()->getConvocation()?->getMeetingStartsAt()->format('Y-m-d H:i:s'),
+                'meeting_starts_at' => $delivery->getAssembly()->getConvocation()?->getMeetingStartsAt()?->format('Y-m-d H:i:s'),
+                'respond_by' => $delivery->getAssembly()->getConvocation()?->getRespondBy()?->format('Y-m-d'),
                 'channel' => $delivery->getChannel()->value,
                 'address' => $delivery->getAddress(),
                 'delivered_on' => $delivery->getDeliveredOn()?->format('Y-m-d'),
@@ -103,7 +108,24 @@ readonly class MemberDataSection implements DataSectionInterface
                 'candidate' => $cast->getCandidate()?->getName(),
                 'weight' => $cast->getWeight(),
                 'cast_at' => $cast->getCastAt()->format('Y-m-d H:i:s'),
+                'received_via' => $cast->getReceivedVia()?->value,
+                'received_on' => $cast->getReceivedOn()?->format('Y-m-d'),
             ], $this->casts->findForUser($user)),
+            'association_minority_demands' => array_map(static fn(Demand $demand): array => [
+                'association' => $demand->getOrganization()->getName(),
+                'purpose' => $demand->getPurpose(),
+                'reasons' => $demand->getReasons(),
+                'started_on' => $demand->getStartedOn()->format('Y-m-d'),
+                'refused_on' => $demand->getRefusedOn()?->format('Y-m-d'),
+                'refusal_reason' => $demand->getRefusalReason(),
+                'withdrawn_on' => $demand->getWithdrawnOn()?->format('Y-m-d'),
+            ], $this->demands->findStartedBy($user)),
+            'association_demand_support' => array_map(static fn(Supporter $supporter): array => [
+                'association' => $supporter->getDemand()->getOrganization()->getName(),
+                'purpose' => $supporter->getDemand()->getPurpose(),
+                'channel' => $supporter->getChannel()->value,
+                'signed_on' => $supporter->getSignedOn()->format('Y-m-d'),
+            ], $this->demands->findSupportOf($user)),
             'association_minutes_signatures' => array_map(static fn(Signature $signature): array => [
                 'association' => $signature->getMinutes()->getMeeting()->getAssembly()->getOrganization()->getName(),
                 'assembly' => $signature->getMinutes()->getMeeting()->getAssembly()->getTitle(),

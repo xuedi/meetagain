@@ -1,33 +1,58 @@
 <h2>{{ assembly.organization.name }}</h2>
-<h3>{{ 'association_convocation.heading'|trans({'%title%': assembly.title}, null, locale) }}</h3>
-<p>{{ 'association_convocation.intro'|trans({}, null, locale) }}</p>
-<p>
-    <strong>{{ 'association_convocation.label_when'|trans({}, null, locale) }}</strong> {{ startsAt }}<br>
-    {% if venue and assembly.form.value != 'virtual' %}
-        <strong>{{ 'association_convocation.label_where'|trans({}, null, locale) }}</strong> {{ venue|join(', ') }}<br>
-    {% endif %}
-    <strong>{{ 'association_convocation.label_form'|trans({}, null, locale) }}</strong> {{ ('association_convocation.form_' ~ assembly.form.value)|trans({}, null, locale) }}
-</p>
-{% if assembly.form.online %}
-    <p>
-        <strong>{{ 'association_convocation.label_access'|trans({}, null, locale) }}</strong><br>
-        {{ assembly.accessInstructions|nl2br }}
-    </p>
-{% endif %}
-<h4>{{ 'association_convocation.label_agenda'|trans({}, null, locale) }}</h4>
-<ol>
+{% if assembly.circular %}
+    <h3>{{ 'association_convocation.circular_heading'|trans({'%title%': assembly.title}, null, locale) }}</h3>
+    <p>{{ ('association_convocation.circular_intro_' ~ assembly.body.value)|trans({}, null, locale) }}</p>
     {% for item in assembly.agenda %}
-        <li>
-            <strong>{{ item.title }}</strong>
-            {% if item.description %}<br>{{ item.description|nl2br }}{% endif %}
-            {% if item.motion %}
-                {% set proposer = item.motion.member.listed ? item.motion.member.displayName : 'association_convocation.proposer_member'|trans({}, null, locale) %}
-                <br><em>{{ 'association_convocation.motion_of'|trans({'%number%': item.motion.number, '%proposer%': proposer}, null, locale) }}</em>
-                <br>{{ item.motion.wording|nl2br }}
-            {% endif %}
-        </li>
+        <h4>{{ item.title }}</h4>
+        {% if item.description %}<p>{{ item.description|nl2br }}</p>{% endif %}
     {% endfor %}
-</ol>
+    <p>
+        <strong>{{ 'association_convocation.label_kind'|trans({}, null, locale) }}</strong> {{ assembly.circularKind.label|trans({}, null, locale) }}<br>
+        <strong>{{ 'association_convocation.label_wording'|trans({}, null, locale) }}</strong><br>
+        {{ assembly.circularWording|nl2br }}
+    </p>
+    <p>
+        <strong>{{ 'association_convocation.label_respond_by'|trans({}, null, locale) }}</strong> {{ respondBy }}<br>
+        <strong>{{ 'association_convocation.label_rule'|trans({}, null, locale) }}</strong>
+        {% if majority.value == 'all_members' %}
+            {{ 'association_convocation.rule_all'|trans({}, null, locale) }}
+        {% else %}
+            {{ 'association_convocation.rule_lowered'|trans({'%majority%': majority.label|trans({}, null, locale)}, null, locale) }}
+            {% if quorumPercent is not null %}{{ 'association_convocation.rule_quorum'|trans({'%percent%': quorumPercent}, null, locale) }}{% endif %}
+        {% endif %}
+    </p>
+    <p>{{ 'association_convocation.how_to_reply'|trans({}, null, locale) }}</p>
+{% else %}
+    <h3>{{ (assembly.board ? 'association_convocation.board_heading' : 'association_convocation.heading')|trans({'%title%': assembly.title}, null, locale) }}</h3>
+    <p>{{ (assembly.board ? 'association_convocation.board_intro' : 'association_convocation.intro')|trans({}, null, locale) }}</p>
+    <p>
+        <strong>{{ 'association_convocation.label_when'|trans({}, null, locale) }}</strong> {{ startsAt }}<br>
+        {% if venue and assembly.form.value != 'virtual' %}
+            <strong>{{ 'association_convocation.label_where'|trans({}, null, locale) }}</strong> {{ venue|join(', ') }}<br>
+        {% endif %}
+        <strong>{{ 'association_convocation.label_form'|trans({}, null, locale) }}</strong> {{ ('association_convocation.form_' ~ assembly.form.value)|trans({}, null, locale) }}
+    </p>
+    {% if assembly.form.online %}
+        <p>
+            <strong>{{ 'association_convocation.label_access'|trans({}, null, locale) }}</strong><br>
+            {{ assembly.accessInstructions|nl2br }}
+        </p>
+    {% endif %}
+    <h4>{{ 'association_convocation.label_agenda'|trans({}, null, locale) }}</h4>
+    <ol>
+        {% for item in assembly.agenda %}
+            <li>
+                <strong>{{ item.title }}</strong>
+                {% if item.description %}<br>{{ item.description|nl2br }}{% endif %}
+                {% if item.motion %}
+                    {% set proposer = item.motion.member.listed ? item.motion.member.displayName : 'association_convocation.proposer_member'|trans({}, null, locale) %}
+                    <br><em>{{ 'association_convocation.motion_of'|trans({'%number%': item.motion.number, '%proposer%': proposer}, null, locale) }}</em>
+                    <br>{{ item.motion.wording|nl2br }}
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ol>
+{% endif %}
 {% if conveners is not empty %}
     <p>
         {{ 'association_convocation.label_conveners'|trans({}, null, locale) }}<br>

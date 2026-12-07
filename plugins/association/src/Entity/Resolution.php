@@ -105,6 +105,11 @@ class Resolution
     #[ORM\OrderBy(['id' => SortDirection::Ascending])]
     private Collection $assents;
 
+    /** @var Collection<int, Exclusion> */
+    #[ORM\OneToMany(targetEntity: Exclusion::class, mappedBy: 'resolution', cascade: ['persist'], orphanRemoval: true)]
+    #[ORM\OrderBy(['id' => SortDirection::Ascending])]
+    private Collection $exclusions;
+
     public function __construct(Meeting $meeting, AgendaItem $agendaItem, ResolutionKind $kind, string $wording, int $position)
     {
         $this->meeting = $meeting;
@@ -114,6 +119,7 @@ class Resolution
         $this->position = $position;
         $this->candidates = new ArrayCollection();
         $this->assents = new ArrayCollection();
+        $this->exclusions = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -296,8 +302,9 @@ class Resolution
         if ($this->registerYear === null || $this->registerSequence === null) {
             return null;
         }
+        $prefix = $this->meeting->getAssembly()->getBody()->registerPrefix();
 
-        return $this->registerYear . '/' . $this->registerSequence;
+        return $prefix . $this->registerYear . '/' . $this->registerSequence;
     }
 
     public function enter(int $year, int $sequence): void
@@ -358,6 +365,47 @@ class Resolution
     public function addAssent(Assent $assent): void
     {
         $this->assents->add($assent);
+    }
+
+    /**
+     * @return list<Exclusion>
+     */
+    public function getExclusions(): array
+    {
+        return array_values($this->exclusions->toArray());
+    }
+
+    public function exclusionOf(Elector $voter): ?Exclusion
+    {
+        foreach ($this->exclusions as $exclusion) {
+            if ($exclusion->getVoter() === $voter) {
+                return $exclusion;
+            }
+        }
+
+        return null;
+    }
+
+    public function isExcluded(Elector $voter): bool
+    {
+        return $this->exclusionOf($voter) !== null;
+    }
+
+    public function exclude(Exclusion $exclusion): void
+    {
+        $this->exclusions->add($exclusion);
+    }
+
+    public function lift(Exclusion $exclusion): void
+    {
+        $this->exclusions->removeElement($exclusion);
+    }
+
+    public function cancel(DateTimeImmutable $at): void
+    {
+        $this->state = ResolutionState::Closed;
+        $this->outcome = null;
+        $this->closedAt ??= $at;
     }
 
     public function admit(int $weight): void

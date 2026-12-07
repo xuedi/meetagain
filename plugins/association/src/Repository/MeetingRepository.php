@@ -5,6 +5,8 @@ namespace Plugin\Association\Repository;
 use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Plugin\Association\Entity\AssemblyForm;
+use Plugin\Association\Entity\Body;
 use Plugin\Association\Entity\Meeting;
 use Plugin\Association\Entity\Organization;
 use SortDirection;
@@ -19,15 +21,19 @@ class MeetingRepository extends ServiceEntityRepository
         parent::__construct($registry, Meeting::class);
     }
 
-    public function findOpen(Organization $organization, DateTimeImmutable $dayStart): ?Meeting
+    public function findOpen(Organization $organization, DateTimeImmutable $dayStart, Body $body): ?Meeting
     {
         return $this
             ->createQueryBuilder('m')
             ->innerJoin('m.assembly', 'a')
             ->where('a.organization = :organization')
+            ->andWhere('a.body = :body')
+            ->andWhere('a.form <> :circular')
             ->andWhere('m.closedAt IS NULL')
             ->andWhere('m.openedAt >= :dayStart')
             ->setParameter('organization', $organization)
+            ->setParameter('body', $body)
+            ->setParameter('circular', AssemblyForm::Circular)
             ->setParameter('dayStart', $dayStart)
             ->orderBy('m.openedAt', SortDirection::Descending)
             ->setMaxResults(1)
@@ -35,14 +41,18 @@ class MeetingRepository extends ServiceEntityRepository
             ->getOneOrNullResult();
     }
 
-    public function findLatestClosed(Organization $organization): ?Meeting
+    public function findLatestClosed(Organization $organization, Body $body): ?Meeting
     {
         return $this
             ->createQueryBuilder('m')
             ->innerJoin('m.assembly', 'a')
             ->where('a.organization = :organization')
+            ->andWhere('a.body = :body')
+            ->andWhere('a.form <> :circular')
             ->andWhere('m.closedAt IS NOT NULL')
             ->setParameter('organization', $organization)
+            ->setParameter('body', $body)
+            ->setParameter('circular', AssemblyForm::Circular)
             ->orderBy('m.openedAt', SortDirection::Descending)
             ->setMaxResults(1)
             ->getQuery()

@@ -27,7 +27,7 @@ readonly class Anonymizer implements AnonymizerInterface
             Claim::columns(
                 'plg_association_organization',
                 cleared: ['privacy_contact', 'data_protection_officer', 'recipients', 'technical_measures', 'notice_addendum'],
-                kept: ['scope_id', 'name', 'seat', 'register_court', 'register_number', 'jurisdiction', 'virtual_enabled_by'],
+                kept: ['scope_id', 'name', 'seat', 'register_court', 'register_number', 'jurisdiction', 'virtual_enabled_by', 'board_virtual_enabled_by'],
             ),
             Claim::columns('plg_association_privacy_notice', rewritten: ['published_by'], kept: ['locale', 'body', 'checksum']),
             Claim::columns('plg_association_register_export', rewritten: ['exporter_name'], cleared: ['reason'], kept: ['fields']),
@@ -40,7 +40,7 @@ readonly class Anonymizer implements AnonymizerInterface
             Claim::emptied('plg_association_invitation'),
             Claim::columns('plg_association_member', rewritten: ['first_name', 'last_name', 'email'], cleared: ['phone', 'street', 'postal_code', 'city']),
             Claim::columns('plg_association_bulletin', rewritten: ['title', 'body'], kept: ['kind']),
-            Claim::columns('plg_association_assembly', cleared: ['access_instructions'], kept: ['title', 'locale']),
+            Claim::columns('plg_association_assembly', rewritten: ['circular_wording'], cleared: ['access_instructions', 'place'], kept: ['title', 'locale']),
             Claim::columns('plg_association_agenda_item', rewritten: ['description'], kept: ['title']),
             Claim::columns('plg_association_motion', rewritten: ['title', 'wording', 'reasoning', 'refusal_reason'], kept: ['kind', 'channel', 'state']),
             Claim::columns(
@@ -57,7 +57,10 @@ readonly class Anonymizer implements AnonymizerInterface
             Claim::columns('plg_association_voter', rewritten: ['name'], kept: ['presence']),
             Claim::columns('plg_association_resolution', rewritten: ['wording', 'correction'], kept: ['kind', 'state', 'outcome', 'majority']),
             Claim::columns('plg_association_candidate', rewritten: ['name']),
-            Claim::columns('plg_association_cast', kept: ['choice']),
+            Claim::columns('plg_association_cast', cleared: ['document_checksum'], kept: ['choice']),
+            Claim::columns('plg_association_exclusion', rewritten: ['reason']),
+            Claim::columns('plg_association_demand', rewritten: ['purpose', 'reasons', 'initiator_name', 'refusal_reason']),
+            Claim::columns('plg_association_supporter', rewritten: ['name']),
             Claim::columns(
                 'plg_association_minutes',
                 rewritten: ['notes', 'body', 'checksum', 'correction_reason'],
@@ -97,7 +100,8 @@ readonly class Anonymizer implements AnonymizerInterface
         $this->scrubber->empty('plg_association_claim');
         $this->scrubber->empty('plg_association_invitation');
         $bulletins = $this->scrubber->fill('plg_association_bulletin', 'title', 'body');
-        $this->scrubber->clear('plg_association_assembly', 'access_instructions');
+        $this->scrubber->clear('plg_association_assembly', 'access_instructions', 'place');
+        $this->scrubber->fill('plg_association_assembly', 'circular_wording');
         $this->scrubber->fill('plg_association_agenda_item', 'description');
         $convocations = $this->scrubber->rewrite('plg_association_convocation', [
             'body' => "'<p>Anonymized</p>'",
@@ -113,6 +117,13 @@ readonly class Anonymizer implements AnonymizerInterface
         $voters = $this->scrubber->rewrite('plg_association_voter', ['name' => "CASE WHEN name = '' THEN '' ELSE CONCAT('Member ', member_number) END"]);
         $candidates = $this->scrubber->rewrite('plg_association_candidate', ['name' => "CASE WHEN name = '' THEN '' ELSE CONCAT('Candidate ', id) END"]);
         $resolutions = $this->scrubber->fill('plg_association_resolution', 'wording', 'correction');
+        $this->scrubber->clear('plg_association_cast', 'document_checksum');
+        $this->scrubber->fill('plg_association_exclusion', 'reason');
+        $demands = $this->scrubber->fill('plg_association_demand', 'purpose', 'reasons', 'refusal_reason');
+        $this->scrubber->rewrite('plg_association_demand', ['initiator_name' => "CASE WHEN initiator_name = '' THEN '' ELSE CONCAT('Member ', id) END"]);
+        $supporters = $this->scrubber->rewrite('plg_association_supporter', [
+            'name' => "CASE WHEN name = '' THEN '' ELSE CONCAT('Member ', member_number) END",
+        ]);
         $minutes = $this->scrubber->rewrite('plg_association_minutes', [
             'notes' => "'[]'",
             'body' => "CASE WHEN body IS NULL THEN NULL ELSE '<p>Anonymized</p>' END",
@@ -125,7 +136,7 @@ readonly class Anonymizer implements AnonymizerInterface
         ]);
 
         $context->report(sprintf(
-            'register members: %d, bulletin texts: %d, export log rows: %d, import log rows: %d, convocations: %d, delivery fields: %d, motion texts: %d, voters: %d, candidates: %d, resolution texts: %d, minutes: %d',
+            'register members: %d, bulletin texts: %d, export log rows: %d, import log rows: %d, convocations: %d, delivery fields: %d, motion texts: %d, voters: %d, candidates: %d, resolution texts: %d, minutes: %d, demands: %d, supporters: %d',
             $members,
             $bulletins,
             $exports,
@@ -137,6 +148,8 @@ readonly class Anonymizer implements AnonymizerInterface
             $candidates,
             $resolutions,
             $minutes,
+            $demands,
+            $supporters,
         ));
     }
 }

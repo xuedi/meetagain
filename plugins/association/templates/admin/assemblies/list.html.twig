@@ -6,7 +6,13 @@
         {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
         {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
 
-        <p class="has-text-grey mb-4">{{ 'association_admin_assemblies.info_list'|trans }}</p>
+        {% for entry in metDemands %}
+            <p class="has-text-danger mb-2" id="assembly-demand-warning-{{ entry.demand.id }}">
+                {{ 'association_admin_assemblies.warning_demand_met'|trans({'%purpose%': entry.demand.purpose|u.truncate(80, '...'), '%date%': entry.metOn ? entry.metOn|display_date : '-'}) }}
+                <a href="{{ path('app_admin_association_demands_show', {'id': entry.demand.id}) }}">{{ 'association_admin_assemblies.link_demand'|trans }}</a>
+            </p>
+        {% endfor %}
+        <p class="has-text-grey mb-4">{{ (body.value == 'board' ? 'association_admin_assemblies.info_list_board' : 'association_admin_assemblies.info_list')|trans }}</p>
 
         <table id="filteredTable" class="table is-fullwidth">
             <thead>
@@ -17,7 +23,7 @@
                     <th>{{ 'association_admin_assemblies.col_state'|trans }}</th>
                     <th>
                         {% if is_granted('association.register') %}
-                            <a href="{{ path('app_admin_association_assemblies_new') }}" title="{{ 'association_admin_assemblies.button_new'|trans }}">
+                            <a href="{{ path('app_admin_association_assemblies_new', body.value == 'board' ? {'body': 'board'} : {}) }}" title="{{ (body.value == 'board' ? 'association_admin_assemblies.button_new_board' : 'association_admin_assemblies.button_new')|trans }}">
                                 <span class="icon"><i class="fa fa-plus"></i></span>
                             </a>
                         {% endif %}
@@ -27,10 +33,16 @@
             <tbody>
                 {% for assembly in assemblies %}
                     {% set state = assembly.stateAt(now) %}
-                    {% set startsAt = assembly.convocation ? assembly.convocation.meetingStartsAt : (assembly.event ? assembly.event.start : null) %}
+                    {% set startsAt = assembly.convocation ? assembly.convocation.meetingStartsAt : assembly.meetingStartsAt %}
                     <tr>
                         <td>{{ assembly.title }}</td>
-                        <td>{{ startsAt ? startsAt|display_datetime : '-' }}</td>
+                        <td>
+                            {% if assembly.circular %}
+                                {{ assembly.respondBy ? 'association_admin_assemblies.respond_by_short'|trans({'%date%': assembly.respondBy|display_date}) : '-' }}
+                            {% else %}
+                                {{ startsAt ? startsAt|display_datetime : '-' }}
+                            {% endif %}
+                        </td>
                         <td><span class="tag is-light">{{ assembly.form.label|trans }}</span></td>
                         <td><span class="tag {{ state.tagVariant }}">{{ state.label|trans }}</span></td>
                         <td>

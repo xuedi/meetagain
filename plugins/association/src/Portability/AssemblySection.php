@@ -18,6 +18,7 @@ use Plugin\Association\Entity\AgendaItem;
 use Plugin\Association\Entity\Assembly;
 use Plugin\Association\Entity\AssemblyForm;
 use Plugin\Association\Entity\AssemblyState;
+use Plugin\Association\Entity\Body;
 use Plugin\Association\Entity\Convocation;
 use Plugin\Association\Entity\Delivery;
 use Plugin\Association\Entity\DeliveryChannel;
@@ -27,6 +28,7 @@ use Plugin\Association\Entity\MotionChannel;
 use Plugin\Association\Entity\MotionKind;
 use Plugin\Association\Entity\MotionState;
 use Plugin\Association\Entity\Organization;
+use Plugin\Association\Entity\ResolutionKind;
 use Plugin\Association\Kernel;
 use Plugin\Association\Repository\AssemblyRepository;
 use Plugin\Association\Repository\DeliveryRepository;
@@ -47,6 +49,7 @@ readonly class AssemblySection implements PluginSectionInterface
         private DeliveryRepository $deliveries,
         private MotionRepository $motions,
         private MeetingRecords $meetingRecords,
+        private DemandRecords $demandRecords,
         private ScopePurger $purger,
         private Resolver $resolver,
         private EntityManagerInterface $em,
@@ -79,6 +82,7 @@ readonly class AssemblySection implements PluginSectionInterface
             self::KIND_MOTIONS => 'association_portability.kind_motions',
             MeetingRecords::KIND_MEETINGS => 'association_portability.kind_meetings',
             MinutesRecords::KIND_MINUTES => 'association_portability.kind_minutes',
+            DemandRecords::KIND_DEMANDS => 'association_portability.kind_demands',
         ];
     }
 
@@ -108,6 +112,7 @@ readonly class AssemblySection implements PluginSectionInterface
             ], $this->deliveries->findForOrganization($organization)),
             'motions' => array_map($this->motionRow(...), array_reverse($this->motions->findForOrganization($organization))),
             'meetings' => $this->meetingRecords->export($organization),
+            'demands' => $this->demandRecords->export($organization),
         ];
     }
 
@@ -129,6 +134,7 @@ readonly class AssemblySection implements PluginSectionInterface
             $this->importMotion($row, $organization, $context);
         }
         $this->meetingRecords->import($this->rowsOf($rows, 'meetings'), $context);
+        $this->demandRecords->import($this->rowsOf($rows, 'demands'), $organization, $context);
     }
 
     #[Override]
@@ -150,7 +156,13 @@ readonly class AssemblySection implements PluginSectionInterface
             'ref' => $assembly->getId(),
             'event_ref' => $eventId !== null && isset($events[$eventId]) ? $eventId : null,
             'title' => $assembly->getTitle(),
+            'body' => $assembly->getBody()->value,
             'form' => $assembly->getForm()->value,
+            'starts_at' => $assembly->getStartsAt()?->format(DateTimeInterface::ATOM),
+            'place' => $assembly->getPlace(),
+            'respond_by' => $assembly->getRespondBy()?->format(DateTimeInterface::ATOM),
+            'circular_kind' => $assembly->getCircularKind()?->value,
+            'circular_wording' => $assembly->getCircularWording(),
             'access_instructions' => $assembly->getAccessInstructions(),
             'locale' => $assembly->getLocale(),
             'state' => $assembly->getStoredState()->value,
@@ -169,7 +181,8 @@ readonly class AssemblySection implements PluginSectionInterface
                     'body' => $convocation->getBody(),
                     'checksum' => $convocation->getChecksum(),
                     'locale' => $convocation->getLocale(),
-                    'meeting_starts_at' => $convocation->getMeetingStartsAt()->format(DateTimeInterface::ATOM),
+                    'meeting_starts_at' => $convocation->getMeetingStartsAt()?->format(DateTimeInterface::ATOM),
+                    'respond_by' => $convocation->getRespondBy()?->format(DateTimeInterface::ATOM),
                     'notice_days' => $convocation->getNoticeDays(),
                     'bylaws_label' => $convocation->getBylawsLabel(),
                     'jurisdiction' => $convocation->getJurisdiction(),
@@ -217,11 +230,17 @@ readonly class AssemblySection implements PluginSectionInterface
             return;
         }
 
-        $assembly = new Assembly($organization, (string) ($row['locale'] ?? 'en'), $createdAt);
+        $body = Body::tryFrom((string) ($row['body'] ?? '')) ?? Body::Members;
+        $assembly = new Assembly($organization, (string) ($row['locale'] ?? 'en'), $createdAt, $body);
         $assembly->setEvent($event);
         $assembly->setTitle($title);
         $assembly->setForm($form);
         $assembly->setAccessInstructions($this->text($row['access_instructions'] ?? null));
+        $assembly->setStartsAt($this->optionalTimestamp($row['starts_at'] ?? null));
+        $assembly->setPlace($this->text($row['place'] ?? null));
+        $assembly->setRespondBy($this->optionalTimestamp($row['respond_by'] ?? null));
+        $assembly->setCircularKind(ResolutionKind::tryFrom((string) ($row['circular_kind'] ?? '')));
+        $assembly->setCircularWording($this->text($row['circular_wording'] ?? null));
         foreach ($agendaRows as $itemRow) {
             $item = new AgendaItem(
                 $assembly,
@@ -271,7 +290,7 @@ readonly class AssemblySection implements PluginSectionInterface
             assembly: $assembly,
             body: $body,
             locale: (string) ($row['locale'] ?? $assembly->getLocale()),
-            meetingStartsAt: $this->timestamp($row['meeting_starts_at'] ?? null),
+            meetingStartsAt: $this->optionalTimestamp($row['meeting_starts_at'] ?? null),
             noticeDays: $noticeDays === null ? null : (int) $noticeDays,
             bylawsLabel: $this->text($row['bylaws_label'] ?? null),
             jurisdiction: (string) ($row['jurisdiction'] ?? ''),
@@ -280,6 +299,7 @@ readonly class AssemblySection implements PluginSectionInterface
             dispatcherName: (string) ($row['dispatcher_name'] ?? ''),
             dispatcherOffice: $this->text($row['dispatcher_office'] ?? null),
             dispatchedAt: $this->timestamp($row['dispatched_at'] ?? null),
+            respondBy: $this->optionalTimestamp($row['respond_by'] ?? null),
         );
     }
 
@@ -455,6 +475,11 @@ readonly class AssemblySection implements PluginSectionInterface
     private function text(mixed $value): ?string
     {
         return is_string($value) && $value !== '' ? $value : null;
+    }
+
+    private function optionalTimestamp(mixed $value): ?DateTimeImmutable
+    {
+        return is_string($value) && $value !== '' ? $this->timestamp($value) : null;
     }
 
     private function timestamp(mixed $value): DateTimeImmutable

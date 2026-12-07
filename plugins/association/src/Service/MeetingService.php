@@ -11,6 +11,7 @@ use Plugin\Association\Activity\Messages\ResolutionChanged;
 use Plugin\Association\Entity\Assembly;
 use Plugin\Association\Entity\AssemblyForm;
 use Plugin\Association\Entity\AssemblyState;
+use Plugin\Association\Entity\Body;
 use Plugin\Association\Entity\Elector;
 use Plugin\Association\Entity\Meeting;
 use Plugin\Association\Entity\Member;
@@ -29,6 +30,7 @@ readonly class MeetingService
         private MeetingRepository $meetings,
         private MemberRepository $members,
         private BylawsService $bylaws,
+        private OfficeService $offices,
         private ActivityService $activity,
         private EntityManagerInterface $entityManager,
         private ClockInterface $clock,
@@ -39,21 +41,23 @@ readonly class MeetingService
         return $this->clock->now();
     }
 
-    public function live(Organization $organization): ?Meeting
+    public function live(Organization $organization, Body $body = Body::Members): ?Meeting
     {
-        $meeting = $this->meetings->findOpen($organization, $this->clock->now()->setTime(0, 0));
+        $meeting = $this->meetings->findOpen($organization, $this->clock->now()->setTime(0, 0), $body);
 
         return $meeting !== null && $this->isLive($meeting) ? $meeting : null;
     }
 
-    public function latestClosed(Organization $organization): ?Meeting
+    public function latestClosed(Organization $organization, Body $body = Body::Members): ?Meeting
     {
-        return $this->meetings->findLatestClosed($organization);
+        return $this->meetings->findLatestClosed($organization, $body);
     }
 
     public function isLive(Meeting $meeting): bool
     {
-        return !$meeting->isClosed() && $meeting->getOpenedAt()->format('Y-m-d') === $this->clock->now()->format('Y-m-d');
+        $today = $meeting->getOpenedAt()->format('Y-m-d') === $this->clock->now()->format('Y-m-d');
+
+        return !$meeting->isClosed() && !$meeting->getAssembly()->isCircular() && $today;
     }
 
     public function allowsOnline(Meeting $meeting): bool
@@ -63,7 +67,7 @@ readonly class MeetingService
 
     public function meetingDay(Assembly $assembly): ?DateTimeImmutable
     {
-        return $assembly->getConvocation()?->getMeetingStartsAt()->setTime(0, 0);
+        return $assembly->getConvocation()?->getMeetingStartsAt()?->setTime(0, 0);
     }
 
     public function openRefusal(Assembly $assembly, DateTimeImmutable $openedAt): ?TranslatableMessage
@@ -71,6 +75,9 @@ readonly class MeetingService
         $meetingDay = $this->meetingDay($assembly);
         if ($assembly->getMeeting() !== null) {
             return new TranslatableMessage('association_admin_meeting.refusal_opened_already');
+        }
+        if ($assembly->isCircular()) {
+            return new TranslatableMessage('association_admin_meeting.refusal_circular');
         }
         if ($meetingDay === null || $assembly->getStoredState() !== AssemblyState::Convened) {
             return new TranslatableMessage('association_admin_meeting.refusal_not_convened');
@@ -109,10 +116,10 @@ readonly class MeetingService
             bylawsLabel: $this->bylaws->inForceOn($organization, $openedAt)?->getLabel(),
             jurisdiction: $rulebook->getJurisdiction(),
             rulebookVersion: $rulebook->version(),
-            quorumPercent: $parameters->votes->quorumPercent,
-            proxiesPerHolder: $parameters->votes->proxiesPerHolder,
+            quorumPercent: $parameters->votes->quorumFor($assembly->getBody(), false),
+            proxiesPerHolder: $assembly->isBoard() ? null : $parameters->votes->proxiesPerHolder,
         );
-        foreach ($this->electorate($organization, $openedAt) as $member) {
+        foreach ($this->electorate($organization, $openedAt, $assembly->getBody()) as $member) {
             $meeting->addVoter(Elector::of($meeting, $member));
         }
         $this->entityManager->persist($meeting);
@@ -122,11 +129,42 @@ readonly class MeetingService
         return $meeting;
     }
 
+    public function openCircular(Assembly $assembly, User $actor, ?Member $convener): Meeting
+    {
+        $organization = $assembly->getOrganization();
+        $now = $this->clock->now();
+        $parameters = $this->bylaws->parametersInForceOn($organization, $now);
+        $rulebook = $this->bylaws->rulebook($organization);
+        $meeting = new Meeting(
+            assembly: $assembly,
+            openedAt: $now,
+            openedBy: $actor,
+            chair: $convener,
+            chairName: $convener?->getDisplayName() ?? trim((string) $actor->getName()),
+            minuteTaker: null,
+            minuteTakerName: null,
+            bylawsLabel: $this->bylaws->inForceOn($organization, $now)?->getLabel(),
+            jurisdiction: $rulebook->getJurisdiction(),
+            rulebookVersion: $rulebook->version(),
+            quorumPercent: $parameters->votes->quorumFor($assembly->getBody(), true),
+            proxiesPerHolder: null,
+        );
+        foreach ($this->electorate($organization, $now, $assembly->getBody()) as $member) {
+            $meeting->addVoter(Elector::of($meeting, $member));
+        }
+        $this->entityManager->persist($meeting);
+
+        return $meeting;
+    }
+
     /**
      * @return list<Member>
      */
-    public function electorate(Organization $organization, DateTimeImmutable $at): array
+    public function electorate(Organization $organization, DateTimeImmutable $at, Body $body = Body::Members): array
     {
+        if ($body === Body::Board) {
+            return $this->offices->boardMembersOn($organization, $at);
+        }
         $day = $at->format('Y-m-d');
         $electorate = [];
         foreach ($this->members->findCurrent($organization, $at) as $member) {
@@ -155,7 +193,7 @@ readonly class MeetingService
                 $unlinked += $voter->getMember()?->getUser() === null ? 1 : 0;
             }
         } else {
-            foreach ($this->electorate($assembly->getOrganization(), $this->clock->now()) as $member) {
+            foreach ($this->electorate($assembly->getOrganization(), $this->clock->now(), $assembly->getBody()) as $member) {
                 $unlinked += $member->getUser() === null ? 1 : 0;
             }
         }
@@ -200,17 +238,22 @@ readonly class MeetingService
         return $givers;
     }
 
-    public function weightOf(Elector $voter): int
+    public function weightOf(Elector $voter, ?Resolution $resolution = null): int
     {
-        return 1 + count($this->proxiesHeldBy($voter));
+        $weight = $resolution?->isExcluded($voter) === true ? 0 : 1;
+        foreach ($this->proxiesHeldBy($voter) as $giver) {
+            $weight += $resolution?->isExcluded($giver) === true ? 0 : 1;
+        }
+
+        return $weight;
     }
 
-    public function weightPresent(Meeting $meeting): int
+    public function weightPresent(Meeting $meeting, ?Resolution $resolution = null): int
     {
         $weight = 0;
         foreach ($meeting->getVoters() as $voter) {
             if ($voter->isPresent()) {
-                $weight += $this->weightOf($voter);
+                $weight += $this->weightOf($voter, $resolution);
             }
         }
 
@@ -265,7 +308,7 @@ readonly class MeetingService
             $arriving = !$voter->isPresent() && $voter->getProxyHolder() === null;
             $voter->checkIn($presence, $this->clock->now());
             if ($arriving) {
-                $this->admit($meeting, $this->weightOf($voter));
+                $this->admit($meeting, $voter);
             }
             $this->entityManager->flush();
         });
@@ -305,7 +348,7 @@ readonly class MeetingService
         }
 
         $giver->grantProxy($holder, $receivedOn);
-        $this->admit($meeting, 1);
+        $this->admitProxy($meeting, $giver);
         $this->entityManager->flush();
         $this->log($meeting, ResolutionChanged::PROXY_GRANTED, null, $actor);
 
@@ -365,10 +408,17 @@ readonly class MeetingService
         ]);
     }
 
-    private function admit(Meeting $meeting, int $weight): void
+    private function admit(Meeting $meeting, Elector $voter): void
     {
         foreach ($meeting->getResolutions() as $resolution) {
-            $resolution->admit($weight);
+            $resolution->admit($this->weightOf($voter, $resolution));
+        }
+    }
+
+    private function admitProxy(Meeting $meeting, Elector $giver): void
+    {
+        foreach ($meeting->getResolutions() as $resolution) {
+            $resolution->admit($resolution->isExcluded($giver) ? 0 : 1);
         }
     }
 }

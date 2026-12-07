@@ -63,6 +63,21 @@ final class OrganizationType extends AbstractType
                 'help' => 'association_admin_organization.help_virtual_enabled_by',
                 'required' => false,
                 'constraints' => [new Length(max: 191)],
+            ])
+            ->add('boardVirtualEnabledOn', DateType::class, [
+                'label' => 'association_admin_organization.field_board_virtual_enabled_on',
+                'help' => 'association_admin_organization.help_board_virtual_enabled_on',
+                'widget' => 'single_text',
+                'input' => 'datetime_immutable',
+                'html5' => false,
+                'format' => 'yyyy-MM-dd',
+                'required' => false,
+            ])
+            ->add('boardVirtualEnabledBy', TextType::class, [
+                'label' => 'association_admin_organization.field_virtual_enabled_by',
+                'help' => 'association_admin_organization.help_board_virtual_enabled_by',
+                'required' => false,
+                'constraints' => [new Length(max: 191)],
             ]);
     }
 

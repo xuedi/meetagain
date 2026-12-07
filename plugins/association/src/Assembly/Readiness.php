@@ -23,6 +23,7 @@ final readonly class Readiness
         public array $recipients,
         public array $lastDispatchDays,
         public Parameters $parameters,
+        public ?int $noticeDays = null,
     ) {}
 
     public function mayDispatch(): bool

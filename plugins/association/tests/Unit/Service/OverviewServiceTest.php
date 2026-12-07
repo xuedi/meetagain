@@ -17,6 +17,7 @@ use Plugin\Association\Entity\PrivacyNotice;
 use Plugin\Association\Jurisdiction\Parameters;
 use Plugin\Association\Jurisdiction\Representation;
 use Plugin\Association\Service\BylawsService;
+use Plugin\Association\Service\OfficeService;
 use Plugin\Association\Service\OverviewService;
 use Plugin\Association\Service\PrivacyService;
 use Plugin\Association\Timeline\Collector;
@@ -182,8 +183,10 @@ class OverviewServiceTest extends TestCase
         $privacy->method('latest')->willReturn($notice ? $this->createStub(PrivacyNotice::class) : null);
         $urls = $this->createStub(UrlGeneratorInterface::class);
         $urls->method('generate')->willReturnCallback(static fn(string $route): string => '/' . $route);
+        $offices = $this->createStub(OfficeService::class);
+        $offices->method('boardMembersOn')->willReturn([]);
 
-        return new OverviewService($bylaws, new Collector([]), $memberFilter, $authorization, $privacy, $urls);
+        return new OverviewService($bylaws, new Collector([]), $memberFilter, $authorization, $privacy, $offices, $urls);
     }
 
     private function member(

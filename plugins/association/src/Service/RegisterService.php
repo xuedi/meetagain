@@ -16,6 +16,7 @@ use Plugin\Association\Privacy\Consent;
 use Plugin\Association\Repository\CandidateRepository;
 use Plugin\Association\Repository\ClaimRepository;
 use Plugin\Association\Repository\DeliveryRepository;
+use Plugin\Association\Repository\DemandRepository;
 use Plugin\Association\Repository\ElectorRepository;
 use Plugin\Association\Repository\InvitationRepository;
 use Plugin\Association\Repository\MemberRepository;
@@ -52,6 +53,7 @@ readonly class RegisterService
         private DeliveryRepository $deliveries,
         private ElectorRepository $voters,
         private CandidateRepository $candidates,
+        private DemandRepository $demands,
         private BylawsService $bylaws,
         private MemberFilterService $memberFilter,
         private ActivityService $activity,
@@ -147,6 +149,7 @@ readonly class RegisterService
         $this->deliveries->forgetAddressesOf($member);
         $this->voters->forgetNamesOf($member);
         $this->candidates->forgetNamesOf($member);
+        $this->demands->forgetNamesOf($member);
         $this->logChange($member, RegisterChanged::PSEUDONYMISED, $actor);
 
         return true;

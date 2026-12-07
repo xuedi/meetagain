@@ -27,8 +27,11 @@ class Convocation
     #[ORM\Column(length: 8)]
     private string $locale;
 
-    #[ORM\Column]
-    private DateTimeImmutable $meetingStartsAt;
+    #[ORM\Column(nullable: true)]
+    private ?DateTimeImmutable $meetingStartsAt;
+
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?DateTimeImmutable $respondBy;
 
     #[ORM\Column(nullable: true)]
     private ?int $noticeDays;
@@ -59,7 +62,7 @@ class Convocation
         Assembly $assembly,
         string $body,
         string $locale,
-        DateTimeImmutable $meetingStartsAt,
+        ?DateTimeImmutable $meetingStartsAt,
         ?int $noticeDays,
         ?string $bylawsLabel,
         string $jurisdiction,
@@ -68,6 +71,7 @@ class Convocation
         string $dispatcherName,
         ?string $dispatcherOffice,
         DateTimeImmutable $dispatchedAt,
+        ?DateTimeImmutable $respondBy = null,
     ) {
         $this->assembly = $assembly;
         $this->body = $body;
@@ -82,6 +86,7 @@ class Convocation
         $this->dispatcherName = $dispatcherName;
         $this->dispatcherOffice = $dispatcherOffice;
         $this->dispatchedAt = $dispatchedAt;
+        $this->respondBy = $respondBy?->setTime(0, 0);
     }
 
     public function getId(): ?int
@@ -114,9 +119,14 @@ class Convocation
         return $this->locale;
     }
 
-    public function getMeetingStartsAt(): DateTimeImmutable
+    public function getMeetingStartsAt(): ?DateTimeImmutable
     {
         return $this->meetingStartsAt;
+    }
+
+    public function getRespondBy(): ?DateTimeImmutable
+    {
+        return $this->respondBy;
     }
 
     public function getNoticeDays(): ?int

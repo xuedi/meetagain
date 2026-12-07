@@ -57,6 +57,12 @@ class Organization
     #[ORM\Column(length: 191, nullable: true)]
     private ?string $virtualEnabledBy = null;
 
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?DateTimeImmutable $boardVirtualEnabledOn = null;
+
+    #[ORM\Column(length: 191, nullable: true)]
+    private ?string $boardVirtualEnabledBy = null;
+
     #[ORM\Column]
     private DateTimeImmutable $createdAt;
 
@@ -209,6 +215,26 @@ class Organization
     public function setVirtualEnabledBy(?string $virtualEnabledBy): void
     {
         $this->virtualEnabledBy = $virtualEnabledBy;
+    }
+
+    public function getBoardVirtualEnabledOn(): ?DateTimeImmutable
+    {
+        return $this->boardVirtualEnabledOn;
+    }
+
+    public function setBoardVirtualEnabledOn(?DateTimeImmutable $boardVirtualEnabledOn): void
+    {
+        $this->boardVirtualEnabledOn = $boardVirtualEnabledOn;
+    }
+
+    public function getBoardVirtualEnabledBy(): ?string
+    {
+        return $this->boardVirtualEnabledBy;
+    }
+
+    public function setBoardVirtualEnabledBy(?string $boardVirtualEnabledBy): void
+    {
+        $this->boardVirtualEnabledBy = $boardVirtualEnabledBy;
     }
 
     public function getCreatedAt(): DateTimeImmutable

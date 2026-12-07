@@ -2,6 +2,7 @@
 
 namespace Plugin\Association\Jurisdiction;
 
+use Plugin\Association\Entity\Body;
 use Plugin\Association\Entity\ResolutionKind;
 use Symfony\Component\Translation\TranslatableMessage;
 
@@ -15,6 +16,10 @@ final readonly class VoteRules
         public Majority $purpose = Majority::AllMembers,
         public Majority $dissolution = Majority::ThreeQuarters,
         public ?int $proxiesPerHolder = null,
+        public ?int $boardQuorumPercent = null,
+        public Majority $board = Majority::Simple,
+        public Majority $circular = Majority::AllMembers,
+        public ?int $circularQuorumPercent = null,
     ) {}
 
     /**
@@ -22,30 +27,35 @@ final readonly class VoteRules
      */
     public static function fromArray(array $data, self $defaults): self
     {
-        $quorum = $defaults->quorumPercent;
-        if (array_key_exists('quorum_percent', $data)) {
-            $stored = $data['quorum_percent'];
-            $quorum = $stored === null ? null : (int) $stored;
-        }
-        $proxies = $defaults->proxiesPerHolder;
-        if (array_key_exists('proxies_per_holder', $data)) {
-            $stored = $data['proxies_per_holder'];
-            $proxies = $stored === null ? null : (int) $stored;
+        $numbers = [
+            'quorum_percent' => $defaults->quorumPercent,
+            'proxies_per_holder' => $defaults->proxiesPerHolder,
+            'board_quorum_percent' => $defaults->boardQuorumPercent,
+            'circular_quorum_percent' => $defaults->circularQuorumPercent,
+        ];
+        foreach ($numbers as $key => $default) {
+            if (array_key_exists($key, $data)) {
+                $numbers[$key] = $data[$key] === null ? null : (int) $data[$key];
+            }
         }
 
         return new self(
-            quorumPercent: $quorum,
+            quorumPercent: $numbers['quorum_percent'],
             ordinary: Majority::tryFrom((string) ($data['majority_ordinary'] ?? '')) ?? $defaults->ordinary,
             procedural: Majority::tryFrom((string) ($data['majority_procedural'] ?? '')) ?? $defaults->procedural,
             bylaws: Majority::tryFrom((string) ($data['majority_bylaws'] ?? '')) ?? $defaults->bylaws,
             purpose: Majority::tryFrom((string) ($data['majority_purpose'] ?? '')) ?? $defaults->purpose,
             dissolution: Majority::tryFrom((string) ($data['majority_dissolution'] ?? '')) ?? $defaults->dissolution,
-            proxiesPerHolder: $proxies,
+            proxiesPerHolder: $numbers['proxies_per_holder'],
+            boardQuorumPercent: $numbers['board_quorum_percent'],
+            board: Majority::tryFrom((string) ($data['board_majority'] ?? '')) ?? $defaults->board,
+            circular: Majority::tryFrom((string) ($data['circular_majority'] ?? '')) ?? $defaults->circular,
+            circularQuorumPercent: $numbers['circular_quorum_percent'],
         );
     }
 
     /**
-     * @return array{quorum_percent: ?int, majority_ordinary: string, majority_procedural: string, majority_bylaws: string, majority_purpose: string, majority_dissolution: string, proxies_per_holder: ?int}
+     * @return array{quorum_percent: ?int, majority_ordinary: string, majority_procedural: string, majority_bylaws: string, majority_purpose: string, majority_dissolution: string, proxies_per_holder: ?int, board_quorum_percent: ?int, board_majority: string, circular_majority: string, circular_quorum_percent: ?int}
      */
     public function toArray(): array
     {
@@ -57,18 +67,36 @@ final readonly class VoteRules
             'majority_purpose' => $this->purpose->value,
             'majority_dissolution' => $this->dissolution->value,
             'proxies_per_holder' => $this->proxiesPerHolder,
+            'board_quorum_percent' => $this->boardQuorumPercent,
+            'board_majority' => $this->board->value,
+            'circular_majority' => $this->circular->value,
+            'circular_quorum_percent' => $this->circularQuorumPercent,
         ];
     }
 
-    public function majorityFor(ResolutionKind $kind): Majority
+    public function majorityFor(ResolutionKind $kind, Body $body = Body::Members, bool $circular = false): Majority
     {
-        return match ($kind) {
+        $meeting = match ($kind) {
             ResolutionKind::Ordinary, ResolutionKind::Election => $this->ordinary,
             ResolutionKind::Procedural => $this->procedural,
             ResolutionKind::BylawsAmendment => $this->bylaws,
             ResolutionKind::PurposeChange => $this->purpose,
             ResolutionKind::Dissolution => $this->dissolution,
         };
+        if ($body === Body::Board) {
+            $meeting = $this->board;
+        }
+
+        return $circular ? $this->circular->stricter($meeting) : $meeting;
+    }
+
+    public function quorumFor(Body $body, bool $circular): ?int
+    {
+        if ($circular) {
+            return $this->circular === Majority::AllMembers ? null : $this->circularQuorumPercent;
+        }
+
+        return $body === Body::Board ? $this->boardQuorumPercent : $this->quorumPercent;
     }
 
     /**
@@ -77,13 +105,24 @@ final readonly class VoteRules
     public function violations(): array
     {
         $violations = [];
-        if ($this->quorumPercent !== null && ($this->quorumPercent < 1 || $this->quorumPercent > 100)) {
+        if (!$this->isPercent($this->quorumPercent)) {
             $violations[] = new TranslatableMessage('association_admin_bylaws.violation_quorum');
         }
         if ($this->proxiesPerHolder !== null && $this->proxiesPerHolder < 1) {
             $violations[] = new TranslatableMessage('association_admin_bylaws.violation_proxies_per_holder');
         }
+        if (!$this->isPercent($this->boardQuorumPercent)) {
+            $violations[] = new TranslatableMessage('association_admin_bylaws.violation_board_quorum');
+        }
+        if (!$this->isPercent($this->circularQuorumPercent)) {
+            $violations[] = new TranslatableMessage('association_admin_bylaws.violation_circular_quorum');
+        }
 
         return $violations;
+    }
+
+    private function isPercent(?int $percent): bool
+    {
+        return $percent === null || $percent >= 1 && $percent <= 100;
     }
 }

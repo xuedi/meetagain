@@ -2,7 +2,9 @@
 
 namespace Plugin\Association\Entity;
 
+use App\Entity\User;
 use DateTimeImmutable;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Plugin\Association\Repository\CastRepository;
 
@@ -34,6 +36,19 @@ class Cast
 
     #[ORM\Column]
     private DateTimeImmutable $castAt;
+
+    #[ORM\Column(length: 8, nullable: true, enumType: DeliveryChannel::class)]
+    private ?DeliveryChannel $receivedVia = null;
+
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?DateTimeImmutable $receivedOn = null;
+
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?User $recordedBy = null;
+
+    #[ORM\Column(length: 64, nullable: true)]
+    private ?string $documentChecksum = null;
 
     public function __construct(Resolution $resolution, Elector $voter, ?Choice $choice, ?Candidate $candidate, int $weight, DateTimeImmutable $castAt)
     {
@@ -78,6 +93,39 @@ class Cast
     public function getCastAt(): DateTimeImmutable
     {
         return $this->castAt;
+    }
+
+    public function getReceivedVia(): ?DeliveryChannel
+    {
+        return $this->receivedVia;
+    }
+
+    public function getReceivedOn(): ?DateTimeImmutable
+    {
+        return $this->receivedOn;
+    }
+
+    public function getRecordedBy(): ?User
+    {
+        return $this->recordedBy;
+    }
+
+    public function getDocumentChecksum(): ?string
+    {
+        return $this->documentChecksum;
+    }
+
+    public function isRecorded(): bool
+    {
+        return $this->receivedVia !== null;
+    }
+
+    public function declare(?DeliveryChannel $receivedVia, ?DateTimeImmutable $receivedOn, ?User $recordedBy, ?string $documentChecksum): void
+    {
+        $this->receivedVia = $receivedVia;
+        $this->receivedOn = $receivedOn?->setTime(0, 0);
+        $this->recordedBy = $recordedBy;
+        $this->documentChecksum = $documentChecksum;
     }
 
     public function change(?Choice $choice, ?Candidate $candidate, int $weight, DateTimeImmutable $castAt): void

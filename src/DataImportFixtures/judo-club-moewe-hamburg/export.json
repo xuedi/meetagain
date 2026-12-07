@@ -4211,7 +4211,18 @@
                     "majority_purpose": "all_members",
                     "majority_dissolution": "three_quarters",
                     "proxies_per_holder": null,
-                    "minutes_signers": "chair_and_minute_taker"
+                    "board_quorum_percent": null,
+                    "board_majority": "simple",
+                    "circular_majority": "all_members",
+                    "circular_quorum_percent": null,
+                    "minutes_signers": "chair_and_minute_taker",
+                    "board_notice_days": null,
+                    "board_virtual_allowed": false,
+                    "board_minutes_signers": "chair_and_minute_taker",
+                    "circular_minimum_days": null,
+                    "minority_numerator": 1,
+                    "minority_denominator": 10,
+                    "minority_text_form": false
                 },
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4240,7 +4251,18 @@
                     "majority_purpose": "all_members",
                     "majority_dissolution": "three_quarters",
                     "proxies_per_holder": null,
-                    "minutes_signers": "chair_and_minute_taker"
+                    "board_quorum_percent": null,
+                    "board_majority": "simple",
+                    "circular_majority": "all_members",
+                    "circular_quorum_percent": null,
+                    "minutes_signers": "chair_and_minute_taker",
+                    "board_notice_days": null,
+                    "board_virtual_allowed": false,
+                    "board_minutes_signers": "chair_and_minute_taker",
+                    "circular_minimum_days": null,
+                    "minority_numerator": 1,
+                    "minority_denominator": 10,
+                    "minority_text_form": false
                 },
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4269,7 +4291,18 @@
                     "majority_purpose": "all_members",
                     "majority_dissolution": "three_quarters",
                     "proxies_per_holder": null,
-                    "minutes_signers": "chair_and_minute_taker"
+                    "board_quorum_percent": null,
+                    "board_majority": "simple",
+                    "circular_majority": "all_members",
+                    "circular_quorum_percent": null,
+                    "minutes_signers": "chair_and_minute_taker",
+                    "board_notice_days": null,
+                    "board_virtual_allowed": false,
+                    "board_minutes_signers": "chair_and_minute_taker",
+                    "circular_minimum_days": null,
+                    "minority_numerator": 1,
+                    "minority_denominator": 10,
+                    "minority_text_form": false
                 },
                 "created_at": "2025-03-31T00:00:00+02:00"
             },
@@ -4298,7 +4331,18 @@
                     "majority_purpose": "all_members",
                     "majority_dissolution": "three_quarters",
                     "proxies_per_holder": null,
-                    "minutes_signers": "chair_and_minute_taker"
+                    "board_quorum_percent": null,
+                    "board_majority": "simple",
+                    "circular_majority": "all_members",
+                    "circular_quorum_percent": null,
+                    "minutes_signers": "chair_and_minute_taker",
+                    "board_notice_days": null,
+                    "board_virtual_allowed": false,
+                    "board_minutes_signers": "chair_and_minute_taker",
+                    "circular_minimum_days": null,
+                    "minority_numerator": 1,
+                    "minority_denominator": 10,
+                    "minority_text_form": false
                 },
                 "created_at": "2025-11-10T00:00:00+01:00"
             }
@@ -7428,7 +7472,13 @@
                 "ref": 1,
                 "event_ref": 129,
                 "title": "Jahreshauptversammlung 2026",
+                "body": "members",
                 "form": "in_person",
+                "starts_at": null,
+                "place": null,
+                "respond_by": null,
+                "circular_kind": null,
+                "circular_wording": null,
                 "access_instructions": null,
                 "locale": "de",
                 "state": "convened",
@@ -7511,10 +7561,11 @@
                     "checksum": "a2190461bff1f9fedada27a93c3cb7e665af2b25cbd2690af326abb2b350e60b",
                     "locale": "de",
                     "meeting_starts_at": "2026-03-20T19:00:00+01:00",
+                    "respond_by": null,
                     "notice_days": 14,
                     "bylaws_label": "Satzungsänderung 2021",
                     "jurisdiction": "de",
-                    "rulebook_version": "2026-12.2",
+                    "rulebook_version": "2026-12.3",
                     "dispatcher_name": "Franklin Mays",
                     "dispatcher_office": "1. Vorsitzender",
                     "dispatched_at": "2026-03-02T18:45:00+01:00"
@@ -7524,7 +7575,13 @@
                 "ref": 3,
                 "event_ref": 131,
                 "title": "Mitgliederversammlung zur Deutschen Meisterschaft",
+                "body": "members",
                 "form": "hybrid",
+                "starts_at": null,
+                "place": null,
+                "respond_by": null,
+                "circular_kind": null,
+                "circular_wording": null,
                 "access_instructions": "Online-Teilnahme: im Mitgliederbereich unter Versammlung anmelden. Der Videoraum öffnet eine Viertelstunde vor Beginn.",
                 "locale": "de",
                 "state": "convened",
@@ -7565,10 +7622,11 @@
                     "checksum": "fec9cae569678a59c576e34091c9c14eed798a8064fee0715d6ff0f59e1650bd",
                     "locale": "de",
                     "meeting_starts_at": "2026-01-05T00:05:00+01:00",
+                    "respond_by": null,
                     "notice_days": 14,
                     "bylaws_label": "Satzungsänderung 2021",
                     "jurisdiction": "de",
-                    "rulebook_version": "2026-12.2",
+                    "rulebook_version": "2026-12.3",
                     "dispatcher_name": "Franklin Mays",
                     "dispatcher_office": "1. Vorsitzender",
                     "dispatched_at": "2025-12-15T18:30:00+01:00"
@@ -7578,7 +7636,13 @@
                 "ref": 2,
                 "event_ref": 130,
                 "title": "Außerordentliche Mitgliederversammlung",
+                "body": "members",
                 "form": "in_person",
+                "starts_at": null,
+                "place": null,
+                "respond_by": null,
+                "circular_kind": null,
+                "circular_wording": null,
                 "access_instructions": null,
                 "locale": "de",
                 "state": "draft",
@@ -7601,6 +7665,93 @@
                     }
                 ],
                 "convocation": null
+            },
+            {
+                "ref": 4,
+                "event_ref": null,
+                "title": "Vorstandssitzung Mai 2026",
+                "body": "board",
+                "form": "in_person",
+                "starts_at": "2026-05-12T19:30:00+02:00",
+                "place": "Vereinsraum der Turnhalle, Hellbrookstraße 61",
+                "respond_by": null,
+                "circular_kind": null,
+                "circular_wording": null,
+                "access_instructions": null,
+                "locale": "de",
+                "state": "convened",
+                "cancelled_at": null,
+                "created_at": "2026-04-28T20:00:00+02:00",
+                "agenda": [
+                    {
+                        "ref": 17,
+                        "position": 1,
+                        "title": "Ersatz der Matten",
+                        "description": "Angebot von Mays Sportbedarf über 2.350 Euro.",
+                        "supplement": false
+                    },
+                    {
+                        "ref": 18,
+                        "position": 2,
+                        "title": "Übungsleiterpauschale",
+                        "description": "Anhebung der Pauschale ab Juli.",
+                        "supplement": false
+                    }
+                ],
+                "convocation": {
+                    "body": "<h2>Judo-Club Möwe Hamburg von 1963 e.V.</h2>\n<h3>Einladung zur Vorstandssitzung: Vorstandssitzung Mai 2026</h3>\n<p>Die Mitglieder des Vorstands werden zur folgenden Vorstandssitzung eingeladen.</p>\n<p>\n    <strong>Ort:</strong> Vereinsraum der Turnhalle, Hellbrookstraße 61<br>\n    <strong>Form:</strong> in Präsenz\n</p>\n<h4>Tagesordnung</h4>\n<ol>\n    <li><strong>Ersatz der Matten</strong><br>Angebot von Mays Sportbedarf über 2.350 Euro.</li>\n    <li><strong>Übungsleiterpauschale</strong><br>Anhebung der Pauschale ab Juli.</li>\n</ol>\n<p>\n    Für den Vorstand:<br>\n    Franklin Mays (1. Vorsitzender)\n</p>",
+                    "checksum": "2b2b0f4296937fae813b3e7533ea98f42ddc22eb376a39708528eb5731287755",
+                    "locale": "de",
+                    "meeting_starts_at": "2026-05-12T19:30:00+02:00",
+                    "respond_by": null,
+                    "notice_days": null,
+                    "bylaws_label": "Satzungsänderung 2021",
+                    "jurisdiction": "de",
+                    "rulebook_version": "2026-12.3",
+                    "dispatcher_name": "Franklin Mays",
+                    "dispatcher_office": "1. Vorsitzender",
+                    "dispatched_at": "2026-05-01T18:00:00+02:00"
+                }
+            },
+            {
+                "ref": 5,
+                "event_ref": null,
+                "title": "Umlaufbeschluss Samstagstraining",
+                "body": "board",
+                "form": "circular",
+                "starts_at": null,
+                "place": null,
+                "respond_by": "2026-09-25T00:00:00+02:00",
+                "circular_kind": "ordinary",
+                "circular_wording": "Der Verein mietet ab Oktober 2026 die kleine Halle samstags von 10 bis 12 Uhr für das Training der Gruppe 40+.",
+                "access_instructions": null,
+                "locale": "de",
+                "state": "convened",
+                "cancelled_at": null,
+                "created_at": "2026-09-15T18:30:00+02:00",
+                "agenda": [
+                    {
+                        "ref": 19,
+                        "position": 1,
+                        "title": "Hallenzeit für die Gruppe 40+",
+                        "description": null,
+                        "supplement": false
+                    }
+                ],
+                "convocation": {
+                    "body": "<h2>Judo-Club Möwe Hamburg von 1963 e.V.</h2>\n<h3>Beschlussfassung im Umlaufverfahren: Umlaufbeschluss Samstagstraining</h3>\n<p>Die Mitglieder des Vorstands werden gebeten, ohne Sitzung über den folgenden Beschluss zu entscheiden (§§ 28, 32 Abs. 3 BGB).</p>\n<p><strong>Wortlaut:</strong> Der Verein mietet ab Oktober 2026 die kleine Halle samstags von 10 bis 12 Uhr für das Training der Gruppe 40+.</p>\n<p><strong>Antwort bis:</strong> 25. September 2026</p>\n<p>\n    Für den Vorstand:<br>\n    Franklin Mays (1. Vorsitzender)\n</p>",
+                    "checksum": "70535e7ad1f6bcb541e8f442a9964ce969c7d82ebb8dd95491aaa1dcfa1fece9",
+                    "locale": "de",
+                    "meeting_starts_at": null,
+                    "respond_by": "2026-09-25T00:00:00+02:00",
+                    "notice_days": null,
+                    "bylaws_label": "Satzungsänderung 2021",
+                    "jurisdiction": "de",
+                    "rulebook_version": "2026-12.3",
+                    "dispatcher_name": "Franklin Mays",
+                    "dispatcher_office": "1. Vorsitzender",
+                    "dispatched_at": "2026-09-15T19:00:00+02:00"
+                }
             }
         ],
         "deliveries": [
@@ -9466,6 +9617,60 @@
                 "delivered_at": "2025-12-15T00:00:00+01:00",
                 "note": null,
                 "created_at": "2025-12-15T18:30:00+01:00"
+            },
+            {
+                "assembly_ref": 4,
+                "member_ref": 31,
+                "channel": "email",
+                "address": "Sarah.Page@example.org",
+                "delivered_at": "2026-05-01T00:00:00+02:00",
+                "note": null,
+                "created_at": "2026-05-01T18:00:00+02:00"
+            },
+            {
+                "assembly_ref": 4,
+                "member_ref": 34,
+                "channel": "email",
+                "address": "Franklin.Mays@example.org",
+                "delivered_at": "2026-05-01T00:00:00+02:00",
+                "note": null,
+                "created_at": "2026-05-01T18:00:00+02:00"
+            },
+            {
+                "assembly_ref": 4,
+                "member_ref": 38,
+                "channel": "email",
+                "address": "Clifford.Jennings@example.org",
+                "delivered_at": "2026-05-01T00:00:00+02:00",
+                "note": null,
+                "created_at": "2026-05-01T18:00:00+02:00"
+            },
+            {
+                "assembly_ref": 5,
+                "member_ref": 31,
+                "channel": "email",
+                "address": "Sarah.Page@example.org",
+                "delivered_at": "2026-09-15T00:00:00+02:00",
+                "note": null,
+                "created_at": "2026-09-15T19:00:00+02:00"
+            },
+            {
+                "assembly_ref": 5,
+                "member_ref": 34,
+                "channel": "email",
+                "address": "Franklin.Mays@example.org",
+                "delivered_at": "2026-09-15T00:00:00+02:00",
+                "note": null,
+                "created_at": "2026-09-15T19:00:00+02:00"
+            },
+            {
+                "assembly_ref": 5,
+                "member_ref": 38,
+                "channel": "email",
+                "address": "Clifford.Jennings@example.org",
+                "delivered_at": "2026-09-15T00:00:00+02:00",
+                "note": null,
+                "created_at": "2026-09-15T19:00:00+02:00"
             }
         ],
         "motions": [
@@ -9549,7 +9754,7 @@
                 "minute_taker_name": "Anita Cruz",
                 "bylaws_label": "Satzungsänderung 2021",
                 "jurisdiction": "de",
-                "rulebook_version": "2026-12.2",
+                "rulebook_version": "2026-12.3",
                 "quorum_percent": null,
                 "proxies_per_holder": null,
                 "voters": [
@@ -10270,6 +10475,7 @@
                         ],
                         "candidates": [],
                         "assents": [],
+                        "exclusions": [],
                         "casts": []
                     },
                     {
@@ -10305,6 +10511,7 @@
                         ],
                         "candidates": [],
                         "assents": [],
+                        "exclusions": [],
                         "casts": []
                     },
                     {
@@ -10340,6 +10547,7 @@
                         ],
                         "candidates": [],
                         "assents": [],
+                        "exclusions": [],
                         "casts": []
                     },
                     {
@@ -10375,6 +10583,7 @@
                         ],
                         "candidates": [],
                         "assents": [],
+                        "exclusions": [],
                         "casts": []
                     },
                     {
@@ -10410,6 +10619,7 @@
                         ],
                         "candidates": [],
                         "assents": [],
+                        "exclusions": [],
                         "casts": []
                     },
                     {
@@ -10445,6 +10655,7 @@
                         ],
                         "candidates": [],
                         "assents": [],
+                        "exclusions": [],
                         "casts": []
                     },
                     {
@@ -10480,6 +10691,7 @@
                         ],
                         "candidates": [],
                         "assents": [],
+                        "exclusions": [],
                         "casts": []
                     }
                 ],
@@ -10500,7 +10712,7 @@
                         "locale": "de",
                         "bylaws_label": "Satzungsänderung 2021",
                         "jurisdiction": "de",
-                        "rulebook_version": "2026-12.2",
+                        "rulebook_version": "2026-12.3",
                         "started_at": "2026-03-22T10:15:00+01:00",
                         "submitted_at": "2026-03-24T20:40:00+01:00",
                         "frozen_at": "2026-03-26T19:30:00+01:00",
@@ -10526,6 +10738,340 @@
                                 "checksum": "b14bc3c976b4d7b56c298f95278d8224c0ebe2e8a8dc52d0be87157962b3c473"
                             }
                         ]
+                    }
+                ]
+            },
+            {
+                "assembly_ref": 4,
+                "opened_at": "2026-05-12T19:35:00+02:00",
+                "closed_at": "2026-05-12T20:40:00+02:00",
+                "chair_ref": 34,
+                "chair_name": "Franklin Mays",
+                "minute_taker_ref": 38,
+                "minute_taker_name": "Clifford Jennings",
+                "bylaws_label": "Satzungsänderung 2021",
+                "jurisdiction": "de",
+                "rulebook_version": "2026-12.3",
+                "quorum_percent": null,
+                "proxies_per_holder": null,
+                "voters": [
+                    {
+                        "ref": 64,
+                        "member_ref": 31,
+                        "name": "Sarah Page",
+                        "member_number": 22,
+                        "presence": "room",
+                        "checked_in_at": "2026-05-12T19:35:00+02:00",
+                        "checked_out_at": null,
+                        "proxy_holder_ref": null,
+                        "proxy_received_at": null
+                    },
+                    {
+                        "ref": 63,
+                        "member_ref": 34,
+                        "name": "Franklin Mays",
+                        "member_number": 25,
+                        "presence": "room",
+                        "checked_in_at": "2026-05-12T19:35:00+02:00",
+                        "checked_out_at": null,
+                        "proxy_holder_ref": null,
+                        "proxy_received_at": null
+                    },
+                    {
+                        "ref": 65,
+                        "member_ref": 38,
+                        "name": "Clifford Jennings",
+                        "member_number": 29,
+                        "presence": "room",
+                        "checked_in_at": "2026-05-12T19:35:00+02:00",
+                        "checked_out_at": null,
+                        "proxy_holder_ref": null,
+                        "proxy_received_at": null
+                    }
+                ],
+                "resolutions": [
+                    {
+                        "ref": 8,
+                        "agenda_item_ref": 17,
+                        "kind": "ordinary",
+                        "wording": "Der Verein kauft die Ersatzmatten bei Mays Sportbedarf für 2.350 Euro.",
+                        "secret": false,
+                        "position": 1,
+                        "state": "closed",
+                        "outcome": "carried",
+                        "majority": "simple",
+                        "weight_present": 2,
+                        "room": [
+                            2,
+                            0,
+                            0
+                        ],
+                        "online": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "opened_at": "2026-05-12T19:45:00+02:00",
+                        "closed_at": "2026-05-12T19:50:00+02:00",
+                        "correction": null,
+                        "office_ref": null,
+                        "round": 1,
+                        "previous_ref": null,
+                        "register": [
+                            2026,
+                            1
+                        ],
+                        "candidates": [],
+                        "assents": [],
+                        "exclusions": [
+                            {
+                                "voter_ref": 63,
+                                "reason": "Inhaber von Mays Sportbedarf",
+                                "created_at": "2026-05-12T19:45:00+02:00"
+                            }
+                        ],
+                        "casts": []
+                    },
+                    {
+                        "ref": 9,
+                        "agenda_item_ref": 18,
+                        "kind": "ordinary",
+                        "wording": "Die Übungsleiterpauschale steigt ab Juli 2026 auf 15 Euro pro Stunde.",
+                        "secret": false,
+                        "position": 2,
+                        "state": "closed",
+                        "outcome": "carried",
+                        "majority": "simple",
+                        "weight_present": 3,
+                        "room": [
+                            3,
+                            0,
+                            0
+                        ],
+                        "online": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "opened_at": "2026-05-12T19:55:00+02:00",
+                        "closed_at": "2026-05-12T20:00:00+02:00",
+                        "correction": null,
+                        "office_ref": null,
+                        "round": 1,
+                        "previous_ref": null,
+                        "register": [
+                            2026,
+                            2
+                        ],
+                        "candidates": [],
+                        "assents": [],
+                        "exclusions": [],
+                        "casts": []
+                    }
+                ],
+                "minutes": [
+                    {
+                        "ref": 2,
+                        "version": 1,
+                        "state": "frozen",
+                        "notes": {
+                            "opening": "Alle drei Vorstandsmitglieder sind anwesend."
+                        },
+                        "signers": "chair_and_minute_taker",
+                        "body": "<h2>Judo-Club Möwe Hamburg von 1963 e.V.</h2>\n<h3>Protokoll der Vorstandssitzung: Vorstandssitzung Mai 2026</h3>\n<p>\n    <strong>Tag:</strong> 12. Mai 2026<br>\n    <strong>Ort:</strong> Vereinsraum der Turnhalle, Hellbrookstraße 61<br>\n    <strong>Sitzungsleitung:</strong> Franklin Mays<br>\n    <strong>Protokollführung:</strong> Clifford Jennings\n</p>\n<h4>1. Ersatz der Matten</h4>\n<p>Der Verein kauft die Ersatzmatten bei Mays Sportbedarf für 2.350 Euro. Ja 2, Nein 0, Enthaltung 0 - angenommen.</p>\n<p>Vom Stimmrecht ausgeschlossen (§ 34 BGB): Franklin Mays (Inhaber von Mays Sportbedarf)</p>\n<h4>2. Übungsleiterpauschale</h4>\n<p>Die Übungsleiterpauschale steigt ab Juli 2026 auf 15 Euro pro Stunde. Ja 3, Nein 0, Enthaltung 0 - angenommen.</p>",
+                        "checksum": "80c43375cec239c8c6f8b209a118640766516f51f7aad5e3f3cc15324b381589",
+                        "locale": "de",
+                        "bylaws_label": "Satzungsänderung 2021",
+                        "jurisdiction": "de",
+                        "rulebook_version": "2026-12.3",
+                        "started_at": "2026-05-13T09:00:00+02:00",
+                        "submitted_at": "2026-05-14T21:00:00+02:00",
+                        "frozen_at": "2026-05-19T20:15:00+02:00",
+                        "supersedes_ref": null,
+                        "correction_reason": null,
+                        "signatures": [
+                            {
+                                "role": "chair",
+                                "member_ref": 34,
+                                "name": "Franklin Mays",
+                                "kind": "online",
+                                "signed_at": "2026-05-15T00:00:00+02:00",
+                                "recorded_at": "2026-05-15T07:45:00+02:00",
+                                "checksum": "80c43375cec239c8c6f8b209a118640766516f51f7aad5e3f3cc15324b381589"
+                            },
+                            {
+                                "role": "minute_taker",
+                                "member_ref": 38,
+                                "name": "Clifford Jennings",
+                                "kind": "paper",
+                                "signed_at": "2026-05-19T00:00:00+02:00",
+                                "recorded_at": "2026-05-19T20:15:00+02:00",
+                                "checksum": "80c43375cec239c8c6f8b209a118640766516f51f7aad5e3f3cc15324b381589"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "assembly_ref": 5,
+                "opened_at": "2026-09-15T19:00:00+02:00",
+                "closed_at": "2026-09-19T20:30:00+02:00",
+                "chair_ref": 34,
+                "chair_name": "Franklin Mays",
+                "minute_taker_ref": null,
+                "minute_taker_name": null,
+                "bylaws_label": "Satzungsänderung 2021",
+                "jurisdiction": "de",
+                "rulebook_version": "2026-12.3",
+                "quorum_percent": null,
+                "proxies_per_holder": null,
+                "voters": [
+                    {
+                        "ref": 67,
+                        "member_ref": 31,
+                        "name": "Sarah Page",
+                        "member_number": 22,
+                        "presence": "absent",
+                        "checked_in_at": null,
+                        "checked_out_at": null,
+                        "proxy_holder_ref": null,
+                        "proxy_received_at": null
+                    },
+                    {
+                        "ref": 66,
+                        "member_ref": 34,
+                        "name": "Franklin Mays",
+                        "member_number": 25,
+                        "presence": "absent",
+                        "checked_in_at": null,
+                        "checked_out_at": null,
+                        "proxy_holder_ref": null,
+                        "proxy_received_at": null
+                    },
+                    {
+                        "ref": 68,
+                        "member_ref": 38,
+                        "name": "Clifford Jennings",
+                        "member_number": 29,
+                        "presence": "absent",
+                        "checked_in_at": null,
+                        "checked_out_at": null,
+                        "proxy_holder_ref": null,
+                        "proxy_received_at": null
+                    }
+                ],
+                "resolutions": [
+                    {
+                        "ref": 10,
+                        "agenda_item_ref": 19,
+                        "kind": "ordinary",
+                        "wording": "Der Verein mietet ab Oktober 2026 die kleine Halle samstags von 10 bis 12 Uhr für das Training der Gruppe 40+.",
+                        "secret": false,
+                        "position": 1,
+                        "state": "closed",
+                        "outcome": "carried",
+                        "majority": "all_members",
+                        "weight_present": 3,
+                        "room": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "online": [
+                            3,
+                            0,
+                            0
+                        ],
+                        "opened_at": "2026-09-15T19:00:00+02:00",
+                        "closed_at": "2026-09-19T20:30:00+02:00",
+                        "correction": null,
+                        "office_ref": null,
+                        "round": 1,
+                        "previous_ref": null,
+                        "register": [
+                            2026,
+                            3
+                        ],
+                        "candidates": [],
+                        "assents": [],
+                        "exclusions": [],
+                        "casts": [
+                            {
+                                "voter_ref": 66,
+                                "choice": "yes",
+                                "candidate_ref": null,
+                                "weight": 1,
+                                "cast_at": "2026-09-15T20:00:00+02:00",
+                                "received_via": null,
+                                "received_at": "2026-09-15T00:00:00+02:00",
+                                "document_checksum": "70535e7ad1f6bcb541e8f442a9964ce969c7d82ebb8dd95491aaa1dcfa1fece9"
+                            },
+                            {
+                                "voter_ref": 67,
+                                "choice": "yes",
+                                "candidate_ref": null,
+                                "weight": 1,
+                                "cast_at": "2026-09-17T20:00:00+02:00",
+                                "received_via": "email",
+                                "received_at": "2026-09-17T00:00:00+02:00",
+                                "document_checksum": "70535e7ad1f6bcb541e8f442a9964ce969c7d82ebb8dd95491aaa1dcfa1fece9"
+                            },
+                            {
+                                "voter_ref": 68,
+                                "choice": "yes",
+                                "candidate_ref": null,
+                                "weight": 1,
+                                "cast_at": "2026-09-19T20:00:00+02:00",
+                                "received_via": "letter",
+                                "received_at": "2026-09-19T00:00:00+02:00",
+                                "document_checksum": "70535e7ad1f6bcb541e8f442a9964ce969c7d82ebb8dd95491aaa1dcfa1fece9"
+                            }
+                        ]
+                    }
+                ],
+                "minutes": []
+            }
+        ],
+        "demands": [
+            {
+                "purpose": "Außerordentliche Mitgliederversammlung zur Hallenmiete im Neubau\nDie Versammlung soll entscheiden, ob der Verein ab 2027 Hallenzeiten im Neubau am Osterbekkanal mietet.",
+                "reasons": "Die Schule kündigt ab 2027 die Abendzeiten in der kleinen Halle. Ohne Ersatz fällt das Training der Gruppe 40+ weg; der Vorstand will bis zur Jahreshauptversammlung warten.",
+                "initiator_ref": 42,
+                "initiator_name": "Anita Cruz",
+                "started_at": "2026-10-14T00:00:00+02:00",
+                "assembly_ref": null,
+                "refused_at": null,
+                "refusal_reason": null,
+                "withdrawn_at": null,
+                "created_at": "2026-10-14T21:05:00+02:00",
+                "supporters": [
+                    {
+                        "member_ref": 42,
+                        "name": "Anita Cruz",
+                        "member_number": 33,
+                        "channel": "online",
+                        "signed_at": "2026-10-14T00:00:00+02:00"
+                    },
+                    {
+                        "member_ref": 27,
+                        "name": "Scott Clayton",
+                        "member_number": 18,
+                        "channel": "online",
+                        "signed_at": "2026-10-16T00:00:00+02:00"
+                    },
+                    {
+                        "member_ref": 73,
+                        "name": "Rhea Levine",
+                        "member_number": 64,
+                        "channel": "paper",
+                        "signed_at": "2026-10-22T00:00:00+02:00"
+                    },
+                    {
+                        "member_ref": 96,
+                        "name": "Bailey Richards",
+                        "member_number": 87,
+                        "channel": "paper",
+                        "signed_at": "2026-10-22T00:00:00+02:00"
                     }
                 ]
             }

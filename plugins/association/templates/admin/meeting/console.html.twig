@@ -15,7 +15,7 @@
 
         {% if not meeting %}
             <h2 class="title is-5 mt-4">{{ 'association_admin_meeting.title_open'|trans }}</h2>
-            <p class="has-text-grey mb-4">{{ 'association_admin_meeting.info_open'|trans }}</p>
+            <p class="has-text-grey mb-4">{{ (assembly.board ? 'association_admin_meeting.info_open_board' : 'association_admin_meeting.info_open')|trans }}</p>
             {% if openRefusal %}
                 <p class="has-text-danger" id="meeting-open-refused">{{ openRefusal|trans }}</p>
             {% elseif mayManage %}
@@ -55,6 +55,8 @@
                     <button type="submit" class="button is-primary">{{ 'association_admin_meeting.button_open'|trans }}</button>
                 </form>
             {% endif %}
+        {% elseif assembly.circular %}
+            {% include '@Association/admin/meeting/_circular.html.twig' %}
         {% else %}
             <table class="table is-fullwidth" id="meeting-summary">
                 <tbody>
@@ -138,6 +140,7 @@
                         <div class="control"><textarea class="textarea" id="prepare-wording" name="wording" rows="3"></textarea></div>
                         <p class="help">{{ 'association_admin_meeting.help_wording'|trans }}</p>
                     </div>
+                    {% if kinds|filter(kind => kind.value == 'election') is not empty %}
                     <div class="columns">
                         <div class="column">
                             <div class="field">
@@ -162,6 +165,7 @@
                             </div>
                         </div>
                     </div>
+                    {% endif %}
                     <button type="submit" class="button is-primary">{{ 'association_admin_meeting.button_prepare'|trans }}</button>
                 </form>
             {% endif %}

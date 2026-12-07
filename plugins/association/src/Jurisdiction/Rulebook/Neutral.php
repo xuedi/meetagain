@@ -17,7 +17,7 @@ final readonly class Neutral implements RulebookInterface
 {
     public const string JURISDICTION = '';
 
-    public const string VERSION = '2';
+    public const string VERSION = '3';
 
     public function __construct(
         private NoticeCalendar $calendar,
@@ -96,6 +96,12 @@ final readonly class Neutral implements RulebookInterface
     public function elected(array $candidateVotes, int $no, int $abstain, int $round, Majority $majority): ?int
     {
         return $this->arithmetic->elected($candidateVotes, $no, $abstain, $round, $majority);
+    }
+
+    #[Override]
+    public function minorityThreshold(int $members, Parameters $parameters): int
+    {
+        return $this->arithmetic->minorityThreshold($members, $parameters->minority->numerator, $parameters->minority->denominator);
     }
 
     #[Override]

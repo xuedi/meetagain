@@ -9,11 +9,14 @@ use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Plugin\Association\Activity\Messages\ResolutionChanged;
 use Plugin\Association\Entity\AgendaItem;
+use Plugin\Association\Entity\Assembly;
 use Plugin\Association\Entity\Assent;
+use Plugin\Association\Entity\Body;
 use Plugin\Association\Entity\Candidate;
 use Plugin\Association\Entity\Cast;
 use Plugin\Association\Entity\Choice;
 use Plugin\Association\Entity\Elector;
+use Plugin\Association\Entity\Exclusion;
 use Plugin\Association\Entity\Meeting;
 use Plugin\Association\Entity\Member;
 use Plugin\Association\Entity\Motion;
@@ -45,6 +48,30 @@ readonly class ResolutionService
         private EntityManagerInterface $entityManager,
         private ClockInterface $clock,
     ) {}
+
+    /**
+     * @return list<ResolutionKind>
+     */
+    public function kindsFor(Assembly $assembly): array
+    {
+        if ($assembly->isCircular()) {
+            return $this->circularKinds($assembly->getBody());
+        }
+
+        return $assembly->isBoard() ? [ResolutionKind::Ordinary, ResolutionKind::Procedural] : ResolutionKind::cases();
+    }
+
+    /**
+     * @return list<ResolutionKind>
+     */
+    public function circularKinds(Body $body): array
+    {
+        if ($body === Body::Board) {
+            return [ResolutionKind::Ordinary];
+        }
+
+        return array_values(array_filter(ResolutionKind::cases(), static fn(ResolutionKind $kind): bool => $kind !== ResolutionKind::Election));
+    }
 
     public function find(Meeting $meeting, int $id): ?Resolution
     {
@@ -109,6 +136,12 @@ readonly class ResolutionService
         if ($meeting->isClosed() || $item->getAssembly() !== $assembly) {
             return new TranslatableMessage('association_admin_meeting.refusal_closed');
         }
+        if ($assembly->isCircular()) {
+            return new TranslatableMessage('association_admin_meeting.refusal_circular');
+        }
+        if (!in_array($kind, $this->kindsFor($assembly), true)) {
+            return new TranslatableMessage('association_admin_meeting.refusal_kind_body');
+        }
 
         $motion = $item->getMotion();
         if ($kind !== ResolutionKind::Procedural && $motion !== null && $motion->isAdmitted()) {
@@ -171,6 +204,9 @@ readonly class ResolutionService
         if ($this->voting($meeting) !== null) {
             return new TranslatableMessage('association_admin_meeting.refusal_vote_open');
         }
+        if ($meeting->getAssembly()->isCircular()) {
+            return null;
+        }
         if (!$this->meetings->quorate($meeting)) {
             return new TranslatableMessage('association_admin_meeting.refusal_quorum', ['%needed%' => (int) $this->meetings->quorumNeeded($meeting)]);
         }
@@ -186,8 +222,14 @@ readonly class ResolutionService
         }
 
         $meeting = $resolution->getMeeting();
-        $parameters = $this->bylaws->parametersInForceOn($meeting->getAssembly()->getOrganization(), $meeting->getOpenedAt());
-        $resolution->open($secret, $parameters->votes->majorityFor($resolution->getKind()), $this->meetings->weightPresent($meeting), $this->clock->now());
+        $assembly = $meeting->getAssembly();
+        if ($secret && $assembly->isCircular()) {
+            return new TranslatableMessage('association_admin_meeting.refusal_circular_secret');
+        }
+        $parameters = $this->bylaws->parametersInForceOn($assembly->getOrganization(), $meeting->getOpenedAt());
+        $majority = $parameters->votes->majorityFor($resolution->getKind(), $assembly->getBody(), $assembly->isCircular());
+        $weightPresent = $assembly->isCircular() ? 0 : $this->meetings->weightPresent($meeting, $resolution);
+        $resolution->open($secret, $majority, $weightPresent, $this->clock->now());
         $this->entityManager->flush();
         $this->meetings->log($meeting, ResolutionChanged::VOTE_OPENED, $resolution, $actor);
 
@@ -216,7 +258,7 @@ readonly class ResolutionService
     public function mayCast(Resolution $resolution, Elector $voter): bool
     {
         $meeting = $resolution->getMeeting();
-        if ($voter->getMeeting() !== $meeting || !$resolution->isVoting()) {
+        if ($voter->getMeeting() !== $meeting || !$resolution->isVoting() || $resolution->isExcluded($voter)) {
             return false;
         }
 
@@ -232,7 +274,7 @@ readonly class ResolutionService
             return new TranslatableMessage('association_membership.vote_refused');
         }
 
-        $refusal = $this->entityManager->wrapInTransaction(function () use ($resolution, $voter, $choice, $candidate): ?TranslatableMessage {
+        $refusal = $this->entityManager->wrapInTransaction(function () use ($resolution, $voter, $choice, $candidate, $actor): ?TranslatableMessage {
             $this->entityManager->lock($resolution, LockMode::PESSIMISTIC_WRITE);
             $this->entityManager->refresh($resolution);
             foreach ($resolution->getCandidates() as $known) {
@@ -241,7 +283,7 @@ readonly class ResolutionService
             if (!$resolution->isVoting()) {
                 return new TranslatableMessage('association_membership.vote_refused');
             }
-            $weight = $this->meetings->weightOf($voter);
+            $weight = $this->meetings->weightOf($voter, $resolution);
             $now = $this->clock->now();
             $existing = $this->casts->findOneFor($resolution, $voter);
             if ($existing !== null && $resolution->isSecret()) {
@@ -265,6 +307,40 @@ readonly class ResolutionService
         }
 
         return $refusal;
+    }
+
+    public function exclude(Resolution $resolution, Elector $voter, string $reason, User $actor): ?TranslatableMessage
+    {
+        $reason = mb_substr(trim($this->sanitizer->toPlainText($reason)), 0, 191);
+        $meeting = $resolution->getMeeting();
+        if (!$resolution->isPrepared() || $meeting->isClosed() || $voter->getMeeting() !== $meeting || $resolution->isExcluded($voter)) {
+            return new TranslatableMessage('association_admin_meeting.refusal_exclusion');
+        }
+        if ($reason === '') {
+            return new TranslatableMessage('association_admin_meeting.refusal_reason');
+        }
+
+        $exclusion = new Exclusion($resolution, $voter, $reason, $this->clock->now());
+        $resolution->exclude($exclusion);
+        $this->entityManager->persist($exclusion);
+        $this->entityManager->flush();
+        $this->meetings->log($meeting, ResolutionChanged::EXCLUDED, $resolution, $actor);
+
+        return null;
+    }
+
+    public function liftExclusion(Resolution $resolution, Elector $voter, User $actor): bool
+    {
+        $exclusion = $resolution->exclusionOf($voter);
+        if ($exclusion === null || !$resolution->isPrepared() || $resolution->getMeeting()->isClosed()) {
+            return false;
+        }
+
+        $resolution->lift($exclusion);
+        $this->entityManager->flush();
+        $this->meetings->log($resolution->getMeeting(), ResolutionChanged::EXCLUSION_LIFTED, $resolution, $actor);
+
+        return true;
     }
 
     public function closeRefusal(Resolution $resolution): ?TranslatableMessage
@@ -303,7 +379,8 @@ readonly class ResolutionService
 
         $choices = [];
         foreach ($resolution->getMeeting()->getVoters() as $voter) {
-            if (!$voter->isPresent() && $voter->getProxyHolder() === null && !isset($given[spl_object_id($voter)])) {
+            $absent = !$voter->isPresent() && $voter->getProxyHolder() === null;
+            if ($absent && !$resolution->isExcluded($voter) && !isset($given[spl_object_id($voter)])) {
                 $choices[] = $voter;
             }
         }
@@ -462,14 +539,10 @@ readonly class ResolutionService
 
     public function tally(Resolution $resolution): Tally
     {
-        return new Tally(
-            $resolution->yes(),
-            $resolution->no(),
-            $resolution->abstain(),
-            (int) $resolution->getWeightPresent(),
-            $resolution->getMeeting()->getElectorate(),
-            count($resolution->getAssents()),
-        );
+        $electorate = $resolution->getMeeting()->getElectorate() - count($resolution->getExclusions());
+        $weightPresent = (int) $resolution->getWeightPresent();
+
+        return new Tally($resolution->yes(), $resolution->no(), $resolution->abstain(), $weightPresent, $electorate, count($resolution->getAssents()));
     }
 
     private function decide(Resolution $resolution): void

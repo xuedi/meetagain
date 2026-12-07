@@ -84,6 +84,11 @@ readonly class AssemblyCancellation extends EmailAbstract
             return [];
         }
 
+        $startsAt = $convocation->getMeetingStartsAt();
+        $date = DateValue::date($convocation->getRespondBy() ?? $convocation->getDispatchedAt());
+        if ($startsAt !== null) {
+            $date = DateValue::dateTime($startsAt);
+        }
         $email = new TemplatedEmail();
         $email->from($this->config->getMailerAddress());
         $email->to($address);
@@ -92,7 +97,7 @@ readonly class AssemblyCancellation extends EmailAbstract
             'name' => $delivery->getMember()->getFirstName(),
             'association' => $assembly->getOrganization()->getName(),
             'title' => $assembly->getTitle(),
-            'startsAt' => DateValue::dateTime($convocation->getMeetingStartsAt()),
+            'startsAt' => $date,
             'lang' => $convocation->getLocale(),
         ]);
 

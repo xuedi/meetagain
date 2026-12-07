@@ -15,6 +15,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Plugin\Association\Activity\Messages\MinutesChanged;
 use Plugin\Association\Entity\Assembly;
 use Plugin\Association\Entity\AssemblyForm;
+use Plugin\Association\Entity\Body;
 use Plugin\Association\Entity\Meeting;
 use Plugin\Association\Entity\Member;
 use Plugin\Association\Entity\Minutes;
@@ -87,15 +88,16 @@ readonly class MinutesService
         return null;
     }
 
-    public function findReadable(Organization $organization, int $id, User $user): ?Minutes
+    public function findReadable(Organization $organization, int $id, User $user, bool $seesBoardRecords): ?Minutes
     {
         $minutes = $this->minutes->find($id);
         if ($minutes === null || $minutes->getMeeting()->getAssembly()->getOrganization() !== $organization) {
             return null;
         }
+        $readable = $seesBoardRecords || !$minutes->getMeeting()->getAssembly()->isBoard();
 
         return match ($minutes->getState()) {
-            MinutesState::Frozen, MinutesState::Superseded => $minutes,
+            MinutesState::Frozen, MinutesState::Superseded => $readable ? $minutes : null,
             MinutesState::Signing => $this->isSigner($minutes, $user) ? $minutes : null,
             MinutesState::Draft => null,
         };
@@ -115,20 +117,24 @@ readonly class MinutesService
     /**
      * @return list<Minutes>
      */
-    public function frozen(Organization $organization): array
+    public function frozen(Organization $organization, Body $body = Body::Members): array
     {
-        return $this->minutes->findInState($organization, MinutesState::Frozen);
+        return $this->ofBody($this->minutes->findInState($organization, MinutesState::Frozen), $body);
     }
 
     public function signersFor(Meeting $meeting): MinutesSigners
     {
-        $organization = $meeting->getAssembly()->getOrganization();
+        $assembly = $meeting->getAssembly();
+        $parameters = $this->bylaws->parametersInForceOn($assembly->getOrganization(), $meeting->getOpenedAt());
 
-        return $this->bylaws->parametersInForceOn($organization, $meeting->getOpenedAt())->minutesSigners;
+        return $assembly->isBoard() ? $parameters->board->minutesSigners : $parameters->minutesSigners;
     }
 
     public function startRefusal(Meeting $meeting): ?TranslatableMessage
     {
+        if ($meeting->getAssembly()->isCircular()) {
+            return new TranslatableMessage('association_minutes.refusal_circular');
+        }
         if (!$meeting->isClosed()) {
             return new TranslatableMessage('association_minutes.refusal_meeting_open');
         }
@@ -360,10 +366,10 @@ readonly class MinutesService
     /**
      * @return list<array{minutes: Minutes, roles: list<SignatureRole>}>
      */
-    public function awaiting(Organization $organization, User $user): array
+    public function awaiting(Organization $organization, User $user, Body $body = Body::Members): array
     {
         $awaiting = [];
-        foreach ($this->minutes->findInState($organization, MinutesState::Signing) as $minutes) {
+        foreach ($this->ofBody($this->minutes->findInState($organization, MinutesState::Signing), $body) as $minutes) {
             $roles = $this->rolesFor($minutes, $user);
             if ($roles !== []) {
                 $awaiting[] = ['minutes' => $minutes, 'roles' => $roles];
@@ -428,9 +434,9 @@ readonly class MinutesService
     /**
      * @return list<Resolution>
      */
-    public function register(Organization $organization, ?int $year, ?ResolutionKind $kind, ?ResolutionOutcome $outcome): array
+    public function register(Organization $organization, ?int $year, ?ResolutionKind $kind, ?ResolutionOutcome $outcome, ?Body $body = null): array
     {
-        return $this->resolutions->findRegister($organization, $year, $kind, $outcome);
+        return $this->resolutions->findRegister($organization, $year, $kind, $outcome, $body);
     }
 
     /**
@@ -506,10 +512,11 @@ readonly class MinutesService
         }
 
         $meeting = $minutes->getMeeting();
-        $organization = $meeting->getAssembly()->getOrganization();
+        $assembly = $meeting->getAssembly();
+        $organization = $assembly->getOrganization();
         $this->entityManager->lock($organization, LockMode::PESSIMISTIC_WRITE);
         $year = (int) $meeting->getOpenedAt()->format('Y');
-        $sequence = $this->resolutions->lastRegisterSequence($organization, $year);
+        $sequence = $this->resolutions->lastRegisterSequence($organization, $year, $assembly->getBody());
         foreach ($meeting->getResolutions() as $resolution) {
             if ($resolution->isClosed() && $resolution->getRegisterSequence() === null) {
                 ++$sequence;
@@ -536,6 +543,10 @@ readonly class MinutesService
      */
     private function venue(Assembly $assembly): ?array
     {
+        $place = trim((string) $assembly->getPlace());
+        if ($assembly->isBoard()) {
+            return $place === '' || $assembly->getForm() === AssemblyForm::Virtual ? null : [$place];
+        }
         $location = $assembly->getEvent()?->getLocation();
         if ($location === null || $assembly->getForm() === AssemblyForm::Virtual) {
             return null;
@@ -546,6 +557,15 @@ readonly class MinutesService
             $location->getStreet(),
             trim(sprintf('%s %s', (string) $location->getPostcode(), (string) $location->getCity())),
         ]));
+    }
+
+    /**
+     * @param list<Minutes> $versions
+     * @return list<Minutes>
+     */
+    private function ofBody(array $versions, Body $body): array
+    {
+        return array_values(array_filter($versions, static fn(Minutes $minutes): bool => $minutes->getMeeting()->getAssembly()->getBody() === $body));
     }
 
     private function clean(string $text): string

@@ -8,6 +8,7 @@ use App\Service\Notification\User\ReviewNotificationItem;
 use App\Service\Notification\User\ReviewNotificationProviderInterface;
 use InvalidArgumentException;
 use Override;
+use Plugin\Association\Entity\Body;
 use Plugin\Association\Entity\SignatureRole;
 use Plugin\Association\Kernel;
 use Plugin\Association\Service\MinutesService;
@@ -39,8 +40,12 @@ final readonly class MinutesSignatureProvider implements ReviewNotificationProvi
             return [];
         }
 
+        $awaiting = [];
+        foreach (Body::cases() as $body) {
+            array_push($awaiting, ...$this->minutes->awaiting($organization, $user, $body));
+        }
         $items = [];
-        foreach ($this->minutes->awaiting($organization, $user) as ['minutes' => $minutes, 'roles' => $roles]) {
+        foreach ($awaiting as ['minutes' => $minutes, 'roles' => $roles]) {
             $items[] = new ReviewNotificationItem(
                 id: (string) $minutes->getId(),
                 description: $this->translator->trans('association_review.minutes_description', [

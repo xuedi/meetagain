@@ -14,13 +14,20 @@ use DateTimeImmutable;
 use Plugin\Association\Entity\Assembly;
 use Plugin\Association\Entity\AssemblyForm;
 use Plugin\Association\Entity\AssemblyState;
+use Plugin\Association\Entity\Body;
+use Plugin\Association\Entity\Demand;
 use Plugin\Association\Entity\Organization;
+use Plugin\Association\Entity\ResolutionKind;
 use Plugin\Association\Security\RegisterChecker;
 use Plugin\Association\Service\AssemblyService;
 use Plugin\Association\Service\ConvocationService;
+use Plugin\Association\Service\DemandService;
 use Plugin\Association\Service\MotionService;
 use Plugin\Association\Service\OrganizationService;
+use Plugin\Association\Service\ResolutionService;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
+use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -31,7 +38,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
-use Symfony\Component\Validator\Constraints\NotNull;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/admin/association/assemblies')]
@@ -47,6 +53,8 @@ final class AssemblyController extends AbstractTabController implements AdminNav
         private readonly AssemblyService $assemblies,
         private readonly ConvocationService $convocations,
         private readonly MotionService $motions,
+        private readonly ResolutionService $resolutions,
+        private readonly DemandService $demands,
     ) {
         parent::__construct($translator, 'assemblies');
     }
@@ -59,7 +67,7 @@ final class AssemblyController extends AbstractTabController implements AdminNav
             return $this->redirectToRoute('app_admin_association_organization');
         }
 
-        $assemblies = $this->assemblies->all($organization);
+        $assemblies = $this->assemblies->all($organization, Body::Members);
         $summary = htmlspecialchars($this->translator->trans('association_admin_assemblies.summary_total'));
         $actions = [];
         if ($this->isGranted(RegisterChecker::ATTRIBUTE)) {
@@ -73,6 +81,8 @@ final class AssemblyController extends AbstractTabController implements AdminNav
         return $this->render('@Association/admin/assemblies/list.html.twig', [
             'active' => $this->active(),
             'assemblies' => $assemblies,
+            'body' => Body::Members,
+            'metDemands' => $this->metDemands($organization),
             'now' => $this->assemblies->now(),
             'adminTabs' => $this->getTabs(),
             'adminTop' => new AdminTop(info: [new AdminTopInfoHtml(sprintf('<strong>%d</strong>&nbsp;%s', count($assemblies), $summary))], actions: $actions),
@@ -88,8 +98,10 @@ final class AssemblyController extends AbstractTabController implements AdminNav
             return $this->redirectToRoute('app_admin_association_organization');
         }
 
-        $assembly = $this->assemblies->draft($organization, $request->getLocale());
-        $assembly->setTitle($this->translator->trans('association_admin_assemblies.default_title', ['%year%' => $this->assemblies->now()->format('Y')]));
+        $body = Body::tryFrom((string) $request->query->get('body')) ?? Body::Members;
+        $assembly = $this->assemblies->draft($organization, $request->getLocale(), $body);
+        $titleKey = $body === Body::Board ? 'association_admin_assemblies.default_title_board' : 'association_admin_assemblies.default_title';
+        $assembly->setTitle($this->translator->trans($titleKey, ['%year%' => $this->assemblies->now()->format('Y')]));
 
         return $this->page($request, $organization, $assembly);
     }
@@ -110,7 +122,7 @@ final class AssemblyController extends AbstractTabController implements AdminNav
         $this->requireToken($request, 'association_assemblies_delete' . $id);
         $this->assemblies->delete($assembly, $this->actor());
 
-        return $this->redirectToRoute('app_admin_association_assemblies');
+        return $this->redirectToRoute($assembly->isBoard() ? 'app_admin_association_board' : 'app_admin_association_assemblies');
     }
 
     #[Route('/{id}/agenda', name: 'app_admin_association_assemblies_agenda_add', requirements: ['id' => '\d+'], methods: ['POST'])]
@@ -300,7 +312,7 @@ final class AssemblyController extends AbstractTabController implements AdminNav
                 'latecomers' => $latecomers,
                 'eventMoved' => $eventMoved,
                 'isOpen' => $isOpen,
-                'motions' => $assembly->getId() === null ? [] : $this->motions->forAssembly($assembly),
+                'motions' => $assembly->getId() === null || !$assembly->isGeneralMeeting() ? [] : $this->motions->forAssembly($assembly),
                 'inbox' => $this->motions->inboxCount($organization),
                 'motionsLastDay' => $assembly->getId() === null ? null : $this->motions->lastMotionDay($assembly),
                 'today' => $now->setTime(0, 0),
@@ -311,26 +323,53 @@ final class AssemblyController extends AbstractTabController implements AdminNav
         );
     }
 
+    /**
+     * @return list<array{demand: Demand, metOn: ?DateTimeImmutable}>
+     */
+    private function metDemands(Organization $organization): array
+    {
+        $today = $this->demands->today();
+        $met = [];
+        foreach ($this->demands->metUnconvened($organization) as $demand) {
+            $met[] = ['demand' => $demand, 'metOn' => $this->demands->counter($demand, $today)['metOn']];
+        }
+
+        return $met;
+    }
+
     private function assemblyForm(Organization $organization, Assembly $assembly, bool $editable): FormInterface
     {
         $locale = $this->translator->getLocale();
-
-        return $this
-            ->createFormBuilder($assembly, ['data_class' => Assembly::class, 'disabled' => !$editable])
-            ->add('title', TextType::class, [
-                'label' => 'association_admin_assemblies.field_title',
-                'constraints' => [new NotBlank(), new Length(max: self::TITLE_MAX)],
-            ])
-            ->add('event', ChoiceType::class, [
+        $builder = $this->createFormBuilder($assembly, ['data_class' => Assembly::class, 'disabled' => !$editable])->add('title', TextType::class, [
+            'label' => 'association_admin_assemblies.field_title',
+            'constraints' => [new NotBlank(), new Length(max: self::TITLE_MAX)],
+        ]);
+        if ($assembly->isBoard()) {
+            $builder->add('startsAt', DateTimeType::class, [
+                'label' => 'association_admin_assemblies.field_starts_at',
+                'help' => 'association_admin_assemblies.help_starts_at',
+                'widget' => 'single_text',
+                'input' => 'datetime_immutable',
+                'required' => false,
+            ])->add('place', TextType::class, [
+                'label' => 'association_admin_assemblies.field_place',
+                'required' => false,
+                'constraints' => [new Length(max: self::TITLE_MAX)],
+            ]);
+        } else {
+            $builder->add('event', ChoiceType::class, [
                 'label' => 'association_admin_assemblies.field_event',
                 'help' => 'association_admin_assemblies.help_event',
+                'required' => false,
                 'choices' => $this->assemblies->eventChoices($organization, $assembly),
                 'choice_value' => static fn(?Event $event): string => $event === null ? '' : (string) $event->getId(),
                 'choice_label' => static fn(Event $event): string => sprintf('%s - %s', $event->getStart()->format('Y-m-d H:i'), $event->getTitle($locale)),
                 'choice_translation_domain' => false,
                 'placeholder' => 'association_admin_assemblies.placeholder_event',
-                'constraints' => [new NotNull()],
-            ])
+            ]);
+        }
+
+        return $builder
             ->add('form', EnumType::class, [
                 'label' => 'association_admin_assemblies.field_form',
                 'help' => 'association_admin_assemblies.help_form',
@@ -340,6 +379,28 @@ final class AssemblyController extends AbstractTabController implements AdminNav
             ->add('accessInstructions', TextareaType::class, [
                 'label' => 'association_admin_assemblies.field_access_instructions',
                 'help' => 'association_admin_assemblies.help_access_instructions',
+                'required' => false,
+                'attr' => ['rows' => 4],
+                'constraints' => [new Length(max: self::TEXT_MAX)],
+            ])
+            ->add('respondBy', DateType::class, [
+                'label' => 'association_admin_assemblies.field_respond_by',
+                'help' => 'association_admin_assemblies.help_respond_by',
+                'widget' => 'single_text',
+                'input' => 'datetime_immutable',
+                'required' => false,
+            ])
+            ->add('circularKind', EnumType::class, [
+                'label' => 'association_admin_assemblies.field_circular_kind',
+                'class' => ResolutionKind::class,
+                'choices' => $this->resolutions->circularKinds($assembly->getBody()),
+                'choice_label' => static fn(ResolutionKind $kind): string => $kind->label(),
+                'required' => false,
+                'placeholder' => 'association_admin_assemblies.placeholder_kind',
+            ])
+            ->add('circularWording', TextareaType::class, [
+                'label' => 'association_admin_assemblies.field_circular_wording',
+                'help' => 'association_admin_assemblies.help_circular_wording',
                 'required' => false,
                 'attr' => ['rows' => 4],
                 'constraints' => [new Length(max: self::TEXT_MAX)],
@@ -358,14 +419,23 @@ final class AssemblyController extends AbstractTabController implements AdminNav
         $title = $assembly->getId() === null ? $this->translator->trans('association_admin_assemblies.page_title_new') : $assembly->getTitle();
         $state = $assembly->stateAt($now);
         $stateLabel = htmlspecialchars($this->translator->trans($state->label()));
-        $markup = sprintf('<strong>%s</strong> <span class="tag is-medium %s">%s</span>', htmlspecialchars($title), $state->tagVariant(), $stateLabel);
+        $bodyLabel = htmlspecialchars($this->translator->trans($assembly->getBody()->label()));
+        $markup = sprintf(
+            '<strong>%s</strong> <span class="tag is-medium is-light">%s</span> <span class="tag is-medium %s">%s</span>',
+            htmlspecialchars($title),
+            $bodyLabel,
+            $state->tagVariant(),
+            $stateLabel,
+        );
         $info = [new AdminTopInfoHtml($markup)];
 
         $id = (int) $assembly->getId();
         $actions = [];
         if ($assembly->getMeeting() !== null || $assembly->getStoredState() === AssemblyState::Convened) {
             $actions[] = new AdminTopActionButton(
-                label: $this->translator->trans('association_admin_assemblies.button_meeting'),
+                label: $this->translator->trans(
+                    $assembly->isCircular() ? 'association_admin_assemblies.button_replies' : 'association_admin_assemblies.button_meeting',
+                ),
                 target: $this->generateUrl('app_admin_association_meeting', ['id' => $id]),
                 icon: 'gavel',
             );
@@ -400,7 +470,7 @@ final class AssemblyController extends AbstractTabController implements AdminNav
         }
         $actions[] = new AdminTopActionButton(
             label: $this->translator->trans('global.button_back'),
-            target: $this->generateUrl('app_admin_association_assemblies'),
+            target: $this->generateUrl($assembly->isBoard() ? 'app_admin_association_board' : 'app_admin_association_assemblies'),
             icon: 'arrow-left',
         );
 

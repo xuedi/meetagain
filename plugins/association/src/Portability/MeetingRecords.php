@@ -13,7 +13,9 @@ use Plugin\Association\Entity\Assent;
 use Plugin\Association\Entity\Candidate;
 use Plugin\Association\Entity\Cast;
 use Plugin\Association\Entity\Choice;
+use Plugin\Association\Entity\DeliveryChannel;
 use Plugin\Association\Entity\Elector;
+use Plugin\Association\Entity\Exclusion;
 use Plugin\Association\Entity\Meeting;
 use Plugin\Association\Entity\Member;
 use Plugin\Association\Entity\Office;
@@ -132,6 +134,11 @@ readonly class MeetingRecords
             'register' => $resolution->getRegisterSequence() === null ? null : [$resolution->getRegisterYear(), $resolution->getRegisterSequence()],
             'candidates' => array_map($this->candidateRow(...), $resolution->getCandidates()),
             'assents' => array_map($this->assentRow(...), $resolution->getAssents()),
+            'exclusions' => array_map(static fn(Exclusion $exclusion): array => [
+                'voter_ref' => $exclusion->getVoter()->getId(),
+                'reason' => $exclusion->getReason(),
+                'created_at' => $exclusion->getCreatedAt()->format(DateTimeInterface::ATOM),
+            ], $resolution->getExclusions()),
             'casts' => $casts[(int) $resolution->getId()] ?? [],
         ];
     }
@@ -177,6 +184,9 @@ readonly class MeetingRecords
             'candidate_ref' => $cast->getCandidate()?->getId(),
             'weight' => $cast->getWeight(),
             'cast_at' => $cast->getCastAt()->format(DateTimeInterface::ATOM),
+            'received_via' => $cast->getReceivedVia()?->value,
+            'received_at' => $cast->getReceivedOn()?->format(DateTimeInterface::ATOM),
+            'document_checksum' => $cast->getDocumentChecksum(),
         ];
     }
 
@@ -329,6 +339,14 @@ readonly class MeetingRecords
                 );
             }
         }
+        foreach (is_array($row['exclusions'] ?? null) ? array_filter($row['exclusions'], is_array(...)) : [] as $exclusionRow) {
+            $voter = $voters[(string) ($exclusionRow['voter_ref'] ?? '')] ?? null;
+            if ($voter !== null) {
+                $resolution->exclude(
+                    new Exclusion($resolution, $voter, (string) ($exclusionRow['reason'] ?? ''), $this->timestamp($exclusionRow['created_at'] ?? null)),
+                );
+            }
+        }
         foreach (is_array($row['casts'] ?? null) ? array_filter($row['casts'], is_array(...)) : [] as $castRow) {
             $voter = $voters[(string) ($castRow['voter_ref'] ?? '')] ?? null;
             if ($voter === null) {
@@ -336,9 +354,14 @@ readonly class MeetingRecords
             }
             $candidate = $candidates[(string) ($castRow['candidate_ref'] ?? '')] ?? null;
             $choice = Choice::tryFrom((string) ($castRow['choice'] ?? ''));
-            $this->em->persist(
-                new Cast($resolution, $voter, $choice, $candidate, (int) ($castRow['weight'] ?? 1), $this->timestamp($castRow['cast_at'] ?? null)),
+            $cast = new Cast($resolution, $voter, $choice, $candidate, (int) ($castRow['weight'] ?? 1), $this->timestamp($castRow['cast_at'] ?? null));
+            $cast->declare(
+                DeliveryChannel::tryFrom((string) ($castRow['received_via'] ?? '')),
+                $this->optionalTimestamp($castRow['received_at'] ?? null),
+                null,
+                $this->text($castRow['document_checksum'] ?? null),
             );
+            $this->em->persist($cast);
         }
         $meeting->addResolution($resolution);
 

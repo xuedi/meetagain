@@ -10,6 +10,9 @@ use App\Admin\Top\Infos\AdminTopInfoHtml;
 use App\Entity\User;
 use DateTimeImmutable;
 use Plugin\Association\Entity\Assembly;
+use Plugin\Association\Entity\Cast;
+use Plugin\Association\Entity\Choice;
+use Plugin\Association\Entity\DeliveryChannel;
 use Plugin\Association\Entity\Elector;
 use Plugin\Association\Entity\Meeting;
 use Plugin\Association\Entity\Member;
@@ -19,6 +22,7 @@ use Plugin\Association\Entity\Resolution;
 use Plugin\Association\Entity\ResolutionKind;
 use Plugin\Association\Security\RegisterChecker;
 use Plugin\Association\Service\AssemblyService;
+use Plugin\Association\Service\CircularService;
 use Plugin\Association\Service\MeetingService;
 use Plugin\Association\Service\OfficeService;
 use Plugin\Association\Service\OrganizationService;
@@ -41,6 +45,7 @@ final class MeetingController extends AbstractTabController implements AdminNavi
         private readonly AssemblyService $assemblies,
         private readonly MeetingService $meetings,
         private readonly ResolutionService $resolutions,
+        private readonly CircularService $circulars,
         private readonly RegisterService $register,
         private readonly OfficeService $offices,
     ) {
@@ -63,7 +68,10 @@ final class MeetingController extends AbstractTabController implements AdminNavi
             'warnings' => $this->meetings->warnings($assembly),
             'members' => $this->register->current($organization),
             'offices' => $this->offices->all($organization),
-            'kinds' => ResolutionKind::cases(),
+            'kinds' => $this->resolutions->kindsFor($assembly),
+            'replies' => $this->replies($meeting),
+            'circularRefusal' => $this->circularRefusal($meeting),
+            'channels' => [DeliveryChannel::Email, DeliveryChannel::Letter, DeliveryChannel::Handover],
             'isLive' => $meeting !== null && $this->meetings->isLive($meeting),
             'weights' => $meeting === null ? [] : $this->weights($meeting),
             'weightPresent' => $meeting === null ? 0 : $this->meetings->weightPresent($meeting),
@@ -191,7 +199,7 @@ final class MeetingController extends AbstractTabController implements AdminNavi
         name: 'app_admin_association_meeting_resolution',
         requirements: [
             'resolution' => '\d+',
-            'action' => 'drop|open|count|close|assent|reject|correct|second-round',
+            'action' => 'drop|open|count|close|assent|reject|correct|second-round|exclude|lift|reply|close-circular',
         ],
         methods: ['POST'],
     )]
@@ -227,6 +235,10 @@ final class MeetingController extends AbstractTabController implements AdminNavi
                 (string) $input->get('reason'),
                 $actor,
             ),
+            'exclude' => $this->exclude($meeting, $row, $request, $actor),
+            'lift' => $this->lift($meeting, $row, $request, $actor),
+            'reply' => $this->reply($meeting, $row, $request, $actor),
+            'close-circular' => $this->circulars->close($row, $actor),
             default => $this->resolutions->secondRound($row, $actor),
         };
         $this->flashRefusal($refusal);
@@ -277,6 +289,58 @@ final class MeetingController extends AbstractTabController implements AdminNavi
         }
 
         return $this->resolutions->recordAssent($resolution, $voter, $receivedOn, $actor);
+    }
+
+    private function exclude(Meeting $meeting, Resolution $resolution, Request $request, User $actor): ?TranslatableMessage
+    {
+        $voter = $this->meetings->voter($meeting, (int) $request->request->get('voter'));
+        if ($voter === null) {
+            return new TranslatableMessage('association_admin_meeting.refusal_exclusion');
+        }
+
+        return $this->resolutions->exclude($resolution, $voter, (string) $request->request->get('reason'), $actor);
+    }
+
+    private function lift(Meeting $meeting, Resolution $resolution, Request $request, User $actor): ?TranslatableMessage
+    {
+        $voter = $this->meetings->voter($meeting, (int) $request->request->get('voter'));
+        $lifted = $voter !== null && $this->resolutions->liftExclusion($resolution, $voter, $actor);
+
+        return $lifted ? null : new TranslatableMessage('association_admin_meeting.refusal_exclusion');
+    }
+
+    private function reply(Meeting $meeting, Resolution $resolution, Request $request, User $actor): ?TranslatableMessage
+    {
+        $voter = $this->meetings->voter($meeting, (int) $request->request->get('voter'));
+        $choice = Choice::tryFrom((string) $request->request->get('choice'));
+        $channel = DeliveryChannel::tryFrom((string) $request->request->get('channel'));
+        $receivedOn = $this->date($request->request->get('received_on'));
+        if ($voter === null || $choice === null || $channel === null || $receivedOn === null) {
+            return new TranslatableMessage('association_admin_meeting.refusal_reply');
+        }
+
+        return $this->circulars->record($resolution, $voter, $choice, $channel, $receivedOn, $actor);
+    }
+
+    /**
+     * @return array<int, Cast> voter id => reply
+     */
+    private function replies(?Meeting $meeting): array
+    {
+        $resolution = $meeting?->getAssembly()->isCircular() === true ? $meeting->getResolutions()[0] ?? null : null;
+        $replies = [];
+        foreach ($resolution === null ? [] : $this->circulars->replies($resolution) as $cast) {
+            $replies[(int) $cast->getVoter()->getId()] = $cast;
+        }
+
+        return $replies;
+    }
+
+    private function circularRefusal(?Meeting $meeting): ?TranslatableMessage
+    {
+        $resolution = $meeting?->getAssembly()->isCircular() === true ? $meeting->getResolutions()[0] ?? null : null;
+
+        return $resolution === null ? null : $this->circulars->closeRefusal($resolution);
     }
 
     /**
@@ -337,7 +401,7 @@ final class MeetingController extends AbstractTabController implements AdminNavi
         );
 
         $actions = [];
-        if ($meeting?->isClosed() === true) {
+        if ($meeting?->isClosed() === true && !$assembly->isCircular()) {
             $actions[] = new AdminTopActionButton(
                 label: $this->translator->trans('association_admin_meeting.button_minutes'),
                 target: $this->generateUrl('app_admin_association_minutes', ['id' => $assembly->getId()]),

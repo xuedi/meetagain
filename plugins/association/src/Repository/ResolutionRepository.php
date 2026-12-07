@@ -4,6 +4,7 @@ namespace Plugin\Association\Repository;
 
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Plugin\Association\Entity\Body;
 use Plugin\Association\Entity\Motion;
 use Plugin\Association\Entity\Organization;
 use Plugin\Association\Entity\Resolution;
@@ -60,7 +61,7 @@ class ResolutionRepository extends ServiceEntityRepository
         return $decided;
     }
 
-    public function lastRegisterSequence(Organization $organization, int $year): int
+    public function lastRegisterSequence(Organization $organization, int $year, Body $body): int
     {
         return (int) $this
             ->createQueryBuilder('r')
@@ -68,8 +69,10 @@ class ResolutionRepository extends ServiceEntityRepository
             ->innerJoin('r.meeting', 'm')
             ->innerJoin('m.assembly', 'a')
             ->where('a.organization = :organization')
+            ->andWhere('a.body = :body')
             ->andWhere('r.registerYear = :year')
             ->setParameter('organization', $organization)
+            ->setParameter('body', $body)
             ->setParameter('year', $year)
             ->getQuery()
             ->getSingleScalarResult();
@@ -78,7 +81,7 @@ class ResolutionRepository extends ServiceEntityRepository
     /**
      * @return list<Resolution>
      */
-    public function findRegister(Organization $organization, ?int $year, ?ResolutionKind $kind, ?ResolutionOutcome $outcome): array
+    public function findRegister(Organization $organization, ?int $year, ?ResolutionKind $kind, ?ResolutionOutcome $outcome, ?Body $body = null): array
     {
         $query = $this
             ->createQueryBuilder('r')
@@ -97,6 +100,9 @@ class ResolutionRepository extends ServiceEntityRepository
         }
         if ($outcome !== null) {
             $query->andWhere('r.outcome = :outcome')->setParameter('outcome', $outcome);
+        }
+        if ($body !== null) {
+            $query->andWhere('a.body = :body')->setParameter('body', $body);
         }
 
         return $query->getQuery()->getResult();

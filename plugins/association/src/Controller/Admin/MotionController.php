@@ -13,6 +13,7 @@ use App\Admin\Top\Infos\AdminTopInfoHtml;
 use App\Entity\User;
 use DateTimeImmutable;
 use Plugin\Association\Entity\Assembly;
+use Plugin\Association\Entity\Body;
 use Plugin\Association\Entity\Member;
 use Plugin\Association\Entity\Motion;
 use Plugin\Association\Entity\MotionChannel;
@@ -335,7 +336,7 @@ final class MotionController extends AbstractTabController implements AdminNavig
         $current = $this->translator->trans(
             $assembly === self::FILTER_INBOX ? 'association_admin_motions.filter_inbox' : 'association_admin_motions.filter_all',
         );
-        foreach ($this->assemblies->all($organization) as $choice) {
+        foreach ($this->assemblies->all($organization, Body::Members) as $choice) {
             $id = (string) $choice->getId();
             if ($id === $assembly) {
                 $current = $choice->getTitle();

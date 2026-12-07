@@ -15,6 +15,7 @@ use Plugin\Association\Activity\Messages\AssemblyChanged;
 use Plugin\Association\Activity\Messages\MotionChanged;
 use Plugin\Association\Entity\AgendaItem;
 use Plugin\Association\Entity\Assembly;
+use Plugin\Association\Entity\Body;
 use Plugin\Association\Entity\MotionState;
 use Plugin\Association\Entity\Organization;
 use Plugin\Association\Repository\AssemblyRepository;
@@ -45,9 +46,9 @@ readonly class AssemblyService
     /**
      * @return list<Assembly>
      */
-    public function all(Organization $organization): array
+    public function all(Organization $organization, ?Body $body = null): array
     {
-        return $this->assemblies->findForOrganization($organization);
+        return $this->assemblies->findForOrganization($organization, $body);
     }
 
     public function find(Organization $organization, int $id): ?Assembly
@@ -55,21 +56,30 @@ readonly class AssemblyService
         return $this->assemblies->findOneOfOrganization($organization, $id);
     }
 
-    public function draft(Organization $organization, string $locale): Assembly
+    public function draft(Organization $organization, string $locale, Body $body = Body::Members): Assembly
     {
-        return new Assembly($organization, $locale, $this->clock->now());
+        return new Assembly($organization, $locale, $this->clock->now(), $body);
     }
 
-    public function nextConvened(Organization $organization): ?Assembly
+    public function nextConvened(Organization $organization, Body $body = Body::Members): ?Assembly
     {
-        return $this->assemblies->findNextConvened($organization, $this->clock->now());
+        return $this->assemblies->findNextConvened($organization, $this->clock->now(), $body);
+    }
+
+    /**
+     * @return list<Assembly>
+     */
+    public function openCirculars(Organization $organization, Body $body): array
+    {
+        return $this->assemblies->findOpenCirculars($organization, $body);
     }
 
     public function forEvent(Organization $organization, int $eventId): ?Assembly
     {
         $assembly = $this->assemblies->findOneForEvent($eventId);
+        $ours = $assembly?->getOrganization()->getId() === $organization->getId();
 
-        return $assembly?->getOrganization()->getId() === $organization->getId() ? $assembly : null;
+        return $ours && $assembly?->isGeneralMeeting() === true ? $assembly : null;
     }
 
     /**
@@ -122,7 +132,8 @@ readonly class AssemblyService
         $change = $assembly->getId() === null ? AssemblyChanged::CREATED : AssemblyChanged::UPDATED;
         $assembly->setTitle(trim($this->sanitizer->toPlainText($assembly->getTitle())));
         $instructions = trim($this->sanitizer->toPlainText((string) $assembly->getAccessInstructions()));
-        $assembly->setAccessInstructions($instructions === '' ? null : $instructions);
+        $assembly->setAccessInstructions($instructions === '' || !$assembly->getForm()->isOnline() ? null : $instructions);
+        $this->normalise($assembly);
         $this->entityManager->persist($assembly);
         $this->entityManager->flush();
         $this->log($assembly, $change, $actor);
@@ -146,7 +157,8 @@ readonly class AssemblyService
     {
         $title = trim($this->sanitizer->toPlainText($title));
         $description = trim($this->sanitizer->toPlainText((string) $description));
-        if (!$assembly->isDraft() || $title === '') {
+        $full = $assembly->isCircular() && $assembly->getAgenda() !== [];
+        if (!$assembly->isDraft() || $title === '' || $full) {
             return false;
         }
 
@@ -231,6 +243,21 @@ readonly class AssemblyService
             'assembly_id' => $assembly->getId(),
             'change' => $change,
         ]);
+    }
+
+    private function normalise(Assembly $assembly): void
+    {
+        $place = trim($this->sanitizer->toPlainText((string) $assembly->getPlace()));
+        $wording = trim($this->sanitizer->toPlainText((string) $assembly->getCircularWording()));
+        $circular = $assembly->isCircular();
+        if (!$assembly->isGeneralMeeting()) {
+            $assembly->setEvent(null);
+        }
+        $assembly->setStartsAt($assembly->isBoard() && !$circular ? $assembly->getStartsAt() : null);
+        $assembly->setPlace($assembly->isBoard() && !$circular && $place !== '' ? mb_substr($place, 0, 191) : null);
+        $assembly->setRespondBy($circular ? $assembly->getRespondBy() : null);
+        $assembly->setCircularKind($circular ? $assembly->getCircularKind() : null);
+        $assembly->setCircularWording($circular && $wording !== '' ? $wording : null);
     }
 
     private function agendaItem(Assembly $assembly, int $itemId): ?AgendaItem

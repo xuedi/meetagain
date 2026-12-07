@@ -12,6 +12,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Plugin\Association\Emails\AssemblyCancellation;
 use Plugin\Association\Emails\AssemblyInvitation;
+use Plugin\Association\Emails\CircularRequest;
 use Plugin\Association\Entity\AgendaItem;
 use Plugin\Association\Entity\Assembly;
 use Plugin\Association\Entity\AssemblyForm;
@@ -34,6 +35,7 @@ use Plugin\Association\Service\ConvocationService;
 use Plugin\Association\Service\MeetingService;
 use Plugin\Association\Service\OfficeService;
 use Plugin\Association\Service\RegisterService;
+use Plugin\Association\Service\ResolutionService;
 use ReflectionProperty;
 use Symfony\Component\Clock\MockClock;
 use Twig\Environment;
@@ -299,10 +301,12 @@ class ConvocationServiceTest extends TestCase
             $offices,
             $register,
             $this->createStub(MeetingService::class),
+            $this->createStub(ResolutionService::class),
             $deliveries ?? $this->createStub(DeliveryRepository::class),
             new EventFilterService([], []),
             $this->createStub(BlocklistInterface::class),
             $invitation ?? $this->createStub(AssemblyInvitation::class),
+            $this->createStub(CircularRequest::class),
             $this->createStub(AssemblyCancellation::class),
             $twig,
             $entityManager ?? $this->createStub(EntityManagerInterface::class),

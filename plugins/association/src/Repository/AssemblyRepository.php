@@ -6,7 +6,9 @@ use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Plugin\Association\Entity\Assembly;
+use Plugin\Association\Entity\AssemblyForm;
 use Plugin\Association\Entity\AssemblyState;
+use Plugin\Association\Entity\Body;
 use Plugin\Association\Entity\Organization;
 use SortDirection;
 
@@ -23,9 +25,14 @@ class AssemblyRepository extends ServiceEntityRepository
     /**
      * @return list<Assembly>
      */
-    public function findForOrganization(Organization $organization): array
+    public function findForOrganization(Organization $organization, ?Body $body = null): array
     {
-        return $this->findBy(['organization' => $organization], ['createdAt' => 'DESC', 'id' => 'DESC']);
+        $criteria = ['organization' => $organization];
+        if ($body !== null) {
+            $criteria['body'] = $body;
+        }
+
+        return $this->findBy($criteria, ['createdAt' => 'DESC', 'id' => 'DESC']);
     }
 
     public function findOneOfOrganization(Organization $organization, int $id): ?Assembly
@@ -55,16 +62,20 @@ class AssemblyRepository extends ServiceEntityRepository
         return array_map(static fn(array $row): int => (int) $row['eventId'], $rows);
     }
 
-    public function findNextConvened(Organization $organization, DateTimeImmutable $now): ?Assembly
+    public function findNextConvened(Organization $organization, DateTimeImmutable $now, Body $body): ?Assembly
     {
         return $this
             ->createQueryBuilder('a')
             ->innerJoin('a.convocation', 'c')
             ->where('a.organization = :organization')
             ->andWhere('a.state = :convened')
+            ->andWhere('a.body = :body')
+            ->andWhere('a.form <> :circular')
             ->andWhere('c.meetingStartsAt >= :now')
             ->setParameter('organization', $organization)
             ->setParameter('convened', AssemblyState::Convened)
+            ->setParameter('body', $body)
+            ->setParameter('circular', AssemblyForm::Circular)
             ->setParameter('now', $now)
             ->orderBy('c.meetingStartsAt', SortDirection::Ascending)
             ->setMaxResults(1)
@@ -75,15 +86,39 @@ class AssemblyRepository extends ServiceEntityRepository
     /**
      * @return list<Assembly>
      */
-    public function findConvenedForOrganization(Organization $organization): array
+    public function findConvenedForOrganization(Organization $organization, Body $body): array
     {
         return $this
             ->createQueryBuilder('a')
             ->innerJoin('a.convocation', 'c')
             ->addSelect('c')
             ->where('a.organization = :organization')
+            ->andWhere('a.body = :body')
             ->setParameter('organization', $organization)
+            ->setParameter('body', $body)
             ->orderBy('c.dispatchedAt', SortDirection::Descending)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * @return list<Assembly>
+     */
+    public function findOpenCirculars(Organization $organization, Body $body): array
+    {
+        return $this
+            ->createQueryBuilder('a')
+            ->innerJoin('a.meeting', 'm')
+            ->where('a.organization = :organization')
+            ->andWhere('a.body = :body')
+            ->andWhere('a.form = :circular')
+            ->andWhere('a.state = :convened')
+            ->andWhere('m.closedAt IS NULL')
+            ->setParameter('organization', $organization)
+            ->setParameter('body', $body)
+            ->setParameter('circular', AssemblyForm::Circular)
+            ->setParameter('convened', AssemblyState::Convened)
+            ->orderBy('a.respondBy', SortDirection::Ascending)
             ->getQuery()
             ->getResult();
     }

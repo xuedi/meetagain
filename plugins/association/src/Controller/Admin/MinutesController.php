@@ -12,6 +12,7 @@ use App\Admin\Top\Infos\AdminTopInfoHtml;
 use App\Entity\User;
 use DateTimeImmutable;
 use Plugin\Association\Entity\Assembly;
+use Plugin\Association\Entity\Body;
 use Plugin\Association\Entity\Meeting;
 use Plugin\Association\Entity\Minutes;
 use Plugin\Association\Entity\Organization;
@@ -144,7 +145,8 @@ final class MinutesController extends AbstractTabController implements AdminNavi
         $year = $request->query->getInt('year');
         $kind = ResolutionKind::tryFrom($request->query->getString('kind'));
         $outcome = ResolutionOutcome::tryFrom($request->query->getString('outcome'));
-        $resolutions = $this->minutes->register($organization, $year === 0 ? null : $year, $kind, $outcome);
+        $body = Body::tryFrom($request->query->getString('body'));
+        $resolutions = $this->minutes->register($organization, $year === 0 ? null : $year, $kind, $outcome, $body);
         $info = sprintf(
             '<strong>%d</strong>&nbsp;%s',
             count($resolutions),
@@ -157,7 +159,8 @@ final class MinutesController extends AbstractTabController implements AdminNavi
             'years' => $this->minutes->registerYears($organization),
             'kinds' => ResolutionKind::cases(),
             'outcomes' => ResolutionOutcome::cases(),
-            'filter' => ['year' => $year, 'kind' => $kind, 'outcome' => $outcome],
+            'bodies' => Body::cases(),
+            'filter' => ['year' => $year, 'kind' => $kind, 'outcome' => $outcome, 'body' => $body],
             'adminTabs' => $this->getTabs(),
             'adminTop' => new AdminTop(info: [new AdminTopInfoHtml($info)]),
         ]);

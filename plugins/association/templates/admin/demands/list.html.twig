@@ -1,0 +1,79 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <p class="has-text-grey mb-4">{{ 'association_admin_demands.info_list'|trans }}</p>
+
+        <table id="filteredTable" class="table is-fullwidth">
+            <thead>
+                <tr>
+                    <th>{{ 'association_admin_demands.col_started'|trans }}</th>
+                    <th>{{ 'association_admin_demands.col_purpose'|trans }}</th>
+                    <th>{{ 'association_admin_demands.col_counter'|trans }}</th>
+                    <th>{{ 'association_admin_demands.col_state'|trans }}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                    <tr>
+                        <td>{{ row.demand.startedOn|display_date }}</td>
+                        <td>{{ (row.demand.purpose|split("\n")|first)|u.truncate(80, '...') }}</td>
+                        <td>
+                            {{ 'association_demand.counter'|trans({'%valid%': row.counter.valid, '%threshold%': row.counter.threshold}) }}
+                            {% if row.counter.online > 0 %}<br><span class="is-size-7 has-text-grey">{{ 'association_demand.counter_online'|trans({'%count%': row.counter.online}) }}</span>{% endif %}
+                        </td>
+                        <td><span class="tag {{ row.state.tagVariant }}">{{ row.state.label|trans }}</span></td>
+                        <td>
+                            <a href="{{ path('app_admin_association_demands_show', {'id': row.demand.id}) }}" title="{{ 'association_admin_demands.button_open'|trans }}">
+                                <span class="icon"><i class="fa fa-magnifying-glass"></i></span>
+                            </a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5" class="has-text-grey">{{ 'association_admin_demands.empty'|trans }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% if is_granted('association.register') %}
+            <h2 class="title is-5 mt-6">{{ 'association_admin_demands.title_record'|trans }}</h2>
+            <p class="has-text-grey mb-2">{{ 'association_admin_demands.info_record'|trans }}</p>
+            <form method="post" action="{{ path('app_admin_association_demands_new') }}" id="demand-record">
+                <input type="hidden" name="_token" value="{{ csrf_token('association_demands_new') }}">
+                <div class="columns">
+                    <div class="column">
+                        <div class="field">
+                            <label class="label" for="demand-initiator">{{ 'association_admin_demands.field_initiator'|trans }}</label>
+                            <div class="control"><div class="select is-fullwidth">
+                                <select id="demand-initiator" name="initiator" required>
+                                    <option value="">-</option>
+                                    {% for member in members %}<option value="{{ member.id }}">{{ member.memberNumber }} - {{ member.displayName }}</option>{% endfor %}
+                                </select>
+                            </div></div>
+                        </div>
+                    </div>
+                    <div class="column">
+                        <div class="field">
+                            <label class="label" for="demand-started-on">{{ 'association_admin_demands.field_started_on'|trans }}</label>
+                            <div class="control"><input class="input" type="date" id="demand-started-on" name="started_on" value="{{ today|date('Y-m-d') }}" required></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="field">
+                    <label class="label" for="demand-purpose">{{ 'association_demand.field_purpose'|trans }}</label>
+                    <div class="control"><textarea class="textarea" id="demand-purpose" name="purpose" rows="2" maxlength="5000" required></textarea></div>
+                </div>
+                <div class="field">
+                    <label class="label" for="demand-reasons">{{ 'association_demand.field_reasons'|trans }}</label>
+                    <div class="control"><textarea class="textarea" id="demand-reasons" name="reasons" rows="3" maxlength="5000" required></textarea></div>
+                </div>
+                <button type="submit" class="button is-primary">{{ 'association_admin_demands.button_record'|trans }}</button>
+            </form>
+        {% endif %}
+    </div>
+{% endblock %}

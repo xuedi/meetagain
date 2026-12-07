@@ -1,5 +1,5 @@
 <h2>{{ assembly.organization.name }}</h2>
-<h3>{{ 'association_minutes.doc_heading'|trans({'%title%': assembly.title}, null, locale) }}</h3>
+<h3>{{ (assembly.board ? 'association_minutes.doc_heading_board' : 'association_minutes.doc_heading')|trans({'%title%': assembly.title}, null, locale) }}</h3>
 {% if minutes.supersedes %}
     <p><em>{{ 'association_minutes.doc_correction'|trans({'%version%': minutes.supersedes.version, '%reason%': minutes.correctionReason}, null, locale) }}</em></p>
 {% endif %}
@@ -42,6 +42,12 @@
                     <em>{{ resolution.kind.label|trans({}, null, locale) }}{% if resolution.round > 1 %} - {{ 'association_minutes.doc_round'|trans({'%round%': resolution.round}, null, locale) }}{% endif %}{% if resolution.secret %} - {{ 'association_minutes.doc_secret'|trans({}, null, locale) }}{% endif %}</em><br>
                     {{ resolution.wording|nl2br }}
                 </p>
+                {% if resolution.exclusions is not empty %}
+                    <p>
+                        {{ 'association_minutes.doc_excluded'|trans({}, null, locale) }}
+                        {% for exclusion in resolution.exclusions %}{{ exclusion.voter.name ?: exclusion.voter.memberNumber }} ({{ exclusion.reason }}){% if not loop.last %}, {% endif %}{% endfor %}
+                    </p>
+                {% endif %}
                 {% if resolution.election %}
                     {% if resolution.office %}
                         <p>{{ 'association_minutes.doc_office'|trans({'%office%': resolution.office.name}, null, locale) }}</p>

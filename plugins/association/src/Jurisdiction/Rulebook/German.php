@@ -26,7 +26,7 @@ final readonly class German implements RulebookInterface
 
     public const int LETTER_RECEIPT_DAYS = 3;
 
-    public const string VERSION = '2026-12.2';
+    public const string VERSION = '2026-12.3';
 
     public function __construct(
         private NoticeCalendar $calendar,
@@ -62,11 +62,15 @@ final readonly class German implements RulebookInterface
     #[Override]
     public function violations(Parameters $parameters): array
     {
+        $violations = [];
         if ($parameters->noticeMonths > self::MAXIMUM_NOTICE_MONTHS) {
-            return [new TranslatableMessage('association_admin_bylaws.violation_notice_cap_de', ['%months%' => self::MAXIMUM_NOTICE_MONTHS])];
+            $violations[] = new TranslatableMessage('association_admin_bylaws.violation_notice_cap_de', ['%months%' => self::MAXIMUM_NOTICE_MONTHS]);
+        }
+        if (($parameters->minority->numerator * 2) > $parameters->minority->denominator) {
+            $violations[] = new TranslatableMessage('association_admin_bylaws.violation_minority_cap_de');
         }
 
-        return [];
+        return $violations;
     }
 
     #[Override]
@@ -115,6 +119,12 @@ final readonly class German implements RulebookInterface
     public function elected(array $candidateVotes, int $no, int $abstain, int $round, Majority $majority): ?int
     {
         return $this->arithmetic->elected($candidateVotes, $no, $abstain, $round, $majority);
+    }
+
+    #[Override]
+    public function minorityThreshold(int $members, Parameters $parameters): int
+    {
+        return $this->arithmetic->minorityThreshold($members, $parameters->minority->numerator, $parameters->minority->denominator);
     }
 
     #[Override]

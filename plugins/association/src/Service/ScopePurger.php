@@ -26,6 +26,7 @@ final readonly class ScopePurger implements ScopedDataInterface
     public function purgeAssemblies(?string $scopeId): void
     {
         $this->connection->transactional(function (Connection $connection) use ($scopeId): void {
+            $this->purgeDemands($connection, $scopeId);
             $this->purgeMeetings($connection, $scopeId);
             $connection->executeStatement('DELETE FROM plg_association_motion WHERE ' . self::ORGANIZATION, [$scopeId]);
             $connection->executeStatement('DELETE FROM plg_association_assembly WHERE ' . self::ORGANIZATION, [$scopeId]);
@@ -35,6 +36,7 @@ final readonly class ScopePurger implements ScopedDataInterface
     public function purge(?string $scopeId): void
     {
         $this->connection->transactional(function (Connection $connection) use ($scopeId): void {
+            $this->purgeDemands($connection, $scopeId);
             $this->purgeMeetings($connection, $scopeId);
             $connection->executeStatement('DELETE FROM plg_association_motion WHERE ' . self::ORGANIZATION, [$scopeId]);
             $connection->executeStatement('DELETE FROM plg_association_assembly WHERE ' . self::ORGANIZATION, [$scopeId]);
@@ -46,6 +48,14 @@ final readonly class ScopePurger implements ScopedDataInterface
         });
     }
 
+    private function purgeDemands(Connection $connection, ?string $scopeId): void
+    {
+        $connection->executeStatement('DELETE FROM plg_association_supporter WHERE demand_id IN (SELECT id FROM plg_association_demand WHERE '
+        . self::ORGANIZATION
+        . ')', [$scopeId]);
+        $connection->executeStatement('DELETE FROM plg_association_demand WHERE ' . self::ORGANIZATION, [$scopeId]);
+    }
+
     private function purgeMeetings(Connection $connection, ?string $scopeId): void
     {
         $connection->executeStatement('DELETE FROM plg_association_signature WHERE minutes_id IN (SELECT id FROM plg_association_minutes WHERE '
@@ -54,6 +64,7 @@ final readonly class ScopePurger implements ScopedDataInterface
         $connection->executeStatement('UPDATE plg_association_minutes SET supersedes_id = NULL WHERE ' . self::MEETING, [$scopeId]);
         $connection->executeStatement('DELETE FROM plg_association_minutes WHERE ' . self::MEETING, [$scopeId]);
         $connection->executeStatement('DELETE FROM plg_association_cast WHERE ' . self::RESOLUTION, [$scopeId]);
+        $connection->executeStatement('DELETE FROM plg_association_exclusion WHERE ' . self::RESOLUTION, [$scopeId]);
         $connection->executeStatement('DELETE FROM plg_association_assent WHERE ' . self::RESOLUTION, [$scopeId]);
         $connection->executeStatement('DELETE FROM plg_association_candidate WHERE ' . self::RESOLUTION, [$scopeId]);
         $connection->executeStatement('UPDATE plg_association_resolution SET previous_id = NULL WHERE ' . self::MEETING, [$scopeId]);

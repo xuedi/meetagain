@@ -10,8 +10,8 @@ use Symfony\Component\Translation\TranslatableMessage;
 /**
  * The statutory rules of one jurisdiction: bylaws defaults, the parameters the statute refuses, the dates it derives
  * (notice exit, last invitation and motion day, retention years after exit, null when unset) and how an assembly
- * counts: majority, quorum, and the candidate an election round elects (null when none). The version names the state
- * of the statute followed.
+ * counts: majority, quorum, the candidate an election round elects (null when none), and how many members a minority
+ * demand needs. The version names the state of the statute followed.
  */
 #[AutoconfigureTag]
 interface RulebookInterface
@@ -43,6 +43,8 @@ interface RulebookInterface
      * @param list<int> $candidateVotes
      */
     public function elected(array $candidateVotes, int $no, int $abstain, int $round, Majority $majority): ?int;
+
+    public function minorityThreshold(int $members, Parameters $parameters): int;
 
     public function version(): string;
 }

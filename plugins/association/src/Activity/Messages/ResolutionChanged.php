@@ -25,6 +25,10 @@ class ResolutionChanged extends MessageAbstract
     public const string SECOND_ROUND = 'second_round';
     public const string ANSWERED = 'answered';
     public const string APPLIED = 'applied';
+    public const string EXCLUDED = 'excluded';
+    public const string EXCLUSION_LIFTED = 'exclusion_lifted';
+    public const string REPLY_RECORDED = 'reply_recorded';
+    public const string CIRCULAR_CANCELLED = 'circular_cancelled';
 
     private const array CHANGES = [
         self::MEETING_OPENED,
@@ -43,6 +47,10 @@ class ResolutionChanged extends MessageAbstract
         self::SECOND_ROUND,
         self::ANSWERED,
         self::APPLIED,
+        self::EXCLUDED,
+        self::EXCLUSION_LIFTED,
+        self::REPLY_RECORDED,
+        self::CIRCULAR_CANCELLED,
     ];
 
     public function getType(): string
