@@ -21,6 +21,7 @@ use Plugin\Association\Jurisdiction\Registry;
 use Plugin\Association\Jurisdiction\Representation;
 use Plugin\Association\Jurisdiction\Rulebook\German;
 use Plugin\Association\Jurisdiction\Rulebook\Neutral;
+use Plugin\Association\Jurisdiction\VoteArithmetic;
 use Plugin\Association\Repository\BylawsRepository;
 use Plugin\Association\Repository\MemberRepository;
 use Plugin\Association\Repository\OfficeRepository;
@@ -301,7 +302,10 @@ class OfficeServiceTest extends TestCase
             $this->createStub(MemberRepository::class),
             new BylawsService(
                 $bylawsRepository,
-                new Registry([new Neutral($calendar), new German($calendar)], new Neutral($calendar)),
+                new Registry(
+                    [new Neutral($calendar, new VoteArithmetic()), new German($calendar, new VoteArithmetic())],
+                    new Neutral($calendar, new VoteArithmetic()),
+                ),
                 $this->createStub(EntityManagerInterface::class),
                 $clock,
             ),

@@ -20,6 +20,9 @@ class MembershipType
     #[ORM\Column(length: 191)]
     private string $name = '';
 
+    #[ORM\Column(options: ['default' => true])]
+    private bool $votingRight = true;
+
     #[ORM\Column(options: ['default' => false])]
     private bool $archived = false;
 
@@ -50,6 +53,16 @@ class MembershipType
     public function setName(string $name): void
     {
         $this->name = $name;
+    }
+
+    public function hasVotingRight(): bool
+    {
+        return $this->votingRight;
+    }
+
+    public function setVotingRight(bool $votingRight): void
+    {
+        $this->votingRight = $votingRight;
     }
 
     public function isArchived(): bool

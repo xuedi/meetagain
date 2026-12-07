@@ -38,6 +38,7 @@ readonly class ConvocationService
         private BylawsService $bylaws,
         private OfficeService $offices,
         private RegisterService $register,
+        private MeetingService $meetings,
         private DeliveryRepository $deliveries,
         private EventFilterService $eventFilter,
         private BlocklistInterface $blocklist,
@@ -117,6 +118,7 @@ readonly class ConvocationService
         if ($actor !== null && $this->dispatcherOffice($assembly, $actor) === null) {
             $warnings[] = new TranslatableMessage('association_admin_assemblies.warning_not_board');
         }
+        array_push($warnings, ...$this->meetings->warnings($assembly));
 
         return new Readiness($refusals, $warnings, $parameters->assemblyNoticeDays === null, $recipients, $lastDays, $parameters);
     }

@@ -5,8 +5,11 @@ namespace Plugin\Association\Tests\Unit\Jurisdiction\Rulebook;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Plugin\Association\Jurisdiction\Majority;
 use Plugin\Association\Jurisdiction\NoticeCalendar;
 use Plugin\Association\Jurisdiction\Rulebook\Neutral;
+use Plugin\Association\Jurisdiction\Tally;
+use Plugin\Association\Jurisdiction\VoteArithmetic;
 
 class NeutralTest extends TestCase
 {
@@ -21,12 +24,24 @@ class NeutralTest extends TestCase
     public function testTheLastMotionDaySubtractsPlainDays(string $meeting, int $days, string $expected): void
     {
         // Arrange
-        $rulebook = new Neutral(new NoticeCalendar());
+        $rulebook = new Neutral(new NoticeCalendar(), new VoteArithmetic());
 
         // Act
         $lastDay = $rulebook->lastMotionDay(new DateTimeImmutable($meeting), $days);
 
         // Assert
         static::assertSame($expected, $lastDay->format('Y-m-d'));
+    }
+
+    public function testAbstentionsAreNotCounted(): void
+    {
+        // Arrange
+        $rulebook = new Neutral(new NoticeCalendar(), new VoteArithmetic());
+
+        // Act
+        $carried = $rulebook->carried(Majority::ThreeQuarters, new Tally(3, 1, 20, 24, 30));
+
+        // Assert
+        static::assertTrue($carried);
     }
 }

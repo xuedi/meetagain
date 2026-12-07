@@ -1,5 +1,17 @@
 {% extends '@Association/membership/_layout.html.twig' %}
 
+{% block header %}
+    <div class="mb-5" id="association-header">
+        <p class="title is-3">{{ organization.name }}</p>
+        <p class="subtitle is-6 has-text-grey">
+            {% if organization.seat %}{{ organization.seat }}{% endif %}
+            {% if organization.registerCourt and organization.registerNumber %}
+                {% if organization.seat %} - {% endif %}{{ 'association_membership.label_register'|trans({'%court%': organization.registerCourt, '%number%': organization.registerNumber}) }}
+            {% endif %}
+        </p>
+    </div>
+{% endblock %}
+
 {% block main %}
     <h1 class="title is-4">{{ 'association_membership.menu_overview'|trans }}</h1>
     <p class="mb-5">

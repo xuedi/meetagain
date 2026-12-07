@@ -19,8 +19,11 @@ use Plugin\Association\Jurisdiction\NoticeCalendar;
 use Plugin\Association\Jurisdiction\Rulebook\German;
 use Plugin\Association\Jurisdiction\Rulebook\Neutral;
 use Plugin\Association\Jurisdiction\RulebookInterface;
+use Plugin\Association\Jurisdiction\VoteArithmetic;
+use Plugin\Association\Repository\CandidateRepository;
 use Plugin\Association\Repository\ClaimRepository;
 use Plugin\Association\Repository\DeliveryRepository;
+use Plugin\Association\Repository\ElectorRepository;
 use Plugin\Association\Repository\InvitationRepository;
 use Plugin\Association\Repository\MemberRepository;
 use Plugin\Association\Repository\OrganizationRepository;
@@ -177,8 +180,8 @@ class RegisterServiceTest extends TestCase
     /** @return iterable<string, array{RulebookInterface, ?int, string, ?string}> */
     public static function retentionProvider(): iterable
     {
-        $german = new German(new NoticeCalendar());
-        $neutral = new Neutral(new NoticeCalendar());
+        $german = new German(new NoticeCalendar(), new VoteArithmetic());
+        $neutral = new Neutral(new NoticeCalendar(), new VoteArithmetic());
 
         yield 'the German default counts three calendar years after the year of leaving' => [$german, null, '2022-05-31', '2025-12-31'];
         yield 'an exit on 31 December counts from that year' => [$german, null, '2022-12-31', '2025-12-31'];
@@ -332,6 +335,8 @@ class RegisterServiceTest extends TestCase
             $claims ?? $this->createStub(ClaimRepository::class),
             $this->createStub(PrivacyNoticeRepository::class),
             $this->createStub(DeliveryRepository::class),
+            $this->createStub(ElectorRepository::class),
+            $this->createStub(CandidateRepository::class),
             $bylaws ?? $this->createStub(BylawsService::class),
             $this->createStub(MemberFilterService::class),
             $this->createStub(ActivityService::class),

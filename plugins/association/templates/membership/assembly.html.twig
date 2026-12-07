@@ -5,6 +5,71 @@
 
 {% block main %}
     <h1 class="title is-4">{{ 'association_membership.menu_assembly'|trans }}</h1>
+    {% if live %}
+        <div class="box" id="association-live-meeting">
+            <p class="heading">{{ 'association_membership.live_heading'|trans({'%time%': live.openedAt|display_datetime}) }}</p>
+            <h2 class="title is-5">{{ live.assembly.title }}</h2>
+            {% if voter %}
+                <p class="mb-3">
+                    <span class="tag {{ voter.present ? 'is-success' : 'is-light' }}">{{ voter.presence.label|trans }}</span>
+                    {% if proxies > 0 %}<span class="tag is-light">{{ 'association_membership.live_proxies'|trans({'%count%': proxies}) }}</span>{% endif %}
+                </p>
+                {% if onlineAllowed and voter.presence.value != 'room' %}
+                    <form method="post" action="{{ path('app_association_assembly_presence') }}" class="mb-3" id="association-presence">
+                        <input type="hidden" name="_token" value="{{ csrf_token('association_assembly_presence') }}">
+                        {% if voter.presence.value == 'online' %}
+                            <input type="hidden" name="presence" value="absent">
+                            <button type="submit" class="button is-small">{{ 'association_membership.button_check_out'|trans }}</button>
+                        {% else %}
+                            <input type="hidden" name="presence" value="online">
+                            <button type="submit" class="button is-primary is-small">{{ 'association_membership.button_check_in'|trans }}</button>
+                        {% endif %}
+                    </form>
+                {% elseif not onlineAllowed %}
+                    <p class="mb-3 has-text-grey">{{ 'association_membership.live_room_only'|trans }}</p>
+                {% endif %}
+            {% else %}
+                <p class="mb-3 has-text-grey" id="association-not-voter">{{ 'association_membership.live_not_voter'|trans }}</p>
+            {% endif %}
+
+            {% if voting %}
+                <div class="mt-4" id="association-open-vote">
+                    <p class="has-text-weight-semibold">
+                        {{ voting.agendaItem.title }}
+                        <span class="tag is-light">{{ voting.kind.label|trans }}</span>
+                        {% if voting.majority %}<span class="tag is-light">{{ voting.majority.label|trans }}</span>{% endif %}
+                    </p>
+                    <p class="mb-3">{{ voting.wording|nl2br }}</p>
+                    {% if voting.secret %}<p class="is-size-7 has-text-grey mb-2">{{ 'association_membership.vote_secret'|trans }}</p>{% endif %}
+                    {% if cast and voting.secret %}
+                        <p class="has-text-success" id="association-vote-cast">{{ 'association_membership.vote_cast_secret'|trans }}</p>
+                    {% elseif mayCast %}
+                        {% if cast %}
+                            <p class="mb-2" id="association-vote-cast">{{ 'association_membership.vote_cast_open'|trans({'%choice%': (cast.candidate ? cast.candidate.name : cast.choice.label|trans)}) }}</p>
+                        {% endif %}
+                        <form method="post" action="{{ path('app_association_assembly_vote', {'resolution': voting.id}) }}" id="association-vote">
+                            <input type="hidden" name="_token" value="{{ csrf_token('association_assembly_vote' ~ voting.id) }}">
+                            {% set current = cast ? (cast.candidate ? 'candidate-' ~ cast.candidate.id : cast.choice.value) : null %}
+                            <div class="field">
+                                {% if voting.election %}
+                                    {% for candidate in voting.candidates %}
+                                        <label class="radio mr-4"><input type="radio" name="choice" value="candidate-{{ candidate.id }}" required{{ current == 'candidate-' ~ candidate.id ? ' checked' }}> {{ candidate.name }}</label>
+                                    {% endfor %}
+                                {% else %}
+                                    <label class="radio mr-4"><input type="radio" name="choice" value="yes" required{{ current == 'yes' ? ' checked' }}> {{ 'association_resolution.choice_yes'|trans }}</label>
+                                {% endif %}
+                                <label class="radio mr-4"><input type="radio" name="choice" value="no"{{ current == 'no' ? ' checked' }}> {{ 'association_resolution.choice_no'|trans }}</label>
+                                <label class="radio"><input type="radio" name="choice" value="abstain"{{ current == 'abstain' ? ' checked' }}> {{ 'association_resolution.choice_abstain'|trans }}</label>
+                            </div>
+                            <button type="submit" class="button is-primary">{{ 'association_membership.button_vote'|trans }}</button>
+                        </form>
+                    {% elseif voter %}
+                        <p class="has-text-grey">{{ 'association_membership.vote_in_room'|trans }}</p>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
     {% if assembly %}
         <div class="box" id="association-next-assembly">
             {% if assembly.convocation %}
@@ -43,9 +108,43 @@
                 {% endif %}
             </p>
         </div>
-    {% else %}
+    {% elseif not live %}
         <div class="box" id="association-no-assembly">
             <p>{{ 'association_membership.assembly_none'|trans }}</p>
+        </div>
+    {% endif %}
+
+    {% if results %}
+        <div class="box" id="association-results">
+            <p class="heading">{{ 'association_membership.results_heading'|trans({'%date%': results.openedAt|display_date}) }}</p>
+            <h2 class="title is-5">{{ results.assembly.title }}</h2>
+            <p class="is-size-7 has-text-grey mb-3">{{ 'association_membership.results_presence'|trans({'%electorate%': results.electorate}) }}</p>
+            {% for resolution in results.resolutions|filter(resolution => resolution.closed) %}
+                <article class="mb-4">
+                    <p>
+                        <strong>{{ resolution.agendaItem.title }}</strong>
+                        <span class="tag is-light">{{ resolution.kind.label|trans }}</span>
+                        <span class="tag {{ resolution.outcome.tagVariant }}">{{ resolution.outcome.label|trans }}</span>
+                    </p>
+                    {% if resolution.election %}
+                        {% for candidate in resolution.candidates %}
+                            <p class="is-size-7">
+                                {{ candidate.name ?: '-' }}: {{ candidate.votes }}
+                                {% if candidate.elected %}
+                                    - <strong>{{ 'association_membership.results_elected'|trans }}</strong>
+                                    {% if candidate.acceptedOn %}({{ 'association_membership.results_accepted'|trans }}){% elseif candidate.refusedOn %}({{ 'association_membership.results_refused'|trans }}){% endif %}
+                                {% endif %}
+                            </p>
+                        {% endfor %}
+                        <p class="is-size-7 has-text-grey">{{ 'association_membership.results_no_abstain'|trans({'%no%': resolution.no, '%abstain%': resolution.abstain}) }}</p>
+                    {% else %}
+                        <p>{{ resolution.wording|nl2br }}</p>
+                        <p class="is-size-7 has-text-grey">{{ 'association_membership.results_counts'|trans({'%yes%': resolution.yes, '%no%': resolution.no, '%abstain%': resolution.abstain}) }}</p>
+                    {% endif %}
+                </article>
+            {% else %}
+                <p class="has-text-grey">{{ 'association_membership.results_empty'|trans }}</p>
+            {% endfor %}
         </div>
     {% endif %}
 {% endblock %}
@@ -110,4 +209,23 @@
             </div>
         </div>
     {% endif %}
+
+    <div class="box has-background-info-light" id="association-voting-rules">
+        <h2 class="title is-5">{{ 'association_membership.voting_heading'|trans }}</h2>
+        <div class="content">
+            <ul>
+                <li>{{ 'association_membership.voting_who'|trans }}</li>
+                {% if parameters %}
+                    <li>{{ 'association_membership.voting_majority'|trans({'%ordinary%': parameters.majorityOrdinary.label|trans, '%bylaws%': parameters.majorityBylaws.label|trans}) }}</li>
+                {% endif %}
+                <li>{{ 'association_membership.voting_abstain'|trans }}</li>
+                {% if parameters and parameters.proxiesPerHolder is not null %}
+                    <li>{{ 'association_membership.voting_proxies'|trans({'%limit%': parameters.proxiesPerHolder}) }}</li>
+                {% else %}
+                    <li>{{ 'association_membership.voting_no_proxies'|trans }}</li>
+                {% endif %}
+                <li>{{ 'association_membership.voting_secret'|trans }}</li>
+            </ul>
+        </div>
+    </div>
 {% endblock %}

@@ -2,8 +2,11 @@
 
 namespace Plugin\Association\Tests\Unit\Jurisdiction;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Plugin\Association\Entity\ResolutionKind;
 use Plugin\Association\Jurisdiction\InvitationChannel;
+use Plugin\Association\Jurisdiction\Majority;
 use Plugin\Association\Jurisdiction\Parameters;
 use Plugin\Association\Jurisdiction\Representation;
 
@@ -97,5 +100,85 @@ class ParametersTest extends TestCase
             ['association_admin_bylaws.violation_motion_deadline_negative'],
             array_map(static fn($violation): string => $violation->getMessage(), $violations),
         );
+    }
+
+    public function testTheVoteRulesSurviveTheRoundTrip(): void
+    {
+        // Arrange
+        $parameters = new Parameters(
+            0,
+            false,
+            1,
+            1,
+            Representation::Majority,
+            2,
+            false,
+            quorumPercent: 25,
+            majorityOrdinary: Majority::TwoThirds,
+            majorityPurpose: Majority::ThreeQuarters,
+            proxiesPerHolder: 2,
+        );
+
+        // Act
+        $restored = Parameters::fromArray($parameters->toArray(), new Parameters(0, false, 1, 1, Representation::Majority, 2, false));
+
+        // Assert
+        static::assertEquals($parameters, $restored);
+    }
+
+    public function testAVersionStoredBeforeTheVoteRulesReadsTheDefaults(): void
+    {
+        // Arrange
+        $defaults = new Parameters(0, false, 1, 1, Representation::Majority, 2, false, quorumPercent: 10, proxiesPerHolder: 3);
+        $stored = new Parameters(0, false, 1, 1, Representation::Majority, 2, false)->toArray();
+        foreach ([
+            'quorum_percent',
+            'majority_ordinary',
+            'majority_procedural',
+            'majority_bylaws',
+            'majority_purpose',
+            'majority_dissolution',
+            'proxies_per_holder',
+        ] as $key) {
+            unset($stored[$key]);
+        }
+
+        // Act
+        $parameters = Parameters::fromArray($stored, $defaults);
+
+        // Assert
+        static::assertSame([10, 3, Majority::ThreeQuarters, Majority::AllMembers], [
+            $parameters->quorumPercent,
+            $parameters->proxiesPerHolder,
+            $parameters->majorityBylaws,
+            $parameters->majorityFor(ResolutionKind::PurposeChange),
+        ]);
+    }
+
+    /** @return iterable<string, array{Parameters, string}> */
+    public static function voteViolationProvider(): iterable
+    {
+        yield 'a quorum of zero percent' => [
+            new Parameters(0, false, 1, 1, Representation::Majority, 2, false, quorumPercent: 0),
+            'association_admin_bylaws.violation_quorum',
+        ];
+        yield 'a quorum above all members' => [
+            new Parameters(0, false, 1, 1, Representation::Majority, 2, false, quorumPercent: 101),
+            'association_admin_bylaws.violation_quorum',
+        ];
+        yield 'a proxy limit below one' => [
+            new Parameters(0, false, 1, 1, Representation::Majority, 2, false, proxiesPerHolder: 0),
+            'association_admin_bylaws.violation_proxies_per_holder',
+        ];
+    }
+
+    #[DataProvider('voteViolationProvider')]
+    public function testAnImpossibleVoteRuleIsRefused(Parameters $parameters, string $expected): void
+    {
+        // Act
+        $violations = $parameters->violations();
+
+        // Assert
+        static::assertSame([$expected], array_map(static fn($violation): string => $violation->getMessage(), $violations));
     }
 }

@@ -9,6 +9,9 @@ use Override;
 final readonly class ScopePurger implements ScopedDataInterface
 {
     private const string ORGANIZATION = 'organization_id IN (SELECT id FROM plg_association_organization WHERE scope_id <=> ?)';
+    private const string MEETING =
+        'meeting_id IN (SELECT m.id FROM plg_association_meeting m JOIN plg_association_assembly a ON a.id = m.assembly_id WHERE a.' . self::ORGANIZATION . ')';
+    private const string RESOLUTION = 'resolution_id IN (SELECT id FROM plg_association_resolution WHERE ' . self::MEETING . ')';
 
     public function __construct(
         private Connection $connection,
@@ -22,7 +25,8 @@ final readonly class ScopePurger implements ScopedDataInterface
 
     public function purgeAssemblies(?string $scopeId): void
     {
-        $this->connection->transactional(static function (Connection $connection) use ($scopeId): void {
+        $this->connection->transactional(function (Connection $connection) use ($scopeId): void {
+            $this->purgeMeetings($connection, $scopeId);
             $connection->executeStatement('DELETE FROM plg_association_motion WHERE ' . self::ORGANIZATION, [$scopeId]);
             $connection->executeStatement('DELETE FROM plg_association_assembly WHERE ' . self::ORGANIZATION, [$scopeId]);
         });
@@ -30,7 +34,8 @@ final readonly class ScopePurger implements ScopedDataInterface
 
     public function purge(?string $scopeId): void
     {
-        $this->connection->transactional(static function (Connection $connection) use ($scopeId): void {
+        $this->connection->transactional(function (Connection $connection) use ($scopeId): void {
+            $this->purgeMeetings($connection, $scopeId);
             $connection->executeStatement('DELETE FROM plg_association_motion WHERE ' . self::ORGANIZATION, [$scopeId]);
             $connection->executeStatement('DELETE FROM plg_association_assembly WHERE ' . self::ORGANIZATION, [$scopeId]);
             $connection->executeStatement('DELETE FROM plg_association_register_export WHERE ' . self::ORGANIZATION, [$scopeId]);
@@ -39,5 +44,19 @@ final readonly class ScopePurger implements ScopedDataInterface
             $connection->executeStatement('DELETE FROM plg_association_member WHERE ' . self::ORGANIZATION, [$scopeId]);
             $connection->executeStatement('DELETE FROM plg_association_organization WHERE scope_id <=> ?', [$scopeId]);
         });
+    }
+
+    private function purgeMeetings(Connection $connection, ?string $scopeId): void
+    {
+        $connection->executeStatement('DELETE FROM plg_association_cast WHERE ' . self::RESOLUTION, [$scopeId]);
+        $connection->executeStatement('DELETE FROM plg_association_assent WHERE ' . self::RESOLUTION, [$scopeId]);
+        $connection->executeStatement('DELETE FROM plg_association_candidate WHERE ' . self::RESOLUTION, [$scopeId]);
+        $connection->executeStatement('UPDATE plg_association_resolution SET previous_id = NULL WHERE ' . self::MEETING, [$scopeId]);
+        $connection->executeStatement('DELETE FROM plg_association_resolution WHERE ' . self::MEETING, [$scopeId]);
+        $connection->executeStatement('UPDATE plg_association_voter SET proxy_holder_id = NULL WHERE ' . self::MEETING, [$scopeId]);
+        $connection->executeStatement('DELETE FROM plg_association_voter WHERE ' . self::MEETING, [$scopeId]);
+        $connection->executeStatement('DELETE FROM plg_association_meeting WHERE assembly_id IN (SELECT id FROM plg_association_assembly WHERE '
+        . self::ORGANIZATION
+        . ')', [$scopeId]);
     }
 }

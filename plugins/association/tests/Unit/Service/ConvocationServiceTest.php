@@ -26,10 +26,12 @@ use Plugin\Association\Jurisdiction\NoticeCalendar;
 use Plugin\Association\Jurisdiction\Parameters;
 use Plugin\Association\Jurisdiction\Representation;
 use Plugin\Association\Jurisdiction\Rulebook\German;
+use Plugin\Association\Jurisdiction\VoteArithmetic;
 use Plugin\Association\Repository\DeliveryRepository;
 use Plugin\Association\Service\AssemblyService;
 use Plugin\Association\Service\BylawsService;
 use Plugin\Association\Service\ConvocationService;
+use Plugin\Association\Service\MeetingService;
 use Plugin\Association\Service\OfficeService;
 use Plugin\Association\Service\RegisterService;
 use ReflectionProperty;
@@ -280,7 +282,7 @@ class ConvocationServiceTest extends TestCase
         $now = new DateTimeImmutable($clock);
         $bylaws = $this->createStub(BylawsService::class);
         $bylaws->method('parametersInForceOn')->willReturn($parameters ?? $this->parameters());
-        $bylaws->method('rulebook')->willReturn(new German(new NoticeCalendar()));
+        $bylaws->method('rulebook')->willReturn(new German(new NoticeCalendar(), new VoteArithmetic()));
         if ($register === null) {
             $register = $this->createStub(RegisterService::class);
             $register->method('today')->willReturn($now->setTime(0, 0));
@@ -296,6 +298,7 @@ class ConvocationServiceTest extends TestCase
             $bylaws,
             $offices,
             $register,
+            $this->createStub(MeetingService::class),
             $deliveries ?? $this->createStub(DeliveryRepository::class),
             new EventFilterService([], []),
             $this->createStub(BlocklistInterface::class),

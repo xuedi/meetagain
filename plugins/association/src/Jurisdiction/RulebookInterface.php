@@ -8,10 +8,10 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\Translation\TranslatableMessage;
 
 /**
- * The statutory rules of one jurisdiction: the defaults bylaws start from, the parameters the statute refuses, and
- * the dates it derives from them - the exit date of a notice, the last day an invitation through a channel or a motion
- * still meets its period, and the years a former member's entry is kept after the exit year (null when the
- * jurisdiction sets none). The version names the state of the statute followed.
+ * The statutory rules of one jurisdiction: bylaws defaults, the parameters the statute refuses, the dates it derives
+ * (notice exit, last invitation and motion day, retention years after exit, null when unset) and how an assembly
+ * counts: majority, quorum, and the candidate an election round elects (null when none). The version names the state
+ * of the statute followed.
  */
 #[AutoconfigureTag]
 interface RulebookInterface
@@ -34,6 +34,15 @@ interface RulebookInterface
     public function lastDispatchDay(DateTimeImmutable $meetingOn, int $noticeDays, DeliveryChannel $channel): DateTimeImmutable;
 
     public function lastMotionDay(DateTimeImmutable $meetingOn, int $days): DateTimeImmutable;
+
+    public function carried(Majority $majority, Tally $tally): bool;
+
+    public function quorate(Tally $tally, ?int $quorumPercent): bool;
+
+    /**
+     * @param list<int> $candidateVotes
+     */
+    public function elected(array $candidateVotes, int $no, int $abstain, int $round, Majority $majority): ?int;
 
     public function version(): string;
 }

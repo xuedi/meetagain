@@ -2,6 +2,7 @@
 
 namespace Plugin\Association\Jurisdiction;
 
+use Plugin\Association\Entity\ResolutionKind;
 use Symfony\Component\Translation\TranslatableMessage;
 
 final readonly class Parameters
@@ -22,6 +23,13 @@ final readonly class Parameters
         public bool $virtualAllowed = false,
         public ?int $motionDeadlineDays = null,
         public bool $urgentMotionsAllowed = false,
+        public ?int $quorumPercent = null,
+        public Majority $majorityOrdinary = Majority::Simple,
+        public Majority $majorityProcedural = Majority::Simple,
+        public Majority $majorityBylaws = Majority::ThreeQuarters,
+        public Majority $majorityPurpose = Majority::AllMembers,
+        public Majority $majorityDissolution = Majority::ThreeQuarters,
+        public ?int $proxiesPerHolder = null,
     ) {}
 
     /**
@@ -39,6 +47,16 @@ final readonly class Parameters
             $stored = $data['motion_deadline_days'];
             $motionDays = $stored === null ? null : (int) $stored;
         }
+        $proxies = $defaults->proxiesPerHolder;
+        if (array_key_exists('proxies_per_holder', $data)) {
+            $stored = $data['proxies_per_holder'];
+            $proxies = $stored === null ? null : (int) $stored;
+        }
+        $quorum = $defaults->quorumPercent;
+        if (array_key_exists('quorum_percent', $data)) {
+            $stored = $data['quorum_percent'];
+            $quorum = $stored === null ? null : (int) $stored;
+        }
 
         return new self(
             noticeMonths: (int) ($data['notice_months'] ?? $defaults->noticeMonths),
@@ -54,11 +72,18 @@ final readonly class Parameters
             virtualAllowed: (bool) ($data['virtual_allowed'] ?? $defaults->virtualAllowed),
             motionDeadlineDays: $motionDays,
             urgentMotionsAllowed: (bool) ($data['urgent_motions_allowed'] ?? $defaults->urgentMotionsAllowed),
+            quorumPercent: $quorum,
+            majorityOrdinary: Majority::tryFrom((string) ($data['majority_ordinary'] ?? '')) ?? $defaults->majorityOrdinary,
+            majorityProcedural: Majority::tryFrom((string) ($data['majority_procedural'] ?? '')) ?? $defaults->majorityProcedural,
+            majorityBylaws: Majority::tryFrom((string) ($data['majority_bylaws'] ?? '')) ?? $defaults->majorityBylaws,
+            majorityPurpose: Majority::tryFrom((string) ($data['majority_purpose'] ?? '')) ?? $defaults->majorityPurpose,
+            majorityDissolution: Majority::tryFrom((string) ($data['majority_dissolution'] ?? '')) ?? $defaults->majorityDissolution,
+            proxiesPerHolder: $proxies,
         );
     }
 
     /**
-     * @return array{notice_months: int, end_of_business_year_only: bool, business_year_start_month: int, business_year_start_day: int, representation: string, joint_signatories: int, term_holdover: bool, assembly_notice_days: ?int, invitation_channel: string, hybrid_allowed: bool, virtual_allowed: bool, motion_deadline_days: ?int, urgent_motions_allowed: bool}
+     * @return array{notice_months: int, end_of_business_year_only: bool, business_year_start_month: int, business_year_start_day: int, representation: string, joint_signatories: int, term_holdover: bool, assembly_notice_days: ?int, invitation_channel: string, hybrid_allowed: bool, virtual_allowed: bool, motion_deadline_days: ?int, urgent_motions_allowed: bool, quorum_percent: ?int, majority_ordinary: string, majority_procedural: string, majority_bylaws: string, majority_purpose: string, majority_dissolution: string, proxies_per_holder: ?int}
      */
     public function toArray(): array
     {
@@ -76,7 +101,25 @@ final readonly class Parameters
             'virtual_allowed' => $this->virtualAllowed,
             'motion_deadline_days' => $this->motionDeadlineDays,
             'urgent_motions_allowed' => $this->urgentMotionsAllowed,
+            'quorum_percent' => $this->quorumPercent,
+            'majority_ordinary' => $this->majorityOrdinary->value,
+            'majority_procedural' => $this->majorityProcedural->value,
+            'majority_bylaws' => $this->majorityBylaws->value,
+            'majority_purpose' => $this->majorityPurpose->value,
+            'majority_dissolution' => $this->majorityDissolution->value,
+            'proxies_per_holder' => $this->proxiesPerHolder,
         ];
+    }
+
+    public function majorityFor(ResolutionKind $kind): Majority
+    {
+        return match ($kind) {
+            ResolutionKind::Ordinary, ResolutionKind::Election => $this->majorityOrdinary,
+            ResolutionKind::Procedural => $this->majorityProcedural,
+            ResolutionKind::BylawsAmendment => $this->majorityBylaws,
+            ResolutionKind::PurposeChange => $this->majorityPurpose,
+            ResolutionKind::Dissolution => $this->majorityDissolution,
+        };
     }
 
     /**
@@ -100,6 +143,12 @@ final readonly class Parameters
         }
         if ($this->motionDeadlineDays !== null && $this->motionDeadlineDays < 0) {
             $violations[] = new TranslatableMessage('association_admin_bylaws.violation_motion_deadline_negative');
+        }
+        if ($this->quorumPercent !== null && ($this->quorumPercent < 1 || $this->quorumPercent > 100)) {
+            $violations[] = new TranslatableMessage('association_admin_bylaws.violation_quorum');
+        }
+        if ($this->proxiesPerHolder !== null && $this->proxiesPerHolder < 1) {
+            $violations[] = new TranslatableMessage('association_admin_bylaws.violation_proxies_per_holder');
         }
 
         return $violations;

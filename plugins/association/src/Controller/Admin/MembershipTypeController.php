@@ -142,6 +142,11 @@ final class MembershipTypeController extends AbstractTabController implements Ad
                 'label' => 'association_admin_types.field_name',
                 'constraints' => [new NotBlank(), new Length(max: 191)],
             ])
+            ->add('votingRight', CheckboxType::class, [
+                'label' => 'association_admin_types.field_voting_right',
+                'help' => 'association_admin_types.help_voting_right',
+                'required' => false,
+            ])
             ->add('archived', CheckboxType::class, [
                 'label' => 'association_admin_types.field_archived',
                 'help' => 'association_admin_types.help_archived',

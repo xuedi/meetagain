@@ -6,10 +6,13 @@ use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Plugin\Association\Entity\DeliveryChannel;
+use Plugin\Association\Jurisdiction\Majority;
 use Plugin\Association\Jurisdiction\NoticeCalendar;
 use Plugin\Association\Jurisdiction\Parameters;
 use Plugin\Association\Jurisdiction\Representation;
 use Plugin\Association\Jurisdiction\Rulebook\German;
+use Plugin\Association\Jurisdiction\Tally;
+use Plugin\Association\Jurisdiction\VoteArithmetic;
 
 class GermanTest extends TestCase
 {
@@ -44,7 +47,7 @@ class GermanTest extends TestCase
     public function testTheExitDateFollowsTheBylaws(string $received, Parameters $parameters, string $expected): void
     {
         // Arrange
-        $rulebook = new German(new NoticeCalendar());
+        $rulebook = new German(new NoticeCalendar(), new VoteArithmetic());
 
         // Act
         $exit = $rulebook->exitDate(new DateTimeImmutable($received . ' 15:30'), $parameters);
@@ -56,7 +59,7 @@ class GermanTest extends TestCase
     public function testANoticePeriodBeyondTheStatutoryCapIsRefused(): void
     {
         // Arrange
-        $rulebook = new German(new NoticeCalendar());
+        $rulebook = new German(new NoticeCalendar(), new VoteArithmetic());
 
         // Act
         $atCap = $rulebook->violations(new Parameters(German::MAXIMUM_NOTICE_MONTHS, false, 1, 1, Representation::Majority, 2, false));
@@ -112,7 +115,7 @@ class GermanTest extends TestCase
         string $expected,
     ): void {
         // Arrange
-        $rulebook = new German(new NoticeCalendar());
+        $rulebook = new German(new NoticeCalendar(), new VoteArithmetic());
 
         // Act
         $lastDay = $rulebook->lastDispatchDay(new DateTimeImmutable($meeting), $noticeDays, $channel);
@@ -133,12 +136,89 @@ class GermanTest extends TestCase
     public function testTheLastMotionDayLeavesTheFullPeriodBeforeTheMeetingDay(string $meeting, int $days, string $expected): void
     {
         // Arrange
-        $rulebook = new German(new NoticeCalendar());
+        $rulebook = new German(new NoticeCalendar(), new VoteArithmetic());
 
         // Act
         $lastDay = $rulebook->lastMotionDay(new DateTimeImmutable($meeting), $days);
 
         // Assert
         static::assertSame($expected, $lastDay->format('Y-m-d'));
+    }
+
+    /** @return iterable<string, array{Majority, Tally, bool}> */
+    public static function majorityProvider(): iterable
+    {
+        yield 'simple: more yes than no carries' => [Majority::Simple, new Tally(5, 4, 0, 9, 20), true];
+        yield 'simple: a tie never carries' => [Majority::Simple, new Tally(4, 4, 0, 8, 20), false];
+        yield 'simple: abstentions are not counted' => [Majority::Simple, new Tally(3, 2, 10, 15, 20), true];
+        yield 'simple: no votes cast carries nothing' => [Majority::Simple, new Tally(0, 0, 6, 6, 20), false];
+        yield 'two thirds: exactly two thirds carries' => [Majority::TwoThirds, new Tally(2, 1, 0, 3, 20), true];
+        yield 'two thirds: just below does not' => [Majority::TwoThirds, new Tally(5, 3, 0, 8, 20), false];
+        yield 'three quarters: 3 yes and 1 no carries' => [Majority::ThreeQuarters, new Tally(3, 1, 0, 4, 20), true];
+        yield 'three quarters: 2 yes and 1 no does not' => [Majority::ThreeQuarters, new Tally(2, 1, 0, 3, 20), false];
+        yield 'three quarters: abstentions do not count against it' => [Majority::ThreeQuarters, new Tally(3, 1, 30, 34, 40), true];
+        yield 'all members: every voter of the electorate' => [Majority::AllMembers, new Tally(10, 0, 0, 10, 10), true];
+        yield 'all members: an absent voter is missing' => [Majority::AllMembers, new Tally(9, 0, 0, 9, 10), false];
+        yield 'all members: the absent voter consented' => [Majority::AllMembers, new Tally(9, 0, 0, 9, 10, 1), true];
+        yield 'all members: one abstention blocks it' => [Majority::AllMembers, new Tally(9, 0, 1, 10, 10), false];
+    }
+
+    #[DataProvider('majorityProvider')]
+    public function testAResolutionCarriesAtItsMajority(Majority $majority, Tally $tally, bool $expected): void
+    {
+        // Arrange
+        $rulebook = new German(new NoticeCalendar(), new VoteArithmetic());
+
+        // Act
+        $carried = $rulebook->carried($majority, $tally);
+
+        // Assert
+        static::assertSame($expected, $carried);
+    }
+
+    /** @return iterable<string, array{?int, int, bool}> */
+    public static function quorumProvider(): iterable
+    {
+        yield 'no quorum in the bylaws' => [null, 1, true];
+        yield 'exactly the quorum' => [25, 10, true];
+        yield 'one below the quorum' => [25, 9, false];
+    }
+
+    #[DataProvider('quorumProvider')]
+    public function testTheQuorumCountsTheWeightPresentAgainstTheElectorate(?int $percent, int $present, bool $expected): void
+    {
+        // Arrange
+        $rulebook = new German(new NoticeCalendar(), new VoteArithmetic());
+
+        // Act
+        $quorate = $rulebook->quorate(new Tally(0, 0, 0, $present, 40), $percent);
+
+        // Assert
+        static::assertSame($expected, $quorate);
+    }
+
+    /** @return iterable<string, array{list<int>, int, int, int, ?int}> */
+    public static function electionProvider(): iterable
+    {
+        yield 'a single candidate with more yes than no' => [[12], 3, 4, 1, 0];
+        yield 'a single candidate with a tie' => [[5], 5, 0, 1, null];
+        yield 'round one: the leader has more than all others together' => [[11, 6, 3], 1, 5, 1, 0];
+        yield 'round one: no absolute majority' => [[9, 7, 5], 0, 0, 1, null];
+        yield 'round two: the most votes win' => [[8, 10], 4, 2, 2, 1];
+        yield 'round two: a tie elects nobody' => [[9, 9], 0, 0, 2, null];
+    }
+
+    /** @param list<int> $votes */
+    #[DataProvider('electionProvider')]
+    public function testAnElectionRoundElectsItsLeader(array $votes, int $no, int $abstain, int $round, ?int $expected): void
+    {
+        // Arrange
+        $rulebook = new German(new NoticeCalendar(), new VoteArithmetic());
+
+        // Act
+        $elected = $rulebook->elected($votes, $no, $abstain, $round, Majority::Simple);
+
+        // Assert
+        static::assertSame($expected, $elected);
     }
 }

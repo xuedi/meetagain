@@ -11,6 +11,7 @@ use Plugin\Association\Service\MotionService;
 use Plugin\Association\Service\OrganizationService;
 use Plugin\Association\Service\OverviewService;
 use Plugin\Association\Service\RegisterService;
+use Plugin\Association\Service\ResolutionService;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -30,6 +31,7 @@ final class MotionController extends AbstractController
         private readonly MotionService $motions,
         private readonly TranslatorInterface $translator,
         private readonly OverviewService $overview,
+        private readonly ResolutionService $resolutions,
     ) {}
 
     #[Route('', name: 'app_association_motions', methods: ['GET'])]
@@ -114,6 +116,7 @@ final class MotionController extends AbstractController
                 'form' => $mayPropose ? $form ?? $this->motionForm($organization) : null,
                 'motions' => $motions,
                 'withdrawable' => $withdrawable,
+                'outcomes' => $this->resolutions->decidedForMotions($motions),
                 'boardOnly' => $member === null,
                 'parameters' => $this->overview->parametersInForce($organization, $today),
             ],

@@ -56,6 +56,9 @@ class Assembly
     #[ORM\OneToOne(targetEntity: Convocation::class, mappedBy: 'assembly')]
     private ?Convocation $convocation = null;
 
+    #[ORM\OneToOne(targetEntity: Meeting::class, mappedBy: 'assembly')]
+    private ?Meeting $meeting = null;
+
     public function __construct(Organization $organization, string $locale, DateTimeImmutable $now)
     {
         $this->organization = $organization;
@@ -195,5 +198,15 @@ class Assembly
     public function getConvocation(): ?Convocation
     {
         return $this->convocation;
+    }
+
+    public function getMeeting(): ?Meeting
+    {
+        return $this->meeting;
+    }
+
+    public function hold(Meeting $meeting): void
+    {
+        $this->meeting = $meeting;
     }
 }

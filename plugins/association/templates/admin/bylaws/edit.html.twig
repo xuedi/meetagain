@@ -43,6 +43,20 @@
         {{ form_row(form.motionDeadlineDays) }}
         {{ form_row(form.urgentMotionsAllowed) }}
 
+        <h2 class="title is-6 mt-5">{{ 'association_admin_bylaws.title_votes'|trans }}</h2>
+        <p class="has-text-grey mb-4">{{ 'association_admin_bylaws.info_majorities'|trans }}</p>
+        {{ form_row(form.quorumPercent) }}
+        <div class="columns">
+            <div class="column">{{ form_row(form.majorityOrdinary) }}</div>
+            <div class="column">{{ form_row(form.majorityProcedural) }}</div>
+        </div>
+        <div class="columns">
+            <div class="column">{{ form_row(form.majorityBylaws) }}</div>
+            <div class="column">{{ form_row(form.majorityPurpose) }}</div>
+            <div class="column">{{ form_row(form.majorityDissolution) }}</div>
+        </div>
+        {{ form_row(form.proxiesPerHolder) }}
+
         {% if is_granted('association.register') %}
             <div class="field mt-5">
                 <button type="submit" class="button is-primary">

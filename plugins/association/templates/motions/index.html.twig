@@ -51,6 +51,10 @@
                     <p>
                         <strong>{{ 'association_motions.number'|trans({'%number%': motion.number}) }}</strong>
                         <span class="tag {{ motion.state.tagVariant }}">{{ motion.state.label|trans }}</span>
+                        {% if outcomes[motion.id] is defined %}
+                            {% set outcome = outcomes[motion.id].outcome %}
+                            <span class="tag {{ outcome.tagVariant }}" id="motion-outcome-{{ motion.id }}">{{ ('association_motions.outcome_' ~ outcome.value)|trans }}</span>
+                        {% endif %}
                         {% if motion.urgent %}<span class="tag is-light">{{ 'association_motions.tag_urgent'|trans }}</span>{% endif %}
                     </p>
                     <p>{{ motion.title }}</p>

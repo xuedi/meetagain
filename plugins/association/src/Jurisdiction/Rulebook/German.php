@@ -5,10 +5,13 @@ namespace Plugin\Association\Jurisdiction\Rulebook;
 use DateTimeImmutable;
 use Override;
 use Plugin\Association\Entity\DeliveryChannel;
+use Plugin\Association\Jurisdiction\Majority;
 use Plugin\Association\Jurisdiction\NoticeCalendar;
 use Plugin\Association\Jurisdiction\Parameters;
 use Plugin\Association\Jurisdiction\Representation;
 use Plugin\Association\Jurisdiction\RulebookInterface;
+use Plugin\Association\Jurisdiction\Tally;
+use Plugin\Association\Jurisdiction\VoteArithmetic;
 use Symfony\Component\Translation\TranslatableMessage;
 
 final readonly class German implements RulebookInterface
@@ -23,10 +26,11 @@ final readonly class German implements RulebookInterface
 
     public const int LETTER_RECEIPT_DAYS = 3;
 
-    public const string VERSION = '2026-12';
+    public const string VERSION = '2026-12.2';
 
     public function __construct(
         private NoticeCalendar $calendar,
+        private VoteArithmetic $arithmetic,
     ) {}
 
     #[Override]
@@ -93,6 +97,24 @@ final readonly class German implements RulebookInterface
     public function lastMotionDay(DateTimeImmutable $meetingOn, int $days): DateTimeImmutable
     {
         return $meetingOn->setTime(0, 0)->modify(sprintf('-%d days', $days + 1));
+    }
+
+    #[Override]
+    public function carried(Majority $majority, Tally $tally): bool
+    {
+        return $this->arithmetic->carried($majority, $tally);
+    }
+
+    #[Override]
+    public function quorate(Tally $tally, ?int $quorumPercent): bool
+    {
+        return $this->arithmetic->quorate($tally, $quorumPercent);
+    }
+
+    #[Override]
+    public function elected(array $candidateVotes, int $no, int $abstain, int $round, Majority $majority): ?int
+    {
+        return $this->arithmetic->elected($candidateVotes, $no, $abstain, $round, $majority);
     }
 
     #[Override]

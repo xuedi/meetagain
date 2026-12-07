@@ -5,19 +5,23 @@ namespace Plugin\Association\Jurisdiction\Rulebook;
 use DateTimeImmutable;
 use Override;
 use Plugin\Association\Entity\DeliveryChannel;
+use Plugin\Association\Jurisdiction\Majority;
 use Plugin\Association\Jurisdiction\NoticeCalendar;
 use Plugin\Association\Jurisdiction\Parameters;
 use Plugin\Association\Jurisdiction\Representation;
 use Plugin\Association\Jurisdiction\RulebookInterface;
+use Plugin\Association\Jurisdiction\Tally;
+use Plugin\Association\Jurisdiction\VoteArithmetic;
 
 final readonly class Neutral implements RulebookInterface
 {
     public const string JURISDICTION = '';
 
-    public const string VERSION = '1';
+    public const string VERSION = '2';
 
     public function __construct(
         private NoticeCalendar $calendar,
+        private VoteArithmetic $arithmetic,
     ) {}
 
     #[Override]
@@ -74,6 +78,24 @@ final readonly class Neutral implements RulebookInterface
     public function lastMotionDay(DateTimeImmutable $meetingOn, int $days): DateTimeImmutable
     {
         return $meetingOn->setTime(0, 0)->modify(sprintf('-%d days', $days));
+    }
+
+    #[Override]
+    public function carried(Majority $majority, Tally $tally): bool
+    {
+        return $this->arithmetic->carried($majority, $tally);
+    }
+
+    #[Override]
+    public function quorate(Tally $tally, ?int $quorumPercent): bool
+    {
+        return $this->arithmetic->quorate($tally, $quorumPercent);
+    }
+
+    #[Override]
+    public function elected(array $candidateVotes, int $no, int $abstain, int $round, Majority $majority): ?int
+    {
+        return $this->arithmetic->elected($candidateVotes, $no, $abstain, $round, $majority);
     }
 
     #[Override]

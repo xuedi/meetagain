@@ -5,13 +5,17 @@ namespace Plugin\Association\Service;
 use App\Entity\User;
 use App\Service\Member\DataSectionInterface;
 use Override;
+use Plugin\Association\Entity\Cast;
 use Plugin\Association\Entity\Claim;
 use Plugin\Association\Entity\Delivery;
+use Plugin\Association\Entity\Elector;
 use Plugin\Association\Entity\Member;
 use Plugin\Association\Entity\Motion;
 use Plugin\Association\Entity\RegisterExport;
 use Plugin\Association\Entity\Term;
+use Plugin\Association\Repository\CastRepository;
 use Plugin\Association\Repository\DeliveryRepository;
+use Plugin\Association\Repository\ElectorRepository;
 use Plugin\Association\Repository\MemberRepository;
 use Plugin\Association\Repository\MotionRepository;
 use Plugin\Association\Repository\RegisterExportRepository;
@@ -26,6 +30,8 @@ readonly class MemberDataSection implements DataSectionInterface
         private RegisterExportRepository $exports,
         private DeliveryRepository $deliveries,
         private MotionRepository $motions,
+        private ElectorRepository $voters,
+        private CastRepository $casts,
     ) {}
 
     #[Override]
@@ -76,6 +82,25 @@ readonly class MemberDataSection implements DataSectionInterface
                 'decided_at' => $motion->getDecidedAt()?->format('Y-m-d H:i:s'),
                 'refusal_reason' => $motion->getRefusalReason(),
             ], $this->motions->findForUser($user)),
+            'association_meeting_attendance' => array_map(static fn(Elector $voter): array => [
+                'association' => $voter->getMeeting()->getAssembly()->getOrganization()->getName(),
+                'assembly' => $voter->getMeeting()->getAssembly()->getTitle(),
+                'opened_at' => $voter->getMeeting()->getOpenedAt()->format('Y-m-d H:i:s'),
+                'presence' => $voter->getPresence()->value,
+                'checked_in_at' => $voter->getCheckedInAt()?->format('Y-m-d H:i:s'),
+                'checked_out_at' => $voter->getCheckedOutAt()?->format('Y-m-d H:i:s'),
+                'proxy_given_on' => $voter->getProxyReceivedOn()?->format('Y-m-d'),
+            ], $this->voters->findForUser($user)),
+            'association_votes' => array_map(static fn(Cast $cast): array => [
+                'association' => $cast->getResolution()->getMeeting()->getAssembly()->getOrganization()->getName(),
+                'assembly' => $cast->getResolution()->getMeeting()->getAssembly()->getTitle(),
+                'resolution' => $cast->getResolution()->getWording(),
+                'secret' => $cast->getResolution()->isSecret(),
+                'choice' => $cast->getChoice()?->value,
+                'candidate' => $cast->getCandidate()?->getName(),
+                'weight' => $cast->getWeight(),
+                'cast_at' => $cast->getCastAt()->format('Y-m-d H:i:s'),
+            ], $this->casts->findForUser($user)),
         ];
     }
 

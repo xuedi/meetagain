@@ -1,0 +1,242 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        {% set mayManage = is_granted('association.register') %}
+        {% set editable = mayManage and meeting and not meeting.closed %}
+
+        {% for warning in warnings %}
+            <p class="has-text-warning-dark mb-2" id="meeting-warning">{{ warning|trans }}</p>
+        {% endfor %}
+
+        {% if not meeting %}
+            <h2 class="title is-5 mt-4">{{ 'association_admin_meeting.title_open'|trans }}</h2>
+            <p class="has-text-grey mb-4">{{ 'association_admin_meeting.info_open'|trans }}</p>
+            {% if openRefusal %}
+                <p class="has-text-danger" id="meeting-open-refused">{{ openRefusal|trans }}</p>
+            {% elseif mayManage %}
+                <form method="post" action="{{ path('app_admin_association_meeting_open', {'id': assembly.id}) }}" id="meeting-open">
+                    <input type="hidden" name="_token" value="{{ csrf_token('association_meeting_open' ~ assembly.id) }}">
+                    <div class="columns">
+                        <div class="column">
+                            <div class="field">
+                                <label class="label" for="meeting-chair">{{ 'association_admin_meeting.field_chair'|trans }}</label>
+                                <div class="control"><div class="select is-fullwidth">
+                                    <select id="meeting-chair" name="chair" required>
+                                        <option value="">-</option>
+                                        {% for member in members %}<option value="{{ member.id }}">{{ member.memberNumber }} - {{ member.displayName }}</option>{% endfor %}
+                                    </select>
+                                </div></div>
+                            </div>
+                        </div>
+                        <div class="column">
+                            <div class="field">
+                                <label class="label" for="meeting-minute-taker">{{ 'association_admin_meeting.field_minute_taker'|trans }}</label>
+                                <div class="control"><div class="select is-fullwidth">
+                                    <select id="meeting-minute-taker" name="minute_taker">
+                                        <option value="">-</option>
+                                        {% for member in members %}<option value="{{ member.id }}">{{ member.memberNumber }} - {{ member.displayName }}</option>{% endfor %}
+                                    </select>
+                                </div></div>
+                            </div>
+                        </div>
+                        <div class="column">
+                            <div class="field">
+                                <label class="label" for="meeting-opened-at">{{ 'association_admin_meeting.field_opened_at'|trans }}</label>
+                                <div class="control"><input class="input" type="datetime-local" id="meeting-opened-at" name="opened_at" value="{{ now|date('Y-m-d\\TH:i') }}"></div>
+                                <p class="help">{{ 'association_admin_meeting.help_opened_at'|trans }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="button is-primary">{{ 'association_admin_meeting.button_open'|trans }}</button>
+                </form>
+            {% endif %}
+        {% else %}
+            <table class="table is-fullwidth" id="meeting-summary">
+                <tbody>
+                    <tr>
+                        <th>{{ 'association_admin_meeting.label_opened'|trans }}</th>
+                        <td>
+                            {{ meeting.openedAt|display_datetime }}
+                            {% if meeting.closedAt %} - {{ 'association_admin_meeting.closed_at'|trans({'%date%': meeting.closedAt|display_datetime}) }}{% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>{{ 'association_admin_meeting.label_chair'|trans }}</th>
+                        <td>{{ meeting.chairName }}{% if meeting.minuteTakerName %} - {{ 'association_admin_meeting.minutes_by'|trans({'%name%': meeting.minuteTakerName}) }}{% endif %}</td>
+                    </tr>
+                    <tr>
+                        <th>{{ 'association_admin_meeting.label_basis'|trans }}</th>
+                        <td>{{ 'association_admin_meeting.basis'|trans({'%bylaws%': meeting.bylawsLabel ?? '-', '%jurisdiction%': meeting.jurisdiction ?: '-', '%version%': meeting.rulebookVersion}) }}</td>
+                    </tr>
+                    <tr>
+                        <th>{{ 'association_admin_meeting.label_presence'|trans }}</th>
+                        <td>
+                            {{ 'association_admin_meeting.presence_summary'|trans({'%present%': weightPresent, '%electorate%': meeting.electorate, '%room%': presence.room, '%online%': presence.online, '%proxies%': presence.proxies}) }}
+                            {% if quorumNeeded is not null %}
+                                - {{ 'association_admin_meeting.quorum_needed'|trans({'%needed%': quorumNeeded}) }}
+                            {% endif %}
+                            <span class="tag {{ quorate ? 'is-success' : 'is-danger' }}">{{ (quorate ? 'association_admin_meeting.tag_quorate' : 'association_admin_meeting.tag_not_quorate')|trans }}</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            {% if editable %}
+                <form method="post" action="{{ path('app_admin_association_meeting_close', {'id': assembly.id}) }}" class="mb-5" id="meeting-close">
+                    <input type="hidden" name="_token" value="{{ csrf_token('association_meeting_close' ~ assembly.id) }}">
+                    <div class="field has-addons">
+                        <div class="control"><input class="input" type="datetime-local" name="closed_at" value="{{ now|date('Y-m-d\\TH:i') }}" aria-label="{{ 'association_admin_meeting.field_closed_at'|trans }}"></div>
+                        <div class="control"><button type="submit" class="button">{{ 'association_admin_meeting.button_close'|trans }}</button></div>
+                    </div>
+                    <p class="help">{{ 'association_admin_meeting.help_close'|trans }}</p>
+                </form>
+            {% endif %}
+
+            <h2 class="title is-5 mt-6">{{ 'association_admin_meeting.title_resolutions'|trans }}</h2>
+            <div id="meeting-resolutions">
+                {% for resolution in meeting.resolutions %}
+                    {% include '@Association/admin/meeting/_resolution.html.twig' %}
+                {% else %}
+                    <p class="has-text-grey mb-4">{{ 'association_admin_meeting.resolutions_empty'|trans }}</p>
+                {% endfor %}
+            </div>
+
+            {% if editable %}
+                <h3 class="title is-6 mt-5">{{ 'association_admin_meeting.title_prepare'|trans }}</h3>
+                <p class="has-text-grey mb-2">{{ 'association_admin_meeting.info_prepare'|trans }}</p>
+                <form method="post" action="{{ path('app_admin_association_meeting_prepare', {'id': assembly.id}) }}" id="meeting-prepare">
+                    <input type="hidden" name="_token" value="{{ csrf_token('association_meeting_prepare' ~ assembly.id) }}">
+                    <div class="columns">
+                        <div class="column">
+                            <div class="field">
+                                <label class="label" for="prepare-item">{{ 'association_admin_meeting.field_item'|trans }}</label>
+                                <div class="control"><div class="select is-fullwidth">
+                                    <select id="prepare-item" name="item" required>
+                                        {% for item in assembly.agenda %}<option value="{{ item.id }}">{{ item.position }}. {{ item.title }}</option>{% endfor %}
+                                    </select>
+                                </div></div>
+                            </div>
+                        </div>
+                        <div class="column">
+                            <div class="field">
+                                <label class="label" for="prepare-kind">{{ 'association_admin_meeting.field_kind'|trans }}</label>
+                                <div class="control"><div class="select is-fullwidth">
+                                    <select id="prepare-kind" name="kind">
+                                        {% for kind in kinds %}<option value="{{ kind.value }}">{{ kind.label|trans }}</option>{% endfor %}
+                                    </select>
+                                </div></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label class="label" for="prepare-wording">{{ 'association_admin_meeting.field_wording'|trans }}</label>
+                        <div class="control"><textarea class="textarea" id="prepare-wording" name="wording" rows="3"></textarea></div>
+                        <p class="help">{{ 'association_admin_meeting.help_wording'|trans }}</p>
+                    </div>
+                    <div class="columns">
+                        <div class="column">
+                            <div class="field">
+                                <label class="label" for="prepare-office">{{ 'association_admin_meeting.field_office'|trans }}</label>
+                                <div class="control"><div class="select is-fullwidth">
+                                    <select id="prepare-office" name="office">
+                                        <option value="">-</option>
+                                        {% for office in offices|filter(office => not office.archived) %}<option value="{{ office.id }}">{{ office.name }}</option>{% endfor %}
+                                    </select>
+                                </div></div>
+                            </div>
+                        </div>
+                        <div class="column">
+                            <div class="field">
+                                <label class="label" for="prepare-candidates">{{ 'association_admin_meeting.field_candidates'|trans }}</label>
+                                <div class="control"><div class="select is-multiple is-fullwidth">
+                                    <select id="prepare-candidates" name="candidates[]" multiple size="4">
+                                        {% for member in members %}<option value="{{ member.id }}">{{ member.memberNumber }} - {{ member.displayName }}</option>{% endfor %}
+                                    </select>
+                                </div></div>
+                                <p class="help">{{ 'association_admin_meeting.help_candidates'|trans }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="button is-primary">{{ 'association_admin_meeting.button_prepare'|trans }}</button>
+                </form>
+            {% endif %}
+
+            <h2 class="title is-5 mt-6">{{ 'association_admin_meeting.title_electorate'|trans }}</h2>
+            <p class="has-text-grey mb-2">
+                {{ 'association_admin_meeting.info_electorate'|trans }}
+                {% if meeting.areProxiesAllowed %}{{ 'association_admin_meeting.info_proxies'|trans({'%limit%': meeting.proxiesPerHolder}) }}{% else %}{{ 'association_admin_meeting.info_no_proxies'|trans }}{% endif %}
+            </p>
+            <div id="meeting-electorate">
+                <table id="filteredTable" class="table is-fullwidth">
+                    <thead>
+                        <tr>
+                            <th>{{ 'association_admin_meeting.col_number'|trans }}</th>
+                            <th>{{ 'association_admin_meeting.col_name'|trans }}</th>
+                            <th>{{ 'association_admin_meeting.col_presence'|trans }}</th>
+                            <th>{{ 'association_admin_meeting.col_weight'|trans }}</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for voter in meeting.voters %}
+                            <tr>
+                                <td>{{ voter.memberNumber }}</td>
+                                <td>
+                                    {{ voter.name ?: '-' }}
+                                    {% if voter.proxyHolder %}
+                                        <br><span class="is-size-7 has-text-grey">{{ 'association_admin_meeting.proxy_to'|trans({'%name%': voter.proxyHolder.name, '%date%': voter.proxyReceivedOn|display_date}) }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="tag {{ voter.present ? 'is-success' : 'is-light' }}">{{ voter.presence.label|trans }}</span>
+                                    {% if voter.checkedInAt and voter.present %}<span class="is-size-7 has-text-grey">{{ voter.checkedInAt|date('H:i') }}</span>{% endif %}
+                                </td>
+                                <td>{{ weights[voter.id] ?? 1 }}</td>
+                                <td>
+                                    {% if editable %}
+                                        <form method="post" action="{{ path('app_admin_association_meeting_presence', {'id': assembly.id, 'voter': voter.id}) }}" class="is-inline">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('association_meeting_presence' ~ voter.id) }}">
+                                            {% if voter.present %}
+                                                <input type="hidden" name="presence" value="absent">
+                                                <button type="submit" class="button-as-icon" title="{{ 'association_admin_meeting.button_check_out'|trans }}">
+                                                    <span class="icon"><i class="fa fa-right-from-bracket"></i></span>
+                                                </button>
+                                            {% else %}
+                                                <input type="hidden" name="presence" value="room">
+                                                <button type="submit" class="button-as-icon" title="{{ 'association_admin_meeting.button_check_in'|trans }}">
+                                                    <span class="icon"><i class="fa fa-right-to-bracket"></i></span>
+                                                </button>
+                                            {% endif %}
+                                        </form>
+                                        {% if meeting.areProxiesAllowed and not voter.present %}
+                                            <form method="post" action="{{ path('app_admin_association_meeting_proxy', {'id': assembly.id, 'voter': voter.id}) }}" class="is-inline">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('association_meeting_proxy' ~ voter.id) }}">
+                                                {% if voter.proxyHolder %}
+                                                    <input type="hidden" name="revoke" value="1">
+                                                    <button type="submit" class="button-as-icon" title="{{ 'association_admin_meeting.button_revoke_proxy'|trans }}">
+                                                        <span class="icon"><i class="fa fa-trash"></i></span>
+                                                    </button>
+                                                {% else %}
+                                                    <span class="select is-small"><select name="holder" aria-label="{{ 'association_admin_meeting.field_proxy_holder'|trans }}">
+                                                        {% for holder in meeting.voters|filter(holder => holder.present) %}<option value="{{ holder.id }}">{{ holder.memberNumber }} - {{ holder.name }}</option>{% endfor %}
+                                                    </select></span>
+                                                    <input class="input is-small" type="date" name="received_on" value="{{ now|date('Y-m-d') }}" aria-label="{{ 'association_admin_meeting.field_proxy_received_on'|trans }}">
+                                                    <button type="submit" class="button is-small">{{ 'association_admin_meeting.button_proxy'|trans }}</button>
+                                                {% endif %}
+                                            </form>
+                                        {% endif %}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

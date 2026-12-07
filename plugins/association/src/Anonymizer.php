@@ -49,6 +49,16 @@ readonly class Anonymizer implements AnonymizerInterface
                 kept: ['locale', 'bylaws_label', 'jurisdiction', 'rulebook_version', 'dispatcher_office'],
             ),
             Claim::columns('plg_association_delivery', cleared: ['address', 'note']),
+            Claim::columns(
+                'plg_association_meeting',
+                rewritten: ['chair_name', 'minute_taker_name'],
+                kept: ['bylaws_label', 'jurisdiction', 'rulebook_version'],
+            ),
+            Claim::columns('plg_association_voter', rewritten: ['name'], kept: ['presence']),
+            Claim::columns('plg_association_resolution', rewritten: ['wording', 'correction'], kept: ['kind', 'state', 'outcome', 'majority']),
+            Claim::columns('plg_association_candidate', rewritten: ['name']),
+            Claim::columns('plg_association_cast', kept: ['choice']),
+            Claim::reference('plg_association_assent'),
         ];
     }
 
@@ -90,9 +100,16 @@ readonly class Anonymizer implements AnonymizerInterface
         ]);
         $deliveries = $this->scrubber->clear('plg_association_delivery', 'address', 'note');
         $motions = $this->scrubber->fill('plg_association_motion', 'title', 'wording', 'reasoning', 'refusal_reason');
+        $this->scrubber->rewrite('plg_association_meeting', [
+            'chair_name' => "CONCAT('Chair ', id)",
+            'minute_taker_name' => "CASE WHEN minute_taker_name IS NULL THEN NULL ELSE CONCAT('Minutes ', id) END",
+        ]);
+        $voters = $this->scrubber->rewrite('plg_association_voter', ['name' => "CASE WHEN name = '' THEN '' ELSE CONCAT('Member ', member_number) END"]);
+        $candidates = $this->scrubber->rewrite('plg_association_candidate', ['name' => "CASE WHEN name = '' THEN '' ELSE CONCAT('Candidate ', id) END"]);
+        $resolutions = $this->scrubber->fill('plg_association_resolution', 'wording', 'correction');
 
         $context->report(sprintf(
-            'register members: %d, bulletin texts: %d, export log rows: %d, import log rows: %d, convocations: %d, delivery fields: %d, motion texts: %d',
+            'register members: %d, bulletin texts: %d, export log rows: %d, import log rows: %d, convocations: %d, delivery fields: %d, motion texts: %d, voters: %d, candidates: %d, resolution texts: %d',
             $members,
             $bulletins,
             $exports,
@@ -100,6 +117,9 @@ readonly class Anonymizer implements AnonymizerInterface
             $convocations,
             $deliveries,
             $motions,
+            $voters,
+            $candidates,
+            $resolutions,
         ));
     }
 }

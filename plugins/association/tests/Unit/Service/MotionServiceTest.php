@@ -29,6 +29,7 @@ use Plugin\Association\Jurisdiction\NoticeCalendar;
 use Plugin\Association\Jurisdiction\Parameters;
 use Plugin\Association\Jurisdiction\Representation;
 use Plugin\Association\Jurisdiction\Rulebook\German;
+use Plugin\Association\Jurisdiction\VoteArithmetic;
 use Plugin\Association\Repository\AssemblyRepository;
 use Plugin\Association\Repository\MotionRepository;
 use Plugin\Association\Service\AssemblyService;
@@ -326,7 +327,7 @@ class MotionServiceTest extends TestCase
     ): MotionService {
         $bylaws = $this->createStub(BylawsService::class);
         $bylaws->method('parametersInForceOn')->willReturn($parameters ?? $this->parameters());
-        $bylaws->method('rulebook')->willReturn(new German(new NoticeCalendar()));
+        $bylaws->method('rulebook')->willReturn(new German(new NoticeCalendar(), new VoteArithmetic()));
         if ($assemblies === null) {
             $assemblies = $this->createStub(AssemblyService::class);
             $assemblies->method('nextConvened')->willReturn($next);

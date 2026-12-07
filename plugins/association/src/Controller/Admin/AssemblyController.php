@@ -13,6 +13,7 @@ use App\Entity\User;
 use DateTimeImmutable;
 use Plugin\Association\Entity\Assembly;
 use Plugin\Association\Entity\AssemblyForm;
+use Plugin\Association\Entity\AssemblyState;
 use Plugin\Association\Entity\Organization;
 use Plugin\Association\Security\RegisterChecker;
 use Plugin\Association\Service\AssemblyService;
@@ -362,6 +363,13 @@ final class AssemblyController extends AbstractTabController implements AdminNav
 
         $id = (int) $assembly->getId();
         $actions = [];
+        if ($assembly->getMeeting() !== null || $assembly->getStoredState() === AssemblyState::Convened) {
+            $actions[] = new AdminTopActionButton(
+                label: $this->translator->trans('association_admin_assemblies.button_meeting'),
+                target: $this->generateUrl('app_admin_association_meeting', ['id' => $id]),
+                icon: 'gavel',
+            );
+        }
         if ($assembly->getConvocation() !== null) {
             $actions[] = new AdminTopActionButton(
                 label: $this->translator->trans('association_admin_assemblies.button_letters'),

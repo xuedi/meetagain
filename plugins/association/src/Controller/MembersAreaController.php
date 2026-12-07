@@ -4,24 +4,32 @@ namespace Plugin\Association\Controller;
 
 use App\Controller\AbstractController;
 use DateTimeImmutable;
+use Plugin\Association\Entity\Choice;
+use Plugin\Association\Entity\Elector;
 use Plugin\Association\Entity\Member;
 use Plugin\Association\Entity\Organization;
+use Plugin\Association\Entity\Presence;
 use Plugin\Association\Service\AssemblyService;
 use Plugin\Association\Service\BulletinService;
+use Plugin\Association\Service\MeetingService;
 use Plugin\Association\Service\MotionService;
 use Plugin\Association\Service\OfficeService;
 use Plugin\Association\Service\OrganizationService;
 use Plugin\Association\Service\OverviewService;
 use Plugin\Association\Service\RegisterService;
+use Plugin\Association\Service\ResolutionService;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/association')]
 #[IsGranted('ROLE_USER')]
 final class MembersAreaController extends AbstractController
 {
     public function __construct(
+        private readonly TranslatorInterface $translator,
         private readonly OrganizationService $organizations,
         private readonly RegisterService $register,
         private readonly OverviewService $overview,
@@ -29,6 +37,8 @@ final class MembersAreaController extends AbstractController
         private readonly AssemblyService $assemblies,
         private readonly OfficeService $offices,
         private readonly MotionService $motions,
+        private readonly MeetingService $meetings,
+        private readonly ResolutionService $resolutions,
     ) {}
 
     #[Route('/news', name: 'app_association_news', methods: ['GET'])]
@@ -48,12 +58,74 @@ final class MembersAreaController extends AbstractController
     {
         [$organization, $member, $today] = $this->viewer(true);
 
+        $live = $this->meetings->live($organization);
+        $voter = $live === null || $member === null ? null : $this->meetings->voterFor($live, $member);
+        $voting = $live === null ? null : $this->resolutions->voting($live);
+
         return $this->page('assembly', 'app_association_assembly', $organization, $member, $today, [
             'assembly' => $this->assemblies->nextConvened($organization),
             'window' => $this->motions->window($organization),
             'parameters' => $this->overview->parametersInForce($organization, $today),
             'isBoard' => $this->overview->isBoard(),
+            'live' => $live,
+            'voter' => $voter,
+            'onlineAllowed' => $live !== null && $this->meetings->allowsOnline($live),
+            'voting' => $voting,
+            'mayCast' => $voting !== null && $voter !== null && $this->resolutions->mayCast($voting, $voter),
+            'cast' => $voting === null || $voter === null ? null : $this->resolutions->castOf($voting, $voter),
+            'proxies' => $voter === null ? 0 : count($this->meetings->proxiesHeldBy($voter)),
+            'results' => $live === null ? $this->meetings->latestClosed($organization) : null,
         ]);
+    }
+
+    #[Route('/assembly/presence', name: 'app_association_assembly_presence', methods: ['POST'])]
+    public function presence(Request $request): Response
+    {
+        if (!$this->isCsrfTokenValid('association_assembly_presence', (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+        $voter = $this->liveVoter();
+        $done = $request->request->get('presence') === Presence::Online->value
+            ? $this->meetings->checkIn($voter, Presence::Online, $this->getAuthedUser())
+            : $voter->getPresence() === Presence::Online && $this->meetings->checkOut($voter);
+        if (!$done) {
+            $this->addFlash('error', 'association_membership.presence_refused');
+        }
+
+        return $this->redirectToRoute('app_association_assembly');
+    }
+
+    #[Route('/assembly/vote/{resolution}', name: 'app_association_assembly_vote', requirements: ['resolution' => '\d+'], methods: ['POST'])]
+    public function vote(Request $request, int $resolution): Response
+    {
+        if (!$this->isCsrfTokenValid('association_assembly_vote' . $resolution, (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+        $voter = $this->liveVoter();
+        $row = $this->resolutions->find($voter->getMeeting(), $resolution) ?? throw $this->createNotFoundException('No such vote in the open meeting.');
+        $answer = (string) $request->request->get('choice');
+        $candidate = str_starts_with($answer, 'candidate-') ? $this->resolutions->candidate($row, (int) substr($answer, 10)) : null;
+        $refusal = $this->resolutions->cast($row, $voter, Choice::tryFrom($answer), $candidate, $this->getAuthedUser());
+        if ($refusal !== null) {
+            $this->addFlash('error', $refusal->trans($this->translator));
+        }
+        if ($refusal === null) {
+            $this->addFlash('success', 'association_membership.vote_recorded');
+        }
+
+        return $this->redirectToRoute('app_association_assembly');
+    }
+
+    private function liveVoter(): Elector
+    {
+        [$organization, $member] = $this->viewer(true);
+        $live = $this->meetings->live($organization);
+        $voter = $live === null || $member === null ? null : $this->meetings->voterFor($live, $member);
+        if ($voter === null) {
+            throw $this->createNotFoundException('No vote in an open meeting for this account.');
+        }
+
+        return $voter;
     }
 
     #[Route('/members', name: 'app_association_members', methods: ['GET'])]

@@ -46,6 +46,7 @@ readonly class AssemblySection implements PluginSectionInterface
         private AssemblyRepository $assemblies,
         private DeliveryRepository $deliveries,
         private MotionRepository $motions,
+        private MeetingRecords $meetingRecords,
         private ScopePurger $purger,
         private Resolver $resolver,
         private EntityManagerInterface $em,
@@ -76,6 +77,7 @@ readonly class AssemblySection implements PluginSectionInterface
             self::KIND_ASSEMBLIES => 'association_portability.kind_assemblies',
             self::KIND_DELIVERIES => 'association_portability.kind_deliveries',
             self::KIND_MOTIONS => 'association_portability.kind_motions',
+            MeetingRecords::KIND_MEETINGS => 'association_portability.kind_meetings',
         ];
     }
 
@@ -104,6 +106,7 @@ readonly class AssemblySection implements PluginSectionInterface
                 'created_at' => $delivery->getCreatedAt()->format(DateTimeInterface::ATOM),
             ], $this->deliveries->findForOrganization($organization)),
             'motions' => array_map($this->motionRow(...), array_reverse($this->motions->findForOrganization($organization))),
+            'meetings' => $this->meetingRecords->export($organization),
         ];
     }
 
@@ -124,6 +127,7 @@ readonly class AssemblySection implements PluginSectionInterface
         foreach ($this->rowsOf($rows, 'motions') as $row) {
             $this->importMotion($row, $organization, $context);
         }
+        $this->meetingRecords->import($this->rowsOf($rows, 'meetings'), $context);
     }
 
     #[Override]

@@ -27,6 +27,7 @@
                         <td>
                             {{ type.name }}
                             {% if type.archived %}<span class="tag is-light">{{ 'association_admin_types.tag_archived'|trans }}</span>{% endif %}
+                            {% if not type.hasVotingRight %}<span class="tag is-light">{{ 'association_admin_types.tag_no_vote'|trans }}</span>{% endif %}
                         </td>
                         <td>{{ members }}</td>
                         <td>

@@ -5,19 +5,9 @@
 {% block body %}
 <section class="section">
     <div class="container">
-        <div class="mb-5" id="association-header">
-            <p class="title is-3">{{ organization.name }}</p>
-            <p class="subtitle is-6 has-text-grey">
-                {% if organization.seat %}{{ organization.seat }}{% endif %}
-                {% if organization.registerCourt and organization.registerNumber %}
-                    {% if organization.seat %} - {% endif %}{{ 'association_membership.label_register'|trans({'%court%': organization.registerCourt, '%number%': organization.registerNumber}) }}
-                {% endif %}
-            </p>
-        </div>
-
         {% if menu %}
             <div class="columns is-desktop">
-                <div class="column is-3-desktop">
+                <div class="column is-3-desktop is-one-fifth-widescreen">
                     {{ include('_components/side_menu.html.twig', {
                         groups: menu,
                         ariaLabel: 'association_membership.menu_aria'|trans,
@@ -25,6 +15,7 @@
                     }, with_context = false) }}
                 </div>
                 <div class="column">
+                    {{ block('header') }}
                     {% set info %}{{ block('info') }}{% endset %}
                     {% if info|trim is not empty %}
                         <div class="columns">
@@ -37,11 +28,14 @@
                 </div>
             </div>
         {% else %}
+            {{ block('header') }}
             {{ block('main') }}
         {% endif %}
     </div>
 </section>
 {% endblock %}
+
+{% block header %}{% endblock %}
 
 {% block main %}{% endblock %}
 
