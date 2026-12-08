@@ -19,12 +19,14 @@ final class ImportContextTest extends TestCase
     {
         $this->archiveDir = sys_get_temp_dir() . '/import-context-' . uniqid('', true);
         mkdir($this->archiveDir . '/images', 0o777, true);
+        mkdir($this->archiveDir . '/files', 0o777, true);
         file_put_contents($this->archiveDir . '/images/a.jpg', 'pretend-jpeg');
+        file_put_contents($this->archiveDir . '/files/voucher.pdf', '%PDF-1.4 pretend');
     }
 
     protected function tearDown(): void
     {
-        foreach (['/images/a.jpg', '/images', ''] as $suffix) {
+        foreach (['/images/a.jpg', '/images', '/files/voucher.pdf', '/files', ''] as $suffix) {
             $path = $this->archiveDir . $suffix;
             if (is_dir($path)) {
                 rmdir($path);
@@ -232,6 +234,33 @@ final class ImportContextTest extends TestCase
         $imageImporter->method('import')->willReturn($image);
 
         return $this->subject($imageImporter, $systemUser);
+    }
+
+    public function testAnArchivedFileIsReadFromTheFilesFolderOnlyAndWithinItsSize(): void
+    {
+        // Arrange
+        $context = $this->subject($this->createStub(ImageImporter::class), new User());
+
+        // Act
+        $read = $context->archivedFile('files/voucher.pdf', 1024);
+        $tooLarge = $context->archivedFile('files/voucher.pdf', 4);
+        $image = $context->archivedFile('images/a.jpg', 1024);
+        $missing = $context->archivedFile('files/gone.pdf', 1024);
+
+        // Assert
+        static::assertSame(['%PDF-1.4 pretend', null, null, null], [$read, $tooLarge, $image, $missing]);
+    }
+
+    public function testAnArchivedFilePathClimbingOutAbortsTheImport(): void
+    {
+        // Arrange
+        $context = $this->subject($this->createStub(ImageImporter::class), new User());
+
+        // Assert
+        $this->expectException(RuntimeException::class);
+
+        // Act
+        $context->archivedFile('files/../../secrets.pdf', 1024);
     }
 
     private function subject(ImageImporter $imageImporter, User $systemUser): ImportContext

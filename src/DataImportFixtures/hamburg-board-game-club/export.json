@@ -1462,6 +1462,7 @@
                     "board_notice_days": null,
                     "board_virtual_allowed": false,
                     "board_minutes_signers": "chair_and_minute_taker",
+                    "board_paid": false,
                     "circular_minimum_days": null,
                     "minority_numerator": 1,
                     "minority_denominator": 10,
@@ -1502,6 +1503,7 @@
                     "board_notice_days": null,
                     "board_virtual_allowed": false,
                     "board_minutes_signers": "chair_and_minute_taker",
+                    "board_paid": false,
                     "circular_minimum_days": null,
                     "minority_numerator": 1,
                     "minority_denominator": 10,
@@ -2175,7 +2177,24 @@
         "exemption_notices": [],
         "donors": [],
         "receipts": [],
-        "donations": []
+        "donations": [],
+        "books_settings": {
+            "closed_through": null,
+            "datev_consultant": null,
+            "datev_client": null,
+            "datev_account_length": 4
+        },
+        "money_accounts": [],
+        "categories": [],
+        "bookings": [],
+        "closings": [],
+        "cash_counts": [],
+        "allowances": [],
+        "allowance_declarations": [],
+        "reports": [],
+        "reserves": [],
+        "retention_holds": [],
+        "books_exports": []
     },
     "images": {
         "images/009e9394ecdc772b9c9827d1f61f0d43aa4418b8.jpg": {

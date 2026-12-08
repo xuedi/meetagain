@@ -770,6 +770,33 @@
         },
         {
             "ref": 132,
+            "initial": true,
+            "titles": {
+                "de": "Sommerfest 2025",
+                "en": "Summer Party 2025"
+            },
+            "descriptions": {
+                "de": "Familien und Freunde sind willkommen. Kuchenspenden bitte beim Training anmelden.",
+                "en": "Families and friends are welcome. If you bring a cake, please say so at training."
+            },
+            "teasers": {
+                "de": "Das Sommerfest des Judo-Club Möwe auf dem Schulhof: Kinderturnier, Kuchenbuffet und Grill.",
+                "en": "The summer party of the Judo-Club Möwe in the schoolyard: a children's tournament, a cake buffet and a barbecue."
+            },
+            "start": "2025-07-05T14:00:00+02:00",
+            "stop": "2025-07-05T20:00:00+02:00",
+            "status": "published",
+            "type": "Regular",
+            "series_ref": null,
+            "featured": false,
+            "location_ref": 22,
+            "host_refs": [],
+            "external_rsvp": 0,
+            "creator_email": "Franklin.Mays@example.org",
+            "image_file": null
+        },
+        {
+            "ref": 133,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -798,7 +825,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 133,
+            "ref": 134,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -827,7 +854,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 134,
+            "ref": 135,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -856,7 +883,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 135,
+            "ref": 136,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -885,7 +912,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 136,
+            "ref": 137,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -914,7 +941,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 137,
+            "ref": 138,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -943,7 +970,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 138,
+            "ref": 139,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -972,7 +999,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 139,
+            "ref": 140,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1001,7 +1028,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 140,
+            "ref": 141,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1030,7 +1057,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 141,
+            "ref": 142,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1059,7 +1086,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 142,
+            "ref": 143,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1088,7 +1115,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 143,
+            "ref": 144,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1117,7 +1144,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 144,
+            "ref": 145,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1146,7 +1173,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 145,
+            "ref": 146,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1175,7 +1202,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 146,
+            "ref": 147,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1204,7 +1231,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 147,
+            "ref": 148,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1233,7 +1260,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 148,
+            "ref": 149,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1262,7 +1289,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 149,
+            "ref": 150,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1291,7 +1318,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 150,
+            "ref": 151,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1320,7 +1347,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 151,
+            "ref": 152,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1349,7 +1376,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 152,
+            "ref": 153,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1378,7 +1405,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 153,
+            "ref": 154,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1407,7 +1434,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 154,
+            "ref": 155,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1436,7 +1463,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 155,
+            "ref": 156,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1465,7 +1492,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 156,
+            "ref": 157,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1494,7 +1521,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 157,
+            "ref": 158,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1523,7 +1550,7 @@
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 158,
+            "ref": 159,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1552,7 +1579,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 159,
+            "ref": 160,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1581,7 +1608,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 160,
+            "ref": 161,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1610,7 +1637,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 161,
+            "ref": 162,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1639,7 +1666,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 162,
+            "ref": 163,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1668,7 +1695,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 163,
+            "ref": 164,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1697,7 +1724,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 164,
+            "ref": 165,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1726,7 +1753,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 165,
+            "ref": 166,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1755,7 +1782,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 166,
+            "ref": 167,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1784,7 +1811,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 167,
+            "ref": 168,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1813,7 +1840,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 168,
+            "ref": 169,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1842,7 +1869,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 169,
+            "ref": 170,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1871,7 +1898,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 170,
+            "ref": 171,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1900,7 +1927,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 171,
+            "ref": 172,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1929,7 +1956,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 172,
+            "ref": 173,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1958,7 +1985,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 173,
+            "ref": 174,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1987,7 +2014,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 174,
+            "ref": 175,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -2016,7 +2043,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 175,
+            "ref": 176,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -2045,7 +2072,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 176,
+            "ref": 177,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -2074,7 +2101,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 177,
+            "ref": 178,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -2103,7 +2130,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 178,
+            "ref": 179,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -2132,7 +2159,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 179,
+            "ref": 180,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -2161,7 +2188,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 180,
+            "ref": 181,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -2190,7 +2217,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 181,
+            "ref": 182,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -2219,7 +2246,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 182,
+            "ref": 183,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -2248,7 +2275,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 183,
+            "ref": 184,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -2277,7 +2304,7 @@
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 184,
+            "ref": 185,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2306,7 +2333,7 @@
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 185,
+            "ref": 186,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2335,7 +2362,7 @@
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 186,
+            "ref": 187,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2364,7 +2391,7 @@
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 187,
+            "ref": 188,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2393,7 +2420,7 @@
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 188,
+            "ref": 189,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2422,7 +2449,7 @@
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 189,
+            "ref": 190,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2451,7 +2478,7 @@
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 190,
+            "ref": 191,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2480,7 +2507,7 @@
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 191,
+            "ref": 192,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2509,7 +2536,7 @@
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 192,
+            "ref": 193,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2538,7 +2565,7 @@
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 193,
+            "ref": 194,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2567,7 +2594,7 @@
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 194,
+            "ref": 195,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2596,7 +2623,7 @@
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 195,
+            "ref": 196,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2625,7 +2652,7 @@
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 196,
+            "ref": 197,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2654,7 +2681,7 @@
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 197,
+            "ref": 198,
             "initial": false,
             "titles": {
                 "de": "Möwen-Pokal",
@@ -2684,7 +2711,7 @@
             "image_file": "images/2cc39e5b8e564f5008f7bc21adf65e4d27974cd4.jpg"
         },
         {
-            "ref": 198,
+            "ref": 199,
             "initial": false,
             "titles": {
                 "de": "Möwen-Pokal",
@@ -2714,7 +2741,7 @@
             "image_file": "images/2cc39e5b8e564f5008f7bc21adf65e4d27974cd4.jpg"
         },
         {
-            "ref": 199,
+            "ref": 200,
             "initial": false,
             "titles": {
                 "de": "Möwen-Pokal",
@@ -2744,7 +2771,7 @@
             "image_file": "images/2cc39e5b8e564f5008f7bc21adf65e4d27974cd4.jpg"
         },
         {
-            "ref": 200,
+            "ref": 201,
             "initial": false,
             "titles": {
                 "de": "Möwen-Pokal",
@@ -2774,7 +2801,7 @@
             "image_file": "images/2cc39e5b8e564f5008f7bc21adf65e4d27974cd4.jpg"
         },
         {
-            "ref": 201,
+            "ref": 202,
             "initial": false,
             "titles": {
                 "de": "Möwen-Pokal",
@@ -2804,7 +2831,7 @@
             "image_file": "images/2cc39e5b8e564f5008f7bc21adf65e4d27974cd4.jpg"
         },
         {
-            "ref": 202,
+            "ref": 203,
             "initial": false,
             "titles": {
                 "de": "Hanse-Mannschaftsturnier",
@@ -2833,7 +2860,7 @@
             "image_file": "images/f95d5c8f6a90e65d073527893022e752e9ab80b8.jpg"
         },
         {
-            "ref": 203,
+            "ref": 204,
             "initial": false,
             "titles": {
                 "de": "Hanse-Mannschaftsturnier",
@@ -2862,7 +2889,7 @@
             "image_file": "images/f95d5c8f6a90e65d073527893022e752e9ab80b8.jpg"
         },
         {
-            "ref": 204,
+            "ref": 205,
             "initial": false,
             "titles": {
                 "de": "Hanse-Mannschaftsturnier",
@@ -2891,7 +2918,7 @@
             "image_file": "images/f95d5c8f6a90e65d073527893022e752e9ab80b8.jpg"
         },
         {
-            "ref": 205,
+            "ref": 206,
             "initial": false,
             "titles": {
                 "de": "Hanse-Mannschaftsturnier",
@@ -2920,7 +2947,7 @@
             "image_file": "images/f95d5c8f6a90e65d073527893022e752e9ab80b8.jpg"
         },
         {
-            "ref": 206,
+            "ref": 207,
             "initial": false,
             "titles": {
                 "de": "Hanse-Mannschaftsturnier",
@@ -2949,7 +2976,7 @@
             "image_file": "images/f95d5c8f6a90e65d073527893022e752e9ab80b8.jpg"
         },
         {
-            "ref": 207,
+            "ref": 208,
             "initial": false,
             "titles": {
                 "de": "Kata-Tag",
@@ -2978,7 +3005,7 @@
             "image_file": "images/f24117622cccc54bffd4e87d6ef731317d6024e0.jpg"
         },
         {
-            "ref": 208,
+            "ref": 209,
             "initial": false,
             "titles": {
                 "de": "Kata-Tag",
@@ -3007,7 +3034,7 @@
             "image_file": "images/f24117622cccc54bffd4e87d6ef731317d6024e0.jpg"
         },
         {
-            "ref": 209,
+            "ref": 210,
             "initial": false,
             "titles": {
                 "de": "Kata-Tag",
@@ -3036,7 +3063,7 @@
             "image_file": "images/f24117622cccc54bffd4e87d6ef731317d6024e0.jpg"
         },
         {
-            "ref": 210,
+            "ref": 211,
             "initial": false,
             "titles": {
                 "de": "Kata-Tag",
@@ -3065,7 +3092,7 @@
             "image_file": "images/f24117622cccc54bffd4e87d6ef731317d6024e0.jpg"
         },
         {
-            "ref": 211,
+            "ref": 212,
             "initial": false,
             "titles": {
                 "de": "Kata-Tag",
@@ -3094,7 +3121,7 @@
             "image_file": "images/f24117622cccc54bffd4e87d6ef731317d6024e0.jpg"
         },
         {
-            "ref": 212,
+            "ref": 213,
             "initial": false,
             "titles": {
                 "de": "Nikolausturnier",
@@ -3123,7 +3150,7 @@
             "image_file": "images/3ee70b0c4caaab79004f176d2b19e1e5752de676.jpg"
         },
         {
-            "ref": 213,
+            "ref": 214,
             "initial": false,
             "titles": {
                 "de": "Nikolausturnier",
@@ -3152,7 +3179,7 @@
             "image_file": "images/3ee70b0c4caaab79004f176d2b19e1e5752de676.jpg"
         },
         {
-            "ref": 214,
+            "ref": 215,
             "initial": false,
             "titles": {
                 "de": "Nikolausturnier",
@@ -3181,7 +3208,7 @@
             "image_file": "images/3ee70b0c4caaab79004f176d2b19e1e5752de676.jpg"
         },
         {
-            "ref": 215,
+            "ref": 216,
             "initial": false,
             "titles": {
                 "de": "Nikolausturnier",
@@ -3210,7 +3237,7 @@
             "image_file": "images/3ee70b0c4caaab79004f176d2b19e1e5752de676.jpg"
         },
         {
-            "ref": 216,
+            "ref": 217,
             "initial": false,
             "titles": {
                 "de": "Nikolausturnier",
@@ -3566,107 +3593,107 @@
             "guests": 0
         },
         {
-            "event_ref": 132,
+            "event_ref": 133,
             "email": "Caitlyn.King@example.org",
             "guests": 0
         },
         {
-            "event_ref": 132,
+            "event_ref": 133,
             "email": "Joshua.Wilson@example.org",
             "guests": 0
         },
         {
-            "event_ref": 132,
+            "event_ref": 133,
             "email": "Kelly.Williams@example.org",
             "guests": 0
         },
         {
-            "event_ref": 132,
+            "event_ref": 133,
             "email": "Liam.Hood@example.org",
             "guests": 0
         },
         {
-            "event_ref": 132,
+            "event_ref": 133,
             "email": "Lucy.Bond@example.org",
             "guests": 0
         },
         {
-            "event_ref": 132,
+            "event_ref": 133,
             "email": "Sarah.Page@example.org",
             "guests": 0
         },
         {
-            "event_ref": 158,
+            "event_ref": 159,
             "email": "Anita.Cruz@example.org",
             "guests": 0
         },
         {
-            "event_ref": 158,
+            "event_ref": 159,
             "email": "Franklin.Mays@example.org",
             "guests": 0
         },
         {
-            "event_ref": 158,
+            "event_ref": 159,
             "email": "Mikey.Lawrence@example.org",
             "guests": 0
         },
         {
-            "event_ref": 158,
+            "event_ref": 159,
             "email": "Rhianna.Shepard@example.org",
             "guests": 0
         },
         {
-            "event_ref": 158,
+            "event_ref": 159,
             "email": "Scott.Clayton@example.org",
             "guests": 0
         },
         {
-            "event_ref": 184,
+            "event_ref": 185,
             "email": "Benedict.Doherty@example.org",
             "guests": 0
         },
         {
-            "event_ref": 184,
+            "event_ref": 185,
             "email": "Clifford.Jennings@example.org",
             "guests": 0
         },
         {
-            "event_ref": 184,
+            "event_ref": 185,
             "email": "Frank.Whitaker@example.org",
             "guests": 0
         },
         {
-            "event_ref": 184,
+            "event_ref": 185,
             "email": "Herbert.Fowler@example.org",
             "guests": 0
         },
         {
-            "event_ref": 212,
+            "event_ref": 213,
             "email": "Franklin.Mays@example.org",
             "guests": 0
         },
         {
-            "event_ref": 212,
+            "event_ref": 213,
             "email": "Jordan.Burgess@example.org",
             "guests": 0
         },
         {
-            "event_ref": 212,
+            "event_ref": 213,
             "email": "Joshua.Wilson@example.org",
             "guests": 0
         },
         {
-            "event_ref": 212,
+            "event_ref": 213,
             "email": "Lucy.Bond@example.org",
             "guests": 0
         },
         {
-            "event_ref": 212,
+            "event_ref": 213,
             "email": "Rhea.Levine@example.org",
             "guests": 0
         },
         {
-            "event_ref": 212,
+            "event_ref": 213,
             "email": "Sarah.Page@example.org",
             "guests": 0
         }
@@ -4219,6 +4246,7 @@
                     "board_notice_days": null,
                     "board_virtual_allowed": false,
                     "board_minutes_signers": "chair_and_minute_taker",
+                    "board_paid": false,
                     "circular_minimum_days": null,
                     "minority_numerator": 1,
                     "minority_denominator": 10,
@@ -4259,6 +4287,7 @@
                     "board_notice_days": null,
                     "board_virtual_allowed": false,
                     "board_minutes_signers": "chair_and_minute_taker",
+                    "board_paid": false,
                     "circular_minimum_days": null,
                     "minority_numerator": 1,
                     "minority_denominator": 10,
@@ -4299,6 +4328,7 @@
                     "board_notice_days": null,
                     "board_virtual_allowed": false,
                     "board_minutes_signers": "chair_and_minute_taker",
+                    "board_paid": false,
                     "circular_minimum_days": null,
                     "minority_numerator": 1,
                     "minority_denominator": 10,
@@ -4339,6 +4369,7 @@
                     "board_notice_days": null,
                     "board_virtual_allowed": false,
                     "board_minutes_signers": "chair_and_minute_taker",
+                    "board_paid": false,
                     "circular_minimum_days": null,
                     "minority_numerator": 1,
                     "minority_denominator": 10,
@@ -7565,7 +7596,7 @@
                     "notice_days": 14,
                     "bylaws_label": "Satzungsänderung 2021",
                     "jurisdiction": "de",
-                    "rulebook_version": "2026-12.4",
+                    "rulebook_version": "2026-12.5",
                     "dispatcher_name": "Franklin Mays",
                     "dispatcher_office": "1. Vorsitzender",
                     "dispatched_at": "2026-03-02T18:45:00+01:00"
@@ -7626,7 +7657,7 @@
                     "notice_days": 14,
                     "bylaws_label": "Satzungsänderung 2021",
                     "jurisdiction": "de",
-                    "rulebook_version": "2026-12.4",
+                    "rulebook_version": "2026-12.5",
                     "dispatcher_name": "Franklin Mays",
                     "dispatcher_office": "1. Vorsitzender",
                     "dispatched_at": "2025-12-15T18:30:00+01:00"
@@ -7707,7 +7738,7 @@
                     "notice_days": null,
                     "bylaws_label": "Satzungsänderung 2021",
                     "jurisdiction": "de",
-                    "rulebook_version": "2026-12.4",
+                    "rulebook_version": "2026-12.5",
                     "dispatcher_name": "Franklin Mays",
                     "dispatcher_office": "1. Vorsitzender",
                     "dispatched_at": "2026-05-01T18:00:00+02:00"
@@ -7747,7 +7778,7 @@
                     "notice_days": null,
                     "bylaws_label": "Satzungsänderung 2021",
                     "jurisdiction": "de",
-                    "rulebook_version": "2026-12.4",
+                    "rulebook_version": "2026-12.5",
                     "dispatcher_name": "Franklin Mays",
                     "dispatcher_office": "1. Vorsitzender",
                     "dispatched_at": "2026-09-15T19:00:00+02:00"
@@ -9754,7 +9785,7 @@
                 "minute_taker_name": "Anita Cruz",
                 "bylaws_label": "Satzungsänderung 2021",
                 "jurisdiction": "de",
-                "rulebook_version": "2026-12.4",
+                "rulebook_version": "2026-12.5",
                 "quorum_percent": null,
                 "proxies_per_holder": null,
                 "voters": [
@@ -10712,7 +10743,7 @@
                         "locale": "de",
                         "bylaws_label": "Satzungsänderung 2021",
                         "jurisdiction": "de",
-                        "rulebook_version": "2026-12.4",
+                        "rulebook_version": "2026-12.5",
                         "started_at": "2026-03-22T10:15:00+01:00",
                         "submitted_at": "2026-03-24T20:40:00+01:00",
                         "frozen_at": "2026-03-26T19:30:00+01:00",
@@ -10751,7 +10782,7 @@
                 "minute_taker_name": "Clifford Jennings",
                 "bylaws_label": "Satzungsänderung 2021",
                 "jurisdiction": "de",
-                "rulebook_version": "2026-12.4",
+                "rulebook_version": "2026-12.5",
                 "quorum_percent": null,
                 "proxies_per_holder": null,
                 "voters": [
@@ -10883,7 +10914,7 @@
                         "locale": "de",
                         "bylaws_label": "Satzungsänderung 2021",
                         "jurisdiction": "de",
-                        "rulebook_version": "2026-12.4",
+                        "rulebook_version": "2026-12.5",
                         "started_at": "2026-05-13T09:00:00+02:00",
                         "submitted_at": "2026-05-14T21:00:00+02:00",
                         "frozen_at": "2026-05-19T20:15:00+02:00",
@@ -10922,7 +10953,7 @@
                 "minute_taker_name": null,
                 "bylaws_label": "Satzungsänderung 2021",
                 "jurisdiction": "de",
-                "rulebook_version": "2026-12.4",
+                "rulebook_version": "2026-12.5",
                 "quorum_percent": null,
                 "proxies_per_holder": null,
                 "voters": [
@@ -18269,7 +18300,7 @@
                 "body": "<p>Nr. 2026/0001</p><p>Judo-Club Möwe Hamburg von 1963 e.V.<br>Hellbrookstraße 61<br>22305 Hamburg</p><h2>Sammelbestätigung über Geldzuwendungen</h2><p>im Sinne des § 10b des Einkommensteuergesetzes an eine der in § 5 Abs. 1 Nr. 9 des Körperschaftsteuergesetzes bezeichneten Körperschaften, Personenvereinigungen oder Vermögensmassen</p><p>Name und Anschrift des Zuwendenden: Franklin Mays, Steilshooper Straße 46, 22305 Hamburg</p><p>Betrag der Zuwendung: 200,00 € - in Buchstaben: zweihundert Euro</p><table><tr><td>10.03.2025</td><td>50,00 €</td><td>nein</td></tr><tr><td>14.07.2025</td><td>50,00 €</td><td>nein</td></tr><tr><td>01.12.2025</td><td>100,00 €</td><td>nein</td></tr></table><p>Wir sind wegen Förderung des Sports (§ 52 Abs. 2 Satz 1 Nr. 21 AO) nach dem letzten uns zugegangenen Freistellungsbescheid des Finanzamtes Hamburg-Nord, StNr. 17/451/03921, vom 15.08.2024 für den letzten Veranlagungszeitraum 2021 bis 2023 nach § 5 Abs. 1 Nr. 9 des Körperschaftsteuergesetzes von der Körperschaftsteuer befreit.</p><p>Es wird bestätigt, dass die Zuwendung nur zur Förderung des Sports (§ 52 Abs. 2 Satz 1 Nr. 21 AO) verwendet wird.</p><p>Hamburg, 20.01.2026</p>",
                 "checksum": "f9c73aaac7b0d0dfcb1cfed86e212375bdb4804cd61d163ba15ad7be819d81a1",
                 "template_version": "BMF 2013-11-07",
-                "rulebook_version": "2026-12.4",
+                "rulebook_version": "2026-12.5",
                 "exemption": {
                     "kind": "notice",
                     "issued_on": "2024-08-15",
@@ -18296,7 +18327,7 @@
                 "body": "<p>Nr. 2026/0002</p><p>Judo-Club Möwe Hamburg von 1963 e.V.<br>Hellbrookstraße 61<br>22305 Hamburg</p><h2>Bestätigung über Geldzuwendungen</h2><p>im Sinne des § 10b des Einkommensteuergesetzes an eine der in § 5 Abs. 1 Nr. 9 des Körperschaftsteuergesetzes bezeichneten Körperschaften, Personenvereinigungen oder Vermögensmassen</p><p>Name und Anschrift des Zuwendenden: Physiotherapie am Osterbek GmbH, Osterbekstraße 90, 22083 Hamburg</p><p>Betrag der Zuwendung: 100,00 € - in Buchstaben: einhundert Euro</p><table><tr><td>12.03.2026</td><td>100,00 €</td><td>nein</td></tr></table><p>Wir sind wegen Förderung des Sports (§ 52 Abs. 2 Satz 1 Nr. 21 AO) nach dem letzten uns zugegangenen Freistellungsbescheid des Finanzamtes Hamburg-Nord, StNr. 17/451/03921, vom 15.08.2024 für den letzten Veranlagungszeitraum 2021 bis 2023 nach § 5 Abs. 1 Nr. 9 des Körperschaftsteuergesetzes von der Körperschaftsteuer befreit.</p><p>Es wird bestätigt, dass die Zuwendung nur zur Förderung des Sports (§ 52 Abs. 2 Satz 1 Nr. 21 AO) verwendet wird.</p><p>Hamburg, 20.04.2026</p>",
                 "checksum": "c389c8bb1649be44187473b03701b32ae0bcfa268e1d89159b9ff80f39df06a1",
                 "template_version": "BMF 2013-11-07",
-                "rulebook_version": "2026-12.4",
+                "rulebook_version": "2026-12.5",
                 "exemption": {
                     "kind": "notice",
                     "issued_on": "2024-08-15",
@@ -18377,7 +18408,1503 @@
                 "receipt_ref": null,
                 "created_at": "2026-05-09T00:00:00+02:00"
             }
-        ]
+        ],
+        "books_settings": {
+            "closed_through": "2025-12-31",
+            "datev_consultant": null,
+            "datev_client": null,
+            "datev_account_length": 4
+        },
+        "money_accounts": [
+            {
+                "ref": 1,
+                "kind": "bank",
+                "name": "Girokonto Commerzbank",
+                "iban": "DE89370400440532013000",
+                "event_ref": null,
+                "export_account": null,
+                "opening_balance": 1386540,
+                "opening_on": "2025-01-01",
+                "closed_on": null,
+                "archived": false,
+                "position": 0
+            },
+            {
+                "ref": 2,
+                "kind": "cash",
+                "name": "Barkasse",
+                "iban": null,
+                "event_ref": null,
+                "export_account": null,
+                "opening_balance": 21350,
+                "opening_on": "2025-01-01",
+                "closed_on": null,
+                "archived": false,
+                "position": 1
+            },
+            {
+                "ref": 3,
+                "kind": "cash",
+                "name": "Kasse Sommerfest 2025",
+                "iban": null,
+                "event_ref": 132,
+                "export_account": null,
+                "opening_balance": 0,
+                "opening_on": "2025-07-05",
+                "closed_on": "2025-07-05",
+                "archived": false,
+                "position": 100
+            }
+        ],
+        "categories": [
+            {
+                "ref": 1,
+                "name": "Mitgliedsbeiträge",
+                "direction": "income",
+                "sphere": "idealistic",
+                "role": "dues",
+                "export_account": null,
+                "position": 0,
+                "archived": false
+            },
+            {
+                "ref": 2,
+                "name": "Aufnahmegebühren",
+                "direction": "income",
+                "sphere": "idealistic",
+                "role": "fees",
+                "export_account": null,
+                "position": 1,
+                "archived": false
+            },
+            {
+                "ref": 3,
+                "name": "Spenden",
+                "direction": "income",
+                "sphere": "idealistic",
+                "role": "donations",
+                "export_account": null,
+                "position": 2,
+                "archived": false
+            },
+            {
+                "ref": 4,
+                "name": "Zuschüsse",
+                "direction": "income",
+                "sphere": "idealistic",
+                "role": null,
+                "export_account": null,
+                "position": 3,
+                "archived": false
+            },
+            {
+                "ref": 5,
+                "name": "Zinsen",
+                "direction": "income",
+                "sphere": "assets",
+                "role": null,
+                "export_account": null,
+                "position": 4,
+                "archived": false
+            },
+            {
+                "ref": 6,
+                "name": "Mieteinnahmen",
+                "direction": "income",
+                "sphere": "assets",
+                "role": null,
+                "export_account": null,
+                "position": 5,
+                "archived": false
+            },
+            {
+                "ref": 7,
+                "name": "Kursgebühren",
+                "direction": "income",
+                "sphere": "purpose",
+                "role": null,
+                "export_account": null,
+                "position": 6,
+                "archived": false
+            },
+            {
+                "ref": 8,
+                "name": "Eintrittsgelder",
+                "direction": "income",
+                "sphere": "purpose",
+                "role": null,
+                "export_account": null,
+                "position": 7,
+                "archived": false
+            },
+            {
+                "ref": 9,
+                "name": "Verkäufe",
+                "direction": "income",
+                "sphere": "commercial",
+                "role": null,
+                "export_account": null,
+                "position": 8,
+                "archived": false
+            },
+            {
+                "ref": 10,
+                "name": "Sponsoring",
+                "direction": "income",
+                "sphere": "commercial",
+                "role": null,
+                "export_account": null,
+                "position": 9,
+                "archived": false
+            },
+            {
+                "ref": 11,
+                "name": "Übungsleiterpauschalen",
+                "direction": "expense",
+                "sphere": "idealistic",
+                "role": "allowance:trainer",
+                "export_account": null,
+                "position": 10,
+                "archived": false
+            },
+            {
+                "ref": 12,
+                "name": "Ehrenamtspauschalen",
+                "direction": "expense",
+                "sphere": "idealistic",
+                "role": "allowance:volunteer",
+                "export_account": null,
+                "position": 11,
+                "archived": false
+            },
+            {
+                "ref": 13,
+                "name": "Miete",
+                "direction": "expense",
+                "sphere": "idealistic",
+                "role": null,
+                "export_account": null,
+                "position": 12,
+                "archived": false
+            },
+            {
+                "ref": 14,
+                "name": "Ausstattung",
+                "direction": "expense",
+                "sphere": "idealistic",
+                "role": null,
+                "export_account": null,
+                "position": 13,
+                "archived": false
+            },
+            {
+                "ref": 15,
+                "name": "Versicherungen",
+                "direction": "expense",
+                "sphere": "idealistic",
+                "role": null,
+                "export_account": null,
+                "position": 14,
+                "archived": false
+            },
+            {
+                "ref": 16,
+                "name": "Verbandsbeiträge",
+                "direction": "expense",
+                "sphere": "idealistic",
+                "role": null,
+                "export_account": null,
+                "position": 15,
+                "archived": false
+            },
+            {
+                "ref": 17,
+                "name": "Büro und Porto",
+                "direction": "expense",
+                "sphere": "idealistic",
+                "role": null,
+                "export_account": null,
+                "position": 16,
+                "archived": false
+            },
+            {
+                "ref": 18,
+                "name": "Reisekosten",
+                "direction": "expense",
+                "sphere": "idealistic",
+                "role": null,
+                "export_account": null,
+                "position": 17,
+                "archived": false
+            },
+            {
+                "ref": 19,
+                "name": "Bankgebühren",
+                "direction": "expense",
+                "sphere": "idealistic",
+                "role": "bank_fees",
+                "export_account": null,
+                "position": 18,
+                "archived": false
+            },
+            {
+                "ref": 20,
+                "name": "Veranstaltungskosten",
+                "direction": "expense",
+                "sphere": "purpose",
+                "role": null,
+                "export_account": null,
+                "position": 19,
+                "archived": false
+            },
+            {
+                "ref": 21,
+                "name": "Wareneinkauf",
+                "direction": "expense",
+                "sphere": "commercial",
+                "role": null,
+                "export_account": null,
+                "position": 20,
+                "archived": false
+            },
+            {
+                "ref": 22,
+                "name": "Kassendifferenzen",
+                "direction": "expense",
+                "sphere": "commercial",
+                "role": "cash_difference",
+                "export_account": null,
+                "position": 21,
+                "archived": false
+            }
+        ],
+        "bookings": [
+            {
+                "voucher": "2025-0005",
+                "voucher_year": 2025,
+                "voucher_sequence": 5,
+                "account_ref": 1,
+                "booked_on": "2025-01-06",
+                "amount": -48000,
+                "category_ref": 13,
+                "sphere": "idealistic",
+                "text": "Hallenmiete Q1 2025",
+                "counterparty": "Bezirksamt Hamburg-Nord",
+                "entry_ref": null,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": [
+                    {
+                        "path": "files/association_voucher_8390057ab7c1cabf0e577e49b3de4b2c817c6344adb57abaeaca2601520b3989.pdf",
+                        "name": "hallenmiete-q1-2025.pdf",
+                        "checksum": "8390057ab7c1cabf0e577e49b3de4b2c817c6344adb57abaeaca2601520b3989",
+                        "uploaded_by": "Clifford Jennings",
+                        "uploaded_at": "2026-01-05T00:00:00+01:00"
+                    }
+                ]
+            },
+            {
+                "voucher": "2025-0001",
+                "voucher_year": 2025,
+                "voucher_sequence": 1,
+                "account_ref": 1,
+                "booked_on": "2025-01-15",
+                "amount": -18900,
+                "category_ref": 15,
+                "sphere": "idealistic",
+                "text": "Vereinshaftpflicht 2025",
+                "counterparty": "ARAG Sportversicherung",
+                "entry_ref": null,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": [
+                    {
+                        "path": "files/association_voucher_a0e3142f2295f3d0fe87a07a687a80a628b79f1abee26c6d8ccc288498fbd72c.pdf",
+                        "name": "arag-beitrag-2025.pdf",
+                        "checksum": "a0e3142f2295f3d0fe87a07a687a80a628b79f1abee26c6d8ccc288498fbd72c",
+                        "uploaded_by": "Clifford Jennings",
+                        "uploaded_at": "2026-01-05T00:00:00+01:00"
+                    }
+                ]
+            },
+            {
+                "voucher": "2025-0002",
+                "voucher_year": 2025,
+                "voucher_sequence": 2,
+                "account_ref": 1,
+                "booked_on": "2025-02-10",
+                "amount": -31200,
+                "category_ref": 16,
+                "sphere": "idealistic",
+                "text": "Verbandsbeitrag HJV 2025",
+                "counterparty": "Hamburger Judo-Verband e.V.",
+                "entry_ref": null,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2025-0003",
+                "voucher_year": 2025,
+                "voucher_sequence": 3,
+                "account_ref": 1,
+                "booked_on": "2025-03-03",
+                "amount": 1480000,
+                "category_ref": 1,
+                "sphere": "idealistic",
+                "text": "Beitragseinzug 2025",
+                "counterparty": null,
+                "entry_ref": null,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2025-0004",
+                "voucher_year": 2025,
+                "voucher_sequence": 4,
+                "account_ref": 1,
+                "booked_on": "2025-03-10",
+                "amount": 5000,
+                "category_ref": 3,
+                "sphere": "idealistic",
+                "text": "Spende",
+                "counterparty": "Franklin Mays",
+                "entry_ref": null,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2025-0006",
+                "voucher_year": 2025,
+                "voucher_sequence": 6,
+                "account_ref": 1,
+                "booked_on": "2025-04-01",
+                "amount": -48000,
+                "category_ref": 13,
+                "sphere": "idealistic",
+                "text": "Hallenmiete Q2 2025",
+                "counterparty": "Bezirksamt Hamburg-Nord",
+                "entry_ref": null,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": [
+                    {
+                        "path": "files/association_voucher_3205a7dd5b51fb221404d08b93de2302f44b2dff90709938350b7614a3258811.pdf",
+                        "name": "hallenmiete-q2-2025.pdf",
+                        "checksum": "3205a7dd5b51fb221404d08b93de2302f44b2dff90709938350b7614a3258811",
+                        "uploaded_by": "Clifford Jennings",
+                        "uploaded_at": "2026-01-05T00:00:00+01:00"
+                    }
+                ]
+            },
+            {
+                "voucher": "2025-0010",
+                "voucher_year": 2025,
+                "voucher_sequence": 10,
+                "account_ref": 2,
+                "booked_on": "2025-06-02",
+                "amount": 20000,
+                "category_ref": null,
+                "sphere": null,
+                "text": "Bargeldabhebung Sommerfest",
+                "counterparty": null,
+                "entry_ref": null,
+                "transfer": "2025-0009",
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2025-0009",
+                "voucher_year": 2025,
+                "voucher_sequence": 9,
+                "account_ref": 1,
+                "booked_on": "2025-06-02",
+                "amount": -20000,
+                "category_ref": null,
+                "sphere": null,
+                "text": "Bargeldabhebung Sommerfest",
+                "counterparty": null,
+                "entry_ref": null,
+                "transfer": "2025-0010",
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2025-0007",
+                "voucher_year": 2025,
+                "voucher_sequence": 7,
+                "account_ref": 1,
+                "booked_on": "2025-07-01",
+                "amount": -48000,
+                "category_ref": 13,
+                "sphere": "idealistic",
+                "text": "Hallenmiete Q3 2025",
+                "counterparty": "Bezirksamt Hamburg-Nord",
+                "entry_ref": null,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": [
+                    {
+                        "path": "files/association_voucher_75732f884993d108da20c495ae3dad592c76a7e66c366745987618e67ae3f295.pdf",
+                        "name": "hallenmiete-q3-2025.pdf",
+                        "checksum": "75732f884993d108da20c495ae3dad592c76a7e66c366745987618e67ae3f295",
+                        "uploaded_by": "Clifford Jennings",
+                        "uploaded_at": "2026-01-05T00:00:00+01:00"
+                    }
+                ]
+            },
+            {
+                "voucher": "2025-0018",
+                "voucher_year": 2025,
+                "voucher_sequence": 18,
+                "account_ref": 3,
+                "booked_on": "2025-07-05",
+                "amount": 10000,
+                "category_ref": null,
+                "sphere": null,
+                "text": "Float for Kasse Sommerfest 2025",
+                "counterparty": null,
+                "entry_ref": null,
+                "transfer": "2025-0017",
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2025-0017",
+                "voucher_year": 2025,
+                "voucher_sequence": 17,
+                "account_ref": 2,
+                "booked_on": "2025-07-05",
+                "amount": -10000,
+                "category_ref": null,
+                "sphere": null,
+                "text": "Float for Kasse Sommerfest 2025",
+                "counterparty": null,
+                "entry_ref": null,
+                "transfer": "2025-0018",
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2025-0019",
+                "voucher_year": 2025,
+                "voucher_sequence": 19,
+                "account_ref": 3,
+                "booked_on": "2025-07-05",
+                "amount": 38500,
+                "category_ref": 9,
+                "sphere": "commercial",
+                "text": "Kuchenverkauf Sommerfest",
+                "counterparty": null,
+                "entry_ref": null,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2025-0020",
+                "voucher_year": 2025,
+                "voucher_sequence": 20,
+                "account_ref": 3,
+                "booked_on": "2025-07-05",
+                "amount": 21000,
+                "category_ref": 9,
+                "sphere": "commercial",
+                "text": "Getraenkeverkauf Sommerfest",
+                "counterparty": null,
+                "entry_ref": null,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2025-0021",
+                "voucher_year": 2025,
+                "voucher_sequence": 21,
+                "account_ref": 3,
+                "booked_on": "2025-07-05",
+                "amount": -300,
+                "category_ref": 22,
+                "sphere": "commercial",
+                "text": "Cash difference Kasse Sommerfest 2025",
+                "counterparty": null,
+                "entry_ref": null,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2025-0023",
+                "voucher_year": 2025,
+                "voucher_sequence": 23,
+                "account_ref": 2,
+                "booked_on": "2025-07-05",
+                "amount": 69200,
+                "category_ref": null,
+                "sphere": null,
+                "text": "Takings of Kasse Sommerfest 2025",
+                "counterparty": null,
+                "entry_ref": null,
+                "transfer": "2025-0022",
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2025-0022",
+                "voucher_year": 2025,
+                "voucher_sequence": 22,
+                "account_ref": 3,
+                "booked_on": "2025-07-05",
+                "amount": -69200,
+                "category_ref": null,
+                "sphere": null,
+                "text": "Takings of Kasse Sommerfest 2025",
+                "counterparty": null,
+                "entry_ref": null,
+                "transfer": "2025-0023",
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2025-0011",
+                "voucher_year": 2025,
+                "voucher_sequence": 11,
+                "account_ref": 1,
+                "booked_on": "2025-07-14",
+                "amount": 5000,
+                "category_ref": 3,
+                "sphere": "idealistic",
+                "text": "Spende",
+                "counterparty": "Franklin Mays",
+                "entry_ref": null,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2025-0012",
+                "voucher_year": 2025,
+                "voucher_sequence": 12,
+                "account_ref": 1,
+                "booked_on": "2025-09-15",
+                "amount": -54000,
+                "category_ref": 14,
+                "sphere": "idealistic",
+                "text": "Judogi-Satz Kindergruppe",
+                "counterparty": "Budoland Hamburg",
+                "entry_ref": null,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": [
+                    {
+                        "path": "files/association_voucher_7736bcb38605e8275ebd308b9d964d48756b5f87175225542a8a96cfb881e20f.pdf",
+                        "name": "budoland-rechnung-4471.pdf",
+                        "checksum": "7736bcb38605e8275ebd308b9d964d48756b5f87175225542a8a96cfb881e20f",
+                        "uploaded_by": "Clifford Jennings",
+                        "uploaded_at": "2026-01-05T00:00:00+01:00"
+                    }
+                ]
+            },
+            {
+                "voucher": "2025-0008",
+                "voucher_year": 2025,
+                "voucher_sequence": 8,
+                "account_ref": 1,
+                "booked_on": "2025-10-01",
+                "amount": -48000,
+                "category_ref": 13,
+                "sphere": "idealistic",
+                "text": "Hallenmiete Q4 2025",
+                "counterparty": "Bezirksamt Hamburg-Nord",
+                "entry_ref": null,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": [
+                    {
+                        "path": "files/association_voucher_49fc47b71f8fc169585de6f0fee251deb187a6ff8367372200477b452b10ca33.pdf",
+                        "name": "hallenmiete-q4-2025.pdf",
+                        "checksum": "49fc47b71f8fc169585de6f0fee251deb187a6ff8367372200477b452b10ca33",
+                        "uploaded_by": "Clifford Jennings",
+                        "uploaded_at": "2026-01-05T00:00:00+01:00"
+                    }
+                ]
+            },
+            {
+                "voucher": "2025-0013",
+                "voucher_year": 2025,
+                "voucher_sequence": 13,
+                "account_ref": 1,
+                "booked_on": "2025-11-20",
+                "amount": 25000,
+                "category_ref": 4,
+                "sphere": "idealistic",
+                "text": "Zuschuss Jugendarbeit 2025",
+                "counterparty": "Hamburger Sportbund",
+                "entry_ref": null,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2025-0014",
+                "voucher_year": 2025,
+                "voucher_sequence": 14,
+                "account_ref": 1,
+                "booked_on": "2025-12-01",
+                "amount": 10000,
+                "category_ref": 3,
+                "sphere": "idealistic",
+                "text": "Spende",
+                "counterparty": "Franklin Mays",
+                "entry_ref": null,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2025-0024",
+                "voucher_year": 2025,
+                "voucher_sequence": 24,
+                "account_ref": 1,
+                "booked_on": "2025-12-15",
+                "amount": -280000,
+                "category_ref": 11,
+                "sphere": "idealistic",
+                "text": "Trainer allowance: Wettkampftraining 2025",
+                "counterparty": "Scott Clayton",
+                "entry_ref": null,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2025-0025",
+                "voucher_year": 2025,
+                "voucher_sequence": 25,
+                "account_ref": 1,
+                "booked_on": "2025-12-15",
+                "amount": -180000,
+                "category_ref": 11,
+                "sphere": "idealistic",
+                "text": "Trainer allowance: Kindertraining 2025",
+                "counterparty": "Sarah Page",
+                "entry_ref": null,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2025-0015",
+                "voucher_year": 2025,
+                "voucher_sequence": 15,
+                "account_ref": 1,
+                "booked_on": "2025-12-30",
+                "amount": 412,
+                "category_ref": 5,
+                "sphere": "assets",
+                "text": "Zinsen 2025",
+                "counterparty": "Commerzbank",
+                "entry_ref": null,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2025-0016",
+                "voucher_year": 2025,
+                "voucher_sequence": 16,
+                "account_ref": 1,
+                "booked_on": "2025-12-30",
+                "amount": -14400,
+                "category_ref": 19,
+                "sphere": "idealistic",
+                "text": "Kontofuehrung 2025",
+                "counterparty": "Commerzbank",
+                "entry_ref": null,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2026-0001",
+                "voucher_year": 2026,
+                "voucher_sequence": 1,
+                "account_ref": 1,
+                "booked_on": "2026-01-05",
+                "amount": -49500,
+                "category_ref": 13,
+                "sphere": "idealistic",
+                "text": "Hallenmiete Q1 2026",
+                "counterparty": "Bezirksamt Hamburg-Nord",
+                "entry_ref": null,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": [
+                    {
+                        "path": "files/association_voucher_7eaec769b150d090abb8307ba215b8ba8d29696f287fc4337c8140a5d6f48a90.pdf",
+                        "name": "hallenmiete-q1-2026.pdf",
+                        "checksum": "7eaec769b150d090abb8307ba215b8ba8d29696f287fc4337c8140a5d6f48a90",
+                        "uploaded_by": "Clifford Jennings",
+                        "uploaded_at": "2026-01-05T00:00:00+01:00"
+                    }
+                ]
+            },
+            {
+                "voucher": "2026-0004",
+                "voucher_year": 2026,
+                "voucher_sequence": 4,
+                "account_ref": 1,
+                "booked_on": "2026-03-05",
+                "amount": 19200,
+                "category_ref": 1,
+                "sphere": "idealistic",
+                "text": "JCM-91-2026 JCM-105-2026",
+                "counterparty": "Jordan Burgess",
+                "entry_ref": 22,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2026-0005",
+                "voucher_year": 2026,
+                "voucher_sequence": 5,
+                "account_ref": 1,
+                "booked_on": "2026-03-05",
+                "amount": 19200,
+                "category_ref": 1,
+                "sphere": "idealistic",
+                "text": "JCM-84-2026 JCM-104-2026",
+                "counterparty": "Svenja Lüders",
+                "entry_ref": 21,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2026-0006",
+                "voucher_year": 2026,
+                "voucher_sequence": 6,
+                "account_ref": 1,
+                "booked_on": "2026-03-05",
+                "amount": 18000,
+                "category_ref": 1,
+                "sphere": "idealistic",
+                "text": "JCM-80-2026",
+                "counterparty": "Kelsey Lowe",
+                "entry_ref": 20,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2026-0007",
+                "voucher_year": 2026,
+                "voucher_sequence": 7,
+                "account_ref": 1,
+                "booked_on": "2026-03-05",
+                "amount": 9600,
+                "category_ref": 1,
+                "sphere": "idealistic",
+                "text": "JCM-76-2026",
+                "counterparty": "Rhea Levine",
+                "entry_ref": 19,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2026-0008",
+                "voucher_year": 2026,
+                "voucher_sequence": 8,
+                "account_ref": 1,
+                "booked_on": "2026-03-05",
+                "amount": 18000,
+                "category_ref": 1,
+                "sphere": "idealistic",
+                "text": "JCM-70-2026",
+                "counterparty": "Madeleine Pitts",
+                "entry_ref": 18,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2026-0009",
+                "voucher_year": 2026,
+                "voucher_sequence": 9,
+                "account_ref": 1,
+                "booked_on": "2026-03-05",
+                "amount": 19200,
+                "category_ref": 1,
+                "sphere": "idealistic",
+                "text": "JCM-69-2026 JCM-85-2026",
+                "counterparty": "Joshua Wilson",
+                "entry_ref": 17,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2026-0010",
+                "voucher_year": 2026,
+                "voucher_sequence": 10,
+                "account_ref": 1,
+                "booked_on": "2026-03-05",
+                "amount": 19200,
+                "category_ref": 1,
+                "sphere": "idealistic",
+                "text": "JCM-67-2026 JCM-89-2026",
+                "counterparty": "Claudia Brandt",
+                "entry_ref": 16,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2026-0011",
+                "voucher_year": 2026,
+                "voucher_sequence": 11,
+                "account_ref": 1,
+                "booked_on": "2026-03-05",
+                "amount": 18000,
+                "category_ref": 1,
+                "sphere": "idealistic",
+                "text": "JCM-65-2026",
+                "counterparty": "Frank Whitaker",
+                "entry_ref": 15,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2026-0012",
+                "voucher_year": 2026,
+                "voucher_sequence": 12,
+                "account_ref": 1,
+                "booked_on": "2026-03-05",
+                "amount": 19200,
+                "category_ref": 1,
+                "sphere": "idealistic",
+                "text": "JCM-59-2026 JCM-79-2026",
+                "counterparty": "Lucy Bond",
+                "entry_ref": 14,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2026-0013",
+                "voucher_year": 2026,
+                "voucher_sequence": 13,
+                "account_ref": 1,
+                "booked_on": "2026-03-05",
+                "amount": 12000,
+                "category_ref": 1,
+                "sphere": "idealistic",
+                "text": "JCM-55-2026",
+                "counterparty": "Pia Rohwer",
+                "entry_ref": 13,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2026-0014",
+                "voucher_year": 2026,
+                "voucher_sequence": 14,
+                "account_ref": 1,
+                "booked_on": "2026-03-05",
+                "amount": 31200,
+                "category_ref": 1,
+                "sphere": "idealistic",
+                "text": "JCM-49-2026 JCM-60-2026 JCM-95-2026",
+                "counterparty": "Kelly Williams",
+                "entry_ref": 12,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2026-0015",
+                "voucher_year": 2026,
+                "voucher_sequence": 15,
+                "account_ref": 1,
+                "booked_on": "2026-03-05",
+                "amount": 12000,
+                "category_ref": 1,
+                "sphere": "idealistic",
+                "text": "JCM-45-2026",
+                "counterparty": "Hamza Aydın",
+                "entry_ref": 11,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2026-0016",
+                "voucher_year": 2026,
+                "voucher_sequence": 16,
+                "account_ref": 1,
+                "booked_on": "2026-03-05",
+                "amount": 12000,
+                "category_ref": 1,
+                "sphere": "idealistic",
+                "text": "JCM-42-2026",
+                "counterparty": "Sabine Petersen",
+                "entry_ref": 10,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2026-0017",
+                "voucher_year": 2026,
+                "voucher_sequence": 17,
+                "account_ref": 1,
+                "booked_on": "2026-03-05",
+                "amount": 21600,
+                "category_ref": 1,
+                "sphere": "idealistic",
+                "text": "JCM-36-2026 JCM-58-2026",
+                "counterparty": "Mehmet Yılmaz",
+                "entry_ref": 9,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2026-0018",
+                "voucher_year": 2026,
+                "voucher_sequence": 18,
+                "account_ref": 1,
+                "booked_on": "2026-03-05",
+                "amount": 33600,
+                "category_ref": 1,
+                "sphere": "idealistic",
+                "text": "JCM-34-2026 JCM-43-2026 JCM-75-2026",
+                "counterparty": "Andreas Kowalski",
+                "entry_ref": 8,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2026-0019",
+                "voucher_year": 2026,
+                "voucher_sequence": 19,
+                "account_ref": 1,
+                "booked_on": "2026-03-05",
+                "amount": 18000,
+                "category_ref": 1,
+                "sphere": "idealistic",
+                "text": "JCM-33-2026",
+                "counterparty": "Anita Cruz",
+                "entry_ref": 7,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2026-0020",
+                "voucher_year": 2026,
+                "voucher_sequence": 20,
+                "account_ref": 1,
+                "booked_on": "2026-03-05",
+                "amount": 18000,
+                "category_ref": 1,
+                "sphere": "idealistic",
+                "text": "JCM-25-2026",
+                "counterparty": "Franklin Mays",
+                "entry_ref": 6,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2026-0021",
+                "voucher_year": 2026,
+                "voucher_sequence": 21,
+                "account_ref": 1,
+                "booked_on": "2026-03-05",
+                "amount": 12000,
+                "category_ref": 1,
+                "sphere": "idealistic",
+                "text": "JCM-15-2026",
+                "counterparty": "Ralf Peters",
+                "entry_ref": 5,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2026-0022",
+                "voucher_year": 2026,
+                "voucher_sequence": 22,
+                "account_ref": 1,
+                "booked_on": "2026-03-05",
+                "amount": 6000,
+                "category_ref": 1,
+                "sphere": "idealistic",
+                "text": "JCM-10-2026",
+                "counterparty": "Petra Göttsche",
+                "entry_ref": 4,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2026-0023",
+                "voucher_year": 2026,
+                "voucher_sequence": 23,
+                "account_ref": 1,
+                "booked_on": "2026-03-05",
+                "amount": 12000,
+                "category_ref": 1,
+                "sphere": "idealistic",
+                "text": "JCM-9-2026",
+                "counterparty": "Bernd Ohlsen",
+                "entry_ref": 3,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2026-0024",
+                "voucher_year": 2026,
+                "voucher_sequence": 24,
+                "account_ref": 1,
+                "booked_on": "2026-03-05",
+                "amount": 12000,
+                "category_ref": 1,
+                "sphere": "idealistic",
+                "text": "JCM-5-2026",
+                "counterparty": "Dieter Behrens",
+                "entry_ref": 2,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2026-0003",
+                "voucher_year": 2026,
+                "voucher_sequence": 3,
+                "account_ref": 1,
+                "booked_on": "2026-03-09",
+                "amount": -18000,
+                "category_ref": 1,
+                "sphere": "idealistic",
+                "text": "RUECKLASTSCHRIFT AM04",
+                "counterparty": "Henning Ketels",
+                "entry_ref": 1,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2026-0002",
+                "voucher_year": 2026,
+                "voucher_sequence": 2,
+                "account_ref": 1,
+                "booked_on": "2026-03-12",
+                "amount": 10000,
+                "category_ref": 3,
+                "sphere": "idealistic",
+                "text": "Spende Jugendarbeit",
+                "counterparty": "Physiotherapie am Osterbek GmbH",
+                "entry_ref": 24,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2026-0025",
+                "voucher_year": 2026,
+                "voucher_sequence": 25,
+                "account_ref": 1,
+                "booked_on": "2026-06-30",
+                "amount": -360000,
+                "category_ref": 11,
+                "sphere": "idealistic",
+                "text": "Trainer allowance: Kata-Training 40+ 2026",
+                "counterparty": "Herbert Fowler",
+                "entry_ref": null,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            },
+            {
+                "voucher": "2026-0026",
+                "voucher_year": 2026,
+                "voucher_sequence": 26,
+                "account_ref": 1,
+                "booked_on": "2026-06-30",
+                "amount": -90000,
+                "category_ref": 11,
+                "sphere": "idealistic",
+                "text": "Trainer allowance: Kindertraining 1. Halbjahr 2026",
+                "counterparty": "Sarah Page",
+                "entry_ref": null,
+                "transfer": null,
+                "reverses": null,
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "revisions": [],
+                "vouchers": []
+            }
+        ],
+        "closings": [
+            {
+                "closed_through": "2025-12-31",
+                "previous_through": null,
+                "checksum": "6a804f003cf2116eef519a356f58a9f809e0bcfcf69ba970de6ff98b7dcc5b92",
+                "previous_checksum": null,
+                "booking_count": 25,
+                "closed_by": "Clifford Jennings",
+                "closed_at": "2026-01-05T00:00:00+01:00"
+            }
+        ],
+        "cash_counts": [
+            {
+                "account_ref": 3,
+                "counted_on": "2025-07-05",
+                "denominations": {
+                    "5000": 12,
+                    "2000": 3,
+                    "1000": 2,
+                    "500": 1,
+                    "200": 3,
+                    "50": 2
+                },
+                "counted": 69200,
+                "book_balance": 69500,
+                "counted_by": "Clifford Jennings",
+                "witness": "Fergus Gray",
+                "checksum": "7de58df8964d299925474989470b4d6215ed794c44cbe84862e2a46736688e26",
+                "difference": "2025-0021",
+                "created_at": "2026-01-05T00:00:00+01:00"
+            }
+        ],
+        "allowances": [
+            {
+                "member_ref": 31,
+                "contact_ref": null,
+                "kind": "trainer",
+                "activity": "Kindertraining 1. Halbjahr 2026",
+                "amount": 90000,
+                "paid_on": "2026-06-30",
+                "booking": "2026-0026",
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00"
+            },
+            {
+                "member_ref": 22,
+                "contact_ref": null,
+                "kind": "trainer",
+                "activity": "Kata-Training 40+ 2026",
+                "amount": 360000,
+                "paid_on": "2026-06-30",
+                "booking": "2026-0025",
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00"
+            },
+            {
+                "member_ref": 31,
+                "contact_ref": null,
+                "kind": "trainer",
+                "activity": "Kindertraining 2025",
+                "amount": 180000,
+                "paid_on": "2025-12-15",
+                "booking": "2025-0025",
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00"
+            },
+            {
+                "member_ref": 27,
+                "contact_ref": null,
+                "kind": "trainer",
+                "activity": "Wettkampftraining 2025",
+                "amount": 280000,
+                "paid_on": "2025-12-15",
+                "booking": "2025-0024",
+                "created_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00"
+            }
+        ],
+        "allowance_declarations": [
+            {
+                "member_ref": 31,
+                "contact_ref": null,
+                "kind": "trainer",
+                "year": 2026,
+                "elsewhere": 0,
+                "requested_on": "2026-06-30",
+                "signed_on": null,
+                "online": false,
+                "body": null,
+                "checksum": null,
+                "recorded_by": null,
+                "created_at": "2026-06-30T19:00:00+02:00"
+            },
+            {
+                "member_ref": 27,
+                "contact_ref": null,
+                "kind": "trainer",
+                "year": 2025,
+                "elsewhere": 0,
+                "requested_on": "2025-01-20",
+                "signed_on": "2025-01-27",
+                "online": false,
+                "body": "<h1>Declaration on the Trainer allowance 2025</h1>\n<p>Scott Clayton receives from Judo-Club Möwe Hamburg von 1963 e.V. a %kind% for %year%. The tax-free limit is %limit% a year.</p>\n<p>I declare that the tax-free Trainer allowance of €3,000.00 for 2025 is not used up by other payers, except as stated below.</p>\n<p>\n            I receive nothing from other payers for the same kind of work this year.\n    </p>\n<p>I will report changes at once. State of %date%.</p>\n<p>Signed on paper on 2025-01-27.</p>\n",
+                "checksum": "9d4e1db7b6a4b5829ed5c9d8282a812f9bfd341d179c8203b0f8686a06cad96c",
+                "recorded_by": "Clifford Jennings",
+                "created_at": "2025-01-20T18:00:00+01:00"
+            },
+            {
+                "member_ref": 31,
+                "contact_ref": null,
+                "kind": "trainer",
+                "year": 2025,
+                "elsewhere": 0,
+                "requested_on": "2025-01-20",
+                "signed_on": "2025-01-27",
+                "online": false,
+                "body": "<h1>Declaration on the Trainer allowance 2025</h1>\n<p>Sarah Page receives from Judo-Club Möwe Hamburg von 1963 e.V. a %kind% for %year%. The tax-free limit is %limit% a year.</p>\n<p>I declare that the tax-free Trainer allowance of €3,000.00 for 2025 is not used up by other payers, except as stated below.</p>\n<p>\n            I receive nothing from other payers for the same kind of work this year.\n    </p>\n<p>I will report changes at once. State of %date%.</p>\n<p>Signed on paper on 2025-01-27.</p>\n",
+                "checksum": "97a443edfb8a8ebcf50e13f31253f9a65c60e7a466fdb592e6d3f26cefa2a9b5",
+                "recorded_by": "Clifford Jennings",
+                "created_at": "2025-01-20T18:00:00+01:00"
+            }
+        ],
+        "reports": [
+            {
+                "kind": "audit",
+                "range_start": "2025-01-01",
+                "range_end": "2025-12-31",
+                "body": "<h1>Audit report of Judo-Club Möwe Hamburg von 1963 e.V., %from% to %through%, audited on %date%</h1>\n<p>Fiscal year 2025-01-01 to 2025-12-31</p>\n<p>Audited on 2026-02-21.</p>\n<h2>Scope of the audit</h2>\n<p>Kassenbuch, Kontoauszuege und Belege des Geschaeftsjahres 2025 vollstaendig, Barkasse und Kasse Sommerfest per Stichprobe.</p>\n<h2>Findings</h2>\n<p>Die Buchfuehrung ist ordnungsgemaess. Jede Buchung ist belegt, die Kassendifferenz beim Sommerfest ist dokumentiert.</p>\n<p><strong>The audit found no objections.</strong></p>\n<p><strong>The auditors recommend discharging the board.</strong></p>\n<h2>Auditors</h2>\n<ul>\n            <li>Fergus Gray - 2026-02-21 (confirmed online)</li>\n            <li>Uwe Rathjen - 2026-02-21 (signed on paper)</li>\n    </ul>\n",
+                "checksum": "f7b1671eabaca49a7c2938fdf7fce7baa226347a994e0acfa90e469bffa3f1ab",
+                "bylaws_version": "Satzungsänderung 2021 (2021-03-19)",
+                "rulebook_version": "2026-12.5",
+                "issued_by": "Clifford Jennings",
+                "issued_at": "2026-01-05T00:00:00+01:00",
+                "assembly_ref": 1,
+                "audited_on": "2026-02-21",
+                "scope": "Kassenbuch, Kontoauszuege und Belege des Geschaeftsjahres 2025 vollstaendig, Barkasse und Kasse Sommerfest per Stichprobe.",
+                "findings": "Die Buchfuehrung ist ordnungsgemaess. Jede Buchung ist belegt, die Kassendifferenz beim Sommerfest ist dokumentiert.",
+                "objections": false,
+                "recommends_discharge": true,
+                "drafted_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "confirmations": [
+                    {
+                        "member_ref": 56,
+                        "confirmed_on": "2026-02-21",
+                        "online": true,
+                        "recorded_by": "Clifford Jennings"
+                    },
+                    {
+                        "member_ref": 16,
+                        "confirmed_on": "2026-02-21",
+                        "online": false,
+                        "recorded_by": "Clifford Jennings"
+                    }
+                ]
+            },
+            {
+                "kind": "treasurer",
+                "range_start": "2025-01-01",
+                "range_end": "2025-12-31",
+                "body": "<h1>Treasurer report of Judo-Club Möwe Hamburg von 1963 e.V., %from% to %through%</h1>\n<p>Fiscal year 2025-01-01 to 2025-12-31</p>\n<h2>Account balances</h2>\n<table class=\"table is-fullwidth is-narrow\">\n    <thead>\n        <tr>\n            <th>Account</th>\n            <th class=\"has-text-right\">Opening</th>\n            <th class=\"has-text-right\">Income</th>\n            <th class=\"has-text-right\">Expense</th>\n            <th class=\"has-text-right\">Transfers</th>\n            <th class=\"has-text-right\">Closing</th>\n        </tr>\n    </thead>\n    <tbody>\n                    <tr>\n                <td>Girokonto Commerzbank</td>\n                <td class=\"has-text-right\">€13,865.40</td>\n                <td class=\"has-text-right\">€15,254.12</td>\n                <td class=\"has-text-right\">€7,705.00</td>\n                <td class=\"has-text-right\">-€200.00</td>\n                <td class=\"has-text-right\">€21,214.52</td>\n            </tr>\n                    <tr>\n                <td>Barkasse</td>\n                <td class=\"has-text-right\">€213.50</td>\n                <td class=\"has-text-right\">€0.00</td>\n                <td class=\"has-text-right\">€0.00</td>\n                <td class=\"has-text-right\">€792.00</td>\n                <td class=\"has-text-right\">€1,005.50</td>\n            </tr>\n                    <tr>\n                <td>Kasse Sommerfest 2025</td>\n                <td class=\"has-text-right\">€0.00</td>\n                <td class=\"has-text-right\">€595.00</td>\n                <td class=\"has-text-right\">€3.00</td>\n                <td class=\"has-text-right\">-€592.00</td>\n                <td class=\"has-text-right\">€0.00</td>\n            </tr>\n                <tr class=\"has-text-weight-bold\">\n            <td>Total</td>\n            <td class=\"has-text-right\">€14,078.90</td>\n            <td></td><td></td><td></td>\n            <td class=\"has-text-right\">€22,220.02</td>\n        </tr>\n    </tbody>\n</table>\n<h2>Income</h2>\n<table class=\"table is-fullwidth is-narrow\">\n    <tbody>\n        <tr><td>Mitgliedsbeiträge</td><td class=\"has-text-right\">€14,800.00</td></tr><tr><td>Spenden</td><td class=\"has-text-right\">€200.00</td></tr><tr><td>Zuschüsse</td><td class=\"has-text-right\">€250.00</td></tr><tr><td>Zinsen</td><td class=\"has-text-right\">€4.12</td></tr><tr><td>Verkäufe</td><td class=\"has-text-right\">€595.00</td></tr>        <tr class=\"has-text-weight-semibold\"><td>Income</td><td class=\"has-text-right\">€15,849.12</td></tr>\n    </tbody>\n</table>\n<h2>Expense</h2>\n<table class=\"table is-fullwidth is-narrow\">\n    <tbody>\n        <tr><td>Übungsleiterpauschalen</td><td class=\"has-text-right\">€4,600.00</td></tr><tr><td>Miete</td><td class=\"has-text-right\">€1,920.00</td></tr><tr><td>Ausstattung</td><td class=\"has-text-right\">€540.00</td></tr><tr><td>Versicherungen</td><td class=\"has-text-right\">€189.00</td></tr><tr><td>Verbandsbeiträge</td><td class=\"has-text-right\">€312.00</td></tr><tr><td>Bankgebühren</td><td class=\"has-text-right\">€144.00</td></tr><tr><td>Kassendifferenzen</td><td class=\"has-text-right\">€3.00</td></tr>        <tr class=\"has-text-weight-semibold\"><td>Expense</td><td class=\"has-text-right\">€7,708.00</td></tr>\n        <tr class=\"has-text-weight-bold\"><td>Result of all spheres</td><td class=\"has-text-right\">€8,141.12</td></tr>\n    </tbody>\n</table>\n",
+                "checksum": "1fbba15e0ff7d013e597fde2e7ed0c7528a001f7401f29a021e4602212a3365a",
+                "bylaws_version": "Satzungsänderung 2021 (2021-03-19)",
+                "rulebook_version": "2026-12.5",
+                "issued_by": "Clifford Jennings",
+                "issued_at": "2026-01-05T00:00:00+01:00",
+                "assembly_ref": 1,
+                "audited_on": null,
+                "scope": null,
+                "findings": null,
+                "objections": false,
+                "recommends_discharge": null,
+                "drafted_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "confirmations": []
+            },
+            {
+                "kind": "accounts",
+                "range_start": "2025-01-01",
+                "range_end": "2025-12-31",
+                "body": "<h1>Annual accounts of Judo-Club Möwe Hamburg von 1963 e.V., %from% to %through%</h1>\n<p>Fiscal year 2025-01-01 to 2025-12-31</p>\n            <h3 class=\"title is-6 mt-4\">Idealistic sphere</h3>\n        <table class=\"table is-fullwidth is-narrow\">\n            <tbody>\n                                    <tr><td>Mitgliedsbeiträge</td><td class=\"has-text-right\">€14,800.00</td></tr>\n                                    <tr><td>Spenden</td><td class=\"has-text-right\">€200.00</td></tr>\n                                    <tr><td>Zuschüsse</td><td class=\"has-text-right\">€250.00</td></tr>\n                                <tr class=\"has-text-weight-semibold\"><td>Income</td><td class=\"has-text-right\">€15,250.00</td></tr>\n                                    <tr><td>Übungsleiterpauschalen</td><td class=\"has-text-right\">€4,600.00</td></tr>\n                                    <tr><td>Miete</td><td class=\"has-text-right\">€1,920.00</td></tr>\n                                    <tr><td>Ausstattung</td><td class=\"has-text-right\">€540.00</td></tr>\n                                    <tr><td>Versicherungen</td><td class=\"has-text-right\">€189.00</td></tr>\n                                    <tr><td>Verbandsbeiträge</td><td class=\"has-text-right\">€312.00</td></tr>\n                                    <tr><td>Bankgebühren</td><td class=\"has-text-right\">€144.00</td></tr>\n                                <tr class=\"has-text-weight-semibold\"><td>Expense</td><td class=\"has-text-right\">€7,705.00</td></tr>\n                <tr class=\"has-text-weight-bold\"><td>Result</td><td class=\"has-text-right\">€7,545.00</td></tr>\n            </tbody>\n        </table>\n                <h3 class=\"title is-6 mt-4\">Asset management</h3>\n        <table class=\"table is-fullwidth is-narrow\">\n            <tbody>\n                                    <tr><td>Zinsen</td><td class=\"has-text-right\">€4.12</td></tr>\n                                <tr class=\"has-text-weight-semibold\"><td>Income</td><td class=\"has-text-right\">€4.12</td></tr>\n                                <tr class=\"has-text-weight-semibold\"><td>Expense</td><td class=\"has-text-right\">€0.00</td></tr>\n                <tr class=\"has-text-weight-bold\"><td>Result</td><td class=\"has-text-right\">€4.12</td></tr>\n            </tbody>\n        </table>\n                    <h3 class=\"title is-6 mt-4\">Commercial business</h3>\n        <table class=\"table is-fullwidth is-narrow\">\n            <tbody>\n                                    <tr><td>Verkäufe</td><td class=\"has-text-right\">€595.00</td></tr>\n                                <tr class=\"has-text-weight-semibold\"><td>Income</td><td class=\"has-text-right\">€595.00</td></tr>\n                                    <tr><td>Kassendifferenzen</td><td class=\"has-text-right\">€3.00</td></tr>\n                                <tr class=\"has-text-weight-semibold\"><td>Expense</td><td class=\"has-text-right\">€3.00</td></tr>\n                <tr class=\"has-text-weight-bold\"><td>Result</td><td class=\"has-text-right\">€592.00</td></tr>\n            </tbody>\n        </table>\n    <table class=\"table is-fullwidth is-narrow\">\n    <tbody>\n        <tr><td>Income</td><td class=\"has-text-right\">€15,849.12</td></tr>\n        <tr><td>Expense</td><td class=\"has-text-right\">€7,708.00</td></tr>\n        <tr class=\"has-text-weight-bold\"><td>Result of all spheres</td><td class=\"has-text-right\">€8,141.12</td></tr>\n    </tbody>\n</table>\n",
+                "checksum": "aff05e6f31d1caa6970c6713c81d0a19189f0e8d3b884028d4f3987ae04d598f",
+                "bylaws_version": "Satzungsänderung 2021 (2021-03-19)",
+                "rulebook_version": "2026-12.5",
+                "issued_by": "Clifford Jennings",
+                "issued_at": "2026-01-05T00:00:00+01:00",
+                "assembly_ref": null,
+                "audited_on": null,
+                "scope": null,
+                "findings": null,
+                "objections": false,
+                "recommends_discharge": null,
+                "drafted_by": "Clifford Jennings",
+                "created_at": "2026-01-05T00:00:00+01:00",
+                "confirmations": []
+            }
+        ],
+        "reserves": [],
+        "retention_holds": [],
+        "books_exports": []
     },
     "images": {
         "images/09784e053f745cd2960c804bc7aca9b3a9053d6b.jpg": {

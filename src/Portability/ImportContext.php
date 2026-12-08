@@ -80,6 +80,25 @@ class ImportContext
         return $this->creditUploader($image, $uploader);
     }
 
+    public function isDryRun(): bool
+    {
+        return $this->dryRun;
+    }
+
+    public function archivedFile(mixed $archiveRelativePath, int $maxBytes): ?string
+    {
+        if (!is_string($archiveRelativePath) || !str_starts_with($archiveRelativePath, ZipImageWriter::FILES)) {
+            return null;
+        }
+        $path = $this->resolveArchivePath($archiveRelativePath);
+        if (!is_file($path) || is_link($path) || filesize($path) > $maxBytes) {
+            return null;
+        }
+        $contents = file_get_contents($path);
+
+        return $contents === false ? null : $contents;
+    }
+
     public function archivedImageName(mixed $archiveRelativePath): ?string
     {
         return is_string($archiveRelativePath) && $archiveRelativePath !== '' ? $this->imageImporter->archivedName($archiveRelativePath) : null;
