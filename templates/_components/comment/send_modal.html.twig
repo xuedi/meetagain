@@ -1,0 +1,34 @@
+{#
+    Comment Send Modal -- confirm overlay before a comment goes out by email
+
+    Rendered once per thread. Any button carrying data-comment-send-open="{id}" opens it instead
+    of submitting its form; OK submits that form, Cancel and the background close it. Without
+    JavaScript the buttons submit directly and the server rules still apply.
+
+    Used in:    templates/_components/comment/section.html.twig
+    Parameters:
+        - id      (string, required) -- DOM id, the value of data-comment-send-open
+        - confirm (string, required) -- translated question naming the audience and its size
+    Depends on: assets/js/comment-send.js
+#}
+<div class="modal" id="{{ id }}" data-comment-send-modal>
+    <div class="modal-background" data-comment-send-close></div>
+    <div class="modal-card">
+        <header class="modal-card-head">
+            <p class="modal-card-title">{{ 'comment.send_modal_title'|trans }}</p>
+            <button class="delete" aria-label="{{ 'global.button_cancel'|trans }}" type="button" data-comment-send-close></button>
+        </header>
+        <section class="modal-card-body">
+            <p>{{ confirm }}</p>
+        </section>
+        <footer class="modal-card-foot">
+            <button class="button is-link" type="button" data-comment-send-confirm>
+                <span class="icon"><i class="fas fa-paper-plane" aria-hidden="true"></i></span>
+                <span>{{ 'comment.send_modal_confirm'|trans }}</span>
+            </button>
+            <button class="button ml-3" type="button" data-comment-send-close>
+                {{ 'global.button_cancel'|trans }}
+            </button>
+        </footer>
+    </div>
+</div>

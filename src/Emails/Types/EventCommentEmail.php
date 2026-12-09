@@ -16,32 +16,28 @@ use App\Service\Config\ConfigService;
 use DateInterval;
 use DateTimeImmutable;
 use Module\Email\Contract\BlocklistInterface;
-use Module\Email\Contract\DateText;
-use Module\Email\Contract\DateValue;
 use Module\Email\Contract\MailerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
-readonly class EventUpdateNotificationEmail extends EmailAbstract
+readonly class EventCommentEmail extends EmailAbstract
 {
     public function __construct(
         BlocklistInterface $blocklist,
         MockSampleFactory $samples,
         MailerInterface $mailer,
         private ConfigService $config,
-        private TranslatorInterface $translator,
     ) {
         parent::__construct($blocklist, $samples, $mailer);
     }
 
     public function getIdentifier(): string
     {
-        return EmailType::EventUpdateNotification->value;
+        return EmailType::EventComment->value;
     }
 
     public function getTriggerLabel(): string
     {
-        return 'admin_email_templates.trigger_event_update_notification';
+        return 'admin_email_templates.trigger_event_comment';
     }
 
     public function getDisplayMockData(string $locale): array
@@ -49,14 +45,15 @@ readonly class EventUpdateNotificationEmail extends EmailAbstract
         $sample = $this->samples->create($locale);
 
         return [
-            'subject' => sprintf('Update to event: %s', $sample->eventTitle),
+            'subject' => sprintf('%s about %s', $sample->senderName, $sample->eventTitle),
             'context' => [
                 'username' => $sample->recipientName,
+                'authorName' => $sample->senderName,
+                'comment' => $sample->messageText,
                 'eventId' => $sample->eventId,
                 'eventTitle' => $sample->eventTitle,
                 'host' => $sample->host,
                 'lang' => $locale,
-                'changesHtml' => $this->samples->changesHtml($sample),
             ],
         ];
     }
@@ -85,16 +82,8 @@ readonly class EventUpdateNotificationEmail extends EmailAbstract
         $user = $context['user'];
         /** @var Event $event */
         $event = $context['event'];
-        /** @var array{start: int, locationId: ?int, locationName: string, canceled: bool} $before */
-        $before = $context['before'];
-        /** @var array{start: int, locationId: ?int, locationName: string, canceled: bool} $after */
-        $after = $context['after'];
 
         $language = $user->getLocale();
-        $changesHtml = $this->renderChangesHtml($before, $after, $language);
-        if (!$changesHtml instanceof DateText) {
-            return [];
-        }
 
         $email = new TemplatedEmail();
         $email->from($this->config->getMailerAddress());
@@ -102,10 +91,11 @@ readonly class EventUpdateNotificationEmail extends EmailAbstract
         $email->locale($language);
         $email->context([
             'username' => $user->getName(),
+            'authorName' => (string) ($context['authorName'] ?? ''),
+            'comment' => (string) ($context['comment'] ?? ''),
             'eventId' => $event->getId(),
             'eventTitle' => $event->getTitle($language),
             'lang' => $language,
-            'changesHtml' => $changesHtml,
         ]);
 
         return [$email];
@@ -122,53 +112,5 @@ readonly class EventUpdateNotificationEmail extends EmailAbstract
         $eventStart = $event->getStart();
 
         return $budgetCutoff < $eventStart ? $budgetCutoff : $eventStart;
-    }
-
-    /**
-     * @param array{start: int, locationId: ?int, locationName: string, canceled: bool} $before
-     * @param array{start: int, locationId: ?int, locationName: string, canceled: bool} $after
-     */
-    private function renderChangesHtml(array $before, array $after, string $language): ?DateText
-    {
-        $lines = [];
-        $dates = [];
-        if ($before['start'] !== $after['start']) {
-            $dates['<ma-date-before>'] = DateValue::dateTime(new DateTimeImmutable()->setTimestamp($before['start']));
-            $dates['<ma-date-after>'] = DateValue::dateTime(new DateTimeImmutable()->setTimestamp($after['start']));
-            $lines[] = $this->translator->trans(
-                'email_event_update.line_start',
-                [
-                    '%before%' => '<ma-date-before>',
-                    '%after%' => '<ma-date-after>',
-                ],
-                'messages',
-                $language,
-            );
-        }
-        if ($before['locationId'] !== $after['locationId']) {
-            $lines[] = $this->translator->trans(
-                'email_event_update.line_location',
-                [
-                    '%before%' => htmlspecialchars($before['locationName']),
-                    '%after%' => htmlspecialchars($after['locationName']),
-                ],
-                'messages',
-                $language,
-            );
-        }
-        if ($before['canceled'] !== $after['canceled']) {
-            $lines[] = $this->translator->trans(
-                $after['canceled'] ? 'email_event_update.line_canceled' : 'email_event_update.line_uncanceled',
-                [],
-                'messages',
-                $language,
-            );
-        }
-
-        if ($lines === []) {
-            return null;
-        }
-
-        return new DateText('<ul><li>' . implode('</li><li>', $lines) . '</li></ul>', $dates);
     }
 }

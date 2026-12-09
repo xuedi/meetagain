@@ -47,7 +47,7 @@ admin_email_templates:
     trigger_admin_notification: 'ante una señal de admin'
     trigger_event_reminder: 'hasta 5 h antes del evento'
     trigger_upcoming_events: 'domingo 12:00'
-    trigger_event_update_notification: 'cuando un admin edita el inicio, la ubicación o la cancelación de un evento'
+    trigger_event_comment: 'cuando un organizador envía su comentario del evento a los asistentes'
     trigger_series_rescheduled: 'Serie recurrente reprogramada - confirmaciones de asistencia eliminadas'
     trigger_support_email_verify: 'alguien pide avisos por correo de las respuestas de soporte'
     trigger_item_report_receipt: 'alguien denuncia un contenido - confirmación a quien denuncia'

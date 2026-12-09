@@ -4,8 +4,8 @@ namespace Tests\Unit\Emails\Types;
 
 use App\Emails\Types\AdminNotificationEmail;
 use App\Emails\Types\AnnouncementEmail;
+use App\Emails\Types\EventCommentEmail;
 use App\Emails\Types\EventReminderEmail;
-use App\Emails\Types\EventUpdateNotificationEmail;
 use App\Emails\Types\NotificationEventCanceledEmail;
 use App\Emails\Types\NotificationMessageEmail;
 use App\Emails\Types\PasswordResetEmail;
@@ -113,14 +113,13 @@ final class GetMaxSendByTest extends TestCase
     }
 
     #[DataProvider('cancellationProvider')]
-    public function testEventUpdateNotificationCap(string $eventStart, string $expected): void
+    public function testEventCommentCap(string $eventStart, string $expected): void
     {
-        $email = new EventUpdateNotificationEmail(
+        $email = new EventCommentEmail(
             $this->createStub(BlocklistInterface::class),
             $this->mockSampleFactory(),
             $this->createStub(MailerInterface::class),
             $this->createStub(ConfigService::class),
-            $this->createStub(TranslatorInterface::class),
             $this->createStub(RequestHostResolver::class),
         );
         $result = $email->getMaxSendBy([
@@ -130,14 +129,13 @@ final class GetMaxSendByTest extends TestCase
         static::assertSame($expected, $result?->format('Y-m-d H:i:s'));
     }
 
-    public function testEventUpdateNotificationCapReturnsNullWhenContextMissesEvent(): void
+    public function testEventCommentCapReturnsNullWhenContextMissesEvent(): void
     {
-        $email = new EventUpdateNotificationEmail(
+        $email = new EventCommentEmail(
             $this->createStub(BlocklistInterface::class),
             $this->mockSampleFactory(),
             $this->createStub(MailerInterface::class),
             $this->createStub(ConfigService::class),
-            $this->createStub(TranslatorInterface::class),
             $this->createStub(RequestHostResolver::class),
         );
 

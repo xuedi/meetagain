@@ -4,8 +4,8 @@ namespace Tests\Unit\Emails\Types;
 
 use App\Emails\Types\AdminNotificationEmail;
 use App\Emails\Types\AnnouncementEmail;
+use App\Emails\Types\EventCommentEmail;
 use App\Emails\Types\EventReminderEmail;
-use App\Emails\Types\EventUpdateNotificationEmail;
 use App\Emails\Types\NotificationEventCanceledEmail;
 use App\Emails\Types\NotificationMessageEmail;
 use App\Emails\Types\PasswordResetEmail;
@@ -284,35 +284,15 @@ class EmailTypeSendTest extends TestCase
         static::assertCount(1, $messages);
     }
 
-    public function testEventUpdateNotificationPassesItsRulesAndComposesOneMessage(): void
+    public function testEventCommentPassesItsRulesAndComposesOneMessageCarryingTheComment(): void
     {
         // Arrange
-        $translator = $this->createStub(TranslatorInterface::class);
-        $translator->method('trans')->willReturn('changed line');
-
-        $email = new EventUpdateNotificationEmail(
-            $this->blocklist,
-            $this->mockSampleFactory(),
-            $this->createStub(MailerInterface::class),
-            $this->config,
-            $translator,
-            $this->host,
-        );
+        $email = new EventCommentEmail($this->blocklist, $this->mockSampleFactory(), $this->createStub(MailerInterface::class), $this->config);
         $context = [
             'user' => $this->makeUser(),
             'event' => $this->makeEvent(),
-            'before' => [
-                'start' => 1700000000,
-                'locationId' => 7,
-                'locationName' => 'Old Hall',
-                'canceled' => false,
-            ],
-            'after' => [
-                'start' => 1700000999,
-                'locationId' => 7,
-                'locationName' => 'Old Hall',
-                'canceled' => false,
-            ],
+            'authorName' => 'Thea',
+            'comment' => 'We meet at the café instead.',
         ];
 
         // Act
@@ -322,6 +302,8 @@ class EmailTypeSendTest extends TestCase
         // Assert
         static::assertTrue($passes);
         static::assertCount(1, $messages);
+        static::assertSame('Thea', $messages[0]->getContext()['authorName']);
+        static::assertSame('We meet at the café instead.', $messages[0]->getContext()['comment']);
     }
 
     public function testEventReminderPassesItsRulesAndComposesOneMessage(): void

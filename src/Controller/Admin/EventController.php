@@ -39,7 +39,6 @@ use App\Form\EventType;
 use App\Form\LocationType;
 use App\Security\Permission\Attribute\PermissionAttribute;
 use App\Service\Config\LanguageService;
-use App\Service\Event\AttendeeUpdateNotifier;
 use App\Service\Event\EventService;
 use App\Service\Event\RecurrenceBuilderStateResolver;
 use App\Service\Event\RecurrenceDescriber;
@@ -96,7 +95,6 @@ final class EventController extends AbstractController implements AdminNavigatio
         private readonly ActivityService $activityService,
         private readonly ImageLocationService $imageLocationService,
         private readonly TranslatorInterface $translator,
-        private readonly AttendeeUpdateNotifier $attendeeNotifier,
         private readonly SeriesRescheduledEmail $seriesRescheduledEmail,
         #[Target('cmsContent')]
         private readonly HtmlSanitizerInterface $cmsContent,
@@ -237,7 +235,6 @@ final class EventController extends AbstractController implements AdminNavigatio
             $form->get('host')->setData($event->getHost());
         }
 
-        $beforeSnapshot = $this->attendeeNotifier->snapshot($event);
         $oldStart = $event->getStart();
         $oldStop = $event->getStop();
         $oldRule = $event->getSeries()?->getRule();
@@ -353,10 +350,6 @@ final class EventController extends AbstractController implements AdminNavigatio
             $this->entityActionDispatcher->dispatch(EntityAction::UpdateEvent, $event->getId());
             $this->locationChoices->commit($event, $venueProvider, $this->ballotTerms($form));
 
-            if ($form->get('notifyAttendees')->getData() === true) {
-                $this->attendeeNotifier->notify($event, $user, $beforeSnapshot, $this->attendeeNotifier->snapshot($event));
-            }
-
             if ($image instanceof Image) {
                 $this->imageService->createThumbnails($image, ImageType::EventTeaser);
                 if ($oldPreviewId !== null) {
@@ -465,7 +458,6 @@ final class EventController extends AbstractController implements AdminNavigatio
         $form->remove('user');
         $form->remove('status');
         $form->remove('allFollowing');
-        $form->remove('notifyAttendees');
         $form->remove('featured');
         $form->handleRequest($request);
 
@@ -753,7 +745,6 @@ final class EventController extends AbstractController implements AdminNavigatio
                     icon: 'arrow-left',
                 ),
             ]),
-            'notifiableAttendeeCount' => $this->attendeeNotifier->countNotifiable($event, $this->getAuthedUser()),
             'recurrence' => $this->buildRecurrenceContext($event),
             'venueForm' => $this->createForm(LocationType::class),
             'pendingVenueBallot' => $this->pendingVenueBallot($event),

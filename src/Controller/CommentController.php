@@ -11,6 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/comment')]
 #[IsGranted('ROLE_USER')]
@@ -19,6 +20,7 @@ final class CommentController extends AbstractController
     public function __construct(
         private readonly CommentService $commentService,
         private readonly TargetRegistry $registry,
+        private readonly TranslatorInterface $translator,
     ) {}
 
     #[Route('/{targetType}/{targetId}', name: 'app_comment_create', requirements: ['targetType' => '[a-z_]+', 'targetId' => '\d+'], methods: ['POST'])]
@@ -37,16 +39,48 @@ final class CommentController extends AbstractController
             return $this->redirect($returnUrl);
         }
 
+        $user = $this->getAuthedUser();
         try {
-            $this->commentService->create($targetType, $targetId, $this->getAuthedUser(), (string) $request->request->get('content', ''));
+            $comment = $this->commentService->create($targetType, $targetId, $user, (string) $request->request->get('content', ''));
         } catch (InvalidContentException $exception) {
             $this->addFlash('error', $exception->reason === InvalidContentException::REASON_TOO_LONG ? 'comment.flash_too_long' : 'comment.flash_empty');
 
             return $this->redirect($returnUrl);
         }
 
-        $this->addFlash('success', 'comment.flash_created');
         $this->addFlash('action', 'comment-form-success');
+        if ($request->request->has('notify')) {
+            $this->flashSent($this->commentService->notify($comment, $user));
+
+            return $this->redirect($returnUrl);
+        }
+
+        $this->addFlash('success', 'comment.flash_created');
+
+        return $this->redirect($returnUrl);
+    }
+
+    #[Route(
+        '/{targetType}/{targetId}/notify/{id}',
+        name: 'app_comment_notify',
+        requirements: ['targetType' => '[a-z_]+', 'targetId' => '\d+', 'id' => '\d+'],
+        methods: ['POST'],
+    )]
+    public function notify(Request $request, string $targetType, int $targetId, int $id): Response
+    {
+        $this->guardCsrf($request, 'app_comment_notify' . $id);
+        $provider = $this->resolveProvider($targetType);
+        $returnUrl = $provider->getReturnUrl($targetId);
+        if ($returnUrl === null) {
+            throw $this->createNotFoundException();
+        }
+
+        $comment = $this->commentService->findComment($id);
+        if ($comment === null || $comment->getTargetType() !== $targetType || $comment->getTargetId() !== $targetId) {
+            throw $this->createNotFoundException();
+        }
+
+        $this->flashSent($this->commentService->notify($comment, $this->getAuthedUser()));
 
         return $this->redirect($returnUrl);
     }
@@ -81,6 +115,18 @@ final class CommentController extends AbstractController
         $this->addFlash('success', 'comment.flash_deleted');
 
         return $this->redirect($returnUrl);
+    }
+
+    private function flashSent(int $sent): void
+    {
+        if ($sent === 0) {
+            $this->addFlash('warning', 'comment.flash_not_sent');
+
+            return;
+        }
+
+        $this->addFlash('success', $this->translator->trans('comment.flash_sent', ['%count%' => $sent]));
+        $this->addFlash('action', 'comment-send-success');
     }
 
     private function resolveProvider(string $targetType): TargetProviderInterface

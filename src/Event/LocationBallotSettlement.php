@@ -5,7 +5,6 @@ namespace App\Event;
 use App\Entity\Event;
 use App\Repository\EventRepository;
 use App\Repository\LocationRepository;
-use App\Service\Event\AttendeeUpdateNotifier;
 use Doctrine\ORM\EntityManagerInterface;
 use Module\Ballot\Contract\BallotOutcome;
 use Module\Ballot\Contract\SettlementListenerInterface;
@@ -17,7 +16,6 @@ final readonly class LocationBallotSettlement implements SettlementListenerInter
         private EntityManagerInterface $em,
         private EventRepository $eventRepo,
         private LocationRepository $locationRepo,
-        private AttendeeUpdateNotifier $attendeeNotifier,
     ) {}
 
     #[Override]
@@ -47,10 +45,7 @@ final readonly class LocationBallotSettlement implements SettlementListenerInter
             return;
         }
 
-        $before = $this->attendeeNotifier->snapshot($event);
         $event->setLocation($location);
         $this->em->flush();
-
-        $this->attendeeNotifier->notify($event, null, $before, $this->attendeeNotifier->snapshot($event));
     }
 }

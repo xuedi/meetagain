@@ -183,23 +183,14 @@
             </div>
         </div>
 
-        {% if notifiableAttendeeCount > 0 %}
-            <div class="notification is-info is-light mt-4">
-                {{ 'admin_event.notice_attendees_rsvpd'|trans({'%count%': notifiableAttendeeCount}) }}
-                <br><br>
-                <label class="checkbox">
-                    <input type="checkbox"
-                           id="{{ form.notifyAttendees.vars.id }}"
-                           name="{{ form.notifyAttendees.vars.full_name }}"
-                           value="1"
-                           style="margin-right: 0.5rem;">
-                    {{ 'admin_event.danger_notify_attendees'|trans({'%count%': notifiableAttendeeCount}) }}
-                </label>
-                {% do form.notifyAttendees.setRendered %}
-            </div>
-        {% else %}
-            {% do form.notifyAttendees.setRendered %}
-        {% endif %}
+        <div class="notification is-info is-light mt-4">
+            <p><strong>{{ 'admin_event.notice_email_title'|trans }}</strong></p>
+            <p>{{ 'admin_event.notice_email_text'|trans }}</p>
+            <a class="button is-small is-info is-light mt-3" href="{{ path('app_event_details', {'id': event.id}) }}">
+                <span class="icon"><i class="fa fa-eye" aria-hidden="true"></i></span>
+                <span>{{ 'admin_event.notice_email_button'|trans }}</span>
+            </a>
+        </div>
         {{ form_end(form) }}
 
         {% include 'admin/event/_recurrence_modal.html.twig' %}

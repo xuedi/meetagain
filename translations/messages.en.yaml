@@ -293,6 +293,14 @@ comment:
     flash_empty: 'Please write something before submitting.'
     flash_too_long: 'Your comment is too long.'
     action_report: 'Report comment'
+    event_send_button: 'Add & send as notification to all attending members'
+    event_send_confirm: 'This comment goes by email to everyone who said yes (%count%). An email cannot be taken back.'
+    event_sent_note: 'Organizers can also send a comment by email to everyone attending.'
+    sent_at: 'This one was sent on %date%.'
+    send_modal_title: 'Send by email?'
+    send_modal_confirm: 'Send'
+    flash_sent: 'Comment sent by email. Recipients: %count%'
+    flash_not_sent: 'The comment was not sent by email.'
 error:
     page_title: 'Error'
     404_heading: 'Error: Page not found'
@@ -841,11 +849,6 @@ global:
     button_no: 'No'
     flash_invalid_csrf: 'Invalid CSRF token.'
 'notification.review.pending_count': '%count% item pending your review|%count% items pending your review'
-email_event_update:
-    line_start: 'Start time changed from <b>%before%</b> to <b>%after%</b>.'
-    line_location: 'Location changed from <b>%before%</b> to <b>%after%</b>.'
-    line_canceled: 'The event has been <b>canceled</b>.'
-    line_uncanceled: 'The event is no longer canceled.'
 email_upcoming_events:
     button_more_info: 'More info'
     button_rsvp: 'I want to go'

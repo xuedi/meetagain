@@ -921,6 +921,10 @@ Notes:
 - Content is sanitized to plain text on write and re-filtered on render. Do not re-implement either.
 - Your delete path **must** call `CommentService::deleteAllFor('photo', $id)`. Comments carry no foreign key to
   your table, so nothing cascades for you.
+- To let authors send their own comment to your target's audience by email, also implement
+  `App\Comment\SendableTargetInterface`: `canSend()`, `countRecipients()`, `send()` and `sendWording()`. The section
+  then shows a send button and a confirm overlay, and core sends each comment at most once. Without the interface
+  nothing changes. `App\Comment\EventTargetProvider` is the reference.
 
 ---
 

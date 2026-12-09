@@ -293,6 +293,14 @@ comment:
     flash_empty: '提交前请先写点内容。'
     flash_too_long: '您的评论太长了。'
     action_report: '举报评论'
+    event_send_button: '添加并作为通知发送给所有报名参加的成员'
+    event_send_confirm: '此评论将通过邮件发送给所有报名参加的人（%count%）。邮件发出后无法撤回。'
+    event_sent_note: '组织者也可以将评论通过邮件发送给所有参加者。'
+    sent_at: '此评论已于 %date% 发送。'
+    send_modal_title: '通过邮件发送？'
+    send_modal_confirm: '发送'
+    flash_sent: '评论已通过邮件发送。收件人：%count%'
+    flash_not_sent: '评论未通过邮件发送。'
 error:
     page_title: '错误'
     404_heading: '错误：找不到页面'
@@ -831,11 +839,6 @@ global:
     button_no: '否'
     flash_invalid_csrf: 'CSRF 令牌无效。'
 'notification.review.pending_count': '有 %count% 个项目等待您的审核'
-email_event_update:
-    line_start: '开始时间已从 <b>%before%</b> 改为 <b>%after%</b>。'
-    line_location: '地点已从 <b>%before%</b> 改为 <b>%after%</b>。'
-    line_canceled: '活动已<b>取消</b>。'
-    line_uncanceled: '活动不再处于取消状态。'
 email_upcoming_events:
     button_more_info: '了解更多'
     button_rsvp: '我要参加'

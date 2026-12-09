@@ -47,7 +47,7 @@ admin_email_templates:
     trigger_admin_notification: '管理员触发时'
     trigger_event_reminder: '活动前 5 小时内'
     trigger_upcoming_events: '周日 12:00'
-    trigger_event_update_notification: '管理员修改活动开始时间、地点或取消状态时'
+    trigger_event_comment: '组织者将自己的活动评论发送给报名参加的成员时'
     trigger_series_rescheduled: '系列活动时间调整 - 报名已移除'
     trigger_support_email_verify: '有人申请通过邮件接收支持答复通知时'
     trigger_item_report_receipt: '有人举报内容 - 向举报人发送确认'

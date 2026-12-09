@@ -4,8 +4,8 @@ namespace Tests\Unit\Emails\Types;
 
 use App\Emails\Types\AdminNotificationEmail;
 use App\Emails\Types\AnnouncementEmail;
+use App\Emails\Types\EventCommentEmail;
 use App\Emails\Types\EventReminderEmail;
-use App\Emails\Types\EventUpdateNotificationEmail;
 use App\Emails\Types\NotificationEventCanceledEmail;
 use App\Emails\Types\NotificationMessageEmail;
 use App\Emails\Types\PasswordResetEmail;
@@ -106,14 +106,13 @@ final class EmailTypeBlocklistTest extends TestCase
         ]));
     }
 
-    public function testEventUpdateNotificationSkipsBlockedRecipient(): void
+    public function testEventCommentSkipsBlockedRecipient(): void
     {
-        $email = new EventUpdateNotificationEmail(
+        $email = new EventCommentEmail(
             $this->blockingChecker,
             $this->mockSampleFactory(),
             $this->createStub(MailerInterface::class),
             $this->config,
-            $this->createStub(TranslatorInterface::class),
             $this->host,
         );
 
