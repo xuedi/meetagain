@@ -1,0 +1,25 @@
+{% for sphere, row in accounts.spheres %}
+    {% if row.income is not empty or row.expense is not empty %}
+        <h3 class="title is-6 mt-4">{{ ('association_books.sphere_' ~ sphere)|trans }}</h3>
+        <table class="table is-fullwidth is-narrow">
+            <tbody>
+                {% for line in row.income %}
+                    <tr><td>{{ line.category.name }}</td><td class="has-text-right">{{ line.amount|association_money(currency) }}</td></tr>
+                {% endfor %}
+                <tr class="has-text-weight-semibold"><td>{{ 'association_books.income_total'|trans }}</td><td class="has-text-right">{{ row.incomeTotal|association_money(currency) }}</td></tr>
+                {% for line in row.expense %}
+                    <tr><td>{{ line.category.name }}</td><td class="has-text-right">{{ line.amount|association_money(currency) }}</td></tr>
+                {% endfor %}
+                <tr class="has-text-weight-semibold"><td>{{ 'association_books.expense_total'|trans }}</td><td class="has-text-right">{{ row.expenseTotal|association_money(currency) }}</td></tr>
+                <tr class="has-text-weight-bold"><td>{{ 'association_books.result'|trans }}</td><td class="has-text-right">{{ row.result|association_money(currency) }}</td></tr>
+            </tbody>
+        </table>
+    {% endif %}
+{% endfor %}
+<table class="table is-fullwidth is-narrow">
+    <tbody>
+        <tr><td>{{ 'association_books.income_total'|trans }}</td><td class="has-text-right">{{ accounts.incomeTotal|association_money(currency) }}</td></tr>
+        <tr><td>{{ 'association_books.expense_total'|trans }}</td><td class="has-text-right">{{ accounts.expenseTotal|association_money(currency) }}</td></tr>
+        <tr class="has-text-weight-bold"><td>{{ 'association_books.result_total'|trans }}</td><td class="has-text-right">{{ accounts.result|association_money(currency) }}</td></tr>
+    </tbody>
+</table>

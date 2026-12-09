@@ -1,0 +1,30 @@
+{% for entry in circulars %}
+    {% set resolution = entry.resolution %}
+    <div class="box" id="association-circular-{{ resolution.id }}">
+        <p class="heading">{{ 'association_membership.circular_heading'|trans({'%date%': entry.assembly.convocation.respondBy|display_date}) }}</p>
+        <h2 class="title is-5">{{ entry.assembly.title }}</h2>
+        <p class="has-text-weight-semibold">
+            {{ resolution.agendaItem.title }}
+            <span class="tag is-light">{{ resolution.kind.label|trans }}</span>
+            {% if resolution.majority %}<span class="tag is-light">{{ resolution.majority.label|trans }}</span>{% endif %}
+        </p>
+        <p class="mb-3">{{ resolution.wording|nl2br }}</p>
+        {% if entry.cast %}
+            <p class="has-text-success" id="association-circular-replied">{{ 'association_membership.circular_your_reply'|trans({'%choice%': entry.cast.choice ? entry.cast.choice.label|trans : '-'}) }}</p>
+        {% elseif entry.mayReply %}
+            <form method="post" action="{{ path('app_association_circular_reply', {'resolution': resolution.id}) }}" id="association-circular-reply">
+                <input type="hidden" name="_token" value="{{ csrf_token('association_circular_reply' ~ resolution.id) }}">
+                <p class="is-size-7 has-text-grey mb-2">{{ 'association_membership.circular_final'|trans }}</p>
+                <div class="buttons">
+                    <button type="submit" name="choice" value="yes" class="button is-primary">{{ 'association_resolution.choice_yes'|trans }}</button>
+                    <button type="submit" name="choice" value="no" class="button">{{ 'association_resolution.choice_no'|trans }}</button>
+                    <button type="submit" name="choice" value="abstain" class="button">{{ 'association_resolution.choice_abstain'|trans }}</button>
+                </div>
+            </form>
+        {% elseif not entry.voter %}
+            <p class="has-text-grey">{{ 'association_membership.circular_not_elector'|trans }}</p>
+        {% else %}
+            <p class="has-text-grey">{{ 'association_membership.circular_closed_for_you'|trans }}</p>
+        {% endif %}
+    </div>
+{% endfor %}

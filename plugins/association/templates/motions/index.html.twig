@@ -1,0 +1,107 @@
+{% extends '@Association/membership/_layout.html.twig' %}
+
+{% block title %}{{ 'association_motions.title'|trans }} - {{ organization.name }}{% endblock %}
+
+{% block main %}
+    <h1 class="title is-4">{{ 'association_motions.title'|trans }}</h1>
+    {% if boardOnly %}
+        <div class="box" id="motions-board">
+            <p>{{ 'association_motions.info_board'|trans }}</p>
+            <p class="mt-2"><a href="{{ path('app_admin_association_motions') }}">{{ 'association_motions.link_admin'|trans }}</a></p>
+        </div>
+    {% endif %}
+    <div class="box" id="motions-window">
+        {% if not window.open %}
+            <p id="motions-closed">{{ 'association_motions.info_closed'|trans }}</p>
+        {% elseif window.assembly is null %}
+            <p id="motions-inbox">{{ 'association_motions.info_inbox'|trans }}</p>
+        {% elseif not window.late %}
+            <p id="motions-deadline">{{ 'association_motions.info_deadline'|trans({'%assembly%': window.assembly.title, '%date%': window.lastDay|display_date}) }}</p>
+        {% else %}
+            <p id="motions-late">{{ 'association_motions.info_late'|trans({'%assembly%': window.assembly.title, '%date%': window.lastDay|display_date}) }}</p>
+            {% if window.urgentAllowed %}
+                <p class="mt-2">{{ 'association_motions.info_urgent'|trans }}</p>
+            {% endif %}
+        {% endif %}
+    </div>
+
+    {% if form %}
+        <div class="box" id="motions-form">
+            <h2 class="title is-5">{{ 'association_motions.title_form'|trans }}</h2>
+            {{ form_start(form) }}
+            {{ form_errors(form) }}
+            {{ form_row(form.kind) }}
+            <p class="is-size-7 has-text-grey mb-3">{{ 'association_motions.info_fundamental'|trans }}</p>
+            {{ form_row(form.title) }}
+            {{ form_row(form.wording) }}
+            {{ form_row(form.reasoning) }}
+            {% if form.urgent is defined %}
+                {{ form_row(form.urgent) }}
+            {% endif %}
+            <button type="submit" class="button is-primary">{{ 'association_motions.button_submit'|trans }}</button>
+            {{ form_end(form) }}
+        </div>
+    {% endif %}
+
+    {% if not boardOnly %}
+        <div class="box" id="motions-own">
+            <h2 class="title is-5">{{ 'association_motions.title_own'|trans }}</h2>
+            {% for motion in motions %}
+                <article class="mb-4">
+                    <p>
+                        <strong>{{ 'association_motions.number'|trans({'%number%': motion.number}) }}</strong>
+                        <span class="tag {{ motion.state.tagVariant }}">{{ motion.state.label|trans }}</span>
+                        {% if outcomes[motion.id] is defined %}
+                            {% set outcome = outcomes[motion.id].outcome %}
+                            <span class="tag {{ outcome.tagVariant }}" id="motion-outcome-{{ motion.id }}">{{ ('association_motions.outcome_' ~ outcome.value)|trans }}</span>
+                        {% endif %}
+                        {% if motion.urgent %}<span class="tag is-light">{{ 'association_motions.tag_urgent'|trans }}</span>{% endif %}
+                    </p>
+                    <p>{{ motion.title }}</p>
+                    <p class="is-size-7 has-text-grey">
+                        {{ 'association_motions.received_at'|trans({'%date%': motion.receivedAt|display_datetime}) }}
+                        - {{ motion.assembly ? motion.assembly.title : 'association_motions.inbox'|trans }}
+                    </p>
+                    {% if motion.refusalReason %}
+                        <p class="is-size-7">{{ 'association_motions.refusal_reason'|trans }} {{ motion.refusalReason }}</p>
+                    {% endif %}
+                    {% if withdrawable[motion.id] is defined %}
+                        <form method="post" action="{{ path('app_association_motions_withdraw', {'id': motion.id}) }}" class="mt-2">
+                            <input type="hidden" name="_token" value="{{ csrf_token('association_motions_withdraw' ~ motion.id) }}">
+                            <button type="submit" class="button is-small">{{ 'association_motions.button_withdraw'|trans }}</button>
+                        </form>
+                    {% endif %}
+                </article>
+            {% else %}
+                <p class="has-text-grey">{{ 'association_motions.own_empty'|trans }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block info %}
+    <div class="box has-background-info-light" id="motions-info-steps">
+        <h2 class="title is-5">{{ 'association_motions.steps_heading'|trans }}</h2>
+        <div class="content">
+            <ol>
+                <li>{{ 'association_motions.step_receipt'|trans }}</li>
+                <li>{{ 'association_motions.step_decision'|trans }}</li>
+                <li>{{ 'association_motions.step_agenda'|trans }}</li>
+                <li>{{ 'association_motions.step_withdraw'|trans }}</li>
+            </ol>
+            {% if parameters and parameters.motionDeadlineDays is not null %}
+                <p>{{ 'association_motions.rule_deadline'|trans({'%days%': parameters.motionDeadlineDays}) }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="box has-background-info-light" id="motions-info-example">
+        <h2 class="title is-5">{{ 'association_motions.example_heading'|trans }}</h2>
+        <div class="content">
+            <p><strong>{{ 'association_motions.field_title'|trans }}:</strong> {{ 'association_motions.example_title'|trans }}</p>
+            <p><strong>{{ 'association_motions.field_wording'|trans }}:</strong> {{ 'association_motions.example_wording'|trans }}</p>
+            <p><strong>{{ 'association_motions.field_reasoning'|trans }}:</strong> {{ 'association_motions.example_reasoning'|trans }}</p>
+            <p class="is-size-7">{{ 'association_motions.example_hint'|trans }}</p>
+        </div>
+    </div>
+{% endblock %}

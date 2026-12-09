@@ -1,0 +1,18 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        {{ form_start(form) }}
+        {{ form_widget(form) }}
+        {% if is_granted('association.finance') %}
+            <div class="field mt-5">
+                <button type="submit" class="button is-primary">{{ 'association_admin_books.button_save'|trans }}</button>
+            </div>
+        {% endif %}
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

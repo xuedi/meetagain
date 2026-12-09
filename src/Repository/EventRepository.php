@@ -547,8 +547,13 @@ class EventRepository extends ServiceEntityRepository implements ResetInterface
      * @param  array<int>|null    $restrictToEventIds
      * @return array<string, int> "YYYY-MM-DD - title" => event id, most recent first
      */
-    public function getOccurrenceChoices(string $locale, ?array $restrictToEventIds, int $limit): array
-    {
+    public function getOccurrenceChoices(
+        string $locale,
+        ?array $restrictToEventIds,
+        int $limit,
+        ?DateTimeImmutable $startsFrom = null,
+        ?DateTimeImmutable $startsUntil = null,
+    ): array {
         if ($restrictToEventIds === []) {
             return [];
         }
@@ -563,6 +568,12 @@ class EventRepository extends ServiceEntityRepository implements ResetInterface
 
         if ($restrictToEventIds !== null) {
             $idsQb->andWhere('e.id IN (:eventIds)')->setParameter('eventIds', $restrictToEventIds);
+        }
+        if ($startsFrom !== null) {
+            $idsQb->andWhere('e.start >= :startsFrom')->setParameter('startsFrom', $startsFrom);
+        }
+        if ($startsUntil !== null) {
+            $idsQb->andWhere('e.start <= :startsUntil')->setParameter('startsUntil', $startsUntil);
         }
 
         $ids = $idsQb->getQuery()->getSingleColumnResult();

@@ -24,7 +24,7 @@
                 {% elseif state == 'linked' %}
                     <p class="has-text-grey" id="invitation-linked">
                         {{ 'association_invitation.info_linked'|trans }}
-                        <a href="{{ path('app_association') }}">{{ 'association_invitation.link_membership'|trans }}</a>
+                        <a href="{{ path('app_association_membership') }}">{{ 'association_invitation.link_membership'|trans }}</a>
                     </p>
                 {% elseif state == 'outside' %}
                     <p class="has-text-grey" id="invitation-outside">{{ 'association_invitation.info_outside'|trans }}</p>

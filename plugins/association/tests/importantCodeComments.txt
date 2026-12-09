@@ -1,0 +1,7 @@
+# Areas of this plugin intricate enough that prose earns its place, per the project's comment policy.
+# One line per symbol, and every line needs a reason. Enforced by comment-guard on every commit;
+# adding an entry is a deliberate decision, never an automatic fix.
+#
+# Format: path/relative/to/this/plugin.php::symbol // why
+
+src/Service/ConvocationService.php::readiness // each check guards a different legal reason an assembly's resolutions would be void; the comments name the rule behind each

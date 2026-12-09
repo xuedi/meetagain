@@ -1,0 +1,88 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <h2 class="title is-5">{{ 'association_admin_books.title_accounts'|trans }}</h2>
+        <table class="table is-fullwidth" id="books-accounts">
+            <thead>
+                <tr>
+                    <th>{{ 'association_admin_books.field_name'|trans }}</th>
+                    <th>{{ 'association_admin_books.col_kind'|trans }}</th>
+                    <th>{{ 'association_admin_books.field_export_account'|trans }}</th>
+                    <th class="has-text-right">{{ 'association_admin_books.col_balance'|trans }}</th>
+                    <th>
+                        {% if is_granted('association.finance') %}
+                            <a href="{{ path('app_admin_association_accounts_new', {'kind': 'cash'}) }}" title="{{ 'association_admin_books.button_new_cash'|trans }}"><span class="icon"><i class="fa fa-plus"></i></span></a>
+                            <a href="{{ path('app_admin_association_accounts_new', {'kind': 'bank'}) }}" title="{{ 'association_admin_books.button_new_bank'|trans }}"><span class="icon"><i class="fa fa-building-columns"></i></span></a>
+                        {% endif %}
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in accounts %}
+                    {% set account = row.account %}
+                    <tr>
+                        <td>
+                            {{ account.name }}
+                            {% if account.event %}<br><span class="has-text-grey is-size-7">{{ 'association_admin_books.tag_event_box'|trans }}</span>{% endif %}
+                            {% if account.closedOn %} <span class="tag is-light">{{ 'association_admin_books.tag_box_closed'|trans }}</span>{% endif %}
+                            {% if account.archived %} <span class="tag is-light">{{ 'association_admin_books.tag_archived'|trans }}</span>{% endif %}
+                        </td>
+                        <td>{{ account.kind.label|trans }}</td>
+                        <td>{{ account.exportAccount ?? '-' }}</td>
+                        <td class="has-text-right">{{ row.balance|association_money(currency) }}</td>
+                        <td>
+                            <a href="{{ path('app_admin_association_accounts_edit', {'id': account.id}) }}" title="{{ 'association_admin_books.button_edit'|trans }}"><span class="icon"><i class="fa fa-edit"></i></span></a>
+                            {% if not account.bank and account.open and is_granted('association.finance') %}
+                                <a href="{{ path('app_admin_association_accounts_count', {'id': account.id}) }}" title="{{ 'association_admin_books.button_count'|trans }}"><span class="icon"><i class="fa fa-coins"></i></span></a>
+                                {% if account.eventBox %}
+                                    <a href="{{ path('app_admin_association_accounts_count', {'id': account.id, 'close': 1}) }}" title="{{ 'association_admin_books.button_close_box'|trans }}"><span class="icon"><i class="fa fa-box"></i></span></a>
+                                {% endif %}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% for count in row.counts|slice(0, 3) %}
+                        <tr class="is-size-7">
+                            <td colspan="5" class="has-text-grey">
+                                {{ 'association_admin_books.info_count'|trans({'%date%': count.countedOn|date('Y-m-d'), '%counted%': count.counted|association_money(currency), '%book%': count.bookBalance|association_money(currency), '%by%': count.countedBy}) }}
+                                {% if count.differenceAmount != 0 %}<span class="tag is-warning">{{ 'association_admin_books.tag_difference'|trans({'%amount%': count.differenceAmount|association_money(currency)}) }}</span>{% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <h2 class="title is-5 mt-6">{{ 'association_admin_books.title_categories'|trans }}</h2>
+        <table class="table is-fullwidth" id="books-categories">
+            <thead>
+                <tr>
+                    <th>{{ 'association_admin_books.field_name'|trans }}</th>
+                    <th>{{ 'association_admin_books.field_direction'|trans }}</th>
+                    <th>{{ 'association_admin_books.field_default_sphere'|trans }}</th>
+                    <th>{{ 'association_admin_books.field_export_account'|trans }}</th>
+                    <th>
+                        {% if is_granted('association.finance') %}
+                            <a href="{{ path('app_admin_association_accounts_category_new') }}" title="{{ 'association_admin_books.button_new_category'|trans }}"><span class="icon"><i class="fa fa-plus"></i></span></a>
+                        {% endif %}
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for category in categories %}
+                    <tr>
+                        <td>{{ category.name }}{% if category.archived %} <span class="tag is-light">{{ 'association_admin_books.tag_archived'|trans }}</span>{% endif %}</td>
+                        <td>{{ category.direction.label|trans }}</td>
+                        <td>{{ ('association_admin_books.sphere_' ~ category.sphere)|trans }}</td>
+                        <td>{{ category.exportAccount ?? '-' }}</td>
+                        <td><a href="{{ path('app_admin_association_accounts_category', {'id': category.id}) }}" title="{{ 'association_admin_books.button_edit'|trans }}"><span class="icon"><i class="fa fa-edit"></i></span></a></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

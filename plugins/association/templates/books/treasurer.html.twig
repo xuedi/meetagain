@@ -1,0 +1,47 @@
+<h1>{{ 'association_books.title_treasurer'|trans({'%name%': organization.name, '%from%': report.rangeStart|date('Y-m-d'), '%through%': report.rangeEnd|date('Y-m-d')}) }}</h1>
+<h2>{{ 'association_books.title_balances'|trans }}</h2>
+<table class="table is-fullwidth is-narrow">
+    <thead>
+        <tr>
+            <th>{{ 'association_books.col_account'|trans }}</th>
+            <th class="has-text-right">{{ 'association_books.col_opening'|trans }}</th>
+            <th class="has-text-right">{{ 'association_books.col_income'|trans }}</th>
+            <th class="has-text-right">{{ 'association_books.col_expense'|trans }}</th>
+            <th class="has-text-right">{{ 'association_books.col_transfers'|trans }}</th>
+            <th class="has-text-right">{{ 'association_books.col_closing'|trans }}</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in treasurer.accounts %}
+            <tr>
+                <td>{{ row.name }}</td>
+                <td class="has-text-right">{{ row.opening|association_money(currency) }}</td>
+                <td class="has-text-right">{{ row.income|association_money(currency) }}</td>
+                <td class="has-text-right">{{ row.expense|association_money(currency) }}</td>
+                <td class="has-text-right">{{ row.transfers|association_money(currency) }}</td>
+                <td class="has-text-right">{{ row.closing|association_money(currency) }}</td>
+            </tr>
+        {% endfor %}
+        <tr class="has-text-weight-bold">
+            <td>{{ 'association_books.total'|trans }}</td>
+            <td class="has-text-right">{{ treasurer.openingTotal|association_money(currency) }}</td>
+            <td></td><td></td><td></td>
+            <td class="has-text-right">{{ treasurer.closingTotal|association_money(currency) }}</td>
+        </tr>
+    </tbody>
+</table>
+<h2>{{ 'association_books.col_income'|trans }}</h2>
+<table class="table is-fullwidth is-narrow">
+    <tbody>
+        {% for line in treasurer.income %}<tr><td>{{ line.name }}</td><td class="has-text-right">{{ line.amount|association_money(currency) }}</td></tr>{% endfor %}
+        <tr class="has-text-weight-semibold"><td>{{ 'association_books.income_total'|trans }}</td><td class="has-text-right">{{ treasurer.incomeTotal|association_money(currency) }}</td></tr>
+    </tbody>
+</table>
+<h2>{{ 'association_books.col_expense'|trans }}</h2>
+<table class="table is-fullwidth is-narrow">
+    <tbody>
+        {% for line in treasurer.expense %}<tr><td>{{ line.name }}</td><td class="has-text-right">{{ line.amount|association_money(currency) }}</td></tr>{% endfor %}
+        <tr class="has-text-weight-semibold"><td>{{ 'association_books.expense_total'|trans }}</td><td class="has-text-right">{{ treasurer.expenseTotal|association_money(currency) }}</td></tr>
+        <tr class="has-text-weight-bold"><td>{{ 'association_books.result_total'|trans }}</td><td class="has-text-right">{{ treasurer.result|association_money(currency) }}</td></tr>
+    </tbody>
+</table>

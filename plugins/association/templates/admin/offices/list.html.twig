@@ -20,6 +20,7 @@
                     <th>{{ 'association_admin_offices.col_name'|trans }}</th>
                     <th>{{ 'association_admin_offices.col_holders'|trans }}</th>
                     <th>{{ 'association_admin_offices.col_access'|trans }}</th>
+                    <th>{{ 'association_admin_offices.col_finance_access'|trans }}</th>
                     <th>{{ 'association_admin_offices.col_term_years'|trans }}</th>
                     <th>
                         {% if is_granted('association.register') %}
@@ -37,6 +38,7 @@
                         <td>
                             {{ office.name }}
                             {% if office.board %}<span class="tag is-light">{{ 'association_admin_offices.tag_board'|trans }}</span>{% endif %}
+                            {% if office.audits %}<span class="tag is-light">{{ 'association_admin_offices.tag_audits'|trans }}</span>{% endif %}
                             {% if office.archived %}<span class="tag is-light">{{ 'association_admin_offices.tag_archived'|trans }}</span>{% endif %}
                         </td>
                         <td>
@@ -53,6 +55,7 @@
                             {% endif %}
                         </td>
                         <td>{{ office.access.label|trans }}</td>
+                        <td>{{ office.financeAccess.label|trans }}</td>
                         <td>{{ office.termYears ?? '-' }}</td>
                         <td>
                             <a href="{{ path('app_admin_association_offices_edit', {'id': office.id}) }}" title="{{ 'association_admin_offices.button_edit'|trans }}">
@@ -69,7 +72,7 @@
                         </td>
                     </tr>
                 {% else %}
-                    <tr><td colspan="5" class="has-text-grey">{{ 'association_admin_offices.empty'|trans }}</td></tr>
+                    <tr><td colspan="6" class="has-text-grey">{{ 'association_admin_offices.empty'|trans }}</td></tr>
                 {% endfor %}
             </tbody>
         </table>

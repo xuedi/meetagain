@@ -1,0 +1,165 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        {% set mayManage = is_granted('association.register') %}
+
+        {% if not minutes %}
+            <p class="has-text-grey mb-4">{{ 'association_admin_minutes.info_start'|trans }}</p>
+            {% if startRefusal %}
+                <p class="has-text-danger" id="minutes-start-refused">{{ startRefusal|trans }}</p>
+            {% elseif mayManage %}
+                <form method="post" action="{{ path('app_admin_association_minutes_start', {'id': assembly.id}) }}" id="minutes-start">
+                    <input type="hidden" name="_token" value="{{ csrf_token('association_minutes_start' ~ assembly.id) }}">
+                    <button type="submit" class="button is-primary">{{ 'association_admin_minutes.button_start'|trans }}</button>
+                </form>
+            {% endif %}
+        {% else %}
+            {% set route = {'id': assembly.id, 'minutes': minutes.id} %}
+            {% set token = csrf_token('association_minutes' ~ minutes.id) %}
+
+            {% if meeting.minutes|length > 1 %}
+                <p class="mb-4" id="minutes-versions">
+                    {{ 'association_admin_minutes.label_versions'|trans }}
+                    {% for version in meeting.minutes %}
+                        <a href="{{ path('app_admin_association_minutes_version', {'id': assembly.id, 'minutes': version.id}) }}" class="tag {{ version.state.tagVariant }}">{{ 'association_admin_minutes.version'|trans({'%version%': version.version}) }} - {{ version.state.label|trans }}</a>
+                    {% endfor %}
+                </p>
+            {% endif %}
+            {% if successor %}
+                <p class="has-text-warning-dark mb-4">{{ 'association_admin_minutes.info_superseded'|trans({'%version%': successor.version}) }}</p>
+            {% endif %}
+
+            {% if minutes.draft %}
+                <p class="has-text-grey mb-4">{{ 'association_admin_minutes.info_draft'|trans({'%signers%': signers.label|trans}) }}</p>
+                {% if submitRefusal %}
+                    <p class="has-text-warning-dark mb-4" id="minutes-submit-refused">{{ submitRefusal|trans }}</p>
+                {% endif %}
+                <div class="columns">
+                    <div class="column">
+                        {% if mayManage %}
+                            <form method="post" action="{{ path('app_admin_association_minutes_action', route|merge({'action': 'notes'})) }}" id="minutes-notes">
+                                <input type="hidden" name="_token" value="{{ token }}">
+                                {% for key in noteKeys %}
+                                    {% set item = assembly.agenda|filter(item => item.position ~ '' == key)|first %}
+                                    <div class="field">
+                                        <label class="label" for="minutes-note-{{ key }}">
+                                            {% if item %}{{ item.position }}. {{ item.title }}{% else %}{{ ('association_admin_minutes.note_' ~ key)|trans }}{% endif %}
+                                        </label>
+                                        <div class="control"><textarea class="textarea" rows="3" id="minutes-note-{{ key }}" name="notes[{{ key }}]">{{ minutes.note(key) }}</textarea></div>
+                                    </div>
+                                {% endfor %}
+                                <p class="help mb-3">{{ 'association_admin_minutes.help_notes'|trans }}</p>
+                                <button type="submit" class="button is-primary">{{ 'association_admin_minutes.button_save_notes'|trans }}</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                    <div class="column">
+                        <div class="box content" lang="{{ minutes.locale }}" id="minutes-preview">{{ preview|raw }}</div>
+                    </div>
+                </div>
+            {% else %}
+                <table class="table is-fullwidth" id="minutes-summary">
+                    <tbody>
+                        <tr>
+                            <th>{{ 'association_admin_minutes.label_submitted'|trans }}</th>
+                            <td>{{ minutes.submittedAt ? minutes.submittedAt|display_datetime : '-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>{{ 'association_admin_minutes.label_frozen'|trans }}</th>
+                            <td>{{ minutes.frozenAt ? minutes.frozenAt|display_datetime : '-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>{{ 'association_admin_meeting.label_basis'|trans }}</th>
+                            <td>{{ 'association_admin_meeting.basis'|trans({'%bylaws%': minutes.bylawsLabel ?? '-', '%jurisdiction%': minutes.jurisdiction ?: '-', '%version%': minutes.rulebookVersion}) }}</td>
+                        </tr>
+                        <tr>
+                            <th>{{ 'association_admin_assemblies.label_checksum'|trans }}</th>
+                            <td>
+                                <code>{{ minutes.checksum }}</code>
+                                {% if not minutes.intact %}<span class="tag is-danger">{{ 'association_admin_assemblies.tag_altered'|trans }}</span>{% endif %}
+                            </td>
+                        </tr>
+                        {% if minutes.correctionReason %}
+                            <tr>
+                                <th>{{ 'association_admin_minutes.label_correction'|trans }}</th>
+                                <td>{{ minutes.correctionReason }}</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+
+                <h2 class="title is-5 mt-5">{{ 'association_admin_minutes.title_signatures'|trans }}</h2>
+                <p class="has-text-grey mb-3">{{ 'association_admin_minutes.info_signatures'|trans({'%signers%': signers.label|trans}) }}</p>
+                <table class="table is-fullwidth" id="minutes-signatures">
+                    <thead>
+                        <tr>
+                            <th>{{ 'association_admin_minutes.col_role'|trans }}</th>
+                            <th>{{ 'association_admin_minutes.col_name'|trans }}</th>
+                            <th>{{ 'association_admin_minutes.col_signature'|trans }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for role in signers.roles %}
+                            {% set signature = minutes.signatureFor(role) %}
+                            <tr>
+                                <td>{{ role.label|trans }}</td>
+                                <td>{{ signature ? signature.name : (roleNames[role.value] ?: '-') }}</td>
+                                <td>
+                                    {% if signature %}
+                                        <span class="tag is-success">{{ signature.kind.label|trans }}</span>
+                                        {{ (signature.online ? 'association_admin_minutes.signed_online' : 'association_admin_minutes.signed_paper')|trans({'%date%': signature.signedOn|display_date}) }}
+                                    {% else %}
+                                        <span class="tag is-warning">{{ 'association_admin_minutes.tag_missing'|trans }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                {% if mayManage and minutes.signing %}
+                    <form method="post" action="{{ path('app_admin_association_minutes_action', route|merge({'action': 'paper'})) }}" class="mb-5" id="minutes-paper">
+                        <input type="hidden" name="_token" value="{{ token }}">
+                        <div class="field is-grouped is-grouped-multiline">
+                            <div class="control"><div class="select">
+                                <select name="role" aria-label="{{ 'association_admin_minutes.col_role'|trans }}">
+                                    {% for role in minutes.missingRoles %}<option value="{{ role.value }}">{{ role.label|trans }}</option>{% endfor %}
+                                </select>
+                            </div></div>
+                            {% if 'board' in signers.roles|map(role => role.value) %}
+                                <div class="control"><div class="select">
+                                    <select name="member" aria-label="{{ 'association_admin_minutes.field_board_member'|trans }}">
+                                        <option value="">{{ 'association_admin_minutes.field_board_member'|trans }}</option>
+                                        {% for member in boardChoices %}<option value="{{ member.id }}">{{ member.displayName }}</option>{% endfor %}
+                                    </select>
+                                </div></div>
+                            {% endif %}
+                            <div class="control"><input class="input" type="date" name="signed_on" value="{{ today|date('Y-m-d') }}" aria-label="{{ 'association_admin_minutes.field_signed_on'|trans }}"></div>
+                            <div class="control"><button type="submit" class="button">{{ 'association_admin_minutes.button_paper'|trans }}</button></div>
+                        </div>
+                        <p class="help">{{ 'association_admin_minutes.help_paper'|trans }}</p>
+                    </form>
+                {% endif %}
+
+                {% if mayManage and not correctionRefusal %}
+                    <form method="post" action="{{ path('app_admin_association_minutes_action', route|merge({'action': 'correct'})) }}" class="mb-5" id="minutes-correct">
+                        <input type="hidden" name="_token" value="{{ token }}">
+                        <div class="field">
+                            <label class="label" for="minutes-correction-reason">{{ 'association_admin_minutes.field_reason'|trans }}</label>
+                            <div class="control"><textarea class="textarea" rows="2" id="minutes-correction-reason" name="reason" required></textarea></div>
+                            <p class="help">{{ 'association_admin_minutes.help_correction'|trans }}</p>
+                        </div>
+                        <button type="submit" class="button">{{ 'association_admin_minutes.button_correct'|trans }}</button>
+                    </form>
+                {% endif %}
+
+                <div class="box content" lang="{{ minutes.locale }}" id="minutes-document">{{ minutes.body|raw }}</div>
+            {% endif %}
+        {% endif %}
+    </div>
+{% endblock %}

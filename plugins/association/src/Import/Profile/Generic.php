@@ -154,6 +154,29 @@ readonly class Generic implements ProfileInterface
         'privacy notice given' => Field::PrivacyNoticeGivenOn,
     ];
 
+    protected const array FINANCE_VOCABULARY = [
+        'geburtsdatum' => Field::BirthDate,
+        'geburtstag' => Field::BirthDate,
+        'geb.-datum' => Field::BirthDate,
+        'date of birth' => Field::BirthDate,
+        'birth date' => Field::BirthDate,
+        'iban' => Field::Iban,
+        'bankverbindung iban' => Field::Iban,
+        'bic' => Field::Bic,
+        'bic/swift' => Field::Bic,
+        'kontoinhaber' => Field::AccountHolder,
+        'kontoinhaber/in' => Field::AccountHolder,
+        'account holder' => Field::AccountHolder,
+        'mandatsreferenz' => Field::MandateReference,
+        'sepa-mandatsreferenz' => Field::MandateReference,
+        'mandate reference' => Field::MandateReference,
+        'mandatsdatum' => Field::MandateSignedOn,
+        'datum des mandats' => Field::MandateSignedOn,
+        'mandat erteilt am' => Field::MandateSignedOn,
+        'sepa-mandat vom' => Field::MandateSignedOn,
+        'mandate date' => Field::MandateSignedOn,
+    ];
+
     public function getKey(): string
     {
         return 'generic';

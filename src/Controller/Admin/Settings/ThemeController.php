@@ -66,6 +66,7 @@ final class ThemeController extends AbstractSettingsController implements AdminN
         ['key' => 'sidebar_concept', 'partial' => 'sidebar_concept', 'category' => 'frontend'],
         ['key' => 'item_filter', 'partial' => 'comp_item_filter', 'category' => 'frontend'],
         ['key' => 'comp_usercard', 'partial' => 'comp_usercard', 'category' => 'frontend'],
+        ['key' => 'comp_side_menu', 'partial' => 'comp_side_menu', 'category' => 'frontend'],
     ];
 
     public function __construct(

@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ assembly.title }}{% endblock %}
+
+{% block body %}
+<section class="section">
+    <div class="container">
+        <p class="has-text-grey mb-5 association-letters-info">
+            {{ 'association_admin_assemblies.info_letters'|trans({'%count%': letters|length}) }}
+            <a href="{{ path('app_admin_association_assemblies_show', {'id': assembly.id}) }}">{{ 'global.button_back'|trans }}</a>
+        </p>
+        {% for letter in letters %}
+            <article class="association-letter content" lang="{{ convocation.locale }}">
+                <p>{{ assembly.organization.name }}</p>
+                <p class="mb-5">{{ letter.address|nl2br }}</p>
+                {{ convocation.body|raw }}
+            </article>
+        {% else %}
+            <p class="has-text-grey">{{ 'association_admin_assemblies.letters_empty'|trans }}</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

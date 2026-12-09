@@ -1,0 +1,25 @@
+<article class="association-receipt" lang="de">
+    {% include '@Association/receipts/de/_issuer.html.twig' %}
+
+    <h1>Bestätigung über Geldzuwendungen/Mitgliedsbeitrag</h1>
+    <p>im Sinne des § 10b des Einkommensteuergesetzes an eine der in § 5 Abs. 1 Nr. 9 des Körperschaftsteuergesetzes bezeichneten Körperschaften, Personenvereinigungen oder Vermögensmassen</p>
+
+    <p><small>Name und Anschrift des Zuwendenden:</small><br>{{ donorName }}<br>{{ donorAddress }}</p>
+
+    <table class="receipt-amount">
+        <tr>
+            <td><small>Betrag der Zuwendung - in Ziffern -</small><br>{{ amount }}</td>
+            <td><small>- in Buchstaben -</small><br>{{ words }}</td>
+            <td><small>Tag der Zuwendung:</small><br>{{ date }}</td>
+        </tr>
+    </table>
+
+    <p>Es handelt sich um den Verzicht auf Erstattung von Aufwendungen Ja {{ waiver ? '☒' : '☐' }} Nein {{ waiver ? '☐' : '☒' }}</p>
+
+    {% include '@Association/receipts/de/_exemption.html.twig' %}
+
+    <p class="receipt-box">☒ Es wird bestätigt, dass es sich nicht um einen Mitgliedsbeitrag handelt, dessen Abzug nach § 10b Abs. 1 des Einkommensteuergesetzes ausgeschlossen ist.</p>
+
+    {% include '@Association/receipts/de/_signature.html.twig' %}
+    {% include '@Association/receipts/de/_notes.html.twig' %}
+</article>

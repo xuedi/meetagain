@@ -1,0 +1,40 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <div class="columns">
+            <div class="column is-8">
+                <div class="box association-receipt-preview" id="receipt-body">{{ receipt.body|raw }}</div>
+            </div>
+            <div class="column is-4">
+                <table class="table is-fullwidth is-narrow" id="receipt-details">
+                    <tbody>
+                        <tr><th>{{ 'association_admin_receipts.col_issued_on'|trans }}</th><td>{{ receipt.issuedOn|display_date }}<br>{{ receipt.issuedBy }}</td></tr>
+                        <tr><th>{{ 'association_admin_receipts.col_template'|trans }}</th><td>{{ receipt.templateVersion }} / {{ receipt.rulebookVersion }}</td></tr>
+                        <tr><th>{{ 'association_admin_receipts.col_checksum'|trans }}</th><td><code class="is-size-7">{{ receipt.checksum }}</code>{% if not intact %} <span class="tag is-danger">{{ 'association_admin_receipts.tag_tampered'|trans }}</span>{% endif %}</td></tr>
+                        {% if receipt.replaces %}<tr><th>{{ 'association_admin_receipts.col_replaces'|trans }}</th><td><a href="{{ path('app_admin_association_receipts_show', {'id': receipt.replaces.id}) }}">{{ receipt.replaces.number }}</a></td></tr>{% endif %}
+                        {% if receipt.cancelled %}<tr><th>{{ 'association_admin_receipts.col_cancelled'|trans }}</th><td>{{ receipt.cancelledOn|display_date }} - {{ receipt.cancelReason }}</td></tr>{% endif %}
+                    </tbody>
+                </table>
+                <p class="has-text-grey is-size-7 mb-2">{{ 'association_admin_receipts.info_donations'|trans }}</p>
+                <ul class="mb-4">
+                    {% for donation in donations %}<li>{{ donation.receivedOn|display_date }} - {{ donation.amount|association_money(receipt.organization.currency) }}</li>{% endfor %}
+                </ul>
+                {% if is_granted('association.finance') and not receipt.cancelled %}
+                    <div class="box">
+                        <h2 class="title is-6">{{ 'association_admin_receipts.title_cancel'|trans }}</h2>
+                        <form method="post" action="{{ path('app_admin_association_receipts_cancel', {'id': receipt.id}) }}" id="receipt-cancel">
+                            <input type="hidden" name="_token" value="{{ csrf_token('association_receipts_cancel' ~ receipt.id) }}">
+                            <div class="field"><input class="input" type="text" name="reason" maxlength="191" placeholder="{{ 'association_admin_receipts.placeholder_reason'|trans }}"></div>
+                            <button type="submit" class="button is-warning">{{ 'association_admin_receipts.button_cancel'|trans }}</button>
+                        </form>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

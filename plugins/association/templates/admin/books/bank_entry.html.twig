@@ -1,0 +1,99 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        {% for error in errors %}
+            <div class="notification is-danger">{{ error|trans }}</div>
+        {% endfor %}
+
+        <table class="table is-fullwidth" id="bank-entry-details">
+            <tbody>
+                <tr><th>{{ 'association_admin_books.col_amount'|trans }}</th><td>{{ entry.amount|association_money(entry.currency) }}</td></tr>
+                <tr><th>{{ 'association_admin_books.col_open'|trans }}</th><td>{{ open|association_money(entry.currency) }}</td></tr>
+                <tr><th>{{ 'association_admin_books.col_text'|trans }}</th><td>{{ entry.remittance ?? '-' }}</td></tr>
+            </tbody>
+        </table>
+
+        {% if bookings is not empty %}
+            <h2 class="title is-6">{{ 'association_admin_books.title_entry_bookings'|trans }}</h2>
+            <ul class="mb-4">
+                {% for booking in bookings %}
+                    <li><a href="{{ path('app_admin_association_books_show', {'id': booking.id}) }}">{{ booking.voucherNumber }}</a> - {{ booking.amount|association_money(booking.currency) }} - {{ booking.category ? booking.category.name : 'association_admin_books.tag_transfer'|trans }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {% if open != 0 and is_granted('association.finance') %}
+            <form method="post" action="{{ path('app_admin_association_books_bank_entry', {'id': entry.id}) }}" id="bank-entry-split">
+                <input type="hidden" name="_token" value="{{ csrf_token('association_books_bank_entry' ~ entry.id) }}">
+                <input type="hidden" name="mode" value="split">
+                <h2 class="title is-6">{{ 'association_admin_books.title_split'|trans }}</h2>
+                <p class="help mb-3">{{ 'association_admin_books.help_split'|trans }}</p>
+                <table class="table is-fullwidth is-narrow">
+                    <thead>
+                        <tr>
+                            <th>{{ 'association_admin_books.field_category'|trans }}</th>
+                            <th>{{ 'association_admin_books.field_sphere'|trans }}</th>
+                            <th>{{ 'association_admin_books.field_amount'|trans }}</th>
+                            <th>{{ 'association_admin_books.field_text'|trans }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for index in 0..(splitRows - 1) %}
+                            {% set proposal = proposals[index] ?? null %}
+                            {% set posted = submitted[index] ?? null %}
+                            <tr>
+                                <td>
+                                    <div class="select is-small is-fullwidth">
+                                        <select name="rows[{{ index }}][category]" aria-label="{{ 'association_admin_books.field_category'|trans }}">
+                                            <option value=""></option>
+                                            {% for category in categories %}
+                                                <option value="{{ category.id }}"{% if posted ? posted.category|default('') == category.id ~ '' : (proposal and proposal.category.id == category.id) %} selected{% endif %}>{{ category.name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="select is-small is-fullwidth">
+                                        <select name="rows[{{ index }}][sphere]" aria-label="{{ 'association_admin_books.field_sphere'|trans }}">
+                                            <option value="">{{ 'association_admin_books.field_sphere_default'|trans }}</option>
+                                            {% for sphere in spheres %}<option value="{{ sphere }}"{% if posted and posted.sphere|default('') == sphere %} selected{% endif %}>{{ ('association_admin_books.sphere_' ~ sphere)|trans }}</option>{% endfor %}
+                                        </select>
+                                    </div>
+                                </td>
+                                <td>
+                                    {% set prefill = proposal ? proposal.amount : (index == 0 and proposals is empty ? open : null) %}
+                                    <input class="input is-small" type="text" name="rows[{{ index }}][amount]" size="8" value="{{ posted ? posted.amount|default('') : (prefill is not null ? (prefill|abs / 100)|number_format(2, '.', '') : '') }}" aria-label="{{ 'association_admin_books.field_amount'|trans }}">
+                                </td>
+                                <td><input class="input is-small" type="text" name="rows[{{ index }}][text]" value="{{ posted ? posted.text|default('') : (index == 0 ? defaultText : '') }}" maxlength="191" aria-label="{{ 'association_admin_books.field_text'|trans }}"></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <button type="submit" class="button is-primary">{{ 'association_admin_books.button_book'|trans }}</button>
+            </form>
+
+            {% if cashAccounts is not empty %}
+                <form method="post" action="{{ path('app_admin_association_books_bank_entry', {'id': entry.id}) }}" class="box mt-5" id="bank-entry-transfer">
+                    <input type="hidden" name="_token" value="{{ csrf_token('association_books_bank_entry' ~ entry.id) }}">
+                    <input type="hidden" name="mode" value="transfer">
+                    <h2 class="title is-6">{{ 'association_admin_books.title_entry_transfer'|trans }}</h2>
+                    <div class="field has-addons">
+                        <div class="control">
+                            <div class="select">
+                                <select name="cash" aria-label="{{ 'association_admin_books.field_account'|trans }}">
+                                    {% for account in cashAccounts %}<option value="{{ account.id }}">{{ account.name }}</option>{% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="control"><button type="submit" class="button">{{ 'association_admin_books.button_transfer'|trans }}</button></div>
+                    </div>
+                </form>
+            {% endif %}
+        {% endif %}
+    </div>
+{% endblock %}

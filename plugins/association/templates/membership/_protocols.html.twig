@@ -1,0 +1,11 @@
+{% if protocols is not empty %}
+    <div class="box" id="association-minutes">
+        <h2 class="title is-5">{{ 'association_membership.minutes_heading'|trans }}</h2>
+        {% for protocol in protocols %}
+            <p>
+                <a href="{{ path('app_association_minutes', {'minutes': protocol.id}) }}">{{ protocol.meeting.assembly.title }}</a>
+                <span class="has-text-grey is-size-7">{{ protocol.meeting.openedAt|display_date }}{% if protocol.version > 1 %} - {{ 'association_membership.minutes_version'|trans({'%version%': protocol.version}) }}{% endif %}</span>
+            </p>
+        {% endfor %}
+    </div>
+{% endif %}

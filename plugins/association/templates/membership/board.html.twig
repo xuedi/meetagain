@@ -1,0 +1,52 @@
+{% extends '@Association/membership/_layout.html.twig' %}
+
+{% block title %}{{ 'association_membership.menu_board_page'|trans }} - {{ organization.name }}{% endblock %}
+
+{% block main %}
+    <h1 class="title is-4">{{ 'association_membership.menu_board_page'|trans }}</h1>
+    {{ include('@Association/membership/_to_sign.html.twig') }}
+    {{ include('@Association/membership/_live.html.twig', {presenceRoute: 'app_association_board_presence', voteRoute: 'app_association_board_vote'}) }}
+    {{ include('@Association/membership/_circulars.html.twig') }}
+    {% if assembly and not (live and live.assembly == assembly) %}
+        <div class="box" id="association-next-board-meeting">
+            <p class="heading">{{ 'association_membership.title_next_board_meeting'|trans({'%date%': assembly.convocation.meetingStartsAt|display_datetime}) }}</p>
+            <h2 class="title is-5">{{ assembly.title }}</h2>
+            <p class="mb-3">
+                <span class="tag is-light">{{ assembly.form.label|trans }}</span>
+                {% if assembly.place and assembly.form.value != 'virtual' %}<span class="ml-2">{{ assembly.place }}</span>{% endif %}
+            </p>
+            <ol class="ml-5 mb-3">
+                {% for item in assembly.agenda %}
+                    <li>{{ item.title }}</li>
+                {% endfor %}
+            </ol>
+            {% if assembly.form.online and assembly.accessInstructions %}
+                <p class="has-text-weight-semibold">{{ 'association_assembly.tile_access'|trans }}</p>
+                <p class="mb-3">{{ assembly.accessInstructions|nl2br }}</p>
+            {% endif %}
+        </div>
+    {% elseif not live and circulars is empty %}
+        <div class="box" id="association-no-board-meeting">
+            <p>{{ 'association_membership.board_none'|trans }}</p>
+        </div>
+    {% endif %}
+    {{ include('@Association/membership/_results.html.twig') }}
+    {{ include('@Association/membership/_protocols.html.twig') }}
+{% endblock %}
+
+{% block info %}
+    <div class="box has-background-info-light" id="association-board-rules">
+        <h2 class="title is-5">{{ 'association_membership.board_rules_heading'|trans }}</h2>
+        <div class="content">
+            <ul>
+                <li>{{ 'association_membership.board_rules_who'|trans }}</li>
+                {% if parameters %}
+                    <li>{{ 'association_membership.board_rules_majority'|trans({'%majority%': parameters.votes.board.label|trans}) }}</li>
+                {% endif %}
+                <li>{{ 'association_membership.board_rules_exclusion'|trans }}</li>
+                <li>{{ 'association_membership.info_circular'|trans }}</li>
+                <li>{{ 'association_membership.board_rules_minutes'|trans }}</li>
+            </ul>
+        </div>
+    </div>
+{% endblock %}

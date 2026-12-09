@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ organization.name }}{% endblock %}
+
+{% block body %}
+<section class="section">
+    <div class="container">
+        {% if menu %}
+            <div class="columns is-desktop">
+                <div class="column is-3-desktop is-one-fifth-widescreen">
+                    {{ include('_components/side_menu.html.twig', {
+                        groups: menu,
+                        ariaLabel: 'association_membership.menu_aria'|trans,
+                        summary: 'association_membership.menu_overview'|trans,
+                    }, with_context = false) }}
+                </div>
+                <div class="column">
+                    {{ block('header') }}
+                    {% set info %}{{ block('info') }}{% endset %}
+                    {% if info|trim is not empty %}
+                        <div class="columns">
+                            <div class="column is-7">{{ block('main') }}</div>
+                            <div class="column is-5">{{ info }}</div>
+                        </div>
+                    {% else %}
+                        {{ block('main') }}
+                    {% endif %}
+                </div>
+            </div>
+        {% else %}
+            {{ block('header') }}
+            {{ block('main') }}
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block header %}{% endblock %}
+
+{% block main %}{% endblock %}
+
+{% block info %}{% endblock %}

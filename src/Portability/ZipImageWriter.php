@@ -3,6 +3,7 @@
 namespace App\Portability;
 
 use App\Entity\Image;
+use InvalidArgumentException;
 use League\Flysystem\FilesystemOperator;
 use Override;
 use Symfony\Component\DependencyInjection\Attribute\Target;
@@ -10,6 +11,8 @@ use ZipArchive;
 
 class ZipImageWriter implements ImageWriterInterface
 {
+    public const string FILES = 'files/';
+
     /** @var array<string, true> */
     private array $written = [];
 
@@ -53,6 +56,21 @@ class ZipImageWriter implements ImageWriterInterface
                 'attribution_not_required' => $image->isAttributionNotRequired(),
             ];
         }
+
+        return $zipPath;
+    }
+
+    #[Override]
+    public function addFile(string $name, string $contents): string
+    {
+        if (preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]{0,190}$/', $name) !== 1 || str_contains($name, '..')) {
+            throw new InvalidArgumentException('An archive file name is one plain segment: ' . $name);
+        }
+        $zipPath = self::FILES . $name;
+        if (!isset($this->written[$zipPath]) && $this->zip !== null) {
+            $this->zip->addFromString($zipPath, $contents);
+        }
+        $this->written[$zipPath] = true;
 
         return $zipPath;
     }

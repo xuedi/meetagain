@@ -1,0 +1,67 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        {% if used %}
+            <p class="has-text-grey mb-4">{{ 'association_admin_dues.info_used'|trans }}</p>
+        {% endif %}
+
+        {{ form_start(form) }}
+        {{ form_errors(form) }}
+        <div class="columns">
+            <div class="column">{{ form_row(form.label) }}</div>
+            <div class="column is-one-quarter">{{ form_row(form.validFrom) }}</div>
+        </div>
+        <div class="columns">
+            <div class="column">{{ form_row(form.period) }}</div>
+            <div class="column">{{ form_row(form.proRata) }}</div>
+            <div class="column">{{ form_row(form.ageReference) }}</div>
+        </div>
+        <div class="columns">
+            <div class="column is-one-third">{{ form_row(form.admissionFee) }}</div>
+            <div class="column">{{ form_row(form.resolution) }}</div>
+        </div>
+
+        <h2 class="title is-5 mt-5">{{ 'association_admin_dues.title_rates'|trans }}</h2>
+        <p class="has-text-grey mb-2">{{ 'association_admin_dues.info_rates'|trans }}</p>
+        <table class="table is-fullwidth" id="dues-rates">
+            <thead>
+                <tr>
+                    <th>{{ 'association_admin_dues.field_rate_type'|trans }}</th>
+                    <th>{{ 'association_admin_dues.field_age_from'|trans }}</th>
+                    <th>{{ 'association_admin_dues.field_age_to'|trans }}</th>
+                    <th>{{ 'association_admin_dues.field_rate_amount'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in form.rates %}
+                    <tr>
+                        <td>{{ form_widget(row.type) }}{{ form_errors(row.type) }}</td>
+                        <td>{{ form_widget(row.ageFrom) }}{{ form_errors(row.ageFrom) }}</td>
+                        <td>{{ form_widget(row.ageTo) }}{{ form_errors(row.ageTo) }}</td>
+                        <td>{{ form_widget(row.amount) }}{{ form_errors(row.amount) }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if withoutRate is not empty %}
+            <p class="has-text-grey mb-2" id="dues-without-rate">
+                {{ 'association_admin_dues.info_pays_nothing'|trans }}
+                {% for type in withoutRate %}{{ type.name }}{% if not loop.last %}, {% endif %}{% endfor %}
+            </p>
+        {% endif %}
+
+        {% if is_granted('association.finance') and not used %}
+            <div class="field mt-5">
+                <button type="submit" class="button is-primary">
+                    <span>{{ 'association_admin_dues.button_save'|trans }}</span>
+                </button>
+            </div>
+        {% endif %}
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

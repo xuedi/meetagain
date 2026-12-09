@@ -9,6 +9,7 @@
         {{ form_start(form) }}
         {{ form_errors(form) }}
         {{ form_row(form.name) }}
+        {{ form_row(form.votingRight) }}
         {{ form_row(form.archived) }}
 
         {% if is_granted('association.register') %}

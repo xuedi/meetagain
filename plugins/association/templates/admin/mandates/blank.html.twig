@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'association_admin_mandates.blank_title'|trans }}{% endblock %}
+
+{% block body %}
+<section class="section">
+    <div class="container">
+        <p class="has-text-grey mb-5 association-letters-info">
+            {{ 'association_admin_mandates.info_blank'|trans }}
+            <a href="{{ path('app_admin_association_mandates') }}">{{ 'global.button_back'|trans }}</a>
+        </p>
+        <article class="association-letter content" id="mandate-blank">
+            <h1>{{ 'association_admin_mandates.blank_title'|trans }}</h1>
+            <p>{{ organization.creditorName ?? organization.name }}<br>{{ organization.postalAddress ?? organization.seat }}</p>
+            <p>
+                {{ 'association_admin_mandates.blank_creditor_id'|trans }}: <strong>{{ organization.creditorId ?? '-' }}</strong><br>
+                {{ 'association_admin_mandates.blank_reference'|trans }}: <strong>{{ reference }}</strong>
+            </p>
+            <p>{{ 'association_mandate.text'|trans({'%creditor%': organization.creditorName ?? organization.name}) }}</p>
+            <p>{{ 'association_mandate.refund'|trans }}</p>
+            <p>
+                {{ 'association_admin_mandates.blank_holder'|trans }}: {{ payer.displayName }}<br>
+                {{ 'association_admin_mandates.blank_address'|trans }}: {{ payer.street }}, {{ payer.postalCode }} {{ payer.city }}<br>
+                IBAN: ______________________________________<br>
+                BIC: ____________________
+            </p>
+            <p class="mt-6">______________________________<br>{{ 'association_admin_mandates.blank_signature'|trans }}</p>
+        </article>
+    </div>
+</section>
+{% endblock %}

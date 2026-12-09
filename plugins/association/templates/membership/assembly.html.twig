@@ -1,0 +1,145 @@
+{% extends '@Association/membership/_layout.html.twig' %}
+{% import '@Association/assembly/event_tile.html.twig' as tile %}
+
+{% block title %}{{ 'association_membership.menu_assembly'|trans }} - {{ organization.name }}{% endblock %}
+
+{% block main %}
+    <h1 class="title is-4">{{ 'association_membership.menu_assembly'|trans }}</h1>
+    {{ include('@Association/membership/_to_sign.html.twig') }}
+    {{ include('@Association/membership/_live.html.twig', {presenceRoute: 'app_association_assembly_presence', voteRoute: 'app_association_assembly_vote'}) }}
+    {{ include('@Association/membership/_circulars.html.twig') }}
+    {% if assembly %}
+        <div class="box" id="association-next-assembly">
+            {% if assembly.convocation %}
+                <p class="heading">{{ 'association_membership.title_next_assembly'|trans({'%date%': assembly.convocation.meetingStartsAt|display_datetime}) }}</p>
+            {% endif %}
+            <h2 class="title is-5">{{ assembly.title }}</h2>
+            <p class="mb-3"><span class="tag is-light">{{ assembly.form.label|trans }}</span></p>
+            {% set invitationItems = assembly.agenda|filter(item => not item.supplement) %}
+            {% set supplements = assembly.agenda|filter(item => item.supplement) %}
+            {% if invitationItems is not empty %}
+                <p class="has-text-weight-semibold">{{ 'association_assembly.tile_agenda'|trans }}</p>
+                <ol class="ml-5 mb-3">
+                    {% for item in invitationItems %}
+                        <li>{{ tile.agenda_item(item) }}</li>
+                    {% endfor %}
+                </ol>
+            {% endif %}
+            {% if supplements is not empty %}
+                <p class="has-text-weight-semibold">{{ 'association_assembly.tile_supplements'|trans }}</p>
+                <ol class="ml-5 mb-3" id="association-next-assembly-supplements" start="{{ invitationItems|length + 1 }}">
+                    {% for item in supplements %}
+                        <li>{{ tile.agenda_item(item) }}</li>
+                    {% endfor %}
+                </ol>
+            {% endif %}
+            {% if assembly.form.online and assembly.accessInstructions %}
+                <p class="has-text-weight-semibold">{{ 'association_assembly.tile_access'|trans }}</p>
+                <p class="mb-3">{{ assembly.accessInstructions|nl2br }}</p>
+            {% endif %}
+            <p class="is-size-7">
+                {% if assembly.event %}
+                    <a href="{{ path('app_event_details', {'id': assembly.event.id}) }}">{{ 'association_membership.link_assembly_event'|trans }}</a>
+                {% endif %}
+                {% if isBoard %}
+                    {% if assembly.event %} - {% endif %}<a href="{{ path('app_admin_association_assemblies_show', {'id': assembly.id}) }}">{{ 'association_assembly.tile_admin'|trans }}</a>
+                {% endif %}
+            </p>
+        </div>
+    {% elseif not live %}
+        <div class="box" id="association-no-assembly">
+            <p>{{ 'association_membership.assembly_none'|trans }}</p>
+        </div>
+    {% endif %}
+
+    {{ include('@Association/membership/_results.html.twig') }}
+    {{ include('@Association/membership/_protocols.html.twig') }}
+    {{ include('@Association/membership/_finance_reports.html.twig') }}
+    {{ include('@Association/membership/_demands.html.twig') }}
+{% endblock %}
+
+{% block info %}
+    <div class="box has-background-info-light" id="association-assembly-rules">
+        <h2 class="title is-5">{{ 'association_membership.assembly_rules_heading'|trans }}</h2>
+        <div class="content">
+            {% if parameters %}
+                <ul>
+                    <li>
+                        {% if parameters.assemblyNoticeDays is not null %}
+                            {{ 'association_membership.assembly_notice_days'|trans({'%days%': parameters.assemblyNoticeDays}) }}
+                        {% else %}
+                            {{ 'association_membership.assembly_notice_none'|trans }}
+                        {% endif %}
+                        {% if parameters.invitationChannel.value == 'written' %}
+                            {{ 'association_membership.assembly_channel_written'|trans }}
+                        {% else %}
+                            {{ 'association_membership.assembly_channel_text_form'|trans }}
+                        {% endif %}
+                    </li>
+                    <li>
+                        {% if parameters.virtualAllowed %}
+                            {{ 'association_membership.assembly_forms_virtual'|trans }}
+                        {% elseif parameters.hybridAllowed %}
+                            {{ 'association_membership.assembly_forms_hybrid'|trans }}
+                        {% else %}
+                            {{ 'association_membership.assembly_forms_in_person'|trans }}
+                        {% endif %}
+                    </li>
+                    <li>
+                        {% if parameters.motionDeadlineDays is not null %}
+                            {{ 'association_membership.assembly_motion_days'|trans({'%days%': parameters.motionDeadlineDays}) }}
+                        {% else %}
+                            {{ 'association_membership.assembly_motion_none'|trans }}
+                        {% endif %}
+                    </li>
+                </ul>
+            {% else %}
+                <p>{{ 'association_membership.info_no_bylaws'|trans }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if assembly and assembly.convocation %}
+        {% set steps = [
+            {date: assembly.convocation.dispatchedAt, label: 'association_membership.assembly_step_invitation'},
+            {date: assembly.convocation.meetingStartsAt, label: 'association_membership.assembly_step_meeting'},
+        ] %}
+        {% if window.assembly and window.assembly.id == assembly.id and window.lastDay %}
+            {% set steps = steps|merge([{date: window.lastDay, label: 'association_membership.assembly_step_motions'}]) %}
+        {% endif %}
+        <div class="box has-background-info-light" id="association-assembly-steps">
+            <h2 class="title is-5">{{ 'association_membership.assembly_steps_heading'|trans }}</h2>
+            <div class="content">
+                <ol>
+                    {% for step in steps|sort((a, b) => a.date <=> b.date) %}
+                        <li><strong>{{ step.date|display_date }}</strong>: {{ step.label|trans }}</li>
+                    {% endfor %}
+                </ol>
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="box has-background-info-light" id="association-voting-rules">
+        <h2 class="title is-5">{{ 'association_membership.voting_heading'|trans }}</h2>
+        <div class="content">
+            <ul>
+                <li>{{ 'association_membership.voting_who'|trans }}</li>
+                {% if parameters %}
+                    <li>{{ 'association_membership.voting_majority'|trans({'%ordinary%': parameters.votes.ordinary.label|trans, '%bylaws%': parameters.votes.bylaws.label|trans}) }}</li>
+                {% endif %}
+                <li>{{ 'association_membership.voting_abstain'|trans }}</li>
+                {% if parameters and parameters.votes.proxiesPerHolder is not null %}
+                    <li>{{ 'association_membership.voting_proxies'|trans({'%limit%': parameters.votes.proxiesPerHolder}) }}</li>
+                {% else %}
+                    <li>{{ 'association_membership.voting_no_proxies'|trans }}</li>
+                {% endif %}
+                <li>{{ 'association_membership.voting_secret'|trans }}</li>
+                <li>{{ 'association_membership.info_circular'|trans }}</li>
+                <li>{{ 'association_membership.info_demand'|trans }}</li>
+                {% if parameters %}
+                    <li>{{ 'association_membership.voting_minutes'|trans({'%signers%': parameters.minutesSigners.label|trans}) }}</li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+{% endblock %}

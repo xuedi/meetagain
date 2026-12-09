@@ -45,7 +45,7 @@ final class ClaimController extends AbstractTabController implements AdminNaviga
         $info = [new AdminTopInfoHtml(sprintf('<strong>%d</strong>&nbsp;%s', $openCount, $summary))];
 
         return $this->render('@Association/admin/claims/list.html.twig', [
-            'active' => self::ACTIVE,
+            'active' => $this->active(),
             'claims' => $claims,
             'adminTabs' => $this->getTabs(),
             'adminTop' => new AdminTop(info: $info, actions: [$this->back('app_admin_association_register')]),
@@ -59,7 +59,7 @@ final class ClaimController extends AbstractTabController implements AdminNaviga
         $search = trim((string) $request->query->get('q', ''));
 
         return $this->render('@Association/admin/claims/show.html.twig', [
-            'active' => self::ACTIVE,
+            'active' => $this->active(),
             'claim' => $claim,
             'candidates' => $claim->isOpen() ? $this->claims->candidates($claim) : [],
             'search' => $search,

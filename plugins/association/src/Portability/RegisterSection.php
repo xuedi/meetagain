@@ -127,6 +127,7 @@ readonly class RegisterSection implements PluginSectionInterface
                 'ref' => $type->getId(),
                 'name' => $type->getName(),
                 'archived' => $type->isArchived(),
+                'voting_right' => $type->hasVotingRight(),
                 'created_at' => $type->getCreatedAt()->format(DateTimeInterface::ATOM),
             ], $this->typesById($organization)),
             'members' => array_map(fn(Member $member): array => $this->memberRow($member, $scope), $this->members->findForOrganization($organization)),
@@ -142,6 +143,7 @@ readonly class RegisterSection implements PluginSectionInterface
                 'created_at' => $office->getCreatedAt()->format(DateTimeInterface::ATOM),
             ], $this->offices->all($organization)),
             'terms' => array_map(static fn(Term $term): array => [
+                'ref' => $term->getId(),
                 'office_ref' => $term->getOffice()->getId(),
                 'member_ref' => $term->getMember()->getId(),
                 'starts_on' => $term->getStartsOn()->format('Y-m-d'),
@@ -331,6 +333,7 @@ readonly class RegisterSection implements PluginSectionInterface
         $type = new MembershipType($organization, $this->timestamp($row['created_at'] ?? null));
         $type->setName($name);
         $type->setArchived((bool) ($row['archived'] ?? false));
+        $type->setVotingRight((bool) ($row['voting_right'] ?? true));
         $this->em->persist($type);
         $context->mapRef(MembershipType::class, $ref, $type);
         $context->count(self::KIND_TYPES, Outcome::Created);
@@ -389,6 +392,7 @@ readonly class RegisterSection implements PluginSectionInterface
         if ($office->getId() !== null && $member->getId() !== null) {
             foreach ($this->offices->terms($office) as $existing) {
                 if ($existing->getMember() === $member && $existing->getStartsOn()->format('Y-m-d') === $startsOn->format('Y-m-d')) {
+                    $this->mapTerm($row, $existing, $context);
                     $context->count(self::KIND_TERMS, Outcome::Matched);
 
                     return;
@@ -404,7 +408,19 @@ readonly class RegisterSection implements PluginSectionInterface
             $term->end($endedOn, $reason);
         }
         $this->em->persist($term);
+        $this->mapTerm($row, $term, $context);
         $context->count(self::KIND_TERMS, Outcome::Created);
+    }
+
+    /**
+     * @param array<array-key, mixed> $row
+     */
+    private function mapTerm(array $row, Term $term, ImportContext $context): void
+    {
+        $ref = $row['ref'] ?? null;
+        if (is_int($ref) || is_string($ref)) {
+            $context->mapRef(Term::class, $ref, $term);
+        }
     }
 
     /**

@@ -13,7 +13,11 @@ use Plugin\Association\Entity\ExitReason;
 use Plugin\Association\Entity\Member;
 use Plugin\Association\Entity\Organization;
 use Plugin\Association\Privacy\Consent;
+use Plugin\Association\Repository\CandidateRepository;
 use Plugin\Association\Repository\ClaimRepository;
+use Plugin\Association\Repository\DeliveryRepository;
+use Plugin\Association\Repository\DemandRepository;
+use Plugin\Association\Repository\ElectorRepository;
 use Plugin\Association\Repository\InvitationRepository;
 use Plugin\Association\Repository\MemberRepository;
 use Plugin\Association\Repository\OrganizationRepository;
@@ -46,11 +50,17 @@ readonly class RegisterService
         private InvitationRepository $invitations,
         private ClaimRepository $claims,
         private PrivacyNoticeRepository $notices,
+        private DeliveryRepository $deliveries,
+        private ElectorRepository $voters,
+        private CandidateRepository $candidates,
+        private DemandRepository $demands,
         private BylawsService $bylaws,
         private MemberFilterService $memberFilter,
         private ActivityService $activity,
         private EntityManagerInterface $entityManager,
         private ClockInterface $clock,
+        private ChargeService $ledger,
+        private MandateService $mandates,
     ) {}
 
     public function today(): DateTimeImmutable
@@ -118,7 +128,26 @@ readonly class RegisterService
             return false;
         }
 
-        return !$member->isPseudonymised();
+        return !$member->isPseudonymised() && $this->financeHold($member) === null;
+    }
+
+    /**
+     * @return ?array{reason: string, until: ?DateTimeImmutable}
+     */
+    public function financeHold(Member $member): ?array
+    {
+        if ($member->getId() === null) {
+            return null;
+        }
+        if ($this->ledger->outstandingOf($member) !== []) {
+            return ['reason' => 'association_admin_register.hold_open_charges', 'until' => null];
+        }
+        $until = $this->mandates->retainedUntil($member);
+        if ($until !== null && $until > $this->today()) {
+            return ['reason' => 'association_admin_register.hold_mandate', 'until' => $until];
+        }
+
+        return null;
     }
 
     public function pseudonymise(Member $member, ?User $actor): bool
@@ -137,7 +166,12 @@ readonly class RegisterService
             $this->entityManager->remove($claim);
         }
         $member->pseudonymise($this->today());
+        $this->mandates->forgetAccounts($member);
         $this->entityManager->flush();
+        $this->deliveries->forgetAddressesOf($member);
+        $this->voters->forgetNamesOf($member);
+        $this->candidates->forgetNamesOf($member);
+        $this->demands->forgetNamesOf($member);
         $this->logChange($member, RegisterChanged::PSEUDONYMISED, $actor);
 
         return true;

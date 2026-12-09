@@ -1,0 +1,51 @@
+{% extends '@Association/membership/_layout.html.twig' %}
+
+{% block title %}{{ minutes.meeting.assembly.title }} - {{ organization.name }}{% endblock %}
+
+{% block main %}
+    <p class="mb-3"><a href="{{ path('app_association_assembly') }}">{{ 'global.button_back'|trans }}</a></p>
+    <div class="box" id="association-minutes-document">
+        <p class="mb-3">
+            <span class="tag {{ minutes.state.tagVariant }}">{{ minutes.state.label|trans }}</span>
+            <span class="tag is-light">{{ 'association_membership.minutes_version'|trans({'%version%': minutes.version}) }}</span>
+        </p>
+        {% if successor and successor.frozen %}
+            <p class="has-text-warning-dark mb-3">
+                {{ 'association_membership.minutes_superseded'|trans({'%version%': successor.version}) }}
+                <a href="{{ path('app_association_minutes', {'minutes': successor.id}) }}">{{ 'association_membership.minutes_read_current'|trans }}</a>
+            </p>
+        {% endif %}
+        {% if minutes.supersedes %}
+            <p class="mb-3"><a href="{{ path('app_association_minutes', {'minutes': minutes.supersedes.id}) }}">{{ 'association_membership.minutes_read_previous'|trans({'%version%': minutes.supersedes.version}) }}</a></p>
+        {% endif %}
+        <div class="content" lang="{{ minutes.locale }}">{{ minutes.body|raw }}</div>
+        {% if minutes.signatures is not empty %}
+            <p class="is-size-7 has-text-grey" id="association-minutes-signatures">
+                {% for signature in minutes.signatures %}
+                    {{ signature.role.label|trans }}: {{ signature.name }} - {{ (signature.online ? 'association_membership.minutes_signed_online' : 'association_membership.minutes_signed_paper')|trans({'%date%': signature.signedOn|display_date}) }}{% if not loop.last %}<br>{% endif %}
+                {% endfor %}
+            </p>
+        {% endif %}
+    </div>
+    {% if roles is not empty %}
+        <div class="box" id="association-minutes-sign">
+            <p class="mb-3">{{ 'association_membership.minutes_sign_info'|trans }}</p>
+            <form method="post" action="{{ path('app_association_minutes_sign', {'minutes': minutes.id}) }}" id="association-sign">
+                <input type="hidden" name="_token" value="{{ csrf_token('association_minutes_sign' ~ minutes.id) }}">
+                {% if roles|length == 1 %}
+                    <input type="hidden" name="role" value="{{ roles[0].value }}">
+                {% else %}
+                    <div class="field"><div class="select">
+                        <select name="role" aria-label="{{ 'association_membership.minutes_role'|trans }}">
+                            {% for role in roles %}<option value="{{ role.value }}">{{ role.label|trans }}</option>{% endfor %}
+                        </select>
+                    </div></div>
+                {% endif %}
+                <div class="field">
+                    <label class="checkbox"><input type="checkbox" name="read" value="1" required> {{ 'association_membership.minutes_sign_read'|trans({'%role%': roles|map(role => role.label|trans)|join(', ')}) }}</label>
+                </div>
+                <button type="submit" class="button is-primary">{{ 'association_membership.button_sign'|trans }}</button>
+            </form>
+        </div>
+    {% endif %}
+{% endblock %}

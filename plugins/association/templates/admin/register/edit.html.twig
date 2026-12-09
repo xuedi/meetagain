@@ -11,6 +11,8 @@
                 {% if member.id %}
                     {% if member.pseudonymised %}
                         <p class="has-text-grey mb-2" id="member-pseudonymised">{{ 'association_admin_register.info_pseudonymised'|trans({'%date%': member.pseudonymisedOn|display_date}) }}</p>
+                    {% elseif hold %}
+                        <p class="has-text-warning-dark mb-2" id="member-finance-hold">{{ hold.reason|trans({'%date%': hold.until ? hold.until|display_date : ''}) }}</p>
                     {% elseif retentionEnd %}
                         <p class="has-text-grey mb-2" id="member-retention">{{ 'association_admin_register.info_retention'|trans({'%date%': retentionEnd|display_date}) }}</p>
                     {% elseif member.former(today) %}
@@ -69,6 +71,15 @@
                     <div class="column is-one-third">{{ form_row(form.postalCode) }}</div>
                     <div class="column">{{ form_row(form.city) }}</div>
                 </div>
+                {% if is_granted('association.finance_read') %}
+                    {{ form_row(form.birthDate) }}
+                {% else %}
+                    {% do form.birthDate.setRendered %}
+                    <div class="field" id="birth-date-state">
+                        <label class="label">{{ 'association_admin_register.field_birth_date'|trans }}</label>
+                        <p>{{ (hasBirthDate ? 'association_admin_register.birth_date_set' : 'association_admin_register.birth_date_not_set')|trans }}</p>
+                    </div>
+                {% endif %}
                 {{ form_row(form.membershipType) }}
                 {{ form_row(form.joinedOn) }}
                 {{ form_row(form.payer) }}
@@ -90,6 +101,30 @@
             </div>
 
             <div class="column is-4">
+                {% if finance %}
+                    <div class="box" id="member-finance">
+                        <h2 class="title is-6">{{ 'association_admin_register.title_finance'|trans }}</h2>
+                        <p class="mb-2">{{ 'association_admin_register.finance_open'|trans }} <strong>{{ finance.open|association_money(member.organization.currency) }}</strong></p>
+                        <ul class="mb-2">
+                            {% for row in finance.charges|slice(0, 5) %}
+                                <li><a href="{{ path('app_admin_association_charges_show', {'id': row.charge.id}) }}">{{ row.charge.reference }}</a> <span class="tag {{ row.state.tagVariant }}">{{ row.state.label|trans }}</span></li>
+                            {% endfor %}
+                        </ul>
+                        <p class="mb-2">
+                            {{ 'association_admin_register.finance_mandate'|trans }}
+                            {% if finance.mandate %}
+                                <a href="{{ path('app_admin_association_mandates_show', {'id': finance.mandate.id}) }}">{{ finance.mandate.reference }}</a>
+                                <span class="tag {{ finance.mandateState.tagVariant }}">{{ finance.mandateState.label|trans }}</span>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </p>
+                        <p>
+                            {{ 'association_admin_register.finance_donations'|trans({'%count%': finance.donations}) }}
+                            {% for receipt in finance.receipts %}<a href="{{ path('app_admin_association_receipts_show', {'id': receipt.id}) }}">{{ receipt.number }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+                        </p>
+                    </div>
+                {% endif %}
                 <div class="box has-background-info-light">
                     <h2 class="title is-6">{{ 'association_admin_register.info_heading'|trans }}</h2>
                     <div class="content is-small">

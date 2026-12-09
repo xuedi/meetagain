@@ -4,6 +4,7 @@ namespace Tests\Unit\Portability;
 
 use App\Entity\Image;
 use App\Portability\ZipImageWriter;
+use InvalidArgumentException;
 use League\Flysystem\Filesystem;
 use League\Flysystem\InMemory\InMemoryFilesystemAdapter;
 use PHPUnit\Framework\TestCase;
@@ -118,6 +119,32 @@ final class ZipImageWriterTest extends TestCase
         return new Image()
             ->setHash($hash)
             ->setExtension('jpg');
+    }
+
+    public function testAFileIsStoredOnceInTheFilesFolder(): void
+    {
+        // Arrange
+        $writer = new ZipImageWriter($this->zip, $this->images);
+
+        // Act
+        $first = $writer->addFile('voucher_ab12.pdf', '%PDF-1.4');
+        $second = $writer->addFile('voucher_ab12.pdf', '%PDF-1.4');
+
+        // Assert
+        static::assertSame(['files/voucher_ab12.pdf', 'files/voucher_ab12.pdf'], [$first, $second]);
+        static::assertSame(1, $this->closedZipFileCount());
+    }
+
+    public function testAFileNameIsOnePlainSegment(): void
+    {
+        // Arrange
+        $writer = new ZipImageWriter($this->zip, $this->images);
+
+        // Assert
+        $this->expectException(InvalidArgumentException::class);
+
+        // Act
+        $writer->addFile('../outside.pdf', '%PDF-1.4');
     }
 
     private function closedZipFileCount(): int

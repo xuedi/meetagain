@@ -1,0 +1,60 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <p class="has-text-grey mb-4">{{ 'association_admin_exports.info'|trans }}</p>
+
+        {% if is_granted('association.finance') %}
+            <form method="post" action="{{ path('app_admin_association_exports_download') }}" class="box" id="exports-download">
+                <input type="hidden" name="_token" value="{{ csrf_token('association_exports_download') }}">
+                <div class="field has-addons">
+                    <div class="control">
+                        <div class="select">
+                            <select name="exporter" aria-label="{{ 'association_admin_exports.field_exporter'|trans }}">
+                                {% for key, exporter in exporters %}<option value="{{ key }}">{{ exporter.label|trans }}</option>{% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="control"><input class="input" type="text" name="from" value="{{ from|date('Y-m-d') }}" aria-label="{{ 'association_admin_exports.field_from'|trans }}"></div>
+                    <div class="control"><input class="input" type="text" name="through" value="{{ through|date('Y-m-d') }}" aria-label="{{ 'association_admin_exports.field_through'|trans }}"></div>
+                    <div class="control"><button type="submit" class="button is-primary">{{ 'association_admin_exports.button_download'|trans }}</button></div>
+                </div>
+                <p class="help">{{ 'association_admin_exports.help_fixed'|trans }}</p>
+            </form>
+        {% endif %}
+
+        <h2 class="title is-5">{{ 'association_admin_exports.title_datev'|trans }}</h2>
+        <p class="has-text-grey mb-3">{{ 'association_admin_exports.info_datev'|trans }}</p>
+        {{ form_start(settings, {'attr': {'id': 'exports-settings'}}) }}
+        <div class="columns">
+            <div class="column">{{ form_row(settings.datevConsultant) }}</div>
+            <div class="column">{{ form_row(settings.datevClient) }}</div>
+            <div class="column">{{ form_row(settings.datevAccountLength) }}</div>
+        </div>
+        {% if is_granted('association.finance') %}
+            <button type="submit" class="button">{{ 'association_admin_exports.button_save'|trans }}</button>
+        {% endif %}
+        {{ form_end(settings) }}
+
+        <h2 class="title is-5 mt-5">{{ 'association_admin_exports.title_log'|trans }}</h2>
+        <table class="table is-fullwidth" id="exports-log">
+            <tbody>
+                {% for entry in log %}
+                    <tr>
+                        <td>{{ entry.exportedAt|display_datetime }}</td>
+                        <td>{{ ('association_admin_exports.exporter_' ~ entry.exporter)|trans }}</td>
+                        <td>{{ entry.rangeStart|display_date }} - {{ entry.rangeEnd|display_date }}</td>
+                        <td>{{ 'association_admin_exports.info_count'|trans({'%count%': entry.bookingCount}) }}{% if entry.fixed %} <span class="tag is-light">{{ 'association_admin_exports.tag_fixed'|trans }}</span>{% endif %}</td>
+                        <td>{{ entry.exportedBy }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td class="has-text-grey">{{ 'association_admin_exports.empty'|trans }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

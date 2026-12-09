@@ -1,0 +1,92 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <div class="columns">
+            <div class="column is-7">
+                <table class="table is-fullwidth" id="charge-details">
+                    <tbody>
+                        <tr><th>{{ 'association_admin_charges.col_kind'|trans }}</th><td>{{ charge.kind.label|trans }}</td></tr>
+                        <tr><th>{{ 'association_admin_charges.col_description'|trans }}</th><td>{{ charge.description }}</td></tr>
+                        <tr><th>{{ 'association_admin_charges.col_member'|trans }}</th><td><a href="{{ path('app_admin_association_register_edit', {'id': charge.member.id}) }}">{% include '@Association/_member_name.html.twig' with {'member': charge.member, 'numbered': true} only %}</a></td></tr>
+                        <tr><th>{{ 'association_admin_charges.col_payer'|trans }}</th><td>{% include '@Association/_member_name.html.twig' with {'member': charge.payer, 'numbered': true} only %}</td></tr>
+                        <tr><th>{{ 'association_admin_charges.col_amount'|trans }}</th><td>{{ charge.amount|association_money(charge.currency) }}</td></tr>
+                        <tr><th>{{ 'association_admin_charges.col_open'|trans }}</th><td id="charge-open">{{ open|association_money(charge.currency) }}</td></tr>
+                        <tr><th>{{ 'association_admin_charges.col_due_on'|trans }}</th><td>{{ charge.dueOn|display_date }}</td></tr>
+                        <tr><th>{{ 'association_admin_charges.col_method'|trans }}</th><td>{{ charge.method.label|trans }}</td></tr>
+                        {% if charge.periodStart %}<tr><th>{{ 'association_admin_charges.col_period'|trans }}</th><td>{{ charge.periodStart|display_date }} - {{ charge.periodEnd|display_date }}</td></tr>{% endif %}
+                        {% if charge.corrects %}<tr><th>{{ 'association_admin_charges.col_corrects'|trans }}</th><td><a href="{{ path('app_admin_association_charges_show', {'id': charge.corrects.id}) }}">{{ charge.corrects.reference }}</a></td></tr>{% endif %}
+                    </tbody>
+                </table>
+
+                <h2 class="title is-5">{{ 'association_admin_charges.title_allocations'|trans }}</h2>
+                <table class="table is-fullwidth" id="charge-allocations">
+                    <thead>
+                        <tr>
+                            <th>{{ 'association_admin_charges.col_booked_on'|trans }}</th>
+                            <th>{{ 'association_admin_charges.col_source'|trans }}</th>
+                            <th>{{ 'association_admin_charges.col_amount'|trans }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for allocation in charge.allocations %}
+                            <tr>
+                                <td>{{ allocation.bookedOn|display_date }}</td>
+                                <td>
+                                    {{ allocation.source.label|trans }}
+                                    {% if allocation.returnReason %}<span class="tag is-danger">{{ 'association_admin_charges.tag_return'|trans({'%code%': allocation.returnReason}) }}</span>{% endif %}
+                                    {% if allocation.note %}<br><span class="has-text-grey">{{ allocation.note }}</span>{% endif %}
+                                </td>
+                                <td>{{ allocation.amount|association_money(charge.currency) }}</td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="3" class="has-text-grey">{{ 'association_admin_charges.empty_allocations'|trans }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% if debits is not empty %}
+                    <p class="has-text-grey" id="charge-debits">
+                        {{ 'association_admin_charges.info_debits'|trans }}
+                        {% for debit in debits %}
+                            <a href="{{ path('app_admin_association_collections_show', {'id': debit.collection.id}) }}">{{ debit.endToEndId }}</a> ({{ debit.collection.dueOn|display_date }}){% if not loop.last %}, {% endif %}
+                        {% endfor %}
+                    </p>
+                {% endif %}
+            </div>
+
+            <div class="column is-5">
+                {% if is_granted('association.finance') and state.outstanding %}
+                    <div class="box">
+                        <h2 class="title is-6">{{ 'association_admin_charges.title_payment'|trans }}</h2>
+                        {{ form_start(paymentForm, {'attr': {'id': 'charge-payment'}}) }}
+                        {{ form_errors(paymentForm) }}
+                        {{ form_row(paymentForm.amount) }}
+                        {{ form_row(paymentForm.bookedOn) }}
+                        {{ form_row(paymentForm.note) }}
+                        {{ form_row(paymentForm.account) }}
+                        <button type="submit" class="button is-primary">{{ 'association_admin_charges.button_payment'|trans }}</button>
+                        {{ form_end(paymentForm) }}
+                    </div>
+                    <div class="box">
+                        <h2 class="title is-6">{{ 'association_admin_charges.title_credit'|trans }}</h2>
+                        <p class="has-text-grey is-size-7 mb-2">{{ 'association_admin_charges.info_credit'|trans }}</p>
+                        {{ form_start(creditForm, {'attr': {'id': 'charge-credit'}}) }}
+                        {{ form_errors(creditForm) }}
+                        {{ form_row(creditForm.amount) }}
+                        {{ form_row(creditForm.reason) }}
+                        <button type="submit" class="button is-warning">{{ 'association_admin_charges.button_credit'|trans }}</button>
+                        {{ form_end(creditForm) }}
+                    </div>
+                {% else %}
+                    <div class="box has-background-info-light">
+                        <p class="content is-small">{{ 'association_admin_charges.info_immutable'|trans }}</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

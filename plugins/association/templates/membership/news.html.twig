@@ -1,0 +1,49 @@
+{% extends '@Association/membership/_layout.html.twig' %}
+
+{% block title %}{{ 'association_membership.menu_news'|trans }} - {{ organization.name }}{% endblock %}
+
+{% block main %}
+    <h1 class="title is-4">{{ 'association_membership.menu_news'|trans }}</h1>
+    {% if meetingReport %}
+        <div class="box" id="association-meeting-report">
+            <p class="heading">{{ 'association_membership.title_meeting'|trans({'%date%': (meetingReport.heldOn ?? meetingReport.publishedOn)|display_date}) }}</p>
+            <h2 class="title is-5">{{ meetingReport.title }}</h2>
+            <div class="content">{{ meetingReport.body|safe_message }}</div>
+        </div>
+    {% endif %}
+
+    <div class="box" id="association-timeline">
+        <h2 class="title is-5">{{ 'association_membership.title_timeline'|trans }}</h2>
+        {% for entry in timeline %}
+            <article class="media">
+                <div class="media-left">
+                    <span class="icon has-text-grey"><i class="fa fa-{{ entry.icon }}"></i></span>
+                </div>
+                <div class="media-content">
+                    <p class="is-size-7 has-text-grey">{{ entry.date|display_date }}</p>
+                    {% if entry.bulletin %}
+                        <details>
+                            <summary><strong>{{ entry.message|trans }}</strong> <span class="is-size-7">{{ 'association_membership.timeline_read_more'|trans }}</span></summary>
+                            <div class="content mt-2">{{ entry.bulletin.body|safe_message }}</div>
+                        </details>
+                    {% else %}
+                        <p>{{ entry.message|trans }}</p>
+                    {% endif %}
+                </div>
+            </article>
+        {% else %}
+            <p class="has-text-grey">{{ 'association_membership.timeline_empty'|trans }}</p>
+        {% endfor %}
+    </div>
+{% endblock %}
+
+{% block info %}
+    <div class="box has-background-info-light" id="association-news-info">
+        <h2 class="title is-5">{{ 'association_membership.news_heading'|trans }}</h2>
+        <div class="content">
+            <p>{{ 'association_membership.news_sources'|trans }}</p>
+            <p>{{ 'association_membership.news_names'|trans }}</p>
+            <p>{{ 'association_membership.news_window'|trans }}</p>
+        </div>
+    </div>
+{% endblock %}

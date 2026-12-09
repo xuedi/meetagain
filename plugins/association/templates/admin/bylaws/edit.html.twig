@@ -31,6 +31,61 @@
         <p class="has-text-grey mb-4">{{ 'association_admin_bylaws.info_representation_limits'|trans }}</p>
         {{ form_row(form.termHoldover) }}
 
+        <h2 class="title is-6 mt-5">{{ 'association_admin_bylaws.title_assembly'|trans }}</h2>
+        <div class="columns">
+            <div class="column">{{ form_row(form.assemblyNoticeDays) }}</div>
+            <div class="column">{{ form_row(form.invitationChannel) }}</div>
+        </div>
+        {{ form_row(form.hybridAllowed) }}
+        {{ form_row(form.virtualAllowed) }}
+
+        <h2 class="title is-6 mt-5">{{ 'association_admin_bylaws.title_motions'|trans }}</h2>
+        {{ form_row(form.motionDeadlineDays) }}
+        {{ form_row(form.urgentMotionsAllowed) }}
+
+        <h2 class="title is-6 mt-5">{{ 'association_admin_bylaws.title_votes'|trans }}</h2>
+        <p class="has-text-grey mb-4">{{ 'association_admin_bylaws.info_majorities'|trans }}</p>
+        {{ form_row(form.quorumPercent) }}
+        <div class="columns">
+            <div class="column">{{ form_row(form.majorityOrdinary) }}</div>
+            <div class="column">{{ form_row(form.majorityProcedural) }}</div>
+        </div>
+        <div class="columns">
+            <div class="column">{{ form_row(form.majorityBylaws) }}</div>
+            <div class="column">{{ form_row(form.majorityPurpose) }}</div>
+            <div class="column">{{ form_row(form.majorityDissolution) }}</div>
+        </div>
+        {{ form_row(form.proxiesPerHolder) }}
+        {{ form_row(form.minutesSigners) }}
+
+        <h2 class="title is-6 mt-5">{{ 'association_admin_bylaws.title_board'|trans }}</h2>
+        <p class="has-text-grey mb-4">{{ 'association_admin_bylaws.info_board'|trans }}</p>
+        <div class="columns">
+            <div class="column">{{ form_row(form.boardNoticeDays) }}</div>
+            <div class="column">{{ form_row(form.boardQuorumPercent) }}</div>
+        </div>
+        <div class="columns">
+            <div class="column">{{ form_row(form.boardMajority) }}</div>
+            <div class="column">{{ form_row(form.boardMinutesSigners) }}</div>
+        </div>
+        {{ form_row(form.boardVirtualAllowed) }}
+        {{ form_row(form.boardPaid) }}
+
+        <h2 class="title is-6 mt-5">{{ 'association_admin_bylaws.title_circular'|trans }}</h2>
+        <p class="has-text-grey mb-4">{{ 'association_admin_bylaws.info_circular'|trans }}</p>
+        <div class="columns">
+            <div class="column">{{ form_row(form.circularMajority) }}</div>
+            <div class="column">{{ form_row(form.circularQuorumPercent) }}</div>
+            <div class="column">{{ form_row(form.circularMinimumDays) }}</div>
+        </div>
+
+        <h2 class="title is-6 mt-5">{{ 'association_admin_bylaws.title_minority'|trans }}</h2>
+        <div class="columns">
+            <div class="column">{{ form_row(form.minorityNumerator) }}</div>
+            <div class="column">{{ form_row(form.minorityDenominator) }}</div>
+        </div>
+        {{ form_row(form.minorityTextForm) }}
+
         {% if is_granted('association.register') %}
             <div class="field mt-5">
                 <button type="submit" class="button is-primary">

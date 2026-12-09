@@ -326,6 +326,8 @@ admin_system_gallery:
     section_item_filter_caption: 'Chip rows for category and tags, per-option counts, dimmed zero-count options, result header.'
     section_comp_usercard_title: 'Usercard component'
     section_comp_usercard_caption: 'Member tile with the badge strip overlaid on the avatar and the name clamped to one line.'
+    section_comp_side_menu_title: 'Side menu component'
+    section_comp_side_menu_caption: 'Navigation of a settings-style area: a menu list at desktop width, a dropdown naming the current page below it.'
     usercard_demo_badge: 'A second badge, to show how the strip grows'
     item_filter_body: 'Both facets AND together. Every chip is a real link to a facet URL; JavaScript intercepts the click and swaps the list region in place.'
     conventions_col_rule: 'Rule'

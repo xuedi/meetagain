@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'association_admin_charges.title_letters'|trans }}{% endblock %}
+
+{% block body %}
+<section class="section">
+    <div class="container">
+        <p class="has-text-grey mb-5 association-letters-info">
+            {{ 'association_admin_charges.info_letters'|trans }}
+            <a href="{{ path('app_admin_association_charges') }}">{{ 'global.button_back'|trans }}</a>
+        </p>
+        {% for notice in letters %}
+            {% set payer = notice.payer %}
+            <article class="association-letter content" id="letter-{{ notice.id }}">
+                <p>{{ organization.name }}<br>{{ organization.postalAddress ?? organization.seat }}</p>
+                <p>{{ payer.displayName }}<br>{{ payer.street }}<br>{{ payer.postalCode }} {{ payer.city }}</p>
+                <p class="has-text-right">{{ today|display_date }}</p>
+                <h2>{{ notice.kind.label|trans }}{% if notice.level > 0 %} ({{ notice.level }}){% endif %}</h2>
+                <ul>
+                    {% for charge in notice.charges %}
+                        <li>{{ charge.reference }}: {{ charge.description }} ({{ charge.member.displayName }}) - {{ charge.amount|association_money(charge.currency) }}</li>
+                    {% endfor %}
+                </ul>
+                <p><strong>{{ 'association_admin_charges.letter_total'|trans({'%total%': notice.amount|association_money(organization.currency), '%date%': notice.dueOn|display_date}) }}</strong></p>
+                {% if notice.kind.value == 'pre_notification' %}
+                    <p>{{ 'association_admin_charges.letter_pre_notification'|trans({'%creditor%': organization.creditorId}) }}</p>
+                {% else %}
+                    <p>{{ 'association_admin_charges.letter_transfer'|trans({'%account%': account}) }}</p>
+                {% endif %}
+                {% if is_granted('association.finance') %}
+                    <form method="post" action="{{ path('app_admin_association_charges_notice_sent', {'id': notice.id}) }}" class="association-letters-info">
+                        <input type="hidden" name="_token" value="{{ csrf_token('association_charges_notice_sent' ~ notice.id) }}">
+                        <button type="submit" class="button is-small">{{ 'association_admin_charges.button_mark_sent'|trans }}</button>
+                    </form>
+                {% endif %}
+            </article>
+        {% else %}
+            <p class="has-text-grey">{{ 'association_admin_charges.empty_letters'|trans }}</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

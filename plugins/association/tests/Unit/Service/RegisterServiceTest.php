@@ -19,12 +19,19 @@ use Plugin\Association\Jurisdiction\NoticeCalendar;
 use Plugin\Association\Jurisdiction\Rulebook\German;
 use Plugin\Association\Jurisdiction\Rulebook\Neutral;
 use Plugin\Association\Jurisdiction\RulebookInterface;
+use Plugin\Association\Jurisdiction\VoteArithmetic;
+use Plugin\Association\Repository\CandidateRepository;
 use Plugin\Association\Repository\ClaimRepository;
+use Plugin\Association\Repository\DeliveryRepository;
+use Plugin\Association\Repository\DemandRepository;
+use Plugin\Association\Repository\ElectorRepository;
 use Plugin\Association\Repository\InvitationRepository;
 use Plugin\Association\Repository\MemberRepository;
 use Plugin\Association\Repository\OrganizationRepository;
 use Plugin\Association\Repository\PrivacyNoticeRepository;
 use Plugin\Association\Service\BylawsService;
+use Plugin\Association\Service\ChargeService;
+use Plugin\Association\Service\MandateService;
 use Plugin\Association\Service\RegisterService;
 use ReflectionProperty;
 use Symfony\Component\Clock\MockClock;
@@ -176,8 +183,8 @@ class RegisterServiceTest extends TestCase
     /** @return iterable<string, array{RulebookInterface, ?int, string, ?string}> */
     public static function retentionProvider(): iterable
     {
-        $german = new German(new NoticeCalendar());
-        $neutral = new Neutral(new NoticeCalendar());
+        $german = new German(new NoticeCalendar(), new VoteArithmetic());
+        $neutral = new Neutral(new NoticeCalendar(), new VoteArithmetic());
 
         yield 'the German default counts three calendar years after the year of leaving' => [$german, null, '2022-05-31', '2025-12-31'];
         yield 'an exit on 31 December counts from that year' => [$german, null, '2022-12-31', '2025-12-31'];
@@ -278,6 +285,35 @@ class RegisterServiceTest extends TestCase
         static::assertSame(['Aktiv', null], [$current->getLastName(), $current->getPseudonymisedOn()]);
     }
 
+    public function testMoneyStillOwedOrARecentlyUsedMandateHoldsTheEntryBack(): void
+    {
+        // Arrange
+        $organization = new Organization('7', new DateTimeImmutable('2020-01-01'));
+        $owing = $this->formerMember($organization);
+        $debited = $this->formerMember($organization);
+        $ledger = $this->createStub(ChargeService::class);
+        $ledger->method('outstandingOf')->willReturnCallback(static fn(Member $member): array => $member === $owing ? [['open' => 1]] : []);
+        $mandates = $this->createStub(MandateService::class);
+        $mandates->method('retainedUntil')->willReturnCallback(static fn(Member $member): ?DateTimeImmutable => $member === $debited
+            ? new DateTimeImmutable('2027-05-02')
+            : null);
+        $service = $this->service([], ledger: $ledger, mandates: $mandates);
+
+        // Act
+        $owingHold = $service->financeHold($owing);
+        $debitedHold = $service->financeHold($debited);
+        $pseudonymised = $service->pseudonymise($debited, null);
+
+        // Assert
+        static::assertSame('association_admin_register.hold_open_charges', $owingHold['reason'] ?? null);
+        static::assertSame(['association_admin_register.hold_mandate', '2027-05-02'], [
+            $debitedHold['reason'] ?? null,
+            $debitedHold['until']?->format('Y-m-d'),
+        ]);
+        static::assertFalse($pseudonymised);
+        static::assertSame('Muster', $debited->getLastName());
+    }
+
     private function formerMember(Organization $organization): Member
     {
         $member = $this->member($organization, 1, 4);
@@ -317,6 +353,8 @@ class RegisterServiceTest extends TestCase
         ?InvitationRepository $invitations = null,
         ?ClaimRepository $claims = null,
         ?EntityManagerInterface $entityManager = null,
+        ?ChargeService $ledger = null,
+        ?MandateService $mandates = null,
     ): RegisterService {
         if ($members === null) {
             $members = $this->createStub(MemberRepository::class);
@@ -330,11 +368,17 @@ class RegisterServiceTest extends TestCase
             $invitations ?? $this->createStub(InvitationRepository::class),
             $claims ?? $this->createStub(ClaimRepository::class),
             $this->createStub(PrivacyNoticeRepository::class),
+            $this->createStub(DeliveryRepository::class),
+            $this->createStub(ElectorRepository::class),
+            $this->createStub(CandidateRepository::class),
+            $this->createStub(DemandRepository::class),
             $bylaws ?? $this->createStub(BylawsService::class),
             $this->createStub(MemberFilterService::class),
             $this->createStub(ActivityService::class),
             $entityManager ?? $this->createStub(EntityManagerInterface::class),
             new MockClock('2026-11-30'),
+            $ledger ?? $this->createStub(ChargeService::class),
+            $mandates ?? $this->createStub(MandateService::class),
         );
     }
 

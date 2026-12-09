@@ -1,0 +1,49 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <p class="has-text-grey mb-4">{{ 'association_admin_collections.info_list'|trans }}</p>
+        <table class="table is-fullwidth" id="collections">
+            <thead>
+                <tr>
+                    <th>{{ 'association_admin_collections.col_due_on'|trans }}</th>
+                    <th>{{ 'association_admin_collections.col_debits'|trans }}</th>
+                    <th>{{ 'association_admin_collections.col_total'|trans }}</th>
+                    <th>{{ 'association_admin_collections.col_state'|trans }}</th>
+                    <th>
+                        {% if is_granted('association.finance') %}
+                            <a href="{{ path('app_admin_association_collections_new') }}" title="{{ 'association_admin_collections.button_new'|trans }}">
+                                <span class="icon"><i class="fa fa-plus"></i></span>
+                            </a>
+                        {% endif %}
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                    {% set collection = row.collection %}
+                    <tr>
+                        <td>{{ collection.dueOn|display_date }}</td>
+                        <td>{{ collection.debits|length }}</td>
+                        <td>{{ collection.total|association_money(collection.organization.currency) }}</td>
+                        <td>
+                            <span class="tag {{ row.state.tagVariant }}">{{ row.state.label|trans }}</span>
+                            {% if collection.bookedOn %}<span class="tag is-success">{{ 'association_admin_collections.tag_booked'|trans }}</span>{% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ path('app_admin_association_collections_show', {'id': collection.id}) }}" title="{{ 'association_admin_collections.button_show'|trans }}">
+                                <span class="icon"><i class="fa fa-magnifying-glass"></i></span>
+                            </a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5" class="has-text-grey">{{ 'association_admin_collections.empty'|trans }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

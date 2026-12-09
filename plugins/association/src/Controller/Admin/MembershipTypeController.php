@@ -48,7 +48,7 @@ final class MembershipTypeController extends AbstractTabController implements Ad
         $top = $this->listTop(count($types));
 
         return $this->render('@Association/admin/types/list.html.twig', [
-            'active' => self::ACTIVE,
+            'active' => $this->active(),
             'types' => $types,
             'counts' => $counts,
             'adminTabs' => $this->getTabs(),
@@ -127,7 +127,7 @@ final class MembershipTypeController extends AbstractTabController implements Ad
         )];
 
         return $this->render('@Association/admin/types/edit.html.twig', [
-            'active' => self::ACTIVE,
+            'active' => $this->active(),
             'form' => $form,
             'adminTabs' => $this->getTabs(),
             'adminTop' => new AdminTop(info: $info, actions: $actions),
@@ -141,6 +141,11 @@ final class MembershipTypeController extends AbstractTabController implements Ad
             ->add('name', TextType::class, [
                 'label' => 'association_admin_types.field_name',
                 'constraints' => [new NotBlank(), new Length(max: 191)],
+            ])
+            ->add('votingRight', CheckboxType::class, [
+                'label' => 'association_admin_types.field_voting_right',
+                'help' => 'association_admin_types.help_voting_right',
+                'required' => false,
             ])
             ->add('archived', CheckboxType::class, [
                 'label' => 'association_admin_types.field_archived',

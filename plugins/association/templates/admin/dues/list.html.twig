@@ -1,0 +1,100 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <p class="has-text-grey mb-4">{{ 'association_admin_dues.info_versions'|trans }}</p>
+
+        <h2 class="title is-5">{{ 'association_admin_dues.title_schedules'|trans }}</h2>
+        <table class="table is-fullwidth" id="dues-schedules">
+            <thead>
+                <tr>
+                    <th>{{ 'association_admin_dues.col_valid_from'|trans }}</th>
+                    <th>{{ 'association_admin_dues.col_label'|trans }}</th>
+                    <th>{{ 'association_admin_dues.col_period'|trans }}</th>
+                    <th>{{ 'association_admin_dues.col_rates'|trans }}</th>
+                    <th>
+                        {% if is_granted('association.finance') %}
+                            <a href="{{ path('app_admin_association_dues_schedule_new') }}" title="{{ 'association_admin_dues.button_new_schedule'|trans }}">
+                                <span class="icon"><i class="fa fa-plus"></i></span>
+                            </a>
+                        {% endif %}
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for schedule in schedules %}
+                    <tr>
+                        <td>
+                            {{ schedule.validFrom|display_date }}
+                            {% if inForce and inForce.id == schedule.id %}<span class="tag is-success">{{ 'association_admin_dues.tag_in_force'|trans }}</span>{% endif %}
+                        </td>
+                        <td>{{ schedule.label }}</td>
+                        <td>{{ schedule.period.label|trans }}</td>
+                        <td>{{ schedule.rates|length }}</td>
+                        <td>
+                            <a href="{{ path('app_admin_association_dues_schedule', {'id': schedule.id}) }}" title="{{ 'association_admin_dues.button_edit'|trans }}">
+                                <span class="icon"><i class="fa fa-edit"></i></span>
+                            </a>
+                            {% if not used[schedule.id] and is_granted('association.finance') %}
+                                <form method="post" action="{{ path('app_admin_association_dues_schedule_delete', {'id': schedule.id}) }}" class="is-inline">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('association_dues_schedule_delete' ~ schedule.id) }}">
+                                    <button type="submit" class="button-as-icon" title="{{ 'global.button_delete'|trans }}">
+                                        <span class="icon"><i class="fa fa-trash"></i></span>
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5" class="has-text-grey">{{ 'association_admin_dues.empty_schedules'|trans }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <h2 class="title is-5 mt-6">{{ 'association_admin_dues.title_runs'|trans }}</h2>
+        <table class="table is-fullwidth" id="dues-runs">
+            <thead>
+                <tr>
+                    <th>{{ 'association_admin_dues.col_period'|trans }}</th>
+                    <th>{{ 'association_admin_dues.col_label'|trans }}</th>
+                    <th>{{ 'association_admin_dues.col_due_on'|trans }}</th>
+                    <th>{{ 'association_admin_dues.col_state'|trans }}</th>
+                    <th>
+                        {% if is_granted('association.finance') and schedules is not empty %}
+                            <a href="{{ path('app_admin_association_dues_run_new') }}" title="{{ 'association_admin_dues.button_new_run'|trans }}">
+                                <span class="icon"><i class="fa fa-plus"></i></span>
+                            </a>
+                        {% endif %}
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for run in runs %}
+                    <tr>
+                        <td>{{ run.periodStart|display_date }} - {{ run.periodEnd|display_date }}</td>
+                        <td>{{ run.schedule.label }}</td>
+                        <td>{{ run.dueOn|display_date }}</td>
+                        <td>
+                            {% if run.issued %}
+                                <span class="tag is-success">{{ 'association_admin_dues.tag_issued'|trans }}</span>
+                            {% else %}
+                                <span class="tag is-warning">{{ 'association_admin_dues.tag_draft'|trans }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ path('app_admin_association_dues_run', {'id': run.id}) }}" title="{{ 'association_admin_dues.button_show'|trans }}">
+                                <span class="icon"><i class="fa fa-magnifying-glass"></i></span>
+                            </a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5" class="has-text-grey">{{ 'association_admin_dues.empty_runs'|trans }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% set resolution = meeting.resolutions|first %}
+<table class="table is-fullwidth" id="circular-summary">
+    <tbody>
+        <tr>
+            <th>{{ 'association_admin_meeting.label_dispatched'|trans }}</th>
+            <td>{{ meeting.openedAt|display_datetime }}{% if meeting.closedAt %} - {{ 'association_admin_meeting.closed_at'|trans({'%date%': meeting.closedAt|display_datetime}) }}{% endif %}</td>
+        </tr>
+        <tr>
+            <th>{{ 'association_admin_assemblies.label_respond_by'|trans }}</th>
+            <td>{{ assembly.convocation.respondBy|display_date }}</td>
+        </tr>
+        <tr>
+            <th>{{ 'association_admin_meeting.label_basis'|trans }}</th>
+            <td>{{ 'association_admin_meeting.basis'|trans({'%bylaws%': meeting.bylawsLabel ?? '-', '%jurisdiction%': meeting.jurisdiction ?: '-', '%version%': meeting.rulebookVersion}) }}</td>
+        </tr>
+        <tr>
+            <th>{{ 'association_admin_meeting.label_replies'|trans }}</th>
+            <td>
+                {{ 'association_admin_meeting.replies_summary'|trans({'%replies%': replies|length, '%electorate%': meeting.electorate}) }}
+                {% if meeting.quorumPercent is not null %} - {{ 'association_admin_meeting.circular_quorum'|trans({'%percent%': meeting.quorumPercent}) }}{% endif %}
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+{% if resolution %}
+    <div class="box" id="resolution-{{ resolution.id }}">
+        <p class="mb-2">
+            <strong>{{ resolution.agendaItem.title }}</strong>
+            <span class="tag is-light">{{ resolution.kind.label|trans }}</span>
+            <span class="tag {{ resolution.state.tagVariant }}">{{ resolution.state.label|trans }}</span>
+            {% if resolution.outcome %}<span class="tag {{ resolution.outcome.tagVariant }}">{{ resolution.outcome.label|trans }}</span>{% endif %}
+            {% if resolution.registerNumber %}<span class="tag is-light">{{ resolution.registerNumber }}</span>{% endif %}
+        </p>
+        <p class="mb-2">{{ resolution.wording|nl2br }}</p>
+        {% if resolution.majority %}
+            <p class="has-text-grey mb-2">{{ 'association_admin_meeting.majority_circular'|trans({'%majority%': resolution.majority.label|trans}) }}</p>
+        {% endif %}
+        <p class="mb-2">{{ 'association_admin_meeting.circular_counts'|trans({'%yes%': resolution.yes, '%no%': resolution.no, '%abstain%': resolution.abstain}) }}</p>
+        {% if mayManage and resolution.voting %}
+            {% if circularRefusal %}
+                <p class="has-text-grey mb-2" id="circular-close-refused">{{ circularRefusal|trans }}</p>
+            {% else %}
+                <form method="post" action="{{ path('app_admin_association_meeting_resolution', {'id': assembly.id, 'resolution': resolution.id, 'action': 'close-circular'}) }}" id="circular-close">
+                    <input type="hidden" name="_token" value="{{ csrf_token('association_meeting_resolution' ~ resolution.id) }}">
+                    <button type="submit" class="button is-primary is-small">{{ 'association_admin_meeting.button_close_circular'|trans }}</button>
+                </form>
+            {% endif %}
+        {% endif %}
+    </div>
+
+    <h2 class="title is-5 mt-6">{{ 'association_admin_meeting.title_replies'|trans }}</h2>
+    <table id="filteredTable" class="table is-fullwidth">
+        <thead>
+            <tr>
+                <th>{{ 'association_admin_meeting.col_number'|trans }}</th>
+                <th>{{ 'association_admin_meeting.col_name'|trans }}</th>
+                <th>{{ 'association_admin_meeting.col_channel'|trans }}</th>
+                <th>{{ 'association_admin_meeting.col_received'|trans }}</th>
+                <th>{{ 'association_admin_meeting.col_choice'|trans }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for voter in meeting.voters %}
+                {% set reply = replies[voter.id] ?? null %}
+                <tr>
+                    <td>{{ voter.memberNumber }}</td>
+                    <td>{{ voter.name ?: '-' }}</td>
+                    {% if reply %}
+                        <td>{{ reply.receivedVia ? reply.receivedVia.label|trans : 'association_admin_meeting.channel_online'|trans }}</td>
+                        <td>{{ reply.receivedOn ? reply.receivedOn|display_date : reply.castAt|display_date }}</td>
+                        <td>{{ reply.choice ? reply.choice.label|trans : '-' }}</td>
+                    {% elseif mayManage and resolution.voting %}
+                        <td colspan="3">
+                            <form method="post" action="{{ path('app_admin_association_meeting_resolution', {'id': assembly.id, 'resolution': resolution.id, 'action': 'reply'}) }}" class="is-inline" id="circular-reply-{{ voter.id }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('association_meeting_resolution' ~ resolution.id) }}">
+                                <input type="hidden" name="voter" value="{{ voter.id }}">
+                                <div class="field has-addons">
+                                    <div class="control"><div class="select is-small"><select name="channel" aria-label="{{ 'association_admin_meeting.col_channel'|trans }}">
+                                        {% for channel in channels %}<option value="{{ channel.value }}">{{ channel.label|trans }}</option>{% endfor %}
+                                    </select></div></div>
+                                    <div class="control"><input class="input is-small" type="date" name="received_on" value="{{ now|date('Y-m-d') }}" aria-label="{{ 'association_admin_meeting.col_received'|trans }}"></div>
+                                    <div class="control"><div class="select is-small"><select name="choice" aria-label="{{ 'association_admin_meeting.col_choice'|trans }}">
+                                        <option value="yes">{{ 'association_resolution.choice_yes'|trans }}</option>
+                                        <option value="no">{{ 'association_resolution.choice_no'|trans }}</option>
+                                        <option value="abstain">{{ 'association_resolution.choice_abstain'|trans }}</option>
+                                    </select></div></div>
+                                    <div class="control"><button type="submit" class="button is-small">{{ 'association_admin_meeting.button_record_reply'|trans }}</button></div>
+                                </div>
+                            </form>
+                        </td>
+                    {% else %}
+                        <td colspan="3" class="has-text-grey">{{ 'association_admin_meeting.reply_missing'|trans }}</td>
+                    {% endif %}
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endif %}

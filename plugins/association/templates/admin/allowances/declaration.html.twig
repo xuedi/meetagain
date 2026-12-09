@@ -1,0 +1,25 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        {% if declaration.signed %}
+            <p class="has-text-grey is-size-7 mb-3">{{ 'association_admin_allowances.info_signed'|trans({'%date%': declaration.signedOn|date('Y-m-d'), '%by%': declaration.recordedBy, '%checksum%': declaration.checksum|slice(0, 16)}) }}</p>
+            <div class="box content" id="declaration-body">{{ declaration.body|raw }}</div>
+        {% else %}
+            <p class="mb-4">{{ declaration.requestedOn ? 'association_admin_allowances.info_requested'|trans({'%date%': declaration.requestedOn|date('Y-m-d'), '%kind%': kindLabel}) : 'association_admin_allowances.info_not_requested'|trans({'%kind%': kindLabel}) }}</p>
+            <p class="has-text-grey mb-4">{{ 'association_admin_allowances.info_record_paper'|trans({'%kind%': kindLabel}) }}</p>
+            {% if form %}
+                {{ form_start(form, {'attr': {'id': 'declaration-record'}}) }}
+                {{ form_widget(form) }}
+                {% if is_granted('association.finance') %}
+                    <button type="submit" class="button is-primary">{{ 'association_admin_allowances.button_record'|trans }}</button>
+                {% endif %}
+                {{ form_end(form) }}
+            {% endif %}
+        {% endif %}
+    </div>
+{% endblock %}

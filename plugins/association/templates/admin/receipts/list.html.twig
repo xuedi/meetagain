@@ -1,0 +1,98 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        {% if not issues %}
+            <p class="has-text-grey mb-4" id="receipts-none">{{ 'association_admin_receipts.info_no_receipts'|trans }}</p>
+        {% else %}
+            <h2 class="title is-5">{{ 'association_admin_receipts.title_receiptable'|trans }}</h2>
+            <table class="table is-fullwidth" id="receiptable">
+                <thead>
+                    <tr>
+                        <th>{{ 'association_admin_receipts.col_received_on'|trans }}</th>
+                        <th>{{ 'association_admin_receipts.col_donor'|trans }}</th>
+                        <th>{{ 'association_admin_receipts.col_kind'|trans }}</th>
+                        <th>{{ 'association_admin_receipts.col_amount'|trans }}</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for donation in receiptable %}
+                        <tr>
+                            <td>{{ donation.receivedOn|display_date }}</td>
+                            <td>{{ donation.donorName }}</td>
+                            <td>{{ donation.kind.label|trans }}</td>
+                            <td>{{ donation.amount|association_money(currency) }}</td>
+                            <td>
+                                <a href="{{ path('app_admin_association_receipts_preview', {'kind': donation.kind.value == 'in_kind' ? 'in_kind' : 'money', 'ids': donation.id}) }}" title="{{ 'association_admin_receipts.button_preview'|trans }}">
+                                    <span class="icon"><i class="fa fa-eye"></i></span>
+                                </a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="5" class="has-text-grey">{{ 'association_admin_receipts.empty_receiptable'|trans }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            {% if collectives is not empty %}
+                <h2 class="title is-5 mt-5">{{ 'association_admin_receipts.title_collective'|trans }}</h2>
+                <table class="table is-fullwidth" id="receipt-collectives">
+                    <tbody>
+                        {% for group in collectives %}
+                            {% set ids = [] %}
+                            {% for donation in group.donations %}{% set ids = ids|merge([donation.id]) %}{% endfor %}
+                            <tr>
+                                <td>{{ group.member ? group.member.displayName : group.donor.name }}</td>
+                                <td>{{ group.year }}</td>
+                                <td>{{ 'association_admin_receipts.donation_count'|trans({'%count%': group.donations|length}) }}</td>
+                                <td>{{ group.total|association_money(currency) }}</td>
+                                <td>
+                                    <a href="{{ path('app_admin_association_receipts_preview', {'kind': 'money_collective', 'ids': ids|join(',')}) }}" title="{{ 'association_admin_receipts.button_preview'|trans }}">
+                                        <span class="icon"><i class="fa fa-eye"></i></span>
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        {% endif %}
+
+        <h2 class="title is-5 mt-6">{{ 'association_admin_receipts.title_issued'|trans }}</h2>
+        <table id="filteredTable" class="table is-fullwidth">
+            <thead>
+                <tr>
+                    <th>{{ 'association_admin_receipts.col_number'|trans }}</th>
+                    <th>{{ 'association_admin_receipts.col_donor'|trans }}</th>
+                    <th>{{ 'association_admin_receipts.col_kind'|trans }}</th>
+                    <th>{{ 'association_admin_receipts.col_amount'|trans }}</th>
+                    <th>{{ 'association_admin_receipts.col_issued_on'|trans }}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for receipt in receipts %}
+                    <tr>
+                        <td>{{ receipt.number }}{% if receipt.cancelled %} <span class="tag is-light">{{ 'association_admin_receipts.tag_cancelled'|trans }}</span>{% endif %}</td>
+                        <td>{{ receipt.donorName }}</td>
+                        <td>{{ receipt.kind.label|trans }}</td>
+                        <td>{{ receipt.total|association_money(currency) }}</td>
+                        <td>{{ receipt.issuedOn|display_date }}</td>
+                        <td>
+                            <a href="{{ path('app_admin_association_receipts_show', {'id': receipt.id}) }}" title="{{ 'association_admin_receipts.button_show'|trans }}">
+                                <span class="icon"><i class="fa fa-magnifying-glass"></i></span>
+                            </a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6" class="has-text-grey">{{ 'association_admin_receipts.empty'|trans }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

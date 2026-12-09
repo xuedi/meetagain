@@ -2003,6 +2003,11 @@ public function import(array $rows, ImportContext $context): void;
    after each section.
 4. **Your section runs only with your plugin.** It exports when the archive lists your plugin and imports while the
    plugin is active; otherwise its rows count as skipped, and `app:import --strict` fails.
+5. **Files that are not images travel in the file slot.** `$images->addFile($name, $contents)` stores the bytes once
+   under `files/` - the name is one plain segment, unique within the archive - and returns the path to keep in your
+   row. On import, `$context->archivedFile($path, $maxBytes)` reads them back through the same path guard as images,
+   or returns `null` for a missing or oversized file. The archive holds the bytes as given, so a file you keep
+   encrypted is written decrypted and sealed again on import; skip storing it when `$context->isDryRun()`.
 
 Reference implementations: `plugins/wishlist/src/Portability/EntriesSection.php` (entries keyed by member and item)
 and `plugins/boardgames/src/Portability/ShelfSection.php` (member shelves, pledges and bring requests).

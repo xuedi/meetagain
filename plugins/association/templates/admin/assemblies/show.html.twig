@@ -1,0 +1,343 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        {% set mayManage = is_granted('association.register') %}
+
+        {% if eventMoved %}
+            <p class="has-text-danger mb-4" id="assembly-event-moved">{{ 'association_admin_assemblies.warning_event_moved'|trans }}</p>
+        {% endif %}
+
+        {{ form_start(form) }}
+        {{ form_errors(form) }}
+        <div class="columns">
+            <div class="column">{{ form_row(form.title) }}</div>
+            <div class="column">{{ form_row(form.form) }}</div>
+            <div class="column">{{ form_row(form.locale) }}</div>
+        </div>
+        <h2 class="title is-6 mt-4">{{ 'association_admin_assemblies.title_meeting_details'|trans }}</h2>
+        {% if form.event is defined %}
+            {{ form_row(form.event) }}
+        {% else %}
+            <div class="columns">
+                <div class="column">{{ form_row(form.startsAt) }}</div>
+                <div class="column">{{ form_row(form.place) }}</div>
+            </div>
+        {% endif %}
+        {{ form_row(form.accessInstructions) }}
+        <h2 class="title is-6 mt-4">{{ 'association_admin_assemblies.title_circular_details'|trans }}</h2>
+        <p class="has-text-grey mb-3">{{ 'association_admin_assemblies.info_circular'|trans }}</p>
+        <div class="columns">
+            <div class="column">{{ form_row(form.respondBy) }}</div>
+            <div class="column">{{ form_row(form.circularKind) }}</div>
+        </div>
+        {{ form_row(form.circularWording) }}
+        {% if mayManage and assembly.draft %}
+            <div class="field mt-4">
+                <button type="submit" class="button is-primary">
+                    <span>{{ 'association_admin_assemblies.button_save'|trans }}</span>
+                </button>
+            </div>
+        {% endif %}
+        {{ form_end(form) }}
+
+        {% if assembly.id %}
+            <h2 class="title is-5 mt-6">{{ 'association_admin_assemblies.title_agenda'|trans }}</h2>
+            <table class="table is-fullwidth" id="assembly-agenda">
+                <tbody>
+                    {% for item in assembly.agenda %}
+                        <tr>
+                            <td>{{ item.position }}.</td>
+                            <td>
+                                <strong>{{ item.title }}</strong>
+                                {% if item.supplement %}<span class="tag is-light">{{ 'association_admin_assemblies.tag_supplement'|trans }}</span>{% endif %}
+                                {% if item.motion %}
+                                    <a href="{{ path('app_admin_association_motions_show', {'id': item.motion.id}) }}" class="tag is-light">{{ 'association_admin_assemblies.tag_motion'|trans({'%number%': item.motion.number}) }}</a>
+                                    {% if item.motion.state.value == 'withdrawn' %}<span class="tag is-light">{{ item.motion.state.label|trans }}</span>{% endif %}
+                                {% endif %}
+                                {% if item.description %}<br><span class="has-text-grey">{{ item.description|nl2br }}</span>{% endif %}
+                            </td>
+                            <td>
+                                {% if mayManage and assembly.draft %}
+                                    {% if not loop.first %}
+                                        <form method="post" action="{{ path('app_admin_association_assemblies_agenda_move', {'id': assembly.id, 'item': item.id}) }}" class="is-inline">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('association_assemblies_agenda_move' ~ item.id) }}">
+                                            <input type="hidden" name="direction" value="up">
+                                            <button type="submit" class="button-as-icon" title="{{ 'association_admin_assemblies.button_up'|trans }}">
+                                                <span class="icon"><i class="fa fa-arrow-up"></i></span>
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                    {% if not loop.last %}
+                                        <form method="post" action="{{ path('app_admin_association_assemblies_agenda_move', {'id': assembly.id, 'item': item.id}) }}" class="is-inline">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('association_assemblies_agenda_move' ~ item.id) }}">
+                                            <input type="hidden" name="direction" value="down">
+                                            <button type="submit" class="button-as-icon" title="{{ 'association_admin_assemblies.button_down'|trans }}">
+                                                <span class="icon"><i class="fa fa-arrow-down"></i></span>
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                    <form method="post" action="{{ path('app_admin_association_assemblies_agenda_delete', {'id': assembly.id, 'item': item.id}) }}" class="is-inline">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('association_assemblies_agenda_delete' ~ item.id) }}">
+                                        <button type="submit" class="button-as-icon" title="{{ 'global.button_delete'|trans }}">
+                                            <span class="icon"><i class="fa fa-trash"></i></span>
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="3" class="has-text-grey">{{ 'association_admin_assemblies.agenda_empty'|trans }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            {% if mayManage and assembly.draft %}
+                <form method="post" action="{{ path('app_admin_association_assemblies_agenda_add', {'id': assembly.id}) }}" id="assembly-agenda-add">
+                    <input type="hidden" name="_token" value="{{ csrf_token('association_assemblies_agenda' ~ assembly.id) }}">
+                    <div class="field">
+                        <label class="label" for="agenda-title">{{ 'association_admin_assemblies.field_agenda_title'|trans }}</label>
+                        <div class="control"><input class="input" type="text" id="agenda-title" name="title" maxlength="191" required></div>
+                    </div>
+                    <div class="field">
+                        <label class="label" for="agenda-description">{{ 'association_admin_assemblies.field_agenda_description'|trans }}</label>
+                        <div class="control"><textarea class="textarea" id="agenda-description" name="description" rows="2"></textarea></div>
+                    </div>
+                    <button type="submit" class="button">{{ 'association_admin_assemblies.button_agenda_add'|trans }}</button>
+                </form>
+            {% endif %}
+        {% endif %}
+
+        {% if assembly.id and assembly.generalMeeting %}
+            <h2 class="title is-5 mt-6">{{ 'association_admin_assemblies.title_motions'|trans }}</h2>
+            <div id="assembly-motions">
+                <p class="has-text-grey mb-2">
+                    {% if motionsLastDay %}
+                        {{ 'association_admin_assemblies.motions_last_day'|trans({'%date%': motionsLastDay|display_date}) }}
+                    {% else %}
+                        {{ 'association_admin_assemblies.motions_no_deadline'|trans }}
+                    {% endif %}
+                    {{ 'association_admin_assemblies.info_supplements'|trans }}
+                </p>
+                {% if inbox > 0 %}
+                    <p class="mb-2">
+                        <a href="{{ path('app_admin_association_motions', {'assembly': 'inbox'}) }}">{{ 'association_admin_assemblies.motions_inbox'|trans({'%count%': inbox}) }}</a>
+                    </p>
+                {% endif %}
+                <table class="table is-fullwidth">
+                    <tbody>
+                        {% for motion in motions %}
+                            <tr>
+                                <td>{{ motion.number }}</td>
+                                <td>
+                                    {{ motion.title }}
+                                    {% if motion.urgent %}<span class="tag is-light">{{ 'association_admin_assemblies.tag_urgent'|trans }}</span>{% endif %}
+                                </td>
+                                <td>{% include '@Association/_member_name.html.twig' with {'member': motion.member} only %}</td>
+                                <td><span class="tag {{ motion.state.tagVariant }}">{{ motion.state.label|trans }}</span></td>
+                                <td>
+                                    <a href="{{ path('app_admin_association_motions_show', {'id': motion.id}) }}" title="{{ 'association_admin_assemblies.button_open_motion'|trans }}">
+                                        <span class="icon"><i class="fa fa-magnifying-glass"></i></span>
+                                    </a>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="5" class="has-text-grey">{{ 'association_admin_assemblies.motions_empty'|trans }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+
+        {% if readiness %}
+            <h2 class="title is-5 mt-6">{{ 'association_admin_assemblies.title_checks'|trans }}</h2>
+            <div id="assembly-checks">
+                {% for refusal in readiness.refusals %}
+                    <p class="has-text-danger mb-2">{{ refusal|trans }}</p>
+                {% endfor %}
+                {% for warning in readiness.warnings %}
+                    <p class="has-text-warning-dark mb-2">{{ warning|trans }}</p>
+                {% endfor %}
+                {% if readiness.mayDispatch %}
+                    <p class="has-text-success mb-2">{{ 'association_admin_assemblies.checks_passed'|trans }}</p>
+                {% endif %}
+
+                <table class="table is-fullwidth">
+                    <tbody>
+                        <tr>
+                            <th>{{ 'association_admin_assemblies.label_notice'|trans }}</th>
+                            <td>
+                                {% if assembly.circular %}
+                                    {{ assembly.respondBy ? 'association_admin_assemblies.respond_by_short'|trans({'%date%': assembly.respondBy|display_date}) : '-' }}
+                                {% elseif readiness.noticeDays is null %}
+                                    {{ 'association_admin_assemblies.notice_missing'|trans }}
+                                {% else %}
+                                    {{ 'association_admin_assemblies.notice_days'|trans({'%days%': readiness.noticeDays}) }}
+                                {% endif %}
+                                - {{ readiness.parameters.invitationChannel.label|trans }}
+                            </td>
+                        </tr>
+                        {% for channel, lastDay in readiness.lastDispatchDays %}
+                            <tr>
+                                <th>{{ ('association_admin_assemblies.last_day_' ~ channel)|trans }}</th>
+                                <td>
+                                    {{ lastDay|display_date }}
+                                    {% if today > lastDay %}<span class="tag is-danger">{{ 'association_admin_assemblies.tag_too_late'|trans }}</span>{% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        <tr>
+                            <th>{{ 'association_admin_assemblies.label_recipients'|trans }}</th>
+                            <td>
+                                {{ 'association_admin_assemblies.recipients_summary'|trans({'%total%': readiness.recipients|length, '%email%': readiness.counts.email, '%letter%': readiness.counts.letter}) }}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                {% if mayManage %}
+                    <form method="post" action="{{ path('app_admin_association_assemblies_dispatch', {'id': assembly.id}) }}" id="assembly-dispatch">
+                        <input type="hidden" name="_token" value="{{ csrf_token('association_assemblies_dispatch' ~ assembly.id) }}">
+                        {% if readiness.uncovered is not empty %}
+                            <p class="mb-2">{{ 'association_admin_assemblies.info_uncovered'|trans }}</p>
+                            {% for member in readiness.uncovered %}
+                                <div class="field">
+                                    <label class="checkbox">
+                                        <input type="checkbox" name="handover[]" value="{{ member.id }}">
+                                        {% include '@Association/_member_name.html.twig' with {'member': member, 'numbered': true} only %}
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                        {% if readiness.needsConfirmation %}
+                            <div class="field">
+                                <label class="checkbox">
+                                    <input type="checkbox" name="confirm" value="1">
+                                    {{ 'association_admin_assemblies.confirm_no_notice'|trans }}
+                                </label>
+                            </div>
+                        {% endif %}
+                        <button type="submit" class="button is-primary">{{ 'association_admin_assemblies.button_dispatch'|trans }}</button>
+                    </form>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        {% if assembly.convocation %}
+            {% set convocation = assembly.convocation %}
+            <h2 class="title is-5 mt-6">{{ 'association_admin_assemblies.title_convocation'|trans }}</h2>
+            <table class="table is-fullwidth" id="assembly-convocation">
+                <tbody>
+                    <tr>
+                        <th>{{ 'association_admin_assemblies.label_dispatched'|trans }}</th>
+                        <td>
+                            {{ convocation.dispatchedAt|display_datetime }} - {{ convocation.dispatcherName }}
+                            {% if convocation.dispatcherOffice %}({{ convocation.dispatcherOffice }}){% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>{{ (assembly.circular ? 'association_admin_assemblies.label_respond_by' : 'association_admin_assemblies.label_meeting')|trans }}</th>
+                        <td>{{ assembly.circular ? convocation.respondBy|display_date : convocation.meetingStartsAt|display_datetime }}</td>
+                    </tr>
+                    <tr>
+                        <th>{{ 'association_admin_assemblies.label_basis'|trans }}</th>
+                        <td>
+                            {{ 'association_admin_assemblies.basis'|trans({'%bylaws%': convocation.bylawsLabel ?? '-', '%jurisdiction%': convocation.jurisdiction ?: '-', '%version%': convocation.rulebookVersion}) }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>{{ 'association_admin_assemblies.label_checksum'|trans }}</th>
+                        <td>
+                            <code>{{ convocation.checksum }}</code>
+                            {% if not convocation.intact %}<span class="tag is-danger">{{ 'association_admin_assemblies.tag_altered'|trans }}</span>{% endif %}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <details class="mb-5">
+                <summary>{{ 'association_admin_assemblies.show_document'|trans }}</summary>
+                <div class="content mt-3" lang="{{ convocation.locale }}">{{ convocation.body|raw }}</div>
+            </details>
+
+            <h2 class="title is-5 mt-6">{{ 'association_admin_assemblies.title_deliveries'|trans }}</h2>
+            {% if late is not empty %}
+                <p class="has-text-danger mb-2">{{ 'association_admin_assemblies.warning_late'|trans({'%count%': late|length}) }}</p>
+            {% endif %}
+            {% if mayManage and isOpen %}
+                <form method="post" action="{{ path('app_admin_association_assemblies_posted', {'id': assembly.id}) }}" class="mb-4" id="assembly-letters-posted">
+                    <input type="hidden" name="_token" value="{{ csrf_token('association_assemblies_posted' ~ assembly.id) }}">
+                    <div class="field has-addons">
+                        <div class="control"><input class="input" type="date" name="date" value="{{ today|date('Y-m-d') }}" aria-label="{{ 'association_admin_assemblies.field_posted_on'|trans }}"></div>
+                        <div class="control"><button type="submit" class="button">{{ 'association_admin_assemblies.button_posted'|trans }}</button></div>
+                    </div>
+                </form>
+            {% endif %}
+            <table id="filteredTable" class="table is-fullwidth">
+                <thead>
+                    <tr>
+                        <th>{{ 'association_admin_assemblies.col_member'|trans }}</th>
+                        <th>{{ 'association_admin_assemblies.col_channel'|trans }}</th>
+                        <th>{{ 'association_admin_assemblies.col_delivered'|trans }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for delivery in deliveries %}
+                        <tr>
+                            <td>{% include '@Association/_member_name.html.twig' with {'member': delivery.member, 'numbered': true} only %}</td>
+                            <td><span class="tag is-light">{{ delivery.channel.label|trans }}</span></td>
+                            <td>
+                                {% if delivery.deliveredOn %}
+                                    {{ delivery.deliveredOn|display_date }}
+                                    {% if delivery.note %}<br><span class="is-size-7 has-text-grey">{{ delivery.note }}</span>{% endif %}
+                                    {% if late[delivery.id] is defined %}<span class="tag is-danger">{{ 'association_admin_assemblies.tag_too_late'|trans }}</span>{% endif %}
+                                {% else %}
+                                    <span class="tag is-warning">{{ 'association_admin_assemblies.tag_pending'|trans }}</span>
+                                    {% if mayManage and isOpen and delivery.channel.value == 'handover' %}
+                                        <form method="post" action="{{ path('app_admin_association_assemblies_handover', {'id': assembly.id, 'delivery': delivery.id}) }}" class="mt-2">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('association_assemblies_handover' ~ delivery.id) }}">
+                                            <div class="field has-addons">
+                                                <div class="control"><input class="input is-small" type="date" name="date" value="{{ today|date('Y-m-d') }}" aria-label="{{ 'association_admin_assemblies.field_handed_over_on'|trans }}"></div>
+                                                <div class="control"><input class="input is-small" type="text" name="note" maxlength="191" placeholder="{{ 'association_admin_assemblies.placeholder_note'|trans }}"></div>
+                                                <div class="control"><button type="submit" class="button is-small">{{ 'association_admin_assemblies.button_handed_over'|trans }}</button></div>
+                                            </div>
+                                        </form>
+                                    {% endif %}
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="3" class="has-text-grey">{{ 'association_admin_assemblies.deliveries_empty'|trans }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            {% if latecomers is not empty %}
+                <h2 class="title is-5 mt-6">{{ 'association_admin_assemblies.title_latecomers'|trans }}</h2>
+                <p class="has-text-grey mb-2">{{ 'association_admin_assemblies.info_latecomers'|trans }}</p>
+                <table class="table is-fullwidth" id="assembly-latecomers">
+                    <tbody>
+                        {% for latecomer in latecomers %}
+                            <tr>
+                                <td>{% include '@Association/_member_name.html.twig' with {'member': latecomer.member, 'numbered': true} only %}</td>
+                                <td>{{ latecomer.channel ? latecomer.channel.label|trans : 'association_admin_assemblies.channel_none'|trans }}</td>
+                                <td>
+                                    {% if mayManage %}
+                                        <form method="post" action="{{ path('app_admin_association_assemblies_latecomer', {'id': assembly.id, 'member': latecomer.member.id}) }}" class="is-inline">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('association_assemblies_latecomer' ~ latecomer.member.id) }}">
+                                            {% if not latecomer.channel %}<input type="hidden" name="handover" value="1">{% endif %}
+                                            <button type="submit" class="button is-small">{{ latecomer.channel ? 'association_admin_assemblies.button_invite'|trans : 'association_admin_assemblies.button_invite_handover'|trans }}</button>
+                                        </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        {% endif %}
+    </div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <div class="columns">
+            <div class="column is-7">
+                <table class="table is-fullwidth" id="mandate-details">
+                    <tbody>
+                        <tr><th>{{ 'association_admin_mandates.col_payer'|trans }}</th><td><a href="{{ path('app_admin_association_register_edit', {'id': mandate.payer.id}) }}">{% include '@Association/_member_name.html.twig' with {'member': mandate.payer, 'numbered': true} only %}</a></td></tr>
+                        <tr><th>{{ 'association_admin_mandates.field_holder'|trans }}</th><td>{{ mandate.holder ?: '-' }}</td></tr>
+                        <tr><th>{{ 'association_admin_mandates.col_iban'|trans }}</th><td><code id="mandate-iban">{{ iban }}</code>{% if mandate.bic %} / {{ mandate.bic }}{% endif %}</td></tr>
+                        <tr><th>{{ 'association_admin_mandates.col_channel'|trans }}</th><td>{{ mandate.channel.label|trans }}{% if mandate.registerImport %} <span class="tag is-light">{{ 'association_admin_mandates.tag_imported'|trans }}</span>{% endif %}</td></tr>
+                        <tr><th>{{ 'association_admin_mandates.col_signed_on'|trans }}</th><td>{{ mandate.signedOn|display_date }}</td></tr>
+                        <tr><th>{{ 'association_admin_mandates.col_first_used'|trans }}</th><td>{{ mandate.firstUsedOn ? mandate.firstUsedOn|display_date : '-' }}</td></tr>
+                        <tr><th>{{ 'association_admin_mandates.col_last_used'|trans }}</th><td>{{ mandate.lastUsedOn ? mandate.lastUsedOn|display_date : '-' }}</td></tr>
+                        <tr><th>{{ 'association_admin_mandates.col_lapses_on'|trans }}</th><td>{{ lapsesOn|display_date }}</td></tr>
+                        {% if mandate.revokedOn %}<tr><th>{{ 'association_admin_mandates.col_revoked'|trans }}</th><td>{{ mandate.revokedOn|display_date }} - {{ mandate.revokeReason == 'replaced' ? 'association_admin_mandates.reason_replaced'|trans : mandate.revokeReason }}</td></tr>{% endif %}
+                        {% if mandate.unusableOn %}<tr><th>{{ 'association_admin_mandates.col_unusable'|trans }}</th><td>{{ mandate.unusableOn|display_date }} ({{ mandate.unusableReason }})</td></tr>{% endif %}
+                    </tbody>
+                </table>
+
+                {{ form_start(referenceForm) }}
+                {{ form_errors(referenceForm) }}
+                {{ form_row(referenceForm.reference) }}
+                {% if is_granted('association.finance') and not mandate.used %}
+                    <button type="submit" class="button is-primary">{{ 'association_admin_mandates.button_save_reference'|trans }}</button>
+                {% endif %}
+                {{ form_end(referenceForm) }}
+            </div>
+            <div class="column is-5">
+                {% if is_granted('association.finance') and not mandate.revokedOn %}
+                    <div class="box">
+                        <h2 class="title is-6">{{ 'association_admin_mandates.title_revoke'|trans }}</h2>
+                        {{ form_start(revokeForm, {'attr': {'id': 'mandate-revoke'}}) }}
+                        {{ form_row(revokeForm.revokedOn) }}
+                        {{ form_row(revokeForm.reason) }}
+                        <button type="submit" class="button is-warning">{{ 'association_admin_mandates.button_revoke'|trans }}</button>
+                        {{ form_end(revokeForm) }}
+                    </div>
+                {% else %}
+                    {% do revokeForm.setRendered %}
+                {% endif %}
+                <div class="box has-background-info-light">
+                    <p class="content is-small">{{ 'association_admin_mandates.info_lapse'|trans }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

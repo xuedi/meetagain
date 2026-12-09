@@ -1,0 +1,54 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <p class="has-text-grey mb-4">{{ 'association_admin_legal_values.info'|trans }}</p>
+        <p class="mb-4">
+            {% for label, code in jurisdictions %}
+                <a href="{{ path('app_admin_association_legal_values', {'jurisdiction': code}) }}" class="button is-small{% if code == jurisdiction %} is-primary{% endif %}">{{ label|trans }}</a>
+            {% endfor %}
+        </p>
+        <table class="table is-fullwidth" id="legal-values">
+            <thead>
+                <tr>
+                    <th>{{ 'association_admin_legal_values.col_key'|trans }}</th>
+                    <th>{{ 'association_admin_legal_values.col_valid_from'|trans }}</th>
+                    <th class="has-text-right">{{ 'association_admin_legal_values.col_value'|trans }}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for value in values %}
+                    <tr>
+                        <td>{{ ('association_admin_legal_values.key_' ~ value.key)|trans }}</td>
+                        <td>{{ value.validFrom|date('Y-m-d') }}</td>
+                        <td class="has-text-right">{{ value.unit.value == 'money' ? value.value|association_money('EUR') : 'association_admin_legal_values.years'|trans({'%count%': value.value}) }}</td>
+                        <td>{% if value.stored %}<span class="tag is-info">{{ 'association_admin_legal_values.tag_stored'|trans }}</span>{% endif %}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="4" class="has-text-grey">{{ 'association_admin_legal_values.empty'|trans }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if keys is not empty %}
+            <form method="post" action="{{ path('app_admin_association_legal_values_add') }}" class="box" id="legal-values-add">
+                <input type="hidden" name="_token" value="{{ csrf_token('association_legal_values_add') }}">
+                <input type="hidden" name="jurisdiction" value="{{ jurisdiction }}">
+                <div class="field has-addons">
+                    <div class="control">
+                        <div class="select"><select name="key" aria-label="{{ 'association_admin_legal_values.col_key'|trans }}">{% for key, unit in keys %}<option value="{{ key }}">{{ ('association_admin_legal_values.key_' ~ key)|trans }}</option>{% endfor %}</select></div>
+                    </div>
+                    <div class="control"><input class="input" type="text" name="valid_from" placeholder="YYYY-MM-DD" aria-label="{{ 'association_admin_legal_values.col_valid_from'|trans }}"></div>
+                    <div class="control"><input class="input" type="text" name="value" aria-label="{{ 'association_admin_legal_values.col_value'|trans }}"></div>
+                    <div class="control"><input class="input" type="text" name="note" aria-label="{{ 'association_admin_legal_values.field_note'|trans }}"></div>
+                    <div class="control"><button type="submit" class="button is-primary">{{ 'association_admin_legal_values.button_add'|trans }}</button></div>
+                </div>
+                <p class="help">{{ 'association_admin_legal_values.help_add'|trans }}</p>
+            </form>
+        {% endif %}
+    </div>
+{% endblock %}

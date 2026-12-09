@@ -1,0 +1,13 @@
+<h1>{{ 'association_books.title_audit'|trans({'%name%': organization.name, '%from%': report.rangeStart|date('Y-m-d'), '%through%': report.rangeEnd|date('Y-m-d'), '%date%': report.auditedOn ? report.auditedOn|date('Y-m-d') : '-'}) }}</h1>
+<h2>{{ 'association_books.title_scope'|trans }}</h2>
+<p>{{ report.scope|nl2br }}</p>
+<h2>{{ 'association_books.title_findings'|trans }}</h2>
+<p>{{ report.findings|nl2br }}</p>
+<p><strong>{{ (report.objections ? 'association_books.result_objections' : 'association_books.result_no_objections')|trans }}</strong></p>
+<p><strong>{{ (report.recommendsDischarge ? 'association_books.discharge_recommended' : 'association_books.discharge_not_recommended')|trans }}</strong></p>
+<h2>{{ 'association_books.title_auditors'|trans }}</h2>
+<ul>
+    {% for confirmation in confirmations %}
+        <li>{{ confirmation.member.displayName }} - {{ confirmation.confirmedOn|date('Y-m-d') }} ({{ (confirmation.online ? 'association_books.confirmed_online' : 'association_books.confirmed_paper')|trans }})</li>
+    {% endfor %}
+</ul>

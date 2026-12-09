@@ -11,11 +11,13 @@
         {{ form_row(form.name) }}
         <div class="columns">
             <div class="column">{{ form_row(form.access) }}</div>
+            <div class="column">{{ form_row(form.financeAccess) }}</div>
             <div class="column">{{ form_row(form.seats) }}</div>
             <div class="column">{{ form_row(form.termYears) }}</div>
             <div class="column">{{ form_row(form.position) }}</div>
         </div>
         {{ form_row(form.board) }}
+        {{ form_row(form.audits) }}
         {{ form_row(form.archived) }}
 
         {% if is_granted('association.register') %}

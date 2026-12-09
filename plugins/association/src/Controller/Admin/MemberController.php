@@ -83,7 +83,7 @@ final class MemberController extends AbstractTabController implements AdminNavig
         }
 
         return $this->render('@Association/admin/register/notice.html.twig', [
-            'active' => self::ACTIVE,
+            'active' => $this->active(),
             'form' => $form,
             'exitOn' => $exitOn,
             'adminTabs' => $this->getTabs(),
@@ -143,7 +143,7 @@ final class MemberController extends AbstractTabController implements AdminNavig
         }
 
         return $this->render('@Association/admin/register/exit.html.twig', [
-            'active' => self::ACTIVE,
+            'active' => $this->active(),
             'form' => $form,
             'adminTabs' => $this->getTabs(),
             'adminTop' => $this->top($member),
@@ -161,7 +161,7 @@ final class MemberController extends AbstractTabController implements AdminNavig
         $search = trim((string) $request->query->get('q', ''));
 
         return $this->render('@Association/admin/register/account.html.twig', [
-            'active' => self::ACTIVE,
+            'active' => $this->active(),
             'member' => $member,
             'search' => $search,
             'candidates' => $this->register->linkCandidates($member->getOrganization(), $search),
@@ -230,7 +230,7 @@ final class MemberController extends AbstractTabController implements AdminNavig
         }
 
         return $this->render('@Association/admin/register/copy.html.twig', [
-            'active' => self::ACTIVE,
+            'active' => $this->active(),
             'member' => $member,
             'terms' => $terms,
             'notice' => $this->privacy->noticeGivenTo($member),

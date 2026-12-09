@@ -1,0 +1,49 @@
+{% import _self as tile %}
+<div id="association-assembly-tile">
+    <p class="heading">{{ 'association_assembly.tile_heading'|trans({'%association%': assembly.organization.name}) }}</p>
+    <h2 class="title is-5">
+        {{ assembly.title }}
+        {% if state.value != 'convened' %}<span class="tag {{ state.tagVariant }}">{{ state.label|trans }}</span>{% endif %}
+    </h2>
+    {% if detailed %}
+        {% if eventMoved %}
+            <p class="has-text-danger mb-3">{{ 'association_assembly.tile_moved'|trans }}</p>
+        {% endif %}
+        <p class="mb-3"><span class="tag is-light">{{ assembly.form.label|trans }}</span></p>
+        {% set invitationItems = assembly.agenda|filter(item => not item.supplement) %}
+        {% set supplements = assembly.agenda|filter(item => item.supplement) %}
+        {% if invitationItems is not empty %}
+            <p class="has-text-weight-semibold">{{ 'association_assembly.tile_agenda'|trans }}</p>
+            <ol class="ml-5 mb-3">
+                {% for item in invitationItems %}
+                    <li>{{ tile.agenda_item(item) }}</li>
+                {% endfor %}
+            </ol>
+        {% endif %}
+        {% if supplements is not empty %}
+            <p class="has-text-weight-semibold">{{ 'association_assembly.tile_supplements'|trans }}</p>
+            <ol class="ml-5 mb-3" id="association-assembly-supplements" start="{{ invitationItems|length + 1 }}">
+                {% for item in supplements %}
+                    <li>{{ tile.agenda_item(item) }}</li>
+                {% endfor %}
+            </ol>
+        {% endif %}
+        {% if assembly.form.online and assembly.accessInstructions and state.value == 'convened' %}
+            <p class="has-text-weight-semibold">{{ 'association_assembly.tile_access'|trans }}</p>
+            <p class="mb-3">{{ assembly.accessInstructions|nl2br }}</p>
+        {% endif %}
+        {% if isBoard %}
+            <a href="{{ path('app_admin_association_assemblies_show', {'id': assembly.id}) }}" class="is-size-7">{{ 'association_assembly.tile_admin'|trans }}</a>
+        {% else %}
+            <a href="{{ path('app_association_assembly') }}" class="is-size-7">{{ 'association_assembly.tile_members_area'|trans }}</a>
+        {% endif %}
+    {% else %}
+        <p class="has-text-grey">{{ 'association_assembly.tile_neutral'|trans }}</p>
+    {% endif %}
+</div>
+
+{% macro agenda_item(item) %}
+    {%- set motion = item.motion -%}
+    {% if motion and motion.state.value == 'withdrawn' %}<del>{{ item.title }}</del> <span class="tag is-light">{{ 'association_assembly.tile_withdrawn'|trans }}</span>{% else %}{{ item.title }}{% endif %}
+    {% if motion and motion.urgent %}<span class="tag is-warning">{{ 'association_assembly.tile_urgent'|trans }}</span>{% endif %}
+{% endmacro %}

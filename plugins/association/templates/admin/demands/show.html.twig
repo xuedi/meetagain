@@ -1,0 +1,124 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        {% set mayManage = is_granted('association.register') %}
+        {% set token = csrf_token('association_demands_action' ~ demand.id) %}
+
+        <table class="table is-fullwidth" id="demand-summary">
+            <tbody>
+                <tr>
+                    <th>{{ 'association_demand.field_purpose'|trans }}</th>
+                    <td>{{ demand.purpose|nl2br }}</td>
+                </tr>
+                <tr>
+                    <th>{{ 'association_demand.field_reasons'|trans }}</th>
+                    <td>{{ demand.reasons|nl2br }}</td>
+                </tr>
+                <tr>
+                    <th>{{ 'association_admin_demands.field_initiator'|trans }}</th>
+                    <td>{{ demand.initiatorName ?: '-' }} - {{ demand.startedOn|display_date }}</td>
+                </tr>
+                <tr>
+                    <th>{{ 'association_admin_demands.col_counter'|trans }}</th>
+                    <td id="demand-counter">
+                        {{ 'association_demand.counter_base'|trans({'%valid%': counter.valid, '%threshold%': counter.threshold, '%base%': counter.base}) }}
+                        {% if counter.online > 0 %}<br><span class="has-text-grey">{{ 'association_demand.counter_online'|trans({'%count%': counter.online}) }}</span>{% endif %}
+                        {% if counter.metOn %}<br><strong>{{ 'association_admin_demands.met_on'|trans({'%date%': counter.metOn|display_date}) }}</strong>{% endif %}
+                        {% if not textForm %}<br><span class="is-size-7 has-text-grey">{{ 'association_admin_demands.info_paper_only'|trans }}</span>{% endif %}
+                    </td>
+                </tr>
+                {% if demand.assembly %}
+                    <tr>
+                        <th>{{ 'association_admin_demands.label_assembly'|trans }}</th>
+                        <td><a href="{{ path('app_admin_association_assemblies_show', {'id': demand.assembly.id}) }}">{{ demand.assembly.title }}</a></td>
+                    </tr>
+                {% endif %}
+                {% if demand.refusedOn %}
+                    <tr>
+                        <th>{{ 'association_admin_demands.label_refused'|trans }}</th>
+                        <td>{{ demand.refusedOn|display_date }} - {{ demand.refusalReason|nl2br }}</td>
+                    </tr>
+                {% endif %}
+                {% if demand.withdrawnOn %}
+                    <tr>
+                        <th>{{ 'association_admin_demands.label_withdrawn'|trans }}</th>
+                        <td>{{ demand.withdrawnOn|display_date }}</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+
+        {% if mayManage and state.open %}
+            <div class="buttons mb-5">
+                <form method="post" action="{{ path('app_admin_association_demands_action', {'id': demand.id, 'action': 'convene'}) }}" class="is-inline" id="demand-convene">
+                    <input type="hidden" name="_token" value="{{ token }}">
+                    <button type="submit" class="button is-primary">{{ 'association_admin_demands.button_convene'|trans }}</button>
+                </form>
+            </div>
+            <details class="mb-5">
+                <summary>{{ 'association_admin_demands.button_refuse'|trans }}</summary>
+                <form method="post" action="{{ path('app_admin_association_demands_action', {'id': demand.id, 'action': 'refuse'}) }}" class="mt-2" id="demand-refuse">
+                    <input type="hidden" name="_token" value="{{ token }}">
+                    <div class="field">
+                        <label class="label" for="demand-refusal">{{ 'association_admin_demands.field_refusal_reason'|trans }}</label>
+                        <div class="control"><textarea class="textarea" id="demand-refusal" name="reason" rows="3" maxlength="5000" required></textarea></div>
+                    </div>
+                    <button type="submit" class="button is-danger">{{ 'association_admin_demands.button_refuse'|trans }}</button>
+                </form>
+            </details>
+        {% endif %}
+
+        <h2 class="title is-5 mt-6">{{ 'association_admin_demands.title_supporters'|trans }}</h2>
+        <table id="filteredTable" class="table is-fullwidth">
+            <thead>
+                <tr>
+                    <th>{{ 'association_admin_meeting.col_number'|trans }}</th>
+                    <th>{{ 'association_admin_meeting.col_name'|trans }}</th>
+                    <th>{{ 'association_admin_meeting.col_channel'|trans }}</th>
+                    <th>{{ 'association_admin_demands.col_signed_on'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for supporter in demand.supporters %}
+                    <tr>
+                        <td>{{ supporter.memberNumber }}</td>
+                        <td>{{ supporter.name ?: '-' }}</td>
+                        <td><span class="tag is-light">{{ supporter.channel.label|trans }}</span></td>
+                        <td>{{ supporter.signedOn|display_date }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% if mayManage and state.open and signatureChoices is not empty %}
+            <h3 class="title is-6 mt-5">{{ 'association_admin_demands.title_signatures'|trans }}</h3>
+            <form method="post" action="{{ path('app_admin_association_demands_action', {'id': demand.id, 'action': 'signatures'}) }}" id="demand-signatures">
+                <input type="hidden" name="_token" value="{{ token }}">
+                <div class="columns">
+                    <div class="column">
+                        <div class="field">
+                            <label class="label" for="demand-members">{{ 'association_admin_demands.field_signers'|trans }}</label>
+                            <div class="control"><div class="select is-multiple is-fullwidth">
+                                <select id="demand-members" name="members[]" multiple size="6">
+                                    {% for member in signatureChoices %}<option value="{{ member.id }}">{{ member.memberNumber }} - {{ member.displayName }}</option>{% endfor %}
+                                </select>
+                            </div></div>
+                        </div>
+                    </div>
+                    <div class="column">
+                        <div class="field">
+                            <label class="label" for="demand-signed-on">{{ 'association_admin_demands.col_signed_on'|trans }}</label>
+                            <div class="control"><input class="input" type="date" id="demand-signed-on" name="signed_on" value="{{ today|date('Y-m-d') }}" required></div>
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="button">{{ 'association_admin_demands.button_signatures'|trans }}</button>
+            </form>
+        {% endif %}
+    </div>
+{% endblock %}

@@ -1,0 +1,193 @@
+<div class="box" id="resolution-{{ resolution.id }}">
+    <p class="mb-2">
+        <strong>{{ resolution.position }}. {{ resolution.agendaItem.position }}. {{ resolution.agendaItem.title }}</strong>
+        <span class="tag is-light">{{ resolution.kind.label|trans }}</span>
+        {% if resolution.round > 1 %}<span class="tag is-light">{{ 'association_admin_meeting.tag_round'|trans({'%round%': resolution.round}) }}</span>{% endif %}
+        {% if resolution.secret %}<span class="tag is-light">{{ 'association_admin_meeting.tag_secret'|trans }}</span>{% endif %}
+        <span class="tag {{ resolution.state.tagVariant }}">{{ resolution.state.label|trans }}</span>
+        {% if resolution.outcome %}<span class="tag {{ resolution.outcome.tagVariant }}">{{ resolution.outcome.label|trans }}</span>{% endif %}
+    </p>
+    <p class="mb-2">{{ resolution.wording|nl2br }}</p>
+    {% if resolution.office %}<p class="has-text-grey mb-2">{{ 'association_admin_meeting.election_for'|trans({'%office%': resolution.office.name}) }}</p>{% endif %}
+    {% if resolution.election and resolution.state.value == 'prepared' %}
+        <p class="has-text-grey mb-2">{{ 'association_admin_meeting.candidates_list'|trans({'%names%': resolution.candidates|map(candidate => candidate.name)|join(', ')}) }}</p>
+    {% endif %}
+    {% if resolution.majority %}
+        <p class="has-text-grey mb-2">{{ 'association_admin_meeting.majority_frozen'|trans({'%majority%': resolution.majority.label|trans, '%present%': resolution.weightPresent}) }}</p>
+    {% endif %}
+
+    {% if resolution.state.value != 'prepared' %}
+        <table class="table is-narrow">
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>{{ 'association_admin_meeting.col_room'|trans }}</th>
+                    <th>{{ 'association_admin_meeting.col_online'|trans }}</th>
+                    <th>{{ 'association_admin_meeting.col_total'|trans }}</th>
+                    {% if resolution.election %}<th></th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% if resolution.election %}
+                    {% for candidate in resolution.candidates %}
+                        <tr>
+                            <td>{{ candidate.name ?: '-' }}</td>
+                            <td>{{ candidate.roomVotes }}</td>
+                            <td>{{ candidate.onlineVotes }}</td>
+                            <td><strong>{{ candidate.votes }}</strong></td>
+                            <td>
+                                {% if candidate.elected %}
+                                    <span class="tag is-success">{{ 'association_admin_meeting.tag_elected'|trans }}</span>
+                                    {% if candidate.acceptedOn %}<span class="tag is-light">{{ 'association_admin_meeting.accepted_on'|trans({'%date%': candidate.acceptedOn|display_date}) }}</span>{% endif %}
+                                    {% if candidate.refusedOn %}<span class="tag is-light">{{ 'association_admin_meeting.refused_on'|trans({'%date%': candidate.refusedOn|display_date}) }}</span>{% endif %}
+                                    {% if candidate.term %}<span class="tag is-light">{{ 'association_admin_meeting.tag_applied'|trans }}</span>{% endif %}
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr><td>{{ 'association_resolution.choice_yes'|trans }}</td><td>{{ resolution.roomYes }}</td><td>{{ resolution.onlineYes }}</td><td><strong>{{ resolution.yes }}</strong></td></tr>
+                {% endif %}
+                <tr><td>{{ 'association_resolution.choice_no'|trans }}</td><td>{{ resolution.roomNo }}</td><td>{{ resolution.onlineNo }}</td><td><strong>{{ resolution.no }}</strong></td>{% if resolution.election %}<td></td>{% endif %}</tr>
+                <tr><td>{{ 'association_resolution.choice_abstain'|trans }}</td><td>{{ resolution.roomAbstain }}</td><td>{{ resolution.onlineAbstain }}</td><td><strong>{{ resolution.abstain }}</strong></td>{% if resolution.election %}<td></td>{% endif %}</tr>
+            </tbody>
+        </table>
+    {% endif %}
+    {% if resolution.correction %}<p class="has-text-grey mb-2">{{ 'association_admin_meeting.corrected'|trans({'%reason%': resolution.correction}) }}</p>{% endif %}
+    {% if resolution.exclusions is not empty %}
+        <ul class="mb-2" id="resolution-exclusions-{{ resolution.id }}">
+            {% for exclusion in resolution.exclusions %}
+                <li class="has-text-grey">
+                    {{ 'association_admin_meeting.excluded'|trans({'%name%': exclusion.voter.name ?: exclusion.voter.memberNumber, '%reason%': exclusion.reason}) }}
+                    {% if editable and resolution.prepared %}
+                        <form method="post" action="{{ path('app_admin_association_meeting_resolution', {'id': assembly.id, 'resolution': resolution.id, 'action': 'lift'}) }}" class="is-inline">
+                            <input type="hidden" name="_token" value="{{ csrf_token('association_meeting_resolution' ~ resolution.id) }}">
+                            <input type="hidden" name="voter" value="{{ exclusion.voter.id }}">
+                            <button type="submit" class="button-as-icon" title="{{ 'association_admin_meeting.button_lift'|trans }}"><span class="icon"><i class="fa fa-trash"></i></span></button>
+                        </form>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    {% if resolution.assents is not empty %}
+        <p class="has-text-grey mb-2">{{ 'association_admin_meeting.assents'|trans({'%count%': resolution.assents|length}) }}</p>
+    {% endif %}
+
+    {% if editable %}
+        {% set token = csrf_token('association_meeting_resolution' ~ resolution.id) %}
+        {% if resolution.prepared %}
+            <form method="post" action="{{ path('app_admin_association_meeting_resolution', {'id': assembly.id, 'resolution': resolution.id, 'action': 'open'}) }}" class="is-inline" id="resolution-open-{{ resolution.id }}">
+                <input type="hidden" name="_token" value="{{ token }}">
+                <label class="checkbox mr-3"><input type="checkbox" name="secret" value="1"> {{ 'association_admin_meeting.field_secret'|trans }}</label>
+                <button type="submit" class="button is-primary is-small">{{ 'association_admin_meeting.button_open_vote'|trans }}</button>
+            </form>
+            <form method="post" action="{{ path('app_admin_association_meeting_resolution', {'id': assembly.id, 'resolution': resolution.id, 'action': 'drop'}) }}" class="is-inline">
+                <input type="hidden" name="_token" value="{{ token }}">
+                <button type="submit" class="button-as-icon" title="{{ 'global.button_delete'|trans }}"><span class="icon"><i class="fa fa-trash"></i></span></button>
+            </form>
+            <details class="mt-2">
+                <summary>{{ 'association_admin_meeting.button_exclude'|trans }}</summary>
+                <form method="post" action="{{ path('app_admin_association_meeting_resolution', {'id': assembly.id, 'resolution': resolution.id, 'action': 'exclude'}) }}" class="mt-2" id="resolution-exclude-{{ resolution.id }}">
+                    <input type="hidden" name="_token" value="{{ token }}">
+                    <p class="help mb-2">{{ 'association_admin_meeting.help_exclude'|trans }}</p>
+                    <div class="field has-addons">
+                        <div class="control"><div class="select is-small"><select name="voter" aria-label="{{ 'association_admin_meeting.field_excluded_voter'|trans }}">
+                            {% for voter in meeting.voters|filter(voter => not resolution.excluded(voter)) %}<option value="{{ voter.id }}">{{ voter.memberNumber }} - {{ voter.name }}</option>{% endfor %}
+                        </select></div></div>
+                        <div class="control"><input class="input is-small" type="text" name="reason" maxlength="191" required placeholder="{{ 'association_admin_meeting.field_exclusion_reason'|trans }}"></div>
+                        <div class="control"><button type="submit" class="button is-small">{{ 'association_admin_meeting.button_exclude'|trans }}</button></div>
+                    </div>
+                </form>
+            </details>
+        {% endif %}
+
+        {% if resolution.voting or (resolution.state.value == 'closed' and not (resolution.electedCandidate and resolution.electedCandidate.term)) %}
+            {% set correcting = not resolution.voting %}
+            {% set countForm %}
+                <input type="hidden" name="_token" value="{{ token }}">
+                <div class="field is-grouped is-grouped-multiline">
+                    {% if resolution.election %}
+                        {% for candidate in resolution.candidates %}
+                            <div class="control"><label class="label is-small">{{ candidate.name }}</label><input class="input is-small" type="number" min="0" name="candidate[{{ candidate.id }}]" value="{{ candidate.roomVotes }}"></div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="control"><label class="label is-small">{{ 'association_resolution.choice_yes'|trans }}</label><input class="input is-small" type="number" min="0" name="yes" value="{{ resolution.roomYes }}"></div>
+                    {% endif %}
+                    <div class="control"><label class="label is-small">{{ 'association_resolution.choice_no'|trans }}</label><input class="input is-small" type="number" min="0" name="no" value="{{ resolution.roomNo }}"></div>
+                    <div class="control"><label class="label is-small">{{ 'association_resolution.choice_abstain'|trans }}</label><input class="input is-small" type="number" min="0" name="abstain" value="{{ resolution.roomAbstain }}"></div>
+                </div>
+            {% endset %}
+            {% if correcting %}
+                <details class="mb-2">
+                    <summary>{{ 'association_admin_meeting.button_correct'|trans }}</summary>
+                    <form method="post" action="{{ path('app_admin_association_meeting_resolution', {'id': assembly.id, 'resolution': resolution.id, 'action': 'correct'}) }}" class="mt-2" id="resolution-correct-{{ resolution.id }}">
+                        {{ countForm }}
+                        <div class="field">
+                            <label class="label is-small" for="correct-reason-{{ resolution.id }}">{{ 'association_admin_meeting.field_reason'|trans }}</label>
+                            <div class="control"><input class="input is-small" type="text" id="correct-reason-{{ resolution.id }}" name="reason" required maxlength="500"></div>
+                        </div>
+                        <button type="submit" class="button is-small">{{ 'association_admin_meeting.button_correct'|trans }}</button>
+                    </form>
+                </details>
+            {% else %}
+                <p class="has-text-grey mb-2">{{ 'association_admin_meeting.info_count'|trans }}</p>
+                <form method="post" action="{{ path('app_admin_association_meeting_resolution', {'id': assembly.id, 'resolution': resolution.id, 'action': 'count'}) }}" class="mb-2" id="resolution-count-{{ resolution.id }}">
+                    {{ countForm }}
+                    <button type="submit" class="button is-small">{{ 'association_admin_meeting.button_count'|trans }}</button>
+                </form>
+                <form method="post" action="{{ path('app_admin_association_meeting_resolution', {'id': assembly.id, 'resolution': resolution.id, 'action': 'close'}) }}" id="resolution-close-{{ resolution.id }}">
+                    <input type="hidden" name="_token" value="{{ token }}">
+                    <button type="submit" class="button is-primary is-small">{{ 'association_admin_meeting.button_close_vote'|trans }}</button>
+                </form>
+            {% endif %}
+        {% endif %}
+
+        {% if resolution.awaiting %}
+            <p class="mb-2">{{ 'association_admin_meeting.info_awaiting'|trans({'%count%': (assentChoices[resolution.id] ?? [])|length}) }}</p>
+            {% if (assentChoices[resolution.id] ?? []) is not empty %}
+                <form method="post" action="{{ path('app_admin_association_meeting_resolution', {'id': assembly.id, 'resolution': resolution.id, 'action': 'assent'}) }}" class="mb-2" id="resolution-assent-{{ resolution.id }}">
+                    <input type="hidden" name="_token" value="{{ token }}">
+                    <div class="field has-addons">
+                        <div class="control"><div class="select is-small"><select name="voter" aria-label="{{ 'association_admin_meeting.field_assent_voter'|trans }}">
+                            {% for voter in assentChoices[resolution.id] %}<option value="{{ voter.id }}">{{ voter.memberNumber }} - {{ voter.name }}</option>{% endfor %}
+                        </select></div></div>
+                        <div class="control"><input class="input is-small" type="date" name="received_on" value="{{ now|date('Y-m-d') }}" aria-label="{{ 'association_admin_meeting.field_assent_received_on'|trans }}"></div>
+                        <div class="control"><button type="submit" class="button is-small">{{ 'association_admin_meeting.button_assent'|trans }}</button></div>
+                    </div>
+                </form>
+            {% endif %}
+            <form method="post" action="{{ path('app_admin_association_meeting_resolution', {'id': assembly.id, 'resolution': resolution.id, 'action': 'reject'}) }}">
+                <input type="hidden" name="_token" value="{{ token }}">
+                <button type="submit" class="button is-small">{{ 'association_admin_meeting.button_reject'|trans }}</button>
+            </form>
+        {% endif %}
+
+        {% if secondRounds[resolution.id] ?? false %}
+            <form method="post" action="{{ path('app_admin_association_meeting_resolution', {'id': assembly.id, 'resolution': resolution.id, 'action': 'second-round'}) }}" id="resolution-second-round-{{ resolution.id }}">
+                <input type="hidden" name="_token" value="{{ token }}">
+                <button type="submit" class="button is-small">{{ 'association_admin_meeting.button_second_round'|trans }}</button>
+            </form>
+        {% endif %}
+    {% endif %}
+
+    {% if mayManage and resolution.electedCandidate and not resolution.electedCandidate.term %}
+        {% set elected = resolution.electedCandidate %}
+        {% set candidateToken = csrf_token('association_meeting_candidate' ~ elected.id) %}
+        {% if not elected.answered %}
+            <form method="post" action="{{ path('app_admin_association_meeting_candidate', {'id': assembly.id, 'candidate': elected.id, 'action': 'accept'}) }}" class="mt-2" id="candidate-answer-{{ elected.id }}">
+                <input type="hidden" name="_token" value="{{ candidateToken }}">
+                <div class="field has-addons">
+                    <div class="control"><input class="input is-small" type="date" name="date" value="{{ now|date('Y-m-d') }}" aria-label="{{ 'association_admin_meeting.field_answered_on'|trans }}"></div>
+                    <div class="control"><button type="submit" class="button is-small">{{ 'association_admin_meeting.button_accept'|trans({'%name%': elected.name}) }}</button></div>
+                    <div class="control"><button type="submit" class="button is-small" formaction="{{ path('app_admin_association_meeting_candidate', {'id': assembly.id, 'candidate': elected.id, 'action': 'refuse'}) }}">{{ 'association_admin_meeting.button_refuse'|trans }}</button></div>
+                </div>
+            </form>
+        {% elseif elected.acceptedOn and resolution.office %}
+            <form method="post" action="{{ path('app_admin_association_meeting_candidate', {'id': assembly.id, 'candidate': elected.id, 'action': 'apply'}) }}" class="mt-2" id="candidate-apply-{{ elected.id }}">
+                <input type="hidden" name="_token" value="{{ candidateToken }}">
+                <button type="submit" class="button is-primary is-small">{{ 'association_admin_meeting.button_apply'|trans({'%office%': resolution.office.name}) }}</button>
+            </form>
+        {% endif %}
+    {% endif %}
+</div>

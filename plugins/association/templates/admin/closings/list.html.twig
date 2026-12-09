@@ -1,0 +1,57 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <p class="has-text-grey mb-4">{{ 'association_admin_closings.info'|trans }}</p>
+
+        {% if is_granted('association.finance') %}
+            <form method="post" action="{{ path('app_admin_association_closings_close') }}" class="box" id="closings-close">
+                <input type="hidden" name="_token" value="{{ csrf_token('association_closings_close') }}">
+                <div class="field has-addons">
+                    <div class="control"><input class="input" type="text" name="through" value="{{ suggested|date('Y-m-d') }}" aria-label="{{ 'association_admin_closings.field_through'|trans }}"></div>
+                    <div class="control"><button type="submit" class="button is-primary">{{ 'association_admin_closings.button_close'|trans }}</button></div>
+                </div>
+                {% for violation in violations %}<p class="help is-warning">{{ violation|trans }}</p>{% endfor %}
+            </form>
+        {% endif %}
+
+        <p class="mb-4"><a href="{{ path('app_admin_association_closings', {'verify': 1}) }}" class="button" id="closings-verify">{{ 'association_admin_closings.button_verify'|trans }}</a></p>
+
+        <table class="table is-fullwidth" id="closings-chain">
+            <thead>
+                <tr>
+                    <th>{{ 'association_admin_closings.col_through'|trans }}</th>
+                    <th>{{ 'association_admin_closings.col_count'|trans }}</th>
+                    <th>{{ 'association_admin_closings.col_by'|trans }}</th>
+                    <th>{{ 'association_admin_closings.col_checksum'|trans }}</th>
+                    {% if verified is not null %}<th>{{ 'association_admin_closings.col_verified'|trans }}</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for closing in closings %}
+                    <tr>
+                        <td>{{ closing.closedThrough|display_date }}</td>
+                        <td>{{ closing.bookingCount }}</td>
+                        <td>{{ closing.closedBy }}<br><span class="has-text-grey is-size-7">{{ closing.closedAt|display_datetime }}</span></td>
+                        <td><code class="is-size-7">{{ closing.checksum|slice(0, 16) }}</code></td>
+                        {% if verified is not null %}
+                            <td>
+                                {% if verified[closing.id] ?? false %}
+                                    <span class="tag is-success">{{ 'association_admin_closings.tag_intact'|trans }}</span>
+                                {% else %}
+                                    <span class="tag is-danger">{{ 'association_admin_closings.tag_broken'|trans }}</span>
+                                {% endif %}
+                            </td>
+                        {% endif %}
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5" class="has-text-grey">{{ 'association_admin_closings.empty'|trans }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

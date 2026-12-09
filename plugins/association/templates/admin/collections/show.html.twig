@@ -1,0 +1,89 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <p class="mb-2">
+            {{ 'association_admin_collections.info_total'|trans }} <strong id="collection-total">{{ collection.total|association_money(collection.organization.currency) }}</strong>
+            {% if collection.exported %}
+                <br><span class="has-text-grey" id="collection-frozen">{{ 'association_admin_collections.info_frozen'|trans({'%date%': collection.exportedAt|display_date, '%name%': collection.exportedBy, '%message%': collection.messageId, '%checksum%': collection.checksum}) }}</span>
+            {% endif %}
+        </p>
+        {% if refusals is not empty %}
+            <ul class="mb-4" id="collection-refusals">
+                {% for refusal in refusals %}
+                    <li class="has-text-warning-dark">{{ refusal|trans }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <table class="table is-fullwidth" id="collection-debits">
+            <thead>
+                <tr>
+                    <th>{{ 'association_admin_collections.col_payer'|trans }}</th>
+                    <th>{{ 'association_admin_collections.col_mandate'|trans }}</th>
+                    <th>{{ 'association_admin_collections.col_charges'|trans }}</th>
+                    <th>{{ 'association_admin_collections.col_amount'|trans }}</th>
+                    <th>{{ 'association_admin_collections.col_notice'|trans }}</th>
+                    <th>{{ 'association_admin_collections.col_outcome'|trans }}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                    {% set debit = row.debit %}
+                    <tr id="debit-{{ debit.id }}">
+                        <td>{% include '@Association/_member_name.html.twig' with {'member': debit.payer, 'numbered': true} only %}<br><span class="has-text-grey is-size-7">{{ debit.endToEndId }}</span></td>
+                        <td>{{ debit.mandate.reference }}<br><code class="is-size-7">{{ row.iban }}</code>{% if debit.sequence %} <span class="tag is-light">{{ debit.sequence.value }}</span>{% endif %}</td>
+                        <td>{% for charge in debit.charges %}<a href="{{ path('app_admin_association_charges_show', {'id': charge.id}) }}">{{ charge.reference }}</a>{% if not loop.last %}<br>{% endif %}{% endfor %}</td>
+                        <td>{{ debit.amount|association_money(collection.organization.currency) }}</td>
+                        <td>
+                            {% if row.notified %}
+                                <span class="tag is-success">{{ 'association_admin_collections.tag_notified'|trans({'%date%': debit.notice.sentOn|display_date}) }}</span>
+                            {% elseif debit.notice %}
+                                <span class="tag is-warning">{{ 'association_admin_collections.tag_letter_pending'|trans }}</span>
+                            {% else %}
+                                <span class="tag is-light">{{ 'association_admin_collections.tag_not_notified'|trans }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if debit.returnedOn %}
+                                <span class="tag is-danger">{{ 'association_admin_collections.tag_returned'|trans({'%code%': debit.returnReason}) }}</span>
+                            {% elseif debit.settledOn %}
+                                <span class="tag is-success">{{ 'association_admin_collections.tag_settled'|trans }}</span>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if is_granted('association.finance') %}
+                                {% if not collection.exported %}
+                                    <form method="post" action="{{ path('app_admin_association_collections_debit_remove', {'id': collection.id, 'debit': debit.id}) }}" class="is-inline">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('association_collections_debit_remove' ~ debit.id) }}">
+                                        <button type="submit" class="button-as-icon" title="{{ 'association_admin_collections.button_remove_debit'|trans }}">
+                                            <span class="icon"><i class="fa fa-trash"></i></span>
+                                        </button>
+                                    </form>
+                                {% elseif not debit.returnedOn %}
+                                    <form method="post" action="{{ path('app_admin_association_collections_debit_return', {'id': collection.id, 'debit': debit.id}) }}" class="is-flex" id="debit-return-{{ debit.id }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('association_collections_debit_return' ~ debit.id) }}">
+                                        <input class="input is-small" type="text" name="reason" maxlength="4" size="5" placeholder="{{ 'association_admin_collections.placeholder_code'|trans }}">
+                                        <input class="input is-small" type="text" name="fee" size="6" placeholder="{{ 'association_admin_collections.placeholder_fee'|trans }}">
+                                        <button type="submit" class="button-as-icon" title="{{ 'association_admin_collections.button_return'|trans }}">
+                                            <span class="icon"><i class="fa fa-rotate-left"></i></span>
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="7" class="has-text-grey">{{ 'association_admin_collections.empty_debits'|trans }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

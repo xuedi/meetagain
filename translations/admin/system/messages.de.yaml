@@ -326,6 +326,8 @@ admin_system_gallery:
     section_item_filter_caption: 'Chip-Reihen für Kategorie und Schlagwörter, Trefferzahlen pro Option, ausgegraute Null-Optionen, Ergebniskopf.'
     section_comp_usercard_title: 'Usercard-Komponente'
     section_comp_usercard_caption: 'Mitglieder-Kachel mit der Abzeichenleiste über dem Avatar und einzeilig begrenztem Namen.'
+    section_comp_side_menu_title: 'Seitenmenü-Komponente'
+    section_comp_side_menu_caption: 'Navigation eines Bereichs mit Unterseiten: Menüliste auf dem Desktop, darunter ein Aufklappmenü mit der aktuellen Seite.'
     usercard_demo_badge: 'Ein zweites Abzeichen, das zeigt, wie die Leiste wächst'
     item_filter_body: 'Beide Facetten werden mit UND verknüpft. Jeder Chip ist ein echter Link auf eine Facetten-URL; JavaScript fängt den Klick ab und tauscht nur den Listenbereich aus.'
     conventions_col_rule: 'Regel'

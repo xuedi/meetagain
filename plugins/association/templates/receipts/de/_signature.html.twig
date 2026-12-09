@@ -1,0 +1,6 @@
+{% if machine %}
+    <p class="receipt-signature">{{ place }}, {{ issuedOn }}</p>
+    <p class="receipt-machine">Die Nutzung des maschinellen Verfahrens wurde dem Finanzamt {{ notice.tax_office }} am {{ machine }} angezeigt. Diese Zuwendungsbestätigung wurde maschinell erstellt und ist ohne Unterschrift gültig.</p>
+{% else %}
+    <p class="receipt-signature">{{ place }}, {{ issuedOn }}<br><br>____________________________________________<br>(Ort, Datum und Unterschrift des Zuwendungsempfängers)</p>
+{% endif %}

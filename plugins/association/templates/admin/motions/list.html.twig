@@ -1,0 +1,58 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <p class="has-text-grey mb-4">{{ 'association_admin_motions.info_list'|trans }}</p>
+
+        <table id="filteredTable" class="table is-fullwidth">
+            <thead>
+                <tr>
+                    <th>{{ 'association_admin_motions.col_number'|trans }}</th>
+                    <th>{{ 'association_admin_motions.col_title'|trans }}</th>
+                    <th>{{ 'association_admin_motions.col_member'|trans }}</th>
+                    <th>{{ 'association_admin_motions.col_received'|trans }}</th>
+                    <th>{{ 'association_admin_motions.col_assembly'|trans }}</th>
+                    <th>{{ 'association_admin_motions.col_state'|trans }}</th>
+                    <th>
+                        {% if is_granted('association.register') %}
+                            <a href="{{ path('app_admin_association_motions_new') }}" title="{{ 'association_admin_motions.button_new'|trans }}">
+                                <span class="icon"><i class="fa fa-plus"></i></span>
+                            </a>
+                        {% endif %}
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for motion in motions %}
+                    <tr>
+                        <td>{{ motion.number }}</td>
+                        <td>
+                            {{ motion.title }}
+                            {% if motion.kind.fundamental %}<span class="tag is-light">{{ motion.kind.label|trans }}</span>{% endif %}
+                            {% if motion.urgent %}<span class="tag is-light">{{ 'association_admin_motions.tag_urgent'|trans }}</span>{% endif %}
+                        </td>
+                        <td>{% include '@Association/_member_name.html.twig' with {'member': motion.member, 'numbered': true} only %}</td>
+                        <td>
+                            {{ motion.receivedAt|display_date }}
+                            <span class="tag is-light">{{ motion.channel.label|trans }}</span>
+                        </td>
+                        <td>{{ motion.assembly ? motion.assembly.title : 'association_admin_motions.inbox'|trans }}</td>
+                        <td><span class="tag {{ motion.state.tagVariant }}">{{ motion.state.label|trans }}</span></td>
+                        <td>
+                            <a href="{{ path('app_admin_association_motions_show', {'id': motion.id}) }}" title="{{ 'association_admin_motions.button_open'|trans }}">
+                                <span class="icon"><i class="fa fa-magnifying-glass"></i></span>
+                            </a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="7" class="has-text-grey">{{ 'association_admin_motions.empty'|trans }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+{% endblock %}

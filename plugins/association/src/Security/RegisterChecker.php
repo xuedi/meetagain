@@ -19,9 +19,14 @@ final class RegisterChecker implements CheckerInterface, ResetInterface
 {
     public const string ATTRIBUTE = 'association.register';
     public const string READ_ATTRIBUTE = 'association.register_read';
+    public const string FINANCE_ATTRIBUTE = 'association.finance';
+    public const string FINANCE_READ_ATTRIBUTE = 'association.finance_read';
+    public const string AUDIT_ATTRIBUTE = 'association.audit';
+
+    private const array ATTRIBUTES = [self::ATTRIBUTE, self::READ_ATTRIBUTE, self::FINANCE_ATTRIBUTE, self::FINANCE_READ_ATTRIBUTE, self::AUDIT_ATTRIBUTE];
 
     /**
-     * @var array<string, array{0: ?OfficeAccess, 1: bool}>
+     * @var array<string, array{0: ?OfficeAccess, 1: bool, 2: ?OfficeAccess, 3: bool}>
      */
     private array $memo = [];
 
@@ -36,7 +41,7 @@ final class RegisterChecker implements CheckerInterface, ResetInterface
     #[Override]
     public function supports(string $attribute, mixed $subject): bool
     {
-        return ($attribute === self::ATTRIBUTE || $attribute === self::READ_ATTRIBUTE) && $subject === null;
+        return in_array($attribute, self::ATTRIBUTES, true) && $subject === null;
     }
 
     #[Override]
@@ -54,7 +59,17 @@ final class RegisterChecker implements CheckerInterface, ResetInterface
             return false;
         }
 
-        [$access, $hasLinkedManager] = $this->offices($context->actor);
+        [$access, $hasLinkedManager, $financeAccess, $audits] = $this->offices($context->actor);
+        if ($attribute === self::AUDIT_ATTRIBUTE) {
+            return $audits;
+        }
+        if ($attribute === self::FINANCE_READ_ATTRIBUTE && $audits) {
+            return true;
+        }
+        if ($attribute === self::FINANCE_ATTRIBUTE || $attribute === self::FINANCE_READ_ATTRIBUTE) {
+            return $financeAccess === OfficeAccess::Manage || $financeAccess === OfficeAccess::Read && $attribute === self::FINANCE_READ_ATTRIBUTE;
+        }
+
         if ($access === OfficeAccess::Manage || $access === OfficeAccess::Read && $attribute === self::READ_ATTRIBUTE) {
             return true;
         }
@@ -73,7 +88,7 @@ final class RegisterChecker implements CheckerInterface, ResetInterface
     }
 
     /**
-     * @return array{0: ?OfficeAccess, 1: bool}
+     * @return array{0: ?OfficeAccess, 1: bool, 2: ?OfficeAccess, 3: bool}
      */
     private function offices(User $actor): array
     {
@@ -81,8 +96,13 @@ final class RegisterChecker implements CheckerInterface, ResetInterface
         if (!isset($this->memo[$key])) {
             $organization = $this->organizations->current();
             $this->memo[$key] = $organization === null
-                ? [null, false]
-                : [$this->offices->accessOf($organization, $actor), $this->offices->hasLinkedManager($organization)];
+                ? [null, false, null, false]
+                : [
+                    $this->offices->accessOf($organization, $actor),
+                    $this->offices->hasLinkedManager($organization),
+                    $this->offices->financeAccessOf($organization, $actor),
+                    $this->offices->auditsFor($organization, $actor),
+                ];
         }
 
         return $this->memo[$key];

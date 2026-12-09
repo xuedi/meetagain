@@ -1,0 +1,56 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <p class="mb-4">{{ 'association_admin_charges.info_open_total'|trans }} <strong id="charges-open-total">{{ openTotal|association_money(currency) }}</strong></p>
+
+        <table id="filteredTable" class="table is-fullwidth">
+            <thead>
+                <tr>
+                    <th>{{ 'association_admin_charges.col_reference'|trans }}</th>
+                    <th>{{ 'association_admin_charges.col_payer'|trans }}</th>
+                    <th>{{ 'association_admin_charges.col_description'|trans }}</th>
+                    <th>{{ 'association_admin_charges.col_due_on'|trans }}</th>
+                    <th>{{ 'association_admin_charges.col_amount'|trans }}</th>
+                    <th>{{ 'association_admin_charges.col_open'|trans }}</th>
+                    <th>{{ 'association_admin_charges.col_state'|trans }}</th>
+                    <th>
+                        {% if is_granted('association.finance') %}
+                            <a href="{{ path('app_admin_association_charges_new') }}" title="{{ 'association_admin_charges.button_new'|trans }}">
+                                <span class="icon"><i class="fa fa-plus"></i></span>
+                            </a>
+                        {% endif %}
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                    {% set charge = row.charge %}
+                    <tr>
+                        <td>{{ charge.reference }}<br><span class="tag is-light">{{ charge.kind.label|trans }}</span></td>
+                        <td>
+                            {% include '@Association/_member_name.html.twig' with {'member': charge.payer, 'numbered': true} only %}
+                            {% if charge.member.id != charge.payer.id %}<br><span class="has-text-grey">{{ 'association_admin_charges.label_for'|trans({'%name%': charge.member.displayName}) }}</span>{% endif %}
+                        </td>
+                        <td>{{ charge.description }}</td>
+                        <td>{{ charge.dueOn|display_date }}</td>
+                        <td>{{ charge.amount|association_money(charge.currency) }}</td>
+                        <td>{{ row.open|association_money(charge.currency) }}</td>
+                        <td><span class="tag {{ row.state.tagVariant }}">{{ row.state.label|trans }}</span></td>
+                        <td>
+                            <a href="{{ path('app_admin_association_charges_show', {'id': charge.id}) }}" title="{{ 'association_admin_charges.button_show'|trans }}">
+                                <span class="icon"><i class="fa fa-magnifying-glass"></i></span>
+                            </a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="8" class="has-text-grey">{{ 'association_admin_charges.empty'|trans }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

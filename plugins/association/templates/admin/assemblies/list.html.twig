@@ -1,0 +1,61 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        {% for entry in metDemands %}
+            <p class="has-text-danger mb-2" id="assembly-demand-warning-{{ entry.demand.id }}">
+                {{ 'association_admin_assemblies.warning_demand_met'|trans({'%purpose%': entry.demand.purpose|u.truncate(80, '...'), '%date%': entry.metOn ? entry.metOn|display_date : '-'}) }}
+                <a href="{{ path('app_admin_association_demands_show', {'id': entry.demand.id}) }}">{{ 'association_admin_assemblies.link_demand'|trans }}</a>
+            </p>
+        {% endfor %}
+        <p class="has-text-grey mb-4">{{ (body.value == 'board' ? 'association_admin_assemblies.info_list_board' : 'association_admin_assemblies.info_list')|trans }}</p>
+
+        <table id="filteredTable" class="table is-fullwidth">
+            <thead>
+                <tr>
+                    <th>{{ 'association_admin_assemblies.col_title'|trans }}</th>
+                    <th>{{ 'association_admin_assemblies.col_meeting'|trans }}</th>
+                    <th>{{ 'association_admin_assemblies.col_form'|trans }}</th>
+                    <th>{{ 'association_admin_assemblies.col_state'|trans }}</th>
+                    <th>
+                        {% if is_granted('association.register') %}
+                            <a href="{{ path('app_admin_association_assemblies_new', body.value == 'board' ? {'body': 'board'} : {}) }}" title="{{ (body.value == 'board' ? 'association_admin_assemblies.button_new_board' : 'association_admin_assemblies.button_new')|trans }}">
+                                <span class="icon"><i class="fa fa-plus"></i></span>
+                            </a>
+                        {% endif %}
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for assembly in assemblies %}
+                    {% set state = assembly.stateAt(now) %}
+                    {% set startsAt = assembly.convocation ? assembly.convocation.meetingStartsAt : assembly.meetingStartsAt %}
+                    <tr>
+                        <td>{{ assembly.title }}</td>
+                        <td>
+                            {% if assembly.circular %}
+                                {{ assembly.respondBy ? 'association_admin_assemblies.respond_by_short'|trans({'%date%': assembly.respondBy|display_date}) : '-' }}
+                            {% else %}
+                                {{ startsAt ? startsAt|display_datetime : '-' }}
+                            {% endif %}
+                        </td>
+                        <td><span class="tag is-light">{{ assembly.form.label|trans }}</span></td>
+                        <td><span class="tag {{ state.tagVariant }}">{{ state.label|trans }}</span></td>
+                        <td>
+                            <a href="{{ path('app_admin_association_assemblies_show', {'id': assembly.id}) }}" title="{{ 'association_admin_assemblies.button_open'|trans }}">
+                                <span class="icon"><i class="fa fa-magnifying-glass"></i></span>
+                            </a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5" class="has-text-grey">{{ 'association_admin_assemblies.empty'|trans }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+{% endblock %}

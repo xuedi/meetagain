@@ -9,18 +9,44 @@ use Plugin\Association\Entity\Bulletin;
 use Plugin\Association\Entity\Bylaws;
 use Plugin\Association\Entity\Member;
 use Plugin\Association\Entity\Organization;
+use Plugin\Association\Jurisdiction\Parameters;
 use Plugin\Association\Security\RegisterChecker;
 use Plugin\Association\Timeline\Collector;
 use Plugin\Association\Timeline\Entry;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 readonly class OverviewService
 {
+    private const array PAGES = [
+        'app_association' => ['association_membership.menu_overview', false],
+        'app_association_membership' => ['association_membership.menu_membership', false],
+        'app_association_payments' => ['association_membership.menu_payments', false],
+        'app_association_news' => ['association_membership.menu_news', true],
+        'app_association_assembly' => ['association_membership.menu_assembly', true],
+        'app_association_board' => ['association_membership.menu_board_page', true],
+        'app_association_motions' => ['association_membership.menu_motions', true],
+        'app_association_members' => ['association_membership.menu_members', true],
+        'app_association_club' => ['association_membership.menu_club', false],
+        'app_association_privacy' => ['association_membership.menu_privacy', false],
+    ];
+
+    private const array BOARD_PAGES = [
+        'app_admin_association_register' => 'association_membership.link_admin_register',
+        'app_admin_association_offices' => 'association_membership.link_admin_offices',
+        'app_admin_association_bulletins' => 'association_membership.link_admin_bulletins',
+        'app_admin_association_assemblies' => 'association_membership.link_admin_assemblies',
+        'app_admin_association_motions' => 'association_membership.link_admin_motions',
+    ];
+
     public function __construct(
         private BylawsService $bylaws,
         private Collector $timeline,
         private MemberFilterService $memberFilter,
         private AuthorizationCheckerInterface $authorization,
+        private PrivacyService $privacy,
+        private OfficeService $offices,
+        private UrlGeneratorInterface $urlGenerator,
     ) {}
 
     public function isBoard(): bool
@@ -31,6 +57,45 @@ readonly class OverviewService
     public function seesMembersArea(?Member $linked, DateTimeImmutable $today): bool
     {
         return $this->isBoard() || $linked !== null && !$linked->isFormer($today);
+    }
+
+    public function seesBoardPage(Organization $organization, ?Member $linked, DateTimeImmutable $today): bool
+    {
+        return $linked !== null && in_array($linked, $this->offices->boardMembersOn($organization, $today), true);
+    }
+
+    public function seesBoardRecords(Organization $organization, ?Member $linked, DateTimeImmutable $today): bool
+    {
+        return $this->isBoard() || $this->seesBoardPage($organization, $linked, $today);
+    }
+
+    /**
+     * @return list<array{label: ?string, entries: list<array{label: string, url: string, active: bool}>}>
+     */
+    public function menu(Organization $organization, ?Member $linked, DateTimeImmutable $today, string $active): array
+    {
+        $membersArea = $this->seesMembersArea($linked, $today);
+        $hasNotice = $this->privacy->latest($organization) !== null;
+        $boardPage = $this->seesBoardPage($organization, $linked, $today);
+        $entries = [];
+        foreach (self::PAGES as $route => [$label, $membersOnly]) {
+            $noPayments = $route === 'app_association_payments' && $linked === null;
+            $hidden = $route === 'app_association_privacy' && !$hasNotice || $route === 'app_association_board' && !$boardPage || $noPayments;
+            if ($membersOnly && !$membersArea || $hidden) {
+                continue;
+            }
+            $entries[] = ['label' => $label, 'url' => $this->urlGenerator->generate($route), 'active' => $route === $active];
+        }
+        $groups = [['label' => null, 'entries' => $entries]];
+        if ($this->isBoard()) {
+            $board = [];
+            foreach (self::BOARD_PAGES as $route => $label) {
+                $board[] = ['label' => $label, 'url' => $this->urlGenerator->generate($route), 'active' => false];
+            }
+            $groups[] = ['label' => 'association_membership.menu_board', 'entries' => $board];
+        }
+
+        return $groups;
     }
 
     /**
@@ -49,6 +114,13 @@ readonly class OverviewService
         }
 
         return ['inForce' => $inForce, 'pending' => $pending];
+    }
+
+    public function parametersInForce(Organization $organization, DateTimeImmutable $today): ?Parameters
+    {
+        $inForce = $this->bylaws->inForceOn($organization, $today);
+
+        return $inForce === null ? null : $this->bylaws->parametersOf($inForce);
     }
 
     /**

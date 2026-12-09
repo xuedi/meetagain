@@ -1,0 +1,27 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        {{ form_start(form) }}
+        {{ form_errors(form) }}
+        {{ form_row(form.name) }}
+        {{ form_row(form.street) }}
+        <div class="columns">
+            <div class="column is-one-third">{{ form_row(form.postalCode) }}</div>
+            <div class="column">{{ form_row(form.city) }}</div>
+        </div>
+        {{ form_row(form.email) }}
+        {% if is_granted('association.finance') %}
+            <div class="field mt-5">
+                <button type="submit" class="button is-primary">
+                    <span>{{ 'association_admin_donations.button_save_donor'|trans }}</span>
+                </button>
+            </div>
+        {% endif %}
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

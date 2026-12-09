@@ -52,7 +52,7 @@ final class BylawsController extends AbstractTabController implements AdminNavig
         $top = $this->listTop(count($versions));
 
         return $this->render('@Association/admin/bylaws/list.html.twig', [
-            'active' => self::ACTIVE,
+            'active' => $this->active(),
             'versions' => $versions,
             'parameters' => $parameters,
             'inForceId' => $inForce?->getId(),
@@ -133,7 +133,7 @@ final class BylawsController extends AbstractTabController implements AdminNavig
         )];
 
         return $this->render('@Association/admin/bylaws/edit.html.twig', [
-            'active' => self::ACTIVE,
+            'active' => $this->active(),
             'form' => $form,
             'rulebook' => $this->bylaws->rulebook($organization)->getLabel(),
             'adminTabs' => $this->getTabs(),

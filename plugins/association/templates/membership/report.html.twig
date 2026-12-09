@@ -1,0 +1,9 @@
+{% extends '@Association/membership/_layout.html.twig' %}
+
+{% block title %}{{ report.kind.label|trans }} - {{ organization.name }}{% endblock %}
+
+{% block main %}
+    <div class="box content" id="association-report-body">{{ report.body|raw }}</div>
+    <p class="has-text-grey is-size-7">{{ 'association_membership.info_report_frozen'|trans({'%date%': report.issuedAt|display_date, '%checksum%': report.checksum|slice(0, 16)}) }}</p>
+    <p><a href="{{ path('app_association_assembly') }}">{{ 'association_membership.link_back_assembly'|trans }}</a></p>
+{% endblock %}

@@ -13,6 +13,7 @@ use Plugin\Association\Jurisdiction\Registry;
 use Plugin\Association\Jurisdiction\Representation;
 use Plugin\Association\Jurisdiction\Rulebook\German;
 use Plugin\Association\Jurisdiction\Rulebook\Neutral;
+use Plugin\Association\Jurisdiction\VoteArithmetic;
 use Plugin\Association\Repository\BylawsRepository;
 use Plugin\Association\Service\BylawsService;
 use ReflectionProperty;
@@ -88,7 +89,7 @@ class BylawsServiceTest extends TestCase
         $draft = $service->draft($this->organization);
 
         // Assert
-        static::assertSame(new German(new NoticeCalendar())->defaults()->toArray(), $draft->getParameterData());
+        static::assertSame(new German(new NoticeCalendar(), new VoteArithmetic())->defaults()->toArray(), $draft->getParameterData());
     }
 
     /**
@@ -102,7 +103,10 @@ class BylawsServiceTest extends TestCase
 
         return new BylawsService(
             $repository,
-            new Registry([new Neutral($calendar), new German($calendar)], new Neutral($calendar)),
+            new Registry(
+                [new Neutral($calendar, new VoteArithmetic()), new German($calendar, new VoteArithmetic())],
+                new Neutral($calendar, new VoteArithmetic()),
+            ),
             $this->createStub(EntityManagerInterface::class),
             new MockClock('2026-11-30 10:00'),
         );

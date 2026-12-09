@@ -1,0 +1,26 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        {% if refusals is not empty %}
+            <ul class="mb-4" id="receipt-refusals">
+                {% for refusal in refusals %}<li class="has-text-danger">{{ refusal|trans }}</li>{% endfor %}
+            </ul>
+        {% elseif is_granted('association.finance') %}
+            <form method="post" action="{{ path('app_admin_association_receipts_issue') }}" class="mb-4" id="receipt-issue">
+                <input type="hidden" name="_token" value="{{ csrf_token('association_receipts_issue') }}">
+                <input type="hidden" name="kind" value="{{ kind.value }}">
+                <input type="hidden" name="ids" value="{{ ids }}">
+                <p class="has-text-grey mb-2">{{ 'association_admin_receipts.info_issue'|trans }}</p>
+                <button type="submit" class="button is-primary">{{ 'association_admin_receipts.button_issue'|trans }}</button>
+            </form>
+        {% endif %}
+        {% if body %}
+            <div class="box association-receipt-preview">{{ body|raw }}</div>
+        {% endif %}
+    </div>
+{% endblock %}

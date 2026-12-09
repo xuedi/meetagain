@@ -1,0 +1,106 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <p class="mb-4">
+            <a href="{{ path('app_admin_association_allowances', {'year': year - 1}) }}" class="button is-small">{{ year - 1 }}</a>
+            <a href="{{ path('app_admin_association_allowances', {'year': year + 1}) }}" class="button is-small">{{ year + 1 }}</a>
+        </p>
+        {% if kinds is empty %}
+            <div class="notification is-light">{{ 'association_admin_allowances.info_no_kinds'|trans }}</div>
+        {% endif %}
+
+        <h2 class="title is-5">{{ 'association_admin_allowances.title_people'|trans }}</h2>
+        <table class="table is-fullwidth" id="allowances-people">
+            <thead>
+                <tr>
+                    <th>{{ 'association_admin_allowances.col_name'|trans }}</th>
+                    <th>{{ 'association_admin_allowances.col_kind'|trans }}</th>
+                    <th class="has-text-right">{{ 'association_admin_allowances.col_paid'|trans }}</th>
+                    <th class="has-text-right">{{ 'association_admin_allowances.col_elsewhere'|trans }}</th>
+                    <th class="has-text-right">{{ 'association_admin_allowances.col_limit'|trans }}</th>
+                    <th>{{ 'association_admin_allowances.col_declaration'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                    <tr>
+                        <td>
+                            {{ row.name }}
+                            {% if row.excess > 0 %}<br><span class="tag is-danger">{{ 'association_admin_allowances.tag_excess'|trans({'%amount%': row.excess|association_money(currency)}) }}</span>{% endif %}
+                            {% if row.bothKinds %}<br><span class="tag is-warning">{{ 'association_admin_allowances.tag_both_kinds'|trans }}</span>{% endif %}
+                            {% if row.boardUnpaid %}<br><span class="tag is-warning">{{ 'association_admin_allowances.tag_board_unpaid'|trans }}</span>{% endif %}
+                        </td>
+                        <td>{{ ('association_admin_allowances.kind_' ~ row.kind)|trans }}</td>
+                        <td class="has-text-right">{{ row.paid|association_money(currency) }}</td>
+                        <td class="has-text-right">{{ row.elsewhere|association_money(currency) }}</td>
+                        <td class="has-text-right">{{ row.limit ? row.limit.value|association_money(currency) : '-' }}</td>
+                        <td>
+                            {% if row.declaration and row.declaration.signed %}
+                                <a href="{{ path('app_admin_association_allowances_declaration', {'id': row.declaration.id}) }}"><span class="tag is-success">{{ 'association_admin_allowances.tag_signed'|trans }}</span></a>
+                            {% else %}
+                                {% if row.declaration and row.declaration.requestedOn %}
+                                    <span class="tag is-info">{{ 'association_admin_allowances.tag_requested'|trans({'%date%': row.declaration.requestedOn|date('Y-m-d')}) }}</span>
+                                {% else %}
+                                    <span class="tag is-warning">{{ 'association_admin_allowances.tag_missing'|trans }}</span>
+                                {% endif %}
+                                {% if row.declaration %}
+                                    <a href="{{ path('app_admin_association_allowances_declaration', {'id': row.declaration.id}) }}">{{ 'association_admin_allowances.link_record'|trans }}</a>
+                                {% endif %}
+                                {% if is_granted('association.finance') and not (row.declaration and row.declaration.requestedOn) %}
+                                    <form method="post" action="{{ path('app_admin_association_allowances_request') }}" class="is-inline">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('association_allowances_request') }}">
+                                        <input type="hidden" name="recipient" value="{{ row.member ? 'm' ~ row.member.id : 'c' ~ row.contact.id }}">
+                                        <input type="hidden" name="kind" value="{{ row.kind }}">
+                                        <input type="hidden" name="year" value="{{ year }}">
+                                        <button type="submit" class="button is-small">{{ (row.member and row.member.user ? 'association_admin_allowances.button_request' : 'association_admin_allowances.button_record_paper')|trans }}</button>
+                                    </form>
+                                {% endif %}
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6" class="has-text-grey">{{ 'association_admin_allowances.empty'|trans }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% if capRows is not empty %}
+            <h2 class="title is-5 mt-5">{{ 'association_admin_allowances.title_cap'|trans }}</h2>
+            <table class="table is-fullwidth" id="allowances-cap">
+                <tbody>
+                    {% for row in capRows %}
+                        <tr>
+                            <td>{{ row.member.displayName }}</td>
+                            <td class="has-text-right">{{ row.paid|association_money(currency) }}</td>
+                            <td class="has-text-right">{{ row.cap ? row.cap.value|association_money(currency) : '-' }}</td>
+                            <td>{% if row.over %}<span class="tag is-danger">{{ 'association_admin_allowances.tag_cap_over'|trans }}</span>{% endif %}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <p class="help">{{ 'association_admin_allowances.help_cap'|trans }}</p>
+        {% endif %}
+
+        <h2 class="title is-5 mt-5">{{ 'association_admin_allowances.title_payments'|trans }}</h2>
+        <table class="table is-fullwidth" id="allowances-payments">
+            <tbody>
+                {% for payment in payments %}
+                    <tr>
+                        <td>{{ payment.paidOn|display_date }}</td>
+                        <td>{{ payment.recipientName }}</td>
+                        <td>{{ ('association_admin_allowances.kind_' ~ payment.kind)|trans }} - {{ payment.activity }}</td>
+                        <td class="has-text-right">{{ payment.amount|association_money(currency) }}</td>
+                        <td>{% if payment.booking %}<a href="{{ path('app_admin_association_books_show', {'id': payment.booking.id}) }}">{{ payment.booking.voucherNumber }}</a>{% endif %}</td>
+                    </tr>
+                {% else %}
+                    <tr><td class="has-text-grey">{{ 'association_admin_allowances.empty_payments'|trans }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

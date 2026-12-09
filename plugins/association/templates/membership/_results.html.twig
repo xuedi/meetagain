@@ -1,0 +1,36 @@
+{% if results %}
+    <div class="box" id="association-results">
+        <p class="heading">{{ 'association_membership.results_heading'|trans({'%date%': results.openedAt|display_date}) }}</p>
+        <h2 class="title is-5">{{ results.assembly.title }}</h2>
+        <p class="is-size-7 has-text-grey mb-3">{{ 'association_membership.results_presence'|trans({'%electorate%': results.electorate}) }}</p>
+        {% for resolution in results.resolutions|filter(resolution => resolution.closed) %}
+            <article class="mb-4">
+                <div class="is-flex is-justify-content-space-between is-align-items-baseline">
+                    <strong class="mr-3">{{ resolution.agendaItem.title }}</strong>
+                    <span class="tags is-flex-shrink-0 is-flex-wrap-nowrap mb-0">
+                        <span class="tag is-light">{{ resolution.kind.label|trans }}</span>
+                        <span class="tag {{ resolution.outcome.tagVariant }}">{{ resolution.outcome.label|trans }}</span>
+                    </span>
+                </div>
+                {% if resolution.election %}
+                    {% for candidate in resolution.candidates %}
+                        <p class="is-size-7">
+                            {{ candidate.name ?: '-' }}: {{ candidate.votes }}
+                            {% if candidate.elected %}
+                                - <strong>{{ 'association_membership.results_elected'|trans }}</strong>
+                                {% if candidate.acceptedOn %}({{ 'association_membership.results_accepted'|trans }}){% elseif candidate.refusedOn %}({{ 'association_membership.results_refused'|trans }}){% endif %}
+                            {% endif %}
+                        </p>
+                    {% endfor %}
+                    <p class="is-size-7 has-text-grey">{{ 'association_membership.results_no_abstain'|trans({'%no%': resolution.no, '%abstain%': resolution.abstain}) }}</p>
+                {% else %}
+                    <p>{{ resolution.wording|nl2br }}</p>
+                    <p class="is-size-7 has-text-grey">{{ 'association_membership.results_counts'|trans({'%yes%': resolution.yes, '%no%': resolution.no, '%abstain%': resolution.abstain}) }}</p>
+                {% endif %}
+            </article>
+        {% else %}
+            <p class="has-text-grey">{{ 'association_membership.results_empty'|trans }}</p>
+        {% endfor %}
+    </div>
+{% endif %}
+

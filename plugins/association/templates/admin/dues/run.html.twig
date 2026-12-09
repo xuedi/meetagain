@@ -1,0 +1,112 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <p class="mb-4">
+            {{ 'association_admin_dues.info_run'|trans({'%due%': run.dueOn|display_date}) }}
+            <strong id="dues-run-total">{{ total|association_money(run.organization.currency) }}</strong>
+        </p>
+
+        {% if not run.issued %}
+            <table class="table is-fullwidth is-narrow" id="dues-preview">
+                <thead>
+                    <tr>
+                        <th>{{ 'association_admin_dues.col_member'|trans }}</th>
+                        <th>{{ 'association_admin_dues.col_type'|trans }}</th>
+                        <th>{{ 'association_admin_dues.col_age'|trans }}</th>
+                        <th>{{ 'association_admin_dues.col_months'|trans }}</th>
+                        <th>{{ 'association_admin_dues.col_amount'|trans }}</th>
+                        <th>{{ 'association_admin_dues.col_payer'|trans }}</th>
+                        <th>{{ 'association_admin_dues.col_method'|trans }}</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                        {% set member = row.member %}
+                        <tr id="member-{{ member.id }}"{% if row.excluded %} class="has-text-grey"{% endif %}>
+                            <td>{% include '@Association/_member_name.html.twig' with {'member': member, 'numbered': true} only %}</td>
+                            <td>{{ member.membershipType ? member.membershipType.name : '-' }}</td>
+                            <td>{{ row.quote.age ?? '-' }}</td>
+                            <td>{{ row.quote.months }}/{{ row.quote.periodMonths }}</td>
+                            <td>
+                                {% if row.quote.hasRate %}
+                                    {{ row.quote.amount|association_money(run.organization.currency) }}
+                                {% else %}
+                                    <span class="tag is-warning">{{ 'association_admin_dues.tag_no_rate_single'|trans }}</span>
+                                {% endif %}
+                                {% if row.admission > 0 %}<br><span class="has-text-grey">+ {{ row.admission|association_money(run.organization.currency) }} {{ 'association_admin_dues.label_admission'|trans }}</span>{% endif %}
+                            </td>
+                            <td>{% if row.payer.id != member.id %}{% include '@Association/_member_name.html.twig' with {'member': row.payer, 'numbered': true} only %}{% else %}-{% endif %}</td>
+                            <td>{{ row.method.label|trans }}</td>
+                            <td>
+                                {% if is_granted('association.finance') %}
+                                    {% if row.excluded %}
+                                        <span class="tag is-light">{{ row.excluded }}</span>
+                                        <form method="post" action="{{ path('app_admin_association_dues_run_include', {'id': run.id, 'member': member.id}) }}" class="is-inline">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('association_dues_run_include' ~ run.id ~ '_' ~ member.id) }}">
+                                            <button type="submit" class="button-as-icon" title="{{ 'association_admin_dues.button_include'|trans }}">
+                                                <span class="icon"><i class="fa fa-rotate"></i></span>
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <form method="post" action="{{ path('app_admin_association_dues_run_exclude', {'id': run.id, 'member': member.id}) }}" class="is-flex">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('association_dues_run_exclude' ~ run.id ~ '_' ~ member.id) }}">
+                                            <input class="input is-small" type="text" name="reason" maxlength="191" placeholder="{{ 'association_admin_dues.placeholder_reason'|trans }}">
+                                            <button type="submit" class="button-as-icon" title="{{ 'association_admin_dues.button_exclude'|trans }}">
+                                                <span class="icon"><i class="fa fa-user-minus"></i></span>
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                {% elseif row.excluded %}
+                                    <span class="tag is-light">{{ row.excluded }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="8" class="has-text-grey">{{ 'association_admin_dues.empty_preview'|trans }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <table class="table is-fullwidth is-narrow" id="dues-charges">
+                <thead>
+                    <tr>
+                        <th>{{ 'association_admin_dues.col_reference'|trans }}</th>
+                        <th>{{ 'association_admin_dues.col_member'|trans }}</th>
+                        <th>{{ 'association_admin_dues.col_payer'|trans }}</th>
+                        <th>{{ 'association_admin_dues.col_amount'|trans }}</th>
+                        <th>{{ 'association_admin_dues.col_method'|trans }}</th>
+                        <th>{{ 'association_admin_dues.col_state'|trans }}</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in charges %}
+                        {% set charge = row.charge %}
+                        <tr>
+                            <td>{{ charge.reference }}</td>
+                            <td>{% include '@Association/_member_name.html.twig' with {'member': charge.member, 'numbered': true} only %}</td>
+                            <td>{% include '@Association/_member_name.html.twig' with {'member': charge.payer, 'numbered': true} only %}</td>
+                            <td>{{ charge.amount|association_money(charge.currency) }}</td>
+                            <td>{{ charge.method.label|trans }}</td>
+                            <td><span class="tag {{ row.state.tagVariant }}">{{ row.state.label|trans }}</span></td>
+                            <td>
+                                <a href="{{ path('app_admin_association_charges_show', {'id': charge.id}) }}" title="{{ 'association_admin_dues.button_show'|trans }}">
+                                    <span class="icon"><i class="fa fa-magnifying-glass"></i></span>
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% if notices is not empty %}
+                <p class="has-text-grey" id="dues-notices">{{ 'association_admin_dues.info_notices'|trans({'%count%': notices|length}) }}</p>
+            {% endif %}
+        {% endif %}
+    </div>
+{% endblock %}

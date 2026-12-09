@@ -1,0 +1,82 @@
+{% extends '@Association/membership/_layout.html.twig' %}
+
+{% block title %}{{ 'association_membership.menu_club'|trans }} - {{ organization.name }}{% endblock %}
+
+{% block main %}
+    <h1 class="title is-4">{{ 'association_membership.menu_club'|trans }}</h1>
+    <div class="box" id="association-board">
+        <h2 class="title is-5">{{ 'association_membership.title_board'|trans }}</h2>
+        {% if holders is empty %}
+            <p class="has-text-grey">{{ 'association_membership.board_empty'|trans }}</p>
+        {% else %}
+            <table class="table is-fullwidth">
+                <tbody>
+                    {% for term in holders %}
+                        <tr>
+                            <th>
+                                {{ term.office.name }}
+                                {% if term.office.board %}<span class="tag is-light">{{ 'association_membership.tag_board'|trans }}</span>{% endif %}
+                            </th>
+                            <td>
+                                {{ term.member.displayName }}
+                                <br><span class="is-size-7 has-text-grey">{{ 'association_membership.board_since'|trans({'%date%': term.startsOn|display_date}) }}</span>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </div>
+
+    <div class="box" id="association-bylaws">
+        <h2 class="title is-5">{{ 'association_membership.title_bylaws'|trans }}</h2>
+        <p>
+            {% if bylaws.inForce %}
+                {{ 'association_membership.bylaws_in_force'|trans({'%label%': bylaws.inForce.label, '%date%': bylaws.inForce.inForceOn|display_date}) }}
+            {% else %}
+                {{ 'association_membership.bylaws_none'|trans }}
+            {% endif %}
+        </p>
+        {% if bylaws.pending %}
+            <p class="mt-2"><span class="tag is-warning" id="association-bylaws-pending">{{ 'association_membership.bylaws_pending'|trans({'%date%': bylaws.pending.adoptedOn|display_date}) }}</span></p>
+        {% endif %}
+    </div>
+
+    <div class="box" id="association-figures">
+        <h2 class="title is-5">{{ 'association_membership.title_figures'|trans }}</h2>
+        <table class="table is-fullwidth">
+            <tbody>
+                <tr>
+                    <th>{{ 'association_membership.figure_members'|trans }}</th>
+                    <td class="has-text-right">{{ figures.members }}</td>
+                </tr>
+                <tr>
+                    <th>{{ 'association_membership.figure_joined'|trans({'%year%': today|date('Y')}) }}</th>
+                    <td class="has-text-right">{{ figures.joinedThisYear }}</td>
+                </tr>
+                {% for type in figures.byType %}
+                    <tr>
+                        <td>{{ type.name ?? 'association_membership.figure_type_none'|trans }}</td>
+                        <td class="has-text-right">{{ type.count }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}
+
+{% block info %}
+    <div class="box has-background-info-light" id="association-club-info">
+        <h2 class="title is-5">{{ 'association_membership.club_heading'|trans }}</h2>
+        <div class="content">
+            <p>{{ 'association_membership.club_board'|trans }}</p>
+            {% if representation %}
+                <p id="association-representation">{{ 'association_membership.club_representation'|trans }} {{ representation|trans }}</p>
+            {% endif %}
+            {% if bylaws.pending %}
+                <p>{{ 'association_membership.club_pending'|trans }}</p>
+            {% endif %}
+            <p>{{ 'association_membership.club_figures'|trans }}</p>
+        </div>
+    </div>
+{% endblock %}

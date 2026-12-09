@@ -10,6 +10,7 @@ use App\Plugin;
 use App\Publisher\PluginSettings\Resolver;
 use App\ValueObject\LinkCollection;
 use Override;
+use Plugin\Association\Assembly\Tile;
 use Plugin\Association\Repository\OrganizationRepository;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -30,6 +31,7 @@ class Kernel implements Plugin, ResetInterface
         private readonly Resolver $resolver,
         private readonly Security $security,
         private readonly UrlGeneratorInterface $urlGenerator,
+        private readonly Tile $tile,
     ) {}
 
     #[Override]
@@ -59,7 +61,7 @@ class Kernel implements Plugin, ResetInterface
     #[Override]
     public function getEventTile(int $eventId, EventTileLocation $location): ?string
     {
-        return null;
+        return $location === EventTileLocation::Center ? $this->tile->render($eventId) : null;
     }
 
     #[Override]
@@ -80,7 +82,7 @@ class Kernel implements Plugin, ResetInterface
     #[Override]
     public function getStylesheets(): array
     {
-        return [];
+        return ['styles/association.css'];
     }
 
     #[Override]

@@ -29,7 +29,7 @@ final readonly class Dfbnet extends Generic
 
     public function vocabulary(): array
     {
-        return [...parent::vocabulary(), ...self::HEADERS];
+        return [...parent::vocabulary(), ...self::FINANCE_VOCABULARY, ...self::HEADERS];
     }
 
     public function normalise(Table $table): Table
