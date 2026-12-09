@@ -4,8 +4,8 @@ namespace Tests\Unit\Emails\Types;
 
 use App\Emails\EmailAbstract;
 use App\Emails\MockSampleFactory;
+use App\Emails\Types\EventCommentEmail;
 use App\Emails\Types\EventReminderEmail;
-use App\Emails\Types\EventUpdateNotificationEmail;
 use App\Emails\Types\NotificationEventCanceledEmail;
 use App\Emails\Types\NotificationMessageEmail;
 use App\Emails\Types\PasswordResetEmail;
@@ -37,7 +37,7 @@ class GetOriginTest extends TestCase
         yield 'event reminder' => [EventReminderEmail::class, 'event'];
         yield 'rsvp aggregated' => [RsvpAggregatedEmail::class, 'event'];
         yield 'event canceled' => [NotificationEventCanceledEmail::class, 'event'];
-        yield 'event updated' => [EventUpdateNotificationEmail::class, 'event'];
+        yield 'event comment sent' => [EventCommentEmail::class, 'event'];
         yield 'series rescheduled' => [SeriesRescheduledEmail::class, 'event'];
     }
 

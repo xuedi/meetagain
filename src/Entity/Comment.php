@@ -35,6 +35,9 @@ class Comment
     #[ORM\Column(type: Types::TEXT)]
     private ?string $content = null;
 
+    #[ORM\Column(nullable: true)]
+    private ?DateTimeImmutable $notifiedAt = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -96,6 +99,18 @@ class Comment
     public function setContent(string $content): static
     {
         $this->content = $content;
+
+        return $this;
+    }
+
+    public function getNotifiedAt(): ?DateTimeImmutable
+    {
+        return $this->notifiedAt;
+    }
+
+    public function setNotifiedAt(?DateTimeImmutable $notifiedAt): static
+    {
+        $this->notifiedAt = $notifiedAt;
 
         return $this;
     }

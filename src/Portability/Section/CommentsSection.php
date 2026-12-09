@@ -73,6 +73,7 @@ readonly class CommentsSection implements SectionInterface
                     'email' => $author?->getEmail(),
                     'created_at' => $comment->getCreatedAt()?->format(DateTimeInterface::ATOM),
                     'content' => $comment->getContent(),
+                    'notified_at' => $comment->getNotifiedAt()?->format(DateTimeInterface::ATOM),
                 ];
             }
         }
@@ -122,6 +123,7 @@ readonly class CommentsSection implements SectionInterface
             $comment->setUser($author);
             $comment->setCreatedAt($createdAt ?? new DateTimeImmutable());
             $comment->setContent((string) ($row['content'] ?? ''));
+            $comment->setNotifiedAt($this->date($row['notified_at'] ?? null));
 
             $this->em->persist($comment);
             $context->count($this->getKey(), Outcome::Created);

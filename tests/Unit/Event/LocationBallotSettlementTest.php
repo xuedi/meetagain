@@ -6,7 +6,6 @@ use App\Event\BallotLocationChoice;
 use App\Event\LocationBallotSettlement;
 use App\Repository\EventRepository;
 use App\Repository\LocationRepository;
-use App\Service\Event\AttendeeUpdateNotifier;
 use Doctrine\ORM\EntityManagerInterface;
 use Module\Ballot\Contract\BallotOutcome;
 use Module\Ballot\Contract\BallotStatus;
@@ -65,11 +64,6 @@ class LocationBallotSettlementTest extends TestCase
 
     private function settlement(EventRepository $events): LocationBallotSettlement
     {
-        return new LocationBallotSettlement(
-            $this->createStub(EntityManagerInterface::class),
-            $events,
-            $this->createStub(LocationRepository::class),
-            $this->createStub(AttendeeUpdateNotifier::class),
-        );
+        return new LocationBallotSettlement($this->createStub(EntityManagerInterface::class), $events, $this->createStub(LocationRepository::class));
     }
 }

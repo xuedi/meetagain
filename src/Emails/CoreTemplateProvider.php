@@ -32,7 +32,7 @@ readonly class CoreTemplateProvider implements TemplateProviderInterface
             EmailType::AdminNotification->value => 'Admin: Items require your attention',
             EmailType::EventReminder->value => 'Reminder: {{eventTitle}} is today',
             EmailType::UpcomingEvents->value => 'Upcoming events this week',
-            EmailType::EventUpdateNotification->value => 'Update to event: {{eventTitle}}',
+            EmailType::EventComment->value => '{{authorName}} about {{eventTitle}}',
             EmailType::SeriesRescheduled->value => 'Series rescheduled: {{eventTitle}}',
             EmailType::ItemReportReceipt->value => 'We received your report about {{itemLabel}}',
             EmailType::ItemReportDecision->value => 'A decision on your report about {{itemLabel}}',
@@ -54,7 +54,7 @@ readonly class CoreTemplateProvider implements TemplateProviderInterface
             EmailType::AdminNotification->value => 'Admin: Es gibt Punkte, die deine Aufmerksamkeit erfordern',
             EmailType::EventReminder->value => 'Erinnerung: {{eventTitle}} ist heute',
             EmailType::UpcomingEvents->value => 'Deine Veranstaltungen diese Woche',
-            EmailType::EventUpdateNotification->value => 'Änderung an Veranstaltung: {{eventTitle}}',
+            EmailType::EventComment->value => '{{authorName}} zu {{eventTitle}}',
             EmailType::SeriesRescheduled->value => 'Terminserie verschoben: {{eventTitle}}',
             EmailType::ItemReportReceipt->value => 'Wir haben deine Meldung zu {{itemLabel}} erhalten',
             EmailType::ItemReportDecision->value => 'Entscheidung zu deiner Meldung über {{itemLabel}}',
@@ -76,7 +76,7 @@ readonly class CoreTemplateProvider implements TemplateProviderInterface
             EmailType::AdminNotification->value => '管理员：有事项需要您处理',
             EmailType::EventReminder->value => '提醒：{{eventTitle}} 就在今天',
             EmailType::UpcomingEvents->value => '本周即将举行的活动',
-            EmailType::EventUpdateNotification->value => '活动有变更：{{eventTitle}}',
+            EmailType::EventComment->value => '{{authorName}} 关于 {{eventTitle}}',
             EmailType::SeriesRescheduled->value => '系列活动时间调整：{{eventTitle}}',
             EmailType::ItemReportReceipt->value => '我们已收到你对 {{itemLabel}} 的举报',
             EmailType::ItemReportDecision->value => '关于你对 {{itemLabel}} 的举报的处理结果',
@@ -98,7 +98,7 @@ readonly class CoreTemplateProvider implements TemplateProviderInterface
             EmailType::AdminNotification->value => 'Admin : des éléments nécessitent ton attention',
             EmailType::EventReminder->value => 'Rappel : {{eventTitle}} a lieu aujourd\'hui',
             EmailType::UpcomingEvents->value => 'Événements à venir cette semaine',
-            EmailType::EventUpdateNotification->value => 'Événement modifié : {{eventTitle}}',
+            EmailType::EventComment->value => '{{authorName}} à propos de {{eventTitle}}',
             EmailType::SeriesRescheduled->value => 'Série reportée : {{eventTitle}}',
             EmailType::ItemReportReceipt->value => 'Nous avons reçu ton signalement concernant {{itemLabel}}',
             EmailType::ItemReportDecision->value => 'Décision sur ton signalement concernant {{itemLabel}}',
@@ -120,7 +120,7 @@ readonly class CoreTemplateProvider implements TemplateProviderInterface
             EmailType::AdminNotification->value => 'Admin: hay elementos que requieren tu atención',
             EmailType::EventReminder->value => 'Recordatorio: {{eventTitle}} es hoy',
             EmailType::UpcomingEvents->value => 'Eventos próximos esta semana',
-            EmailType::EventUpdateNotification->value => 'Cambio en el evento: {{eventTitle}}',
+            EmailType::EventComment->value => '{{authorName}} sobre {{eventTitle}}',
             EmailType::SeriesRescheduled->value => 'Serie reprogramada: {{eventTitle}}',
             EmailType::ItemReportReceipt->value => 'Hemos recibido tu denuncia sobre {{itemLabel}}',
             EmailType::ItemReportDecision->value => 'Decisión sobre tu denuncia de {{itemLabel}}',
@@ -142,7 +142,7 @@ readonly class CoreTemplateProvider implements TemplateProviderInterface
             EmailType::AdminNotification->value => 'Admin: há itens que precisam da tua atenção',
             EmailType::EventReminder->value => 'Lembrete: {{eventTitle}} é hoje',
             EmailType::UpcomingEvents->value => 'Próximos eventos desta semana',
-            EmailType::EventUpdateNotification->value => 'Evento alterado: {{eventTitle}}',
+            EmailType::EventComment->value => '{{authorName}} sobre {{eventTitle}}',
             EmailType::SeriesRescheduled->value => 'Série reagendada: {{eventTitle}}',
             EmailType::ItemReportReceipt->value => 'Recebemos a tua denúncia relativa a {{itemLabel}}',
             EmailType::ItemReportDecision->value => 'Uma decisão sobre a tua denúncia relativa a {{itemLabel}}',
@@ -151,7 +151,7 @@ readonly class CoreTemplateProvider implements TemplateProviderInterface
         ],
     ];
 
-    private const array HTML_VARIABLES = ['content', 'sections', 'eventsHtml', 'changesHtml', 'removedDatesHtml'];
+    private const array HTML_VARIABLES = ['content', 'sections', 'eventsHtml', 'removedDatesHtml'];
 
     private const array VARIABLES = [
         EmailType::VerificationRequest->value => ['username', 'token', 'redirectQuery', 'host', 'url', 'lang', 'greeting'],
@@ -247,11 +247,12 @@ readonly class CoreTemplateProvider implements TemplateProviderInterface
             'lang',
             'greeting',
         ],
-        EmailType::EventUpdateNotification->value => [
+        EmailType::EventComment->value => [
             'username',
+            'authorName',
+            'comment',
             'eventId',
             'eventTitle',
-            'changesHtml',
             'host',
             'lang',
             'greeting',

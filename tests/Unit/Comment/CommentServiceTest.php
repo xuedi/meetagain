@@ -4,6 +4,7 @@ namespace Tests\Unit\Comment;
 
 use App\Comment\CommentService;
 use App\Comment\InvalidContentException;
+use App\Comment\SendableTargetInterface;
 use App\Comment\TargetProviderInterface;
 use App\Comment\TargetRegistry;
 use App\Entity\Comment;
@@ -14,6 +15,7 @@ use App\Service\Security\ContentSanitizer;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
@@ -169,6 +171,91 @@ class CommentServiceTest extends TestCase
 
         // Act
         $service->deleteAllFor('event', 42);
+    }
+
+    public function testNotifySendsTheOwnCommentOnceAndStampsIt(): void
+    {
+        // Arrange
+        $target = $this->sendableTarget(canSend: true, recipients: 3);
+        $target->expects(self::once())->method('send')->with(42, 1, 'Moved inside.')->willReturn(3);
+        $service = $this->makeService($this->createStub(EntityManagerInterface::class), $target);
+        $author = $this->makeUser(1);
+        $comment = $this->makeComment($author);
+
+        // Act
+        $first = $service->notify($comment, $author);
+        $second = $service->notify($comment, $author);
+
+        // Assert
+        self::assertSame(3, $first);
+        self::assertSame(0, $second);
+        self::assertNotNull($comment->getNotifiedAt());
+    }
+
+    /**
+     * @return iterable<string, array{0: int, 1: bool, 2: int}>
+     */
+    public static function refusedNotifyProvider(): iterable
+    {
+        yield 'someone else\'s comment' => [2, true, 3];
+        yield 'the visitor may not send' => [1, false, 3];
+        yield 'nobody would receive it' => [1, true, 0];
+    }
+
+    #[DataProvider('refusedNotifyProvider')]
+    public function testNotifyIsRefused(int $senderId, bool $canSend, int $recipients): void
+    {
+        // Arrange
+        $target = $this->sendableTarget(canSend: $canSend, recipients: $recipients);
+        $target->expects(self::never())->method('send');
+        $service = $this->makeService($this->createStub(EntityManagerInterface::class), $target);
+        $comment = $this->makeComment($this->makeUser(1));
+
+        // Act
+        $sent = $service->notify($comment, $this->makeUser($senderId));
+
+        // Assert
+        self::assertSame(0, $sent);
+        self::assertNull($comment->getNotifiedAt());
+    }
+
+    public function testNotifyIsRefusedOnATargetWithoutTheOptIn(): void
+    {
+        // Arrange
+        $provider = $this->createStub(TargetProviderInterface::class);
+        $provider->method('getTypeKey')->willReturn('event');
+        $service = $this->makeService($this->createStub(EntityManagerInterface::class), $provider);
+        $author = $this->makeUser(1);
+        $comment = $this->makeComment($author);
+
+        // Act
+        $sent = $service->notify($comment, $author);
+
+        // Assert
+        self::assertSame(0, $sent);
+        self::assertNull($comment->getNotifiedAt());
+    }
+
+    private function sendableTarget(bool $canSend, int $recipients): MockObject&TargetProviderInterface&SendableTargetInterface
+    {
+        $target = $this->createMockForIntersectionOfInterfaces([TargetProviderInterface::class, SendableTargetInterface::class]);
+        $target->method('getTypeKey')->willReturn('event');
+        $target->method('canSend')->willReturn($canSend);
+        $target->method('countRecipients')->willReturn($recipients);
+
+        return $target;
+    }
+
+    private function makeComment(User $author): Comment
+    {
+        $comment = new Comment();
+        $comment->setTargetType('event');
+        $comment->setTargetId(42);
+        $comment->setUser($author);
+        $comment->setContent('Moved inside.');
+        $comment->setCreatedAt(new DateTimeImmutable());
+
+        return $comment;
     }
 
     private function makeService(EntityManagerInterface $em, ?TargetProviderInterface $provider = null, ?CommentRepository $repository = null): CommentService

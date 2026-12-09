@@ -4,8 +4,8 @@ namespace Tests\Unit\Emails\Types;
 
 use App\Emails\Types\AdminNotificationEmail;
 use App\Emails\Types\AnnouncementEmail;
+use App\Emails\Types\EventCommentEmail;
 use App\Emails\Types\EventReminderEmail;
-use App\Emails\Types\EventUpdateNotificationEmail;
 use App\Emails\Types\NotificationEventCanceledEmail;
 use App\Emails\Types\NotificationMessageEmail;
 use App\Emails\Types\PasswordResetEmail;
@@ -79,12 +79,11 @@ class EmailTypesTest extends TestCase
                 $eventRepo,
                 $em,
             ),
-            'EventUpdateNotification' => new EventUpdateNotificationEmail(
+            'EventComment' => new EventCommentEmail(
                 $this->blocklist,
                 $this->mockSampleFactory(),
                 $this->createStub(MailerInterface::class),
                 $this->config,
-                $this->createStub(TranslatorInterface::class),
                 $this->host,
             ),
             'NotificationEventCanceled' => new NotificationEventCanceledEmail(
@@ -157,7 +156,7 @@ class EmailTypesTest extends TestCase
         yield 'AdminNotification' => ['AdminNotification'];
         yield 'Announcement' => ['Announcement'];
         yield 'EventReminder' => ['EventReminder'];
-        yield 'EventUpdateNotification' => ['EventUpdateNotification'];
+        yield 'EventComment' => ['EventComment'];
         yield 'NotificationEventCanceled' => ['NotificationEventCanceled'];
         yield 'NotificationMessage' => ['NotificationMessage'];
         yield 'PasswordReset' => ['PasswordReset'];

@@ -17,9 +17,6 @@ readonly class MockSampleFactory
     private const int EVENT_ID = 12;
     private const string FALLBACK_LOCALE = 'en';
     private const string EVENT_TIME = '19:00';
-    private const string PREVIOUS_EVENT_TIME = '17:30';
-    private const string BEFORE = '<ma-date-before>';
-    private const string AFTER = '<ma-date-after>';
 
     /** @var array<string, array<string, string>> */
     private const array WORLDS = [
@@ -30,7 +27,6 @@ readonly class MockSampleFactory
             'adminName' => 'Aysha Becker',
             'originName' => 'Wednesday Spanish Table',
             'eventTitle' => 'Wednesday Spanish Conversation Table',
-            'previousLocation' => 'Bar La Esquina',
             'eventLocation' => 'Instituto Hispano Berlin',
             'announcementTitle' => 'New venue for our Wednesday table',
             'announcementBody' => '<p>From September the Wednesday conversation table moves to Instituto Hispano Berlin.</p><p>Same time, two streets further along - see you there.</p>',
@@ -44,7 +40,6 @@ readonly class MockSampleFactory
             'adminName' => 'Aysha Becker',
             'originName' => 'Filmabend Kreuzberg',
             'eventTitle' => 'Zweiwöchentlicher Filmabend - Kommend',
-            'previousLocation' => 'Kreuzberg Screening Room',
             'eventLocation' => 'Kino Central',
             'announcementTitle' => 'Neuer Ort für unseren Filmabend',
             'announcementBody' => '<p>Ab September läuft der zweiwöchentliche Filmabend im Kino Central.</p><p>Gleiche Uhrzeit, zwei Straßen weiter - bis dann.</p>',
@@ -58,7 +53,6 @@ readonly class MockSampleFactory
             'adminName' => 'Aysha Becker',
             'originName' => '中文短语交流会',
             'eventTitle' => '中文短语交流会',
-            'previousLocation' => 'Kino Central',
             'eventLocation' => 'Long Jing Teahouse',
             'announcementTitle' => '交流会换了新场地',
             'announcementBody' => '<p>从九月起，中文短语交流会将在 Long Jing Teahouse 举行。</p><p>时间不变，欢迎大家继续参加。</p>',
@@ -72,7 +66,6 @@ readonly class MockSampleFactory
             'adminName' => 'Aysha Becker',
             'originName' => 'Supper Club au jardin',
             'eventTitle' => 'Supper Club au jardin - thali sud-indien',
-            'previousLocation' => 'Neukölln Loft Kitchen',
             'eventLocation' => 'Schöneberg Garden House',
             'announcementTitle' => 'Nouveau lieu pour notre dîner',
             'announcementBody' => '<p>À partir de septembre, le supper club se tiendra à la Schöneberg Garden House.</p><p>Même heure, deux rues plus loin - à bientôt.</p>',
@@ -86,7 +79,6 @@ readonly class MockSampleFactory
             'adminName' => 'Aysha Becker',
             'originName' => 'Mesa de conversación de los miércoles',
             'eventTitle' => 'Mesa de conversación en español los miércoles',
-            'previousLocation' => 'Instituto Hispano Berlin',
             'eventLocation' => 'Bar La Esquina',
             'announcementTitle' => 'Nuevo lugar para la mesa de los miércoles',
             'announcementBody' => '<p>Desde septiembre la mesa de conversación se traslada al Bar La Esquina.</p><p>Misma hora, dos calles más allá. ¡Nos vemos!</p>',
@@ -139,34 +131,6 @@ readonly class MockSampleFactory
             responseText: $world['responseText'],
             dates: $dates,
         );
-    }
-
-    public function changesHtml(MockSample $sample): DateText
-    {
-        $world = self::WORLDS[$sample->locale] ?? self::WORLDS[self::FALLBACK_LOCALE];
-
-        $lines = [
-            $this->translator->trans(
-                'email_event_update.line_start',
-                [
-                    '%before%' => self::BEFORE,
-                    '%after%' => self::AFTER,
-                ],
-                'messages',
-                $sample->locale,
-            ),
-            $this->translator->trans(
-                'email_event_update.line_location',
-                ['%before%' => htmlspecialchars($world['previousLocation']), '%after%' => htmlspecialchars($sample->eventLocation)],
-                'messages',
-                $sample->locale,
-            ),
-        ];
-
-        $previousStart = new DateTimeImmutable($sample->eventStart->value->format('Y-m-d') . ' ' . self::PREVIOUS_EVENT_TIME);
-        $dates = [self::BEFORE => DateValue::dateTime($previousStart), self::AFTER => $sample->eventStart];
-
-        return new DateText('<ul><li>' . implode('</li><li>', $lines) . '</li></ul>', $dates);
     }
 
     public function removedDatesHtml(MockSample $sample): DateText

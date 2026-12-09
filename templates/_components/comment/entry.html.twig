@@ -11,7 +11,10 @@
         - comment    (Comment, required) -- entity with id, content, createdAt, user
         - targetType (string, required)  -- comment target key, used to build the delete route
         - targetId   (int, required)     -- id of the target row, used to build the delete route
-    Depends on: _components/image.html.twig; assets/js/post-link.js (data-post)
+        - sendWording (SendWording|null, optional) -- audience wording when the target supports sending
+        - canSend    (bool, optional)    -- the viewer may send their own comments; default: false
+        - sendModalId (string, optional) -- id of the thread's send confirm overlay
+    Depends on: _components/image.html.twig; assets/js/post-link.js (data-post); assets/js/comment-send.js
 #}
 <div class="box">
     <article class="media">
@@ -32,6 +35,14 @@
                         </a>
                         {% endif %}
                         <small class="level-item">{{ comment.createdAt | time_diff }}</small>
+                        {% if comment.notifiedAt and sendWording is defined and sendWording %}
+                            {% set sentLabel = sendWording.sentNote ~ ' ' ~ 'comment.sent_at'|trans({'%date%': comment.notifiedAt|display_datetime}) %}
+                            <span class="level-item icon is-small has-text-grey-light has-tooltip has-tooltip-wide" tabindex="0"
+                                  data-tooltip="{{ sentLabel }}">
+                                <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                                <span class="is-sr-only">{{ sentLabel }}</span>
+                            </span>
+                        {% endif %}
                     </div>
                     {% if is_granted('ROLE_USER') %}
                         <div class="level-right">
@@ -48,6 +59,20 @@
                                         <i class="fas fa-flag" aria-hidden="true"></i>
                                     </span>
                                 </a>
+                            {% endif %}
+                            {% if canSend|default(false) and comment.notifiedAt is null and comment.user and app.user and comment.user.id == app.user.id %}
+                                <form class="level-item" method="post"
+                                      action="{{ path('app_comment_notify', {'targetType': targetType, 'targetId': targetId, 'id': comment.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('app_comment_notify' ~ comment.id) }}">
+                                    <button class="button is-ghost p-0" type="submit"
+                                            title="{{ sendWording.button }}"
+                                            data-action="comment-send-click" data-action-place="entry"
+                                            data-comment-send-open="{{ sendModalId }}">
+                                        <span class="icon is-small">
+                                            <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                                        </span>
+                                    </button>
+                                </form>
                             {% endif %}
                             {% if (comment.user and app.user and comment.user.id == app.user.id) or is_granted('ROLE_ADMIN') %}
                                 <a data-action="comment-delete-click" href="{{ path('app_comment_delete', {'targetType': targetType, 'targetId': targetId, 'id': comment.id}) }}"

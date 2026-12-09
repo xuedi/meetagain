@@ -18,7 +18,7 @@ enum EmailType: string
     case AdminNotification = 'admin_notification';
     case EventReminder = 'event_reminder';
     case UpcomingEvents = 'upcoming_events';
-    case EventUpdateNotification = 'event_update_notification';
+    case EventComment = 'event_comment';
     case SeriesRescheduled = 'series_rescheduled';
     case ItemReportReceipt = 'item_report_receipt';
     case ItemReportDecision = 'item_report_decision';

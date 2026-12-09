@@ -293,6 +293,14 @@ comment:
     flash_empty: 'Écris quelque chose avant d''envoyer.'
     flash_too_long: 'Ton commentaire est trop long.'
     action_report: 'Signaler le commentaire'
+    event_send_button: 'Ajouter et envoyer en notification à tous les participants'
+    event_send_confirm: 'Ce commentaire part par e-mail à toutes les personnes inscrites (%count%). Un e-mail ne peut pas être repris.'
+    event_sent_note: 'Les organisateurs peuvent aussi envoyer un commentaire par e-mail à tous les participants.'
+    sent_at: 'Celui-ci a été envoyé le %date%.'
+    send_modal_title: 'Envoyer par e-mail ?'
+    send_modal_confirm: 'Envoyer'
+    flash_sent: 'Commentaire envoyé par e-mail. Destinataires : %count%'
+    flash_not_sent: 'Le commentaire n''a pas été envoyé par e-mail.'
 error:
     page_title: 'Erreur'
     404_heading: 'Erreur : page introuvable'
@@ -841,11 +849,6 @@ global:
     button_no: 'Non'
     flash_invalid_csrf: 'Jeton CSRF invalide.'
 'notification.review.pending_count': '%count% élément en attente de ta vérification|%count% éléments en attente de ta vérification'
-email_event_update:
-    line_start: 'L''heure de début est passée de <b>%before%</b> à <b>%after%</b>.'
-    line_location: 'Le lieu est passé de <b>%before%</b> à <b>%after%</b>.'
-    line_canceled: 'L''événement a été <b>annulé</b>.'
-    line_uncanceled: 'L''événement n''est plus annulé.'
 email_upcoming_events:
     button_more_info: 'En savoir plus'
     button_rsvp: 'Je veux y aller'

@@ -293,6 +293,14 @@ comment:
     flash_empty: 'Bitte schreibe etwas, bevor du absendest.'
     flash_too_long: 'Dein Kommentar ist zu lang.'
     action_report: 'Kommentar melden'
+    event_send_button: 'Hinzufügen & als Benachrichtigung an alle Zusagenden senden'
+    event_send_confirm: 'Dieser Kommentar geht per E-Mail an alle, die zugesagt haben (%count%). Eine E-Mail lässt sich nicht zurückholen.'
+    event_sent_note: 'Organisatoren können einen Kommentar auch per E-Mail an alle Teilnehmenden schicken.'
+    sent_at: 'Dieser wurde am %date% verschickt.'
+    send_modal_title: 'Per E-Mail senden?'
+    send_modal_confirm: 'Senden'
+    flash_sent: 'Kommentar per E-Mail verschickt. Empfänger: %count%'
+    flash_not_sent: 'Der Kommentar wurde nicht per E-Mail verschickt.'
 error:
     page_title: 'Fehler'
     404_heading: 'Fehler: Seite nicht gefunden'
@@ -831,11 +839,6 @@ global:
     button_no: 'Nein'
     flash_invalid_csrf: 'Ungueltiges CSRF-Token.'
 'notification.review.pending_count': '%count% Element wartet auf Ihre Überprüfung|%count% Elemente warten auf Ihre Überprüfung'
-email_event_update:
-    line_start: 'Beginn geändert von <b>%before%</b> auf <b>%after%</b>.'
-    line_location: 'Veranstaltungsort geändert von <b>%before%</b> auf <b>%after%</b>.'
-    line_canceled: 'Die Veranstaltung wurde <b>abgesagt</b>.'
-    line_uncanceled: 'Die Veranstaltung ist nicht mehr abgesagt.'
 email_upcoming_events:
     button_more_info: 'Mehr erfahren'
     button_rsvp: 'Ich bin dabei'

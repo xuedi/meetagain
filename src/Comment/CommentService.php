@@ -99,6 +99,42 @@ final readonly class CommentService
         return $comment->getUser()?->getId() === $user->getId();
     }
 
+    public function sendableTarget(string $targetType): ?SendableTargetInterface
+    {
+        $provider = $this->registry->providerFor($targetType);
+
+        return $provider instanceof SendableTargetInterface ? $provider : null;
+    }
+
+    public function canNotify(Comment $comment, User $user): bool
+    {
+        $target = $this->sendableTarget((string) $comment->getTargetType());
+        $isOwn = $comment->getUser()?->getId() === $user->getId();
+        if ($target === null || $comment->getNotifiedAt() !== null || !$isOwn) {
+            return false;
+        }
+
+        $targetId = (int) $comment->getTargetId();
+        if (!$target->canSend($targetId)) {
+            return false;
+        }
+
+        return $target->countRecipients($targetId, (int) $user->getId()) > 0;
+    }
+
+    public function notify(Comment $comment, User $user): int
+    {
+        $target = $this->sendableTarget((string) $comment->getTargetType());
+        if ($target === null || !$this->canNotify($comment, $user)) {
+            return 0;
+        }
+
+        $comment->setNotifiedAt(new DateTimeImmutable());
+        $this->em->flush();
+
+        return $target->send((int) $comment->getTargetId(), (int) $user->getId(), (string) $comment->getContent());
+    }
+
     public function delete(Comment $comment): void
     {
         $this->em->remove($comment);

@@ -14,13 +14,23 @@
         - canComment (bool, required)   -- provider verdict on adding a comment
         - maxLength  (int, required)    -- character cap enforced server-side
         - showHeading (bool, optional)  -- render the "Comments" heading; default: true
-    Depends on: _components/comment/entry.html.twig; assets/js/event-details.js (#replyInput)
+        - sendWording (SendWording|null, required) -- audience wording when the target supports sending
+        - canSend    (bool, required)   -- the visitor may send a comment and someone would receive it
+    Depends on: _components/comment/entry.html.twig, send_modal.html.twig;
+                assets/js/event-details.js (#replyInput), assets/js/comment-send.js
 #}
 {% if showHeading is not defined or showHeading %}
     <h2 class="title is-4">{{ 'comment.heading'|trans }}</h2>
 {% endif %}
 {% for comment in comments %}
-    {% include '_components/comment/entry.html.twig' with {'comment': comment, 'targetType': targetType, 'targetId': targetId} %}
+    {% include '_components/comment/entry.html.twig' with {
+        'comment': comment,
+        'targetType': targetType,
+        'targetId': targetId,
+        'sendWording': sendWording,
+        'canSend': canSend,
+        'sendModalId': 'comment-send-' ~ targetType ~ '-' ~ targetId,
+    } %}
 {% endfor %}
 {% if canComment and is_granted('ROLE_USER') %}
     <form data-action="comment-form-submit" method="post" action="{{ path('app_comment_create', {'targetType': targetType, 'targetId': targetId}) }}">
@@ -31,6 +41,23 @@
                           placeholder="{{ 'comment.input_placeholder'|trans }}" required></textarea>
             </div>
         </div>
-        <button class="button is-link">{{ 'comment.button_add'|trans }}</button>
+        <div class="buttons">
+            <button class="button is-link">{{ 'comment.button_add'|trans }}</button>
+            {% if canSend %}
+                <button class="button is-link is-outlined" type="submit" name="notify" value="1"
+                        data-action="comment-send-click" data-action-place="form"
+                        data-comment-send-open="{{ 'comment-send-' ~ targetType ~ '-' ~ targetId }}">
+                    <span class="icon"><i class="fas fa-paper-plane" aria-hidden="true"></i></span>
+                    <span>{{ sendWording.button }}</span>
+                </button>
+            {% endif %}
+        </div>
     </form>
+{% endif %}
+{% if canSend %}
+    {% include '_components/comment/send_modal.html.twig' with {
+        'id': 'comment-send-' ~ targetType ~ '-' ~ targetId,
+        'confirm': sendWording.confirm,
+    } only %}
+    <script src="{{ asset('js/comment-send.js') }}" defer></script>
 {% endif %}
