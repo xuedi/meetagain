@@ -1,0 +1,63 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        {% if rules is null %}
+            <div class="notification is-light">{{ 'association_admin_timely_use.info_none'|trans }}</div>
+        {% else %}
+            <p class="mb-4">
+                <a href="{{ path('app_admin_association_timely_use', {'day': previousDay|date('Y-m-d')}) }}" class="button is-small">{{ 'association_admin_timely_use.button_previous_year'|trans }}</a>
+                <a href="{{ path('app_admin_association_timely_use', {'day': nextDay|date('Y-m-d')}) }}" class="button is-small">{{ 'association_admin_timely_use.button_next_year'|trans }}</a>
+            </p>
+            {% if not account.applies %}
+                <div class="notification is-light" id="timely-use-below">{{ 'association_admin_timely_use.info_below'|trans({'%threshold%': account.threshold ? account.threshold.value|association_money(currency) : '-', '%income%': account.income|association_money(currency)}) }}</div>
+            {% else %}
+                <div id="timely-use-account">
+                    {% include '@Association/books/_timely_use_table.html.twig' with {'timelyUse': account, 'currency': currency} only %}
+                </div>
+            {% endif %}
+
+            <h2 class="title is-5 mt-5">{{ 'association_admin_timely_use.title_reserves'|trans }}</h2>
+            {% if freeLimit is not null %}
+                <p class="mb-3">{{ 'association_admin_timely_use.info_free_limit'|trans({'%limit%': freeLimit|association_money(currency), '%allocated%': freeAllocated|association_money(currency)}) }}
+                    {% if freeAllocated > freeLimit %}<span class="tag is-danger">{{ 'association_admin_timely_use.tag_free_over'|trans }}</span>{% endif %}</p>
+            {% endif %}
+            {% if is_granted('association.finance') %}
+                <p class="mb-3"><a href="{{ path('app_admin_association_timely_use_reserve_new') }}" class="button">{{ 'association_admin_timely_use.button_new_reserve'|trans }}</a></p>
+            {% endif %}
+            {% for row in reserves %}
+                <div class="box">
+                    <h3 class="title is-6">{{ row.reserve.name }} <span class="tag is-light">{{ ('association_admin_timely_use.reserve_kind_' ~ row.reserve.kind)|trans }}</span> - {{ row.balance|association_money(currency) }}</h3>
+                    <ul class="mb-3">
+                        {% for movement in row.movements %}
+                            <li>{{ movement.fiscalYear.label }}: {{ movement.amount|association_money(currency) }}{% if movement.resolution %} - {{ movement.resolution.registerNumber }}{% endif %}{% if movement.note %} - {{ movement.note }}{% endif %}</li>
+                        {% endfor %}
+                    </ul>
+                    {% if is_granted('association.finance') %}
+                        <form method="post" action="{{ path('app_admin_association_timely_use_move', {'id': row.reserve.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('association_timely_use_move' ~ row.reserve.id) }}">
+                            <input type="hidden" name="day" value="{{ year.start|date('Y-m-d') }}">
+                            <div class="field is-grouped is-grouped-multiline">
+                                <div class="control">
+                                    <div class="select"><select name="direction" aria-label="{{ 'association_admin_timely_use.field_direction'|trans }}"><option value="allocate">{{ 'association_admin_timely_use.direction_allocate'|trans }}</option><option value="release">{{ 'association_admin_timely_use.direction_release'|trans }}</option></select></div>
+                                </div>
+                                <div class="control"><input class="input" type="text" name="amount" size="8" aria-label="{{ 'association_admin_timely_use.field_amount'|trans }}"></div>
+                                <div class="control">
+                                    <div class="select"><select name="resolution" aria-label="{{ 'association_admin_timely_use.field_resolution'|trans }}"><option value="0">{{ 'association_admin_timely_use.field_resolution_none'|trans }}</option>{% for id, label in resolutions %}<option value="{{ id }}">{{ label }}</option>{% endfor %}</select></div>
+                                </div>
+                                <div class="control"><input class="input" type="text" name="note" aria-label="{{ 'association_admin_timely_use.field_note'|trans }}"></div>
+                                <div class="control"><button type="submit" class="button">{{ 'association_admin_timely_use.button_move'|trans }}</button></div>
+                            </div>
+                        </form>
+                    {% endif %}
+                </div>
+            {% else %}
+                <p class="has-text-grey">{{ 'association_admin_timely_use.empty_reserves'|trans }}</p>
+            {% endfor %}
+        {% endif %}
+    </div>
+{% endblock %}

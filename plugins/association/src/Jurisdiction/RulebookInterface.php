@@ -3,6 +3,10 @@
 namespace Plugin\Association\Jurisdiction;
 
 use DateTimeImmutable;
+use Plugin\Association\Books\AllowanceKind;
+use Plugin\Association\Books\CategoryDefault;
+use Plugin\Association\Books\Counter;
+use Plugin\Association\Books\TimelyUseRules;
 use Plugin\Association\Entity\DeliveryChannel;
 use Plugin\Association\Entity\ExemptionNotice;
 use Plugin\Association\Entity\ReceiptKind;
@@ -10,10 +14,10 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\Translation\TranslatableMessage;
 
 /**
- * The statutory rules of one jurisdiction: bylaws defaults, the parameters the statute refuses, the dates it derives
- * (notice exit, last invitation and motion day, retention years, last receipt day; null when unset), how an assembly
- * counts (majority, quorum, the candidate a round elects, the minority demand) and whether donation receipts exist.
- * The version names the state of the statute followed.
+ * The statutory rules of one jurisdiction: bylaws defaults, refused parameters, derived dates (null when unset), how an
+ * assembly counts, whether receipts exist, and for the books the dated legal values, spheres, default categories,
+ * counters, allowance kinds, timely-use rules and retention periods; an empty answer switches a feature off. The
+ * version names the state of the statute followed.
  */
 #[AutoconfigureTag]
 interface RulebookInterface
@@ -55,6 +59,42 @@ interface RulebookInterface
     public function receiptTemplateVersion(): ?string;
 
     public function lastReceiptDay(ExemptionNotice $notice): ?DateTimeImmutable;
+
+    /**
+     * @return list<LegalValue>
+     */
+    public function legalValues(): array;
+
+    /**
+     * @return list<string>
+     */
+    public function spheres(): array;
+
+    /**
+     * @return list<CategoryDefault>
+     */
+    public function defaultCategories(): array;
+
+    /**
+     * @return list<Counter>
+     */
+    public function counters(): array;
+
+    /**
+     * @return list<AllowanceKind>
+     */
+    public function allowanceKinds(): array;
+
+    public function liabilityCapKey(): ?string;
+
+    public function timelyUse(): ?TimelyUseRules;
+
+    /**
+     * @return array<string, string> retention class => legal value key
+     */
+    public function retentionPeriods(): array;
+
+    public function retentionEndsOn(DateTimeImmutable $documentDate, int $years): DateTimeImmutable;
 
     public function version(): string;
 }

@@ -50,6 +50,7 @@ final class BylawsType extends AbstractType
     private const string FIELD_BOARD_QUORUM_PERCENT = 'boardQuorumPercent';
     private const string FIELD_BOARD_MAJORITY = 'boardMajority';
     private const string FIELD_BOARD_VIRTUAL_ALLOWED = 'boardVirtualAllowed';
+    private const string FIELD_BOARD_PAID = 'boardPaid';
     private const string FIELD_BOARD_MINUTES_SIGNERS = 'boardMinutesSigners';
     private const string FIELD_CIRCULAR_MAJORITY = 'circularMajority';
     private const string FIELD_CIRCULAR_QUORUM_PERCENT = 'circularQuorumPercent';
@@ -272,6 +273,7 @@ final class BylawsType extends AbstractType
                 noticeDays: $this->days($form, self::FIELD_BOARD_NOTICE_DAYS),
                 virtualAllowed: (bool) $form->get(self::FIELD_BOARD_VIRTUAL_ALLOWED)->getData(),
                 minutesSigners: $this->minutesSigners($form, self::FIELD_BOARD_MINUTES_SIGNERS),
+                paid: (bool) $form->get(self::FIELD_BOARD_PAID)->getData(),
             ),
             circularMinimumDays: $this->days($form, self::FIELD_CIRCULAR_MINIMUM_DAYS),
             minority: new MinorityRules(
@@ -284,41 +286,53 @@ final class BylawsType extends AbstractType
 
     private function addBoardFields(FormBuilderInterface $builder, Parameters $parameters): void
     {
-        $builder->add(self::FIELD_BOARD_NOTICE_DAYS, IntegerType::class, [
-            'label' => 'association_admin_bylaws.field_board_notice_days',
-            'help' => 'association_admin_bylaws.help_board_notice_days',
-            'mapped' => false,
-            'required' => false,
-            'data' => $parameters->board->noticeDays,
-            'attr' => ['min' => 0],
-        ])->add(self::FIELD_BOARD_QUORUM_PERCENT, IntegerType::class, [
-            'label' => 'association_admin_bylaws.field_board_quorum_percent',
-            'help' => 'association_admin_bylaws.help_board_quorum_percent',
-            'mapped' => false,
-            'required' => false,
-            'data' => $parameters->votes->boardQuorumPercent,
-            'attr' => ['min' => 1, 'max' => 100],
-        ])->add(self::FIELD_BOARD_MAJORITY, EnumType::class, [
-            'label' => 'association_admin_bylaws.field_board_majority',
-            'class' => Majority::class,
-            'choice_label' => static fn(Majority $majority): string => $majority->label(),
-            'mapped' => false,
-            'data' => $parameters->votes->board,
-            'constraints' => [new NotNull()],
-        ])->add(self::FIELD_BOARD_VIRTUAL_ALLOWED, CheckboxType::class, [
-            'label' => 'association_admin_bylaws.field_board_virtual_allowed',
-            'help' => 'association_admin_bylaws.help_board_virtual_allowed',
-            'mapped' => false,
-            'required' => false,
-            'data' => $parameters->board->virtualAllowed,
-        ])->add(self::FIELD_BOARD_MINUTES_SIGNERS, EnumType::class, [
-            'label' => 'association_admin_bylaws.field_board_minutes_signers',
-            'class' => MinutesSigners::class,
-            'choice_label' => static fn(MinutesSigners $signers): string => $signers->label(),
-            'mapped' => false,
-            'data' => $parameters->board->minutesSigners,
-            'constraints' => [new NotNull()],
-        ]);
+        $builder
+            ->add(self::FIELD_BOARD_NOTICE_DAYS, IntegerType::class, [
+                'label' => 'association_admin_bylaws.field_board_notice_days',
+                'help' => 'association_admin_bylaws.help_board_notice_days',
+                'mapped' => false,
+                'required' => false,
+                'data' => $parameters->board->noticeDays,
+                'attr' => ['min' => 0],
+            ])
+            ->add(self::FIELD_BOARD_QUORUM_PERCENT, IntegerType::class, [
+                'label' => 'association_admin_bylaws.field_board_quorum_percent',
+                'help' => 'association_admin_bylaws.help_board_quorum_percent',
+                'mapped' => false,
+                'required' => false,
+                'data' => $parameters->votes->boardQuorumPercent,
+                'attr' => ['min' => 1, 'max' => 100],
+            ])
+            ->add(self::FIELD_BOARD_MAJORITY, EnumType::class, [
+                'label' => 'association_admin_bylaws.field_board_majority',
+                'class' => Majority::class,
+                'choice_label' => static fn(Majority $majority): string => $majority->label(),
+                'mapped' => false,
+                'data' => $parameters->votes->board,
+                'constraints' => [new NotNull()],
+            ])
+            ->add(self::FIELD_BOARD_VIRTUAL_ALLOWED, CheckboxType::class, [
+                'label' => 'association_admin_bylaws.field_board_virtual_allowed',
+                'help' => 'association_admin_bylaws.help_board_virtual_allowed',
+                'mapped' => false,
+                'required' => false,
+                'data' => $parameters->board->virtualAllowed,
+            ])
+            ->add(self::FIELD_BOARD_MINUTES_SIGNERS, EnumType::class, [
+                'label' => 'association_admin_bylaws.field_board_minutes_signers',
+                'class' => MinutesSigners::class,
+                'choice_label' => static fn(MinutesSigners $signers): string => $signers->label(),
+                'mapped' => false,
+                'data' => $parameters->board->minutesSigners,
+                'constraints' => [new NotNull()],
+            ])
+            ->add(self::FIELD_BOARD_PAID, CheckboxType::class, [
+                'label' => 'association_admin_bylaws.field_board_paid',
+                'help' => 'association_admin_bylaws.help_board_paid',
+                'mapped' => false,
+                'required' => false,
+                'data' => $parameters->board->paid,
+            ]);
     }
 
     private function addCircularFields(FormBuilderInterface $builder, Parameters $parameters): void

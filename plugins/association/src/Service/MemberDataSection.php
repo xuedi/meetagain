@@ -5,6 +5,8 @@ namespace Plugin\Association\Service;
 use App\Entity\User;
 use App\Service\Member\DataSectionInterface;
 use Override;
+use Plugin\Association\Entity\Allowance;
+use Plugin\Association\Entity\AllowanceDeclaration;
 use Plugin\Association\Entity\Cast;
 use Plugin\Association\Entity\Claim;
 use Plugin\Association\Entity\Delivery;
@@ -19,6 +21,7 @@ use Plugin\Association\Entity\RegisterExport;
 use Plugin\Association\Entity\Signature;
 use Plugin\Association\Entity\Supporter;
 use Plugin\Association\Entity\Term;
+use Plugin\Association\Repository\AllowanceRepository;
 use Plugin\Association\Repository\CastRepository;
 use Plugin\Association\Repository\DeliveryRepository;
 use Plugin\Association\Repository\DemandRepository;
@@ -48,6 +51,8 @@ readonly class MemberDataSection implements DataSectionInterface
         private MandateService $mandates,
         private DonationService $donations,
         private ReceiptService $receipts,
+        private AllowanceRepository $allowances,
+        private AllowanceService $declarations,
     ) {}
 
     #[Override]
@@ -233,6 +238,21 @@ readonly class MemberDataSection implements DataSectionInterface
                 'total' => $receipt->getTotal(),
                 'cancelled_on' => $receipt->getCancelledOn()?->format('Y-m-d'),
             ], $this->receipts->ofMember($member)),
+            'allowances' => array_map(
+                static fn(Allowance $allowance): array => [
+                    'paid_on' => $allowance->getPaidOn()->format('Y-m-d'),
+                    'kind' => $allowance->getKind(),
+                    'activity' => $allowance->getActivity(),
+                    'amount' => $allowance->getAmount(),
+                ],
+                $this->allowances->findBy(['member' => $member], ['paidOn' => 'ASC']),
+            ),
+            'allowance_declarations' => array_map(static fn(AllowanceDeclaration $declaration): array => [
+                'kind' => $declaration->getKind(),
+                'year' => $declaration->getYear(),
+                'elsewhere' => $declaration->getElsewhere(),
+                'signed_on' => $declaration->getSignedOn()?->format('Y-m-d'),
+            ], $this->declarations->declarationsOf($member)),
         ];
     }
 }

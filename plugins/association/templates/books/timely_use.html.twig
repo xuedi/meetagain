@@ -1,0 +1,2 @@
+<h1>{{ 'association_books.title_timely_use'|trans({'%name%': organization.name, '%from%': report.rangeStart|date('Y-m-d'), '%through%': report.rangeEnd|date('Y-m-d')}) }}</h1>
+{% include '@Association/books/_timely_use_table.html.twig' with {'timelyUse': timelyUse, 'currency': currency} only %}

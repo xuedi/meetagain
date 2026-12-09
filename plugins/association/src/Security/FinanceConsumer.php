@@ -9,6 +9,8 @@ use Override;
 use Plugin\Association\Repository\BankEntryRepository;
 use Plugin\Association\Repository\MandateRepository;
 use Plugin\Association\Repository\MemberRepository;
+use Plugin\Association\Repository\VoucherRepository;
+use Plugin\Association\Service\VoucherService;
 
 final readonly class FinanceConsumer implements SecretBoxConsumerInterface
 {
@@ -16,6 +18,8 @@ final readonly class FinanceConsumer implements SecretBoxConsumerInterface
         private MemberRepository $members,
         private MandateRepository $mandates,
         private BankEntryRepository $entries,
+        private VoucherRepository $vouchers,
+        private VoucherService $files,
         private EntityManagerInterface $em,
     ) {}
 
@@ -28,7 +32,9 @@ final readonly class FinanceConsumer implements SecretBoxConsumerInterface
     #[Override]
     public function count(): int
     {
-        return $this->members->countWithBirthDate() + $this->mandates->countWithIban() + $this->entries->countWithCounterpartyIban();
+        return (
+            $this->members->countWithBirthDate() + $this->mandates->countWithIban() + $this->entries->countWithCounterpartyIban() + $this->vouchers->count([])
+        );
     }
 
     #[Override]
@@ -43,6 +49,23 @@ final readonly class FinanceConsumer implements SecretBoxConsumerInterface
         }
         foreach ($this->entries->findWithCounterpartyIban() as $entry) {
             $this->move($from, $to, (string) $entry->getEncryptedCounterpartyIban(), $entry->setEncryptedCounterpartyIban(...), $write, $tally);
+        }
+
+        foreach ($this->vouchers->findAll() as $voucher) {
+            $sealed = $this->files->sealed($voucher);
+            if ($sealed === null) {
+                continue;
+            }
+            $this->move(
+                $from,
+                $to,
+                $sealed,
+                function (?string $moved) use ($voucher): void {
+                    $this->files->writeSealed($voucher, (string) $moved);
+                },
+                $write,
+                $tally,
+            );
         }
 
         if ($write && $tally['reencrypted'] > 0) {

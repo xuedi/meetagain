@@ -6,6 +6,7 @@ use App\Controller\AbstractController;
 use Plugin\Association\Entity\Member;
 use Plugin\Association\Entity\Organization;
 use Plugin\Association\Entity\Receipt;
+use Plugin\Association\Service\AllowanceService;
 use Plugin\Association\Service\ChargeService;
 use Plugin\Association\Service\MandateService;
 use Plugin\Association\Service\NoticeService;
@@ -20,6 +21,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Component\Validator\Constraints\Iban;
 use Symfony\Component\Validator\Constraints\IsTrue;
 use Symfony\Component\Validator\Constraints\Length;
@@ -37,6 +39,7 @@ final class PaymentController extends AbstractController
         private readonly MandateService $mandates,
         private readonly NoticeService $notices,
         private readonly ReceiptService $receipts,
+        private readonly AllowanceService $allowances,
     ) {}
 
     #[Route('', name: 'app_association_payments', methods: ['GET'])]
@@ -101,6 +104,47 @@ final class PaymentController extends AbstractController
         ]);
     }
 
+    #[Route('/declarations/{id}', name: 'app_association_payments_declaration', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    public function declaration(Request $request, int $id): Response
+    {
+        [$organization, $member] = $this->viewer();
+        $declaration = $this->allowances->findDeclaration($organization, $id);
+        if ($declaration === null || $declaration->getMember() !== $member) {
+            throw $this->createNotFoundException('No declaration of yours with this id.');
+        }
+        $violations = [];
+        if ($request->isMethod('POST') && !$declaration->isSigned()) {
+            if (!$this->isCsrfTokenValid('association_payments_declaration' . $id, (string) $request->request->get('_token'))) {
+                throw $this->createAccessDeniedException('Invalid CSRF token.');
+            }
+            $value = trim(str_replace(',', '.', $request->request->getString('elsewhere')));
+            $elsewhere = $value === '' ? 0 : (is_numeric($value) ? (int) round((float) $value * 100) : -1);
+            $violations = $request->request->getBoolean('confirm')
+                ? $this->allowances->signViolations($declaration, $elsewhere)
+                : [new TranslatableMessage('association_membership.violation_declaration_confirm')];
+            if ($violations === []) {
+                $this->allowances->sign($declaration, $elsewhere, $this->register->today(), true, $this->getAuthedUser());
+                $this->addFlash('success', 'association_membership.flash_declaration_signed');
+
+                return $this->redirectToRoute('app_association_payments_declaration', ['id' => $id]);
+            }
+        }
+
+        return $this->render(
+            '@Association/membership/declaration.html.twig',
+            [
+                'organization' => $organization,
+                'menu' => $this->overview->menu($organization, $member, $this->register->today(), 'app_association_payments'),
+                'declaration' => $declaration,
+                'kindLabel' => $this->allowances->kindLabel($declaration->getKind()),
+                'limit' => $this->allowances->limit($organization, $declaration->getKind(), $declaration->getYear()),
+                'violations' => $violations,
+                'today' => $this->register->today(),
+            ],
+            new Response(status: $violations === [] ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY),
+        );
+    }
+
     private function page(Organization $organization, Member $member, FormInterface $form, int $status): Response
     {
         $today = $this->register->today();
@@ -127,6 +171,7 @@ final class PaymentController extends AbstractController
                 'form' => $form,
                 'account' => $this->notices->accountLine($organization),
                 'receipts' => $receipts,
+                'declarations' => $this->allowances->declarationsOf($member),
                 'today' => $today,
             ],
             new Response(status: $status),

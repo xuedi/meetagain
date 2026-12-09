@@ -22,9 +22,9 @@ class Donation
     #[ORM\JoinColumn(nullable: true, onDelete: 'RESTRICT')]
     private ?Member $member;
 
-    #[ORM\ManyToOne(targetEntity: Donor::class)]
+    #[ORM\ManyToOne(targetEntity: Contact::class)]
     #[ORM\JoinColumn(nullable: true, onDelete: 'RESTRICT')]
-    private ?Donor $donor;
+    private ?Contact $donor;
 
     #[ORM\Column(type: Types::DATE_IMMUTABLE)]
     private DateTimeImmutable $receivedOn;
@@ -58,7 +58,7 @@ class Donation
     public function __construct(
         Organization $organization,
         ?Member $member,
-        ?Donor $donor,
+        ?Contact $donor,
         DateTimeImmutable $receivedOn,
         DonationKind $kind,
         int $amount,
@@ -88,7 +88,7 @@ class Donation
         return $this->member;
     }
 
-    public function getDonor(): ?Donor
+    public function getDonor(): ?Contact
     {
         return $this->donor;
     }

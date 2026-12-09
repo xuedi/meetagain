@@ -8,7 +8,7 @@ use Override;
 readonly class ReceiptReady extends AbstractFinance
 {
     public const string IDENTIFIER = 'association_receipt_ready';
-    public const array VARIABLES = ['name', 'association', 'number', 'total', 'url', 'host', 'lang', 'greeting'];
+    public const array VARIABLES = ['name', 'association', 'number', 'total', 'link', 'host', 'lang', 'greeting'];
 
     #[Override]
     public function getIdentifier(): string
@@ -28,7 +28,7 @@ readonly class ReceiptReady extends AbstractFinance
         return [
             'number' => '2026/0001',
             'total' => '100,00 EUR',
-            'url' => $sample->url,
+            'link' => $sample->url,
         ];
     }
 }

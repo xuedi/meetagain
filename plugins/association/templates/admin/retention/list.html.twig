@@ -1,0 +1,69 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <p class="has-text-grey mb-4">{{ 'association_admin_retention.info'|trans }}</p>
+        <table class="table is-fullwidth" id="retention-classes">
+            <thead>
+                <tr>
+                    <th>{{ 'association_admin_retention.col_class'|trans }}</th>
+                    <th>{{ 'association_admin_retention.col_years'|trans }}</th>
+                    <th>{{ 'association_admin_retention.col_cutoff'|trans }}</th>
+                    <th>{{ 'association_admin_retention.col_due'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for class, row in preview %}
+                    <tr>
+                        <td>{{ ('association_admin_retention.class_' ~ class)|trans }}</td>
+                        <td>{{ row.years }}</td>
+                        <td>{{ row.cutoff ? row.cutoff|date('Y-m-d') : '-' }}</td>
+                        <td>{{ row.due }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="4" class="has-text-grey">{{ 'association_admin_retention.empty'|trans }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <h2 class="title is-5 mt-5">{{ 'association_admin_retention.title_holds'|trans }}</h2>
+        <table class="table is-fullwidth" id="retention-holds">
+            <tbody>
+                {% for hold in holds %}
+                    <tr>
+                        <td>{{ hold.year }}</td>
+                        <td>{{ hold.reason.label|trans }}{% if hold.note %} - {{ hold.note }}{% endif %}</td>
+                        <td>{{ hold.createdBy }}</td>
+                        <td>
+                            {% if is_granted('association.finance') %}
+                                <form method="post" action="{{ path('app_admin_association_retention_lift', {'id': hold.id}) }}" class="is-inline">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('association_retention_lift' ~ hold.id) }}">
+                                    <button type="submit" class="button is-small">{{ 'association_admin_retention.button_lift'|trans }}</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td class="has-text-grey">{{ 'association_admin_retention.empty_holds'|trans }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if is_granted('association.finance') %}
+            <form method="post" action="{{ path('app_admin_association_retention_hold') }}" class="box" id="retention-add-hold">
+                <input type="hidden" name="_token" value="{{ csrf_token('association_retention_hold') }}">
+                <div class="field has-addons">
+                    <div class="control"><input class="input" type="number" name="year" value="{{ currentYear - 1 }}" aria-label="{{ 'association_admin_retention.field_year'|trans }}"></div>
+                    <div class="control">
+                        <div class="select"><select name="reason" aria-label="{{ 'association_admin_retention.field_reason'|trans }}">{% for reason in reasons %}<option value="{{ reason.value }}">{{ reason.label|trans }}</option>{% endfor %}</select></div>
+                    </div>
+                    <div class="control"><input class="input" type="text" name="note" aria-label="{{ 'association_admin_retention.field_note'|trans }}"></div>
+                    <div class="control"><button type="submit" class="button">{{ 'association_admin_retention.button_hold'|trans }}</button></div>
+                </div>
+            </form>
+        {% endif %}
+    </div>
+{% endblock %}

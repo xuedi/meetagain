@@ -14,8 +14,10 @@ use Plugin\Association\Entity\Organization;
 use Plugin\Association\Repository\BankEntryRepository;
 use Plugin\Association\Repository\MandateRepository;
 use Plugin\Association\Repository\MemberRepository;
+use Plugin\Association\Repository\VoucherRepository;
 use Plugin\Association\Security\FinanceCipher;
 use Plugin\Association\Security\FinanceConsumer;
+use Plugin\Association\Service\VoucherService;
 
 class FinanceCipherTest extends TestCase
 {
@@ -69,7 +71,14 @@ class FinanceCipherTest extends TestCase
         $mandates->method('findWithIban')->willReturn([$mandate]);
         $entries = $this->createStub(BankEntryRepository::class);
         $entries->method('findWithCounterpartyIban')->willReturn([$entry]);
-        $consumer = new FinanceConsumer($members, $mandates, $entries, $this->createStub(EntityManagerInterface::class));
+        $consumer = new FinanceConsumer(
+            $members,
+            $mandates,
+            $entries,
+            $this->createStub(VoucherRepository::class),
+            $this->createStub(VoucherService::class),
+            $this->createStub(EntityManagerInterface::class),
+        );
 
         // Act
         $dryRun = $consumer->reencrypt($old, $new, false);

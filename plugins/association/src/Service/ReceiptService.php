@@ -9,9 +9,9 @@ use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Plugin\Association\Activity\Messages\FinanceChanged;
 use Plugin\Association\Emails\ReceiptReady;
+use Plugin\Association\Entity\Contact;
 use Plugin\Association\Entity\Donation;
 use Plugin\Association\Entity\DonationKind;
-use Plugin\Association\Entity\Donor;
 use Plugin\Association\Entity\ExemptionNotice;
 use Plugin\Association\Entity\Member;
 use Plugin\Association\Entity\Organization;
@@ -130,7 +130,7 @@ readonly class ReceiptService
 
     /**
      * @param list<Donation> $receiptable
-     * @return list<array{key: string, member: ?Member, donor: ?Donor, year: int, donations: list<Donation>, total: int}>
+     * @return list<array{key: string, member: ?Member, donor: ?Contact, year: int, donations: list<Donation>, total: int}>
      */
     public function collectiveCandidates(Organization $organization, array $receiptable): array
     {
@@ -332,7 +332,7 @@ readonly class ReceiptService
     /**
      * @return array{0: string, 1: string}
      */
-    public function donorIdentity(?Member $member, ?Donor $donor): array
+    public function donorIdentity(?Member $member, ?Contact $donor): array
     {
         if ($member !== null) {
             $city = trim(sprintf('%s %s', (string) $member->getPostalCode(), (string) $member->getCity()));
@@ -366,7 +366,7 @@ readonly class ReceiptService
                 'association' => $receipt->getOrganization()->getName(),
                 'number' => $receipt->getNumber(),
                 'total' => $this->money->format($receipt->getTotal(), $receipt->getOrganization()->getCurrency(), $user->getLocale()),
-                'url' => $this->urlGenerator->generate(
+                'link' => $this->urlGenerator->generate(
                     'app_association_payments_receipt',
                     ['id' => $receipt->getId(), '_locale' => $user->getLocale()],
                     UrlGeneratorInterface::ABSOLUTE_URL,

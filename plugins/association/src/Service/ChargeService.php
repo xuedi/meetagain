@@ -299,12 +299,14 @@ readonly class ChargeService
         return [];
     }
 
-    public function receiveByHand(Charge $charge, int $amount, DateTimeImmutable $bookedOn, ?string $note, ?User $actor): void
+    public function receiveByHand(Charge $charge, int $amount, DateTimeImmutable $bookedOn, ?string $note, ?User $actor): Allocation
     {
         $allocation = $this->allocate($charge, $amount, $bookedOn, AllocationSource::Hand);
         $allocation->setNote($note === null ? null : mb_substr($note, 0, 191));
         $this->entityManager->flush();
         $this->log(FinanceChanged::PAYMENT_RECORDED, $charge, $actor);
+
+        return $allocation;
     }
 
     public function log(string $change, Charge $charge, ?User $actor): void

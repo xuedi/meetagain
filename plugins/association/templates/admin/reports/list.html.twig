@@ -1,0 +1,115 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <p class="mb-4">
+            <a href="{{ path('app_admin_association_reports', {'day': previousDay|date('Y-m-d')}) }}" class="button is-small">{{ 'association_admin_reports.button_previous_year'|trans }}</a>
+            <a href="{{ path('app_admin_association_reports', {'day': nextDay|date('Y-m-d')}) }}" class="button is-small">{{ 'association_admin_reports.button_next_year'|trans }}</a>
+        </p>
+        {% if shortYear %}<div class="notification is-warning">{{ 'association_admin_reports.violation_short_year'|trans }}</div>{% endif %}
+
+        <h2 class="title is-5">{{ 'association_admin_reports.title_counters'|trans }}</h2>
+        <table class="table is-fullwidth" id="reports-counters">
+            <tbody>
+                {% for counter in counters %}
+                    <tr>
+                        <td>{{ ('association_admin_reports.counter_' ~ counter.key)|trans({'%year%': counter.year}) }}</td>
+                        <td class="has-text-right">{{ counter.amount|association_money(currency) }}</td>
+                        <td class="has-text-right">{{ counter.limit ? counter.limit.value|association_money(currency) : '-' }}</td>
+                        <td>
+                            {% if counter.state == 'over' %}
+                                <span class="tag is-danger">{{ 'association_admin_reports.state_over'|trans({'%percent%': counter.percent}) }}</span>
+                            {% elseif counter.state == 'warn' %}
+                                <span class="tag is-warning">{{ 'association_admin_reports.state_warn'|trans({'%percent%': counter.percent}) }}</span>
+                            {% else %}
+                                <span class="tag is-light">{{ 'association_admin_reports.state_ok'|trans({'%percent%': counter.percent ?? 0}) }}</span>
+                            {% endif %}
+                            {% if counter.limit %}<br><span class="has-text-grey is-size-7">{{ 'association_admin_reports.info_valid_from'|trans({'%date%': counter.limit.validFrom|date('Y-m-d')}) }}</span>{% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td class="has-text-grey">{{ 'association_admin_reports.empty_counters'|trans }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if counters is not empty %}<p class="help mb-5">{{ 'association_admin_reports.help_counters'|trans }}</p>{% endif %}
+
+        <h2 class="title is-5">{{ 'association_admin_reports.title_accounts'|trans }}</h2>
+        <div id="reports-accounts">
+            {% include '@Association/books/_accounts_table.html.twig' with {'accounts': accounts, 'currency': currency} only %}
+        </div>
+
+        {% if is_granted('association.finance') %}
+            <div class="columns mt-5">
+                <div class="column">
+                    <form method="post" action="{{ path('app_admin_association_reports_issue') }}" class="box" id="reports-issue-accounts">
+                        <input type="hidden" name="_token" value="{{ csrf_token('association_reports_issue') }}">
+                        <input type="hidden" name="kind" value="accounts">
+                        <input type="hidden" name="from" value="{{ year.start|date('Y-m-d') }}">
+                        <input type="hidden" name="through" value="{{ year.end|date('Y-m-d') }}">
+                        <p class="mb-3">{{ 'association_admin_reports.info_issue_accounts'|trans({'%year%': year.label}) }}</p>
+                        <button type="submit" class="button">{{ 'association_admin_reports.button_issue_accounts'|trans }}</button>
+                    </form>
+                    {% if timelyUseApplies %}
+                        <form method="post" action="{{ path('app_admin_association_reports_issue') }}" class="box" id="reports-issue-timely-use">
+                            <input type="hidden" name="_token" value="{{ csrf_token('association_reports_issue') }}">
+                            <input type="hidden" name="kind" value="timely_use">
+                            <input type="hidden" name="from" value="{{ year.start|date('Y-m-d') }}">
+                            <input type="hidden" name="through" value="{{ year.end|date('Y-m-d') }}">
+                            <button type="submit" class="button">{{ 'association_admin_reports.button_issue_timely_use'|trans }}</button>
+                        </form>
+                    {% endif %}
+                </div>
+                <div class="column">
+                    <form method="post" action="{{ path('app_admin_association_reports_issue') }}" class="box" id="reports-issue-treasurer">
+                        <input type="hidden" name="_token" value="{{ csrf_token('association_reports_issue') }}">
+                        <input type="hidden" name="kind" value="treasurer">
+                        <p class="mb-3">{{ 'association_admin_reports.info_issue_treasurer'|trans }}</p>
+                        <div class="field has-addons">
+                            <div class="control"><input class="input" type="text" name="from" value="{{ year.start|date('Y-m-d') }}" aria-label="{{ 'association_admin_reports.field_from'|trans }}"></div>
+                            <div class="control"><input class="input" type="text" name="through" value="{{ rangeEnd|date('Y-m-d') }}" aria-label="{{ 'association_admin_reports.field_through'|trans }}"></div>
+                            <div class="control"><button type="submit" class="button">{{ 'association_admin_reports.button_issue_treasurer'|trans }}</button></div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        {% endif %}
+        {% if is_granted('association.audit') %}
+            <form method="post" action="{{ path('app_admin_association_reports_audit') }}" class="box" id="reports-draft-audit">
+                <input type="hidden" name="_token" value="{{ csrf_token('association_reports_audit') }}">
+                <p class="mb-3">{{ 'association_admin_reports.info_draft_audit'|trans }}</p>
+                <div class="field has-addons">
+                    <div class="control"><input class="input" type="text" name="from" value="{{ year.start|date('Y-m-d') }}" aria-label="{{ 'association_admin_reports.field_from'|trans }}"></div>
+                    <div class="control"><input class="input" type="text" name="through" value="{{ rangeEnd|date('Y-m-d') }}" aria-label="{{ 'association_admin_reports.field_through'|trans }}"></div>
+                    <div class="control"><button type="submit" class="button">{{ 'association_admin_reports.button_draft_audit'|trans }}</button></div>
+                </div>
+            </form>
+        {% endif %}
+
+        <h2 class="title is-5 mt-5">{{ 'association_admin_reports.title_issued'|trans }}</h2>
+        <table class="table is-fullwidth" id="reports-issued">
+            <tbody>
+                {% for report in reports %}
+                    <tr>
+                        <td><a href="{{ path('app_admin_association_reports_show', {'id': report.id}) }}">{{ report.kind.label|trans }}</a></td>
+                        <td>{{ report.rangeStart|display_date }} - {{ report.rangeEnd|display_date }}</td>
+                        <td>
+                            {% if report.frozen %}
+                                <span class="tag is-success">{{ 'association_admin_reports.tag_issued'|trans }}</span>
+                            {% else %}
+                                <span class="tag is-warning">{{ 'association_admin_reports.tag_draft'|trans }}</span>
+                            {% endif %}
+                            {% if report.assembly %}<span class="tag is-light">{{ report.assembly.title }}</span>{% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td class="has-text-grey">{{ 'association_admin_reports.empty'|trans }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

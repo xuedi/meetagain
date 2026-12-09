@@ -38,6 +38,7 @@
                         <td>
                             {{ office.name }}
                             {% if office.board %}<span class="tag is-light">{{ 'association_admin_offices.tag_board'|trans }}</span>{% endif %}
+                            {% if office.audits %}<span class="tag is-light">{{ 'association_admin_offices.tag_audits'|trans }}</span>{% endif %}
                             {% if office.archived %}<span class="tag is-light">{{ 'association_admin_offices.tag_archived'|trans }}</span>{% endif %}
                         </td>
                         <td>

@@ -1,0 +1,52 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <p class="has-text-grey mb-4">{{ 'association_admin_books.info_bank'|trans }}</p>
+        {% if is_granted('association.finance') and rows is not empty %}
+            <form method="post" action="{{ path('app_admin_association_books_bank_proposals') }}" class="mb-4" id="books-book-proposals">
+                <input type="hidden" name="_token" value="{{ csrf_token('association_books_bank_proposals') }}">
+                <button type="submit" class="button is-primary">{{ 'association_admin_books.button_book_proposals'|trans }}</button>
+            </form>
+        {% endif %}
+
+        <table class="table is-fullwidth" id="books-bank-lines">
+            <thead>
+                <tr>
+                    <th>{{ 'association_admin_books.col_booked_on'|trans }}</th>
+                    <th>{{ 'association_admin_books.col_counterparty'|trans }}</th>
+                    <th class="has-text-right">{{ 'association_admin_books.col_open'|trans }}</th>
+                    <th>{{ 'association_admin_books.col_proposal'|trans }}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                    <tr>
+                        <td>{{ row.entry.bookedOn|display_date }}</td>
+                        <td>{{ row.entry.counterpartyName ?? '-' }}<br><span class="has-text-grey is-size-7">{{ row.entry.remittance|u.truncate(80, '...') }}</span></td>
+                        <td class="has-text-right">{{ row.open|association_money(currency) }}</td>
+                        <td>
+                            {% for proposal in row.proposals %}
+                                {{ proposal.category.name }}: {{ proposal.amount|association_money(currency) }}{% if not loop.last %}<br>{% endif %}
+                            {% else %}
+                                -
+                            {% endfor %}
+                        </td>
+                        <td>
+                            <a href="{{ path('app_admin_association_books_bank_entry', {'id': row.entry.id}) }}" title="{{ 'association_admin_books.button_book'|trans }}">
+                                <span class="icon"><i class="fa fa-pen"></i></span>
+                            </a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5" class="has-text-grey">{{ 'association_admin_books.empty_bank'|trans }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

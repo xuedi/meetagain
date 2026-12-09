@@ -8,14 +8,14 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Plugin\Association\Activity\Messages\FinanceChanged;
 use Plugin\Association\Entity\BankEntry;
+use Plugin\Association\Entity\Contact;
 use Plugin\Association\Entity\Donation;
 use Plugin\Association\Entity\DonationKind;
-use Plugin\Association\Entity\Donor;
 use Plugin\Association\Entity\EntryAssignment;
 use Plugin\Association\Entity\Member;
 use Plugin\Association\Entity\Organization;
+use Plugin\Association\Repository\ContactRepository;
 use Plugin\Association\Repository\DonationRepository;
-use Plugin\Association\Repository\DonorRepository;
 use Plugin\Association\Repository\MemberRepository;
 use Plugin\Association\Security\FinanceCipher;
 use Plugin\Association\Sepa\Matcher;
@@ -25,7 +25,7 @@ use Symfony\Component\Translation\TranslatableMessage;
 readonly class DonationService
 {
     public function __construct(
-        private DonorRepository $donors,
+        private ContactRepository $donors,
         private DonationRepository $donations,
         private MemberRepository $members,
         private MandateService $mandates,
@@ -47,24 +47,24 @@ readonly class DonationService
     }
 
     /**
-     * @return list<Donor>
+     * @return list<Contact>
      */
     public function donors(Organization $organization): array
     {
         return $this->donors->findForOrganization($organization);
     }
 
-    public function findDonor(Organization $organization, int $id): ?Donor
+    public function findDonor(Organization $organization, int $id): ?Contact
     {
         return $this->donors->findOneOfOrganization($organization, $id);
     }
 
-    public function draftDonor(Organization $organization): Donor
+    public function draftDonor(Organization $organization): Contact
     {
-        return new Donor($organization, $this->clock->now());
+        return new Contact($organization, $this->clock->now());
     }
 
-    public function saveDonor(Donor $donor, ?User $actor): void
+    public function saveDonor(Contact $donor, ?User $actor): void
     {
         $this->entityManager->persist($donor);
         $this->entityManager->flush();

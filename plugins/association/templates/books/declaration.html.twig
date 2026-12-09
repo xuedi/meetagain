@@ -1,0 +1,12 @@
+<h1>{{ 'association_books.title_declaration'|trans({'%kind%': kindLabel, '%year%': declaration.year}) }}</h1>
+<p>{{ 'association_books.declaration_parties'|trans({'%name%': declaration.recipientName, '%association%': organization.name, '%kind%': kindLabel, '%year%': declaration.year, '%limit%': limit ? limit.value|association_money(currency) : '-'}) }}</p>
+<p>{{ 'association_books.declaration_text'|trans({'%kind%': kindLabel, '%year%': declaration.year, '%limit%': limit ? limit.value|association_money(currency) : '-'}) }}</p>
+<p>
+    {% if declaration.elsewhere > 0 %}
+        {{ 'association_books.declaration_elsewhere'|trans({'%amount%': declaration.elsewhere|association_money(currency)}) }}
+    {% else %}
+        {{ 'association_books.declaration_none_elsewhere'|trans }}
+    {% endif %}
+</p>
+<p>{{ 'association_books.declaration_changes'|trans({'%date%': signedOn|date('Y-m-d')}) }}</p>
+<p>{{ (online ? 'association_books.declaration_signed_online' : 'association_books.declaration_signed_paper')|trans({'%date%': signedOn|date('Y-m-d')}) }}</p>

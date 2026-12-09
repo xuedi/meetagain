@@ -10,6 +10,7 @@ final readonly class BoardRules
         public ?int $noticeDays = null,
         public bool $virtualAllowed = false,
         public MinutesSigners $minutesSigners = MinutesSigners::ChairAndMinuteTaker,
+        public bool $paid = false,
     ) {}
 
     /**
@@ -27,11 +28,12 @@ final readonly class BoardRules
             noticeDays: $noticeDays,
             virtualAllowed: (bool) ($data['board_virtual_allowed'] ?? $defaults->virtualAllowed),
             minutesSigners: MinutesSigners::tryFrom((string) ($data['board_minutes_signers'] ?? '')) ?? $defaults->minutesSigners,
+            paid: (bool) ($data['board_paid'] ?? $defaults->paid),
         );
     }
 
     /**
-     * @return array{board_notice_days: ?int, board_virtual_allowed: bool, board_minutes_signers: string}
+     * @return array{board_notice_days: ?int, board_virtual_allowed: bool, board_minutes_signers: string, board_paid: bool}
      */
     public function toArray(): array
     {
@@ -39,6 +41,7 @@ final readonly class BoardRules
             'board_notice_days' => $this->noticeDays,
             'board_virtual_allowed' => $this->virtualAllowed,
             'board_minutes_signers' => $this->minutesSigners->value,
+            'board_paid' => $this->paid,
         ];
     }
 

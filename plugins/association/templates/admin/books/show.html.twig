@@ -1,0 +1,96 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <div class="columns">
+            <div class="column is-6">
+                <table class="table is-fullwidth" id="booking-details">
+                    <tbody>
+                        <tr><th>{{ 'association_admin_books.col_voucher'|trans }}</th><td>{{ booking.voucherNumber }}{% if closed %} <span class="tag is-light">{{ 'association_admin_books.tag_closed'|trans }}</span>{% endif %}</td></tr>
+                        <tr><th>{{ 'association_admin_books.col_booked_on'|trans }}</th><td>{{ booking.bookedOn|display_date }}</td></tr>
+                        <tr><th>{{ 'association_admin_books.col_account'|trans }}</th><td>{{ booking.account.name }}</td></tr>
+                        <tr><th>{{ 'association_admin_books.col_amount'|trans }}</th><td>{{ booking.amount|association_money(booking.currency) }}</td></tr>
+                        {% if booking.transfer %}
+                            <tr><th>{{ 'association_admin_books.col_transfer'|trans }}</th><td><a href="{{ path('app_admin_association_books_show', {'id': booking.transfer.id}) }}">{{ booking.transfer.voucherNumber }}</a> - {{ booking.transfer.account.name }}</td></tr>
+                        {% else %}
+                            <tr><th>{{ 'association_admin_books.col_category'|trans }}</th><td>{{ booking.category.name }} - {{ ('association_admin_books.sphere_' ~ booking.sphere)|trans }}</td></tr>
+                        {% endif %}
+                        <tr><th>{{ 'association_admin_books.col_text'|trans }}</th><td>{{ booking.text }}</td></tr>
+                        {% if booking.counterparty %}<tr><th>{{ 'association_admin_books.field_counterparty'|trans }}</th><td>{{ booking.counterparty }}</td></tr>{% endif %}
+                        {% if booking.entry %}<tr><th>{{ 'association_admin_books.col_bank_line'|trans }}</th><td><a href="{{ path('app_admin_association_bank_entry', {'id': booking.entry.id}) }}">{{ booking.entry.bookedOn|display_date }} - {{ booking.entry.amount|association_money(booking.entry.currency) }}</a></td></tr>{% endif %}
+                        {% if booking.reverses %}<tr><th>{{ 'association_admin_books.col_reverses'|trans }}</th><td><a href="{{ path('app_admin_association_books_show', {'id': booking.reverses.id}) }}">{{ booking.reverses.voucherNumber }}</a></td></tr>{% endif %}
+                        {% if reversal %}<tr><th>{{ 'association_admin_books.col_reversed_by'|trans }}</th><td><a href="{{ path('app_admin_association_books_show', {'id': reversal.id}) }}">{{ reversal.voucherNumber }}</a></td></tr>{% endif %}
+                        <tr><th>{{ 'association_admin_books.col_created'|trans }}</th><td>{{ booking.createdBy }} - {{ booking.createdAt|display_datetime }}</td></tr>
+                    </tbody>
+                </table>
+                {% if mayReverse and is_granted('association.finance') %}
+                    <form method="post" action="{{ path('app_admin_association_books_reverse', {'id': booking.id}) }}" id="booking-reverse">
+                        <input type="hidden" name="_token" value="{{ csrf_token('association_books_reverse' ~ booking.id) }}">
+                        <button type="submit" class="button is-warning">{{ 'association_admin_books.button_reverse'|trans }}</button>
+                    </form>
+                    <p class="help">{{ (closed ? 'association_admin_books.help_reverse_closed' : 'association_admin_books.help_reverse_open')|trans }}</p>
+                {% endif %}
+
+                <h2 class="title is-6 mt-5">{{ 'association_admin_books.title_vouchers'|trans }}</h2>
+                <table class="table is-fullwidth" id="booking-vouchers">
+                    <tbody>
+                        {% for voucher in vouchers %}
+                            <tr>
+                                <td><a href="{{ path('app_admin_association_books_voucher', {'id': voucher.id}) }}">{{ voucher.fileName }}</a><br><span class="has-text-grey is-size-7">{{ voucher.uploadedBy }} - {{ voucher.uploadedAt|display_datetime }}</span></td>
+                                <td>
+                                    {% if not closed and is_granted('association.finance') %}
+                                        <form method="post" action="{{ path('app_admin_association_books_voucher_delete', {'id': voucher.id}) }}" class="is-inline">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('association_books_voucher_delete' ~ voucher.id) }}">
+                                            <button type="submit" class="button-as-icon" title="{{ 'global.button_delete'|trans }}"><span class="icon"><i class="fa fa-trash"></i></span></button>
+                                        </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr><td class="has-text-grey">{{ booking.entry ? 'association_admin_books.empty_vouchers_bank'|trans : 'association_admin_books.empty_vouchers'|trans }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% if is_granted('association.finance') %}
+                    <form method="post" action="{{ path('app_admin_association_books_voucher_add', {'id': booking.id}) }}" enctype="multipart/form-data" id="booking-voucher-upload">
+                        <input type="hidden" name="_token" value="{{ csrf_token('association_books_voucher' ~ booking.id) }}">
+                        <div class="field has-addons">
+                            <div class="control"><input class="input" type="file" name="voucher" accept="application/pdf,image/jpeg,image/png" aria-label="{{ 'association_admin_books.field_voucher'|trans }}"></div>
+                            <div class="control"><button type="submit" class="button">{{ 'association_admin_books.button_upload'|trans({'%max%': maxMegabytes ~ ' MB'}) }}</button></div>
+                        </div>
+                        <p class="help">{{ 'association_admin_books.help_voucher'|trans({'%max%': maxMegabytes ~ ' MB'}) }}</p>
+                    </form>
+                {% endif %}
+            </div>
+            <div class="column is-6">
+                {% if form %}
+                    <h2 class="title is-6">{{ 'association_admin_books.title_edit'|trans }}</h2>
+                    {{ form_start(form) }}
+                    {{ form_widget(form) }}
+                    {% if is_granted('association.finance') %}
+                        <button type="submit" class="button is-primary">{{ 'association_admin_books.button_save'|trans }}</button>
+                    {% endif %}
+                    {{ form_end(form) }}
+                    <p class="help">{{ 'association_admin_books.help_edit'|trans }}</p>
+                {% endif %}
+                {% if revisions is not empty %}
+                    <h2 class="title is-6 mt-5">{{ 'association_admin_books.title_revisions'|trans }}</h2>
+                    <table class="table is-fullwidth is-narrow" id="booking-revisions">
+                        <tbody>
+                            {% for revision in revisions %}
+                                <tr>
+                                    <td>{{ revision.changedAt|display_datetime }}<br><span class="has-text-grey is-size-7">{{ revision.changedBy }}</span></td>
+                                    <td class="is-size-7">{{ revision.previous.booked_on }} - {{ revision.previous.amount|association_money(booking.currency) }} - {{ revision.previous.text }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

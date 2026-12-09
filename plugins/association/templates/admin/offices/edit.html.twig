@@ -17,6 +17,7 @@
             <div class="column">{{ form_row(form.position) }}</div>
         </div>
         {{ form_row(form.board) }}
+        {{ form_row(form.audits) }}
         {{ form_row(form.archived) }}
 
         {% if is_granted('association.register') %}

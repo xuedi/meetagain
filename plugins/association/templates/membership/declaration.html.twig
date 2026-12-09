@@ -1,0 +1,30 @@
+{% extends '@Association/membership/_layout.html.twig' %}
+
+{% block title %}{{ kindLabel }} {{ declaration.year }} - {{ organization.name }}{% endblock %}
+
+{% block main %}
+    <h1 class="title is-4">{{ 'association_membership.title_declaration'|trans({'%kind%': kindLabel, '%year%': declaration.year}) }}</h1>
+    {% for violation in violations %}
+        <div class="notification is-danger">{{ violation|trans }}</div>
+    {% endfor %}
+    {% if declaration.signed %}
+        <div class="box content" id="association-declaration-body">{{ declaration.body|raw }}</div>
+    {% else %}
+        <div class="box" id="association-declaration-form">
+            <p class="mb-3">{{ 'association_membership.info_declaration'|trans({'%kind%': kindLabel, '%year%': declaration.year, '%limit%': limit ? limit.value|association_money(organization.currency) : '-'}) }}</p>
+            <form method="post" action="{{ path('app_association_payments_declaration', {'id': declaration.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('association_payments_declaration' ~ declaration.id) }}">
+                <div class="field">
+                    <label class="label" for="declaration-elsewhere">{{ 'association_membership.field_declaration_elsewhere'|trans }}</label>
+                    <input class="input" id="declaration-elsewhere" type="text" name="elsewhere" value="0">
+                    <p class="help">{{ 'association_membership.help_declaration_elsewhere'|trans }}</p>
+                </div>
+                <div class="field">
+                    <label class="checkbox"><input type="checkbox" name="confirm" value="1"> {{ 'association_membership.field_declaration_confirm'|trans }}</label>
+                </div>
+                <button type="submit" class="button is-primary">{{ 'association_membership.button_declaration_sign'|trans }}</button>
+            </form>
+        </div>
+    {% endif %}
+    <p><a href="{{ path('app_association_payments') }}">{{ 'association_membership.link_back_payments'|trans }}</a></p>
+{% endblock %}

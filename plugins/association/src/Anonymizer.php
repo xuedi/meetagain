@@ -8,9 +8,14 @@ use App\Anonymization\Context;
 use App\Anonymization\Scrubber;
 use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
+use Doctrine\ORM\EntityManagerInterface;
 use Override;
+use Plugin\Association\Entity\CashCount;
+use Plugin\Association\Repository\OrganizationRepository;
 use Plugin\Association\Security\FinanceCipher;
 use Plugin\Association\Sepa\Iban;
+use Plugin\Association\Service\CashService;
+use Plugin\Association\Service\ClosingService;
 
 readonly class Anonymizer implements AnonymizerInterface
 {
@@ -19,6 +24,10 @@ readonly class Anonymizer implements AnonymizerInterface
         private Connection $connection,
         private FinanceCipher $cipher,
         private Iban $iban,
+        private EntityManagerInterface $entityManager,
+        private OrganizationRepository $organizations,
+        private ClosingService $closings,
+        private CashService $cash,
     ) {}
 
     #[Override]
@@ -53,6 +62,26 @@ readonly class Anonymizer implements AnonymizerInterface
                     'dunning_fees',
                 ],
             ),
+            Claim::columns('plg_association_legal_value', rewritten: ['created_by'], cleared: ['note'], kept: ['jurisdiction', 'legal_key']),
+            Claim::columns('plg_association_money_account', kept: ['name', 'iban', 'export_account']),
+            Claim::columns('plg_association_category', kept: ['name', 'sphere', 'role', 'export_account']),
+            Claim::columns('plg_association_booking', rewritten: ['text', 'counterparty', 'created_by'], kept: ['currency', 'sphere']),
+            Claim::columns('plg_association_booking_revision', rewritten: ['previous', 'changed_by']),
+            Claim::emptied('plg_association_voucher'),
+            Claim::columns('plg_association_closing', rewritten: ['checksum', 'previous_checksum', 'closed_by']),
+            Claim::columns('plg_association_cash_count', rewritten: ['counted_by', 'witness', 'checksum'], kept: ['denominations']),
+            Claim::columns(
+                'plg_association_report',
+                rewritten: ['body', 'checksum', 'issued_by', 'drafted_by', 'scope', 'findings'],
+                kept: ['bylaws_version', 'rulebook_version'],
+            ),
+            Claim::columns('plg_association_audit_confirmation', rewritten: ['recorded_by']),
+            Claim::columns('plg_association_allowance', rewritten: ['activity', 'created_by'], kept: ['kind']),
+            Claim::columns('plg_association_allowance_declaration', rewritten: ['body', 'checksum', 'recorded_by'], kept: ['kind']),
+            Claim::columns('plg_association_reserve', rewritten: ['purpose'], kept: ['kind', 'name']),
+            Claim::columns('plg_association_reserve_movement', rewritten: ['note', 'recorded_by']),
+            Claim::columns('plg_association_retention_hold', rewritten: ['note', 'created_by']),
+            Claim::columns('plg_association_books_export', rewritten: ['exported_by'], kept: ['exporter']),
             Claim::columns('plg_association_privacy_notice', rewritten: ['published_by'], kept: ['locale', 'body', 'checksum']),
             Claim::columns('plg_association_register_export', rewritten: ['exporter_name'], cleared: ['reason'], kept: ['fields']),
             Claim::columns('plg_association_register_import', rewritten: ['importer_name', 'file_name'], kept: ['profile', 'checksum', 'created_type_ids']),
@@ -190,7 +219,7 @@ readonly class Anonymizer implements AnonymizerInterface
             'checksum' => "SHA2('<p>Anonymized</p>', 256)",
         ]);
 
-        $finance = $this->anonymizeFinances();
+        $finance = $this->anonymizeFinances() + $this->anonymizeBooks();
 
         $context->report(sprintf(
             'finance rows: %d, register members: %d, bulletin texts: %d, export log rows: %d, import log rows: %d, convocations: %d, delivery fields: %d, motion texts: %d, voters: %d, candidates: %d, resolution texts: %d, minutes: %d, demands: %d, supporters: %d',
@@ -236,7 +265,7 @@ readonly class Anonymizer implements AnonymizerInterface
         ]);
         $count += $this->scrubber->fill('plg_association_bank_entry', 'remittance');
         $count += $this->scrubber->rewrite('plg_association_donor', [
-            'name' => "CONCAT('Donor ', id)",
+            'name' => "CONCAT('Contact ', id)",
             'email' => sprintf('CASE WHEN email IS NULL THEN NULL ELSE %s END', $this->scrubber->address('donor')),
         ]);
         $this->scrubber->clear('plg_association_donor', 'street', 'postal_code', 'city');
@@ -261,6 +290,77 @@ readonly class Anonymizer implements AnonymizerInterface
         $count += $this->rewriteEncrypted('plg_association_bank_entry', 'counterparty_iban', fn(string $iban): string => $this->iban->fake($iban));
 
         return $count + $this->rewriteEncrypted('plg_association_member', 'birth_date', $this->shiftBirthDate(...));
+    }
+
+    private function anonymizeBooks(): int
+    {
+        $placeholder = '<p>Anonymized</p>';
+        $count = $this->scrubber->empty('plg_association_voucher');
+        $count += $this->scrubber->rewrite('plg_association_legal_value', ['created_by' => "CONCAT('Admin ', id)"]);
+        $this->scrubber->clear('plg_association_legal_value', 'note');
+        $count += $this->scrubber->rewrite('plg_association_booking', [
+            'text' => "CONCAT('Booking ', voucher_year, '-', voucher_sequence)",
+            'counterparty' => "CASE WHEN counterparty IS NULL THEN NULL ELSE CONCAT('Party ', id) END",
+            'created_by' => "CONCAT('Treasurer ', id)",
+        ]);
+        $count += $this->scrubber->rewrite('plg_association_booking_revision', ['previous' => "'{}'", 'changed_by' => "CONCAT('Treasurer ', id)"]);
+        $count += $this->scrubber->rewrite('plg_association_cash_count', [
+            'counted_by' => "CONCAT('Counter ', id)",
+            'witness' => "CASE WHEN witness IS NULL THEN NULL ELSE CONCAT('Witness ', id) END",
+        ]);
+        $count += $this->scrubber->rewrite(
+            'plg_association_report',
+            [
+                'body' => 'CASE WHEN body IS NULL THEN NULL ELSE :body END',
+                'checksum' => 'CASE WHEN body IS NULL THEN NULL ELSE SHA2(:body, 256) END',
+                'issued_by' => "CASE WHEN issued_by IS NULL THEN NULL ELSE CONCAT('Treasurer ', id) END",
+                'drafted_by' => "CONCAT('Treasurer ', id)",
+            ],
+            '1 = 1',
+            ['body' => $placeholder],
+        );
+        $count += $this->scrubber->fill('plg_association_report', 'scope', 'findings');
+        $count += $this->scrubber->rewrite('plg_association_audit_confirmation', ['recorded_by' => "CONCAT('Auditor ', id)"]);
+        $count += $this->scrubber->fill('plg_association_allowance', 'activity');
+        $count += $this->scrubber->rewrite('plg_association_allowance', ['created_by' => "CONCAT('Treasurer ', id)"]);
+        $count += $this->scrubber->rewrite(
+            'plg_association_allowance_declaration',
+            [
+                'body' => 'CASE WHEN body IS NULL THEN NULL ELSE :body END',
+                'checksum' => 'CASE WHEN body IS NULL THEN NULL ELSE SHA2(:body, 256) END',
+                'recorded_by' => "CASE WHEN recorded_by IS NULL THEN NULL ELSE CONCAT('Treasurer ', id) END",
+            ],
+            '1 = 1',
+            ['body' => $placeholder],
+        );
+        $count += $this->scrubber->fill('plg_association_reserve', 'purpose');
+        $count += $this->scrubber->fill('plg_association_reserve_movement', 'note');
+        $count += $this->scrubber->rewrite('plg_association_reserve_movement', ['recorded_by' => "CONCAT('Treasurer ', id)"]);
+        $count += $this->scrubber->fill('plg_association_retention_hold', 'note');
+        $count += $this->scrubber->rewrite('plg_association_retention_hold', ['created_by' => "CONCAT('Treasurer ', id)"]);
+        $count += $this->scrubber->rewrite('plg_association_books_export', ['exported_by' => "CONCAT('Treasurer ', id)"]);
+        $count += $this->scrubber->rewrite('plg_association_closing', ['closed_by' => "CONCAT('Treasurer ', id)"]);
+        $this->resealCounts();
+        $this->resealClosings();
+
+        return $count;
+    }
+
+    private function resealCounts(): void
+    {
+        foreach ($this->entityManager->getRepository(CashCount::class)->findAll() as $count) {
+            $count->seal($this->cash->checksum($count));
+        }
+        $this->entityManager->flush();
+    }
+
+    private function resealClosings(): void
+    {
+        $this->entityManager->clear();
+        foreach ($this->organizations->findAll() as $organization) {
+            $this->closings->reseal($organization);
+        }
+        $this->entityManager->flush();
     }
 
     private function rewriteExclusions(): int

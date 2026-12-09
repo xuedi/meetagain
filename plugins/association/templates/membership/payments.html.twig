@@ -68,6 +68,19 @@
             {% endfor %}
         </ul>
     </div>
+    {% if declarations is not empty %}
+        <div class="box" id="association-declarations">
+            <h2 class="title is-5">{{ 'association_membership.title_declarations'|trans }}</h2>
+            <ul>
+                {% for declaration in declarations %}
+                    <li>
+                        <a href="{{ path('app_association_payments_declaration', {'id': declaration.id}) }}">{{ ('association_admin_allowances.kind_' ~ declaration.kind)|trans }} {{ declaration.year }}</a>
+                        {% if declaration.signed %}<span class="tag is-success">{{ 'association_membership.tag_declaration_signed'|trans }}</span>{% else %}<span class="tag is-warning">{{ 'association_membership.tag_declaration_open'|trans }}</span>{% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
 {% endblock %}
 
 {% block info %}

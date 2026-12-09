@@ -4,6 +4,10 @@ namespace Plugin\Association\Jurisdiction\Rulebook;
 
 use DateTimeImmutable;
 use Override;
+use Plugin\Association\Books\CategoryDefault;
+use Plugin\Association\Books\TimelyUseRules;
+use Plugin\Association\Entity\Category;
+use Plugin\Association\Entity\CategoryDirection;
 use Plugin\Association\Entity\DeliveryChannel;
 use Plugin\Association\Entity\ExemptionNotice;
 use Plugin\Association\Entity\ReceiptKind;
@@ -19,7 +23,9 @@ final readonly class Neutral implements RulebookInterface
 {
     public const string JURISDICTION = '';
 
-    public const string VERSION = '4';
+    public const string VERSION = '5';
+
+    public const string SPHERE = 'general';
 
     public function __construct(
         private NoticeCalendar $calendar,
@@ -128,6 +134,68 @@ final readonly class Neutral implements RulebookInterface
     public function lastReceiptDay(ExemptionNotice $notice): ?DateTimeImmutable
     {
         return null;
+    }
+
+    #[Override]
+    public function legalValues(): array
+    {
+        return [];
+    }
+
+    #[Override]
+    public function spheres(): array
+    {
+        return [self::SPHERE];
+    }
+
+    #[Override]
+    public function defaultCategories(): array
+    {
+        return [
+            new CategoryDefault('association_admin_books.category_dues', CategoryDirection::Income, self::SPHERE, Category::ROLE_DUES),
+            new CategoryDefault('association_admin_books.category_fees', CategoryDirection::Income, self::SPHERE, Category::ROLE_FEES),
+            new CategoryDefault('association_admin_books.category_donations', CategoryDirection::Income, self::SPHERE, Category::ROLE_DONATIONS),
+            new CategoryDefault('association_admin_books.category_other_income', CategoryDirection::Income, self::SPHERE),
+            new CategoryDefault('association_admin_books.category_expenses', CategoryDirection::Expense, self::SPHERE),
+            new CategoryDefault('association_admin_books.category_bank_fees', CategoryDirection::Expense, self::SPHERE, Category::ROLE_BANK_FEES),
+            new CategoryDefault('association_admin_books.category_cash_difference', CategoryDirection::Expense, self::SPHERE, Category::ROLE_CASH_DIFFERENCE),
+        ];
+    }
+
+    #[Override]
+    public function counters(): array
+    {
+        return [];
+    }
+
+    #[Override]
+    public function allowanceKinds(): array
+    {
+        return [];
+    }
+
+    #[Override]
+    public function liabilityCapKey(): ?string
+    {
+        return null;
+    }
+
+    #[Override]
+    public function timelyUse(): ?TimelyUseRules
+    {
+        return null;
+    }
+
+    #[Override]
+    public function retentionPeriods(): array
+    {
+        return [];
+    }
+
+    #[Override]
+    public function retentionEndsOn(DateTimeImmutable $documentDate, int $years): DateTimeImmutable
+    {
+        return new DateTimeImmutable(sprintf('%d-12-31', (int) $documentDate->format('Y') + $years));
     }
 
     #[Override]

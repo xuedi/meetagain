@@ -29,6 +29,7 @@ use Plugin\Association\Service\OfficeService;
 use Plugin\Association\Service\OrganizationService;
 use Plugin\Association\Service\OverviewService;
 use Plugin\Association\Service\RegisterService;
+use Plugin\Association\Service\ReportService;
 use Plugin\Association\Service\ResolutionService;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -55,6 +56,7 @@ final class MembersAreaController extends AbstractController
         private readonly MinutesService $minutes,
         private readonly DemandService $demands,
         private readonly CircularService $replies,
+        private readonly ReportService $reports,
     ) {}
 
     #[Route('/news', name: 'app_association_news', methods: ['GET'])]
@@ -88,7 +90,25 @@ final class MembersAreaController extends AbstractController
             'demands' => $this->demandRows($organization, $member, $today),
             'member' => $member !== null && !$member->isFormer($today) ? $member : null,
             'textForm' => $this->demands->textFormAllowed($organization),
+            'financeReports' => $this->reports->forMembers($organization),
         ]);
+    }
+
+    #[Route('/assembly/reports/{report}', name: 'app_association_report', requirements: ['report' => '\d+'], methods: ['GET'])]
+    public function report(int $report): Response
+    {
+        [$organization, $member, $today] = $this->viewer(true);
+        $found = null;
+        foreach ($this->reports->forMembers($organization) as $candidate) {
+            if ($candidate->getId() === $report) {
+                $found = $candidate;
+            }
+        }
+        if ($found === null) {
+            throw $this->createNotFoundException('No report shown to members with this id.');
+        }
+
+        return $this->page('report', 'app_association_assembly', $organization, $member, $today, ['report' => $found]);
     }
 
     #[Route('/board', name: 'app_association_board', methods: ['GET'])]

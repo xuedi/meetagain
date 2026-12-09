@@ -1,0 +1,10 @@
+{% if financeReports is not empty %}
+    <div class="box" id="association-finance-reports">
+        <h2 class="title is-5">{{ 'association_membership.title_finance_reports'|trans }}</h2>
+        <ul>
+            {% for report in financeReports %}
+                <li><a href="{{ path('app_association_report', {'report': report.id}) }}">{{ report.kind.label|trans }}</a> - {{ report.assembly.title }} ({{ report.rangeStart|display_date }} - {{ report.rangeEnd|display_date }})</li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}

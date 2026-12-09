@@ -74,6 +74,9 @@ readonly class OfficeService
      */
     public function officeViolations(Office $office): array
     {
+        if ($office->isAudits() && $office->getFinanceAccess() === OfficeAccess::Manage) {
+            return [new TranslatableMessage('association_admin_offices.violation_audits_manage')];
+        }
         if ($office->getId() === null) {
             return [];
         }
@@ -176,6 +179,29 @@ readonly class OfficeService
     /**
      * @return list<Member>
      */
+    public function auditorsOn(Organization $organization, DateTimeImmutable $day): array
+    {
+        $members = [];
+        foreach ($this->terms->findForOrganization($organization) as $term) {
+            if ($term->getOffice()->isAudits() && !$term->getOffice()->isArchived() && $this->state($term, $day)->isInOffice()) {
+                $members[(int) $term->getMember()->getId()] = $term->getMember();
+            }
+        }
+
+        return array_values($members);
+    }
+
+    public function auditsFor(Organization $organization, User $user): bool
+    {
+        foreach ($this->terms->findOpenForUser($organization, $user, $this->today()) as $term) {
+            if ($term->getOffice()->isAudits() && $this->state($term)->isInOffice()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function boardMembersOn(Organization $organization, DateTimeImmutable $day): array
     {
         $members = [];

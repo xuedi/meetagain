@@ -32,9 +32,9 @@ class Receipt
     #[ORM\JoinColumn(nullable: true, onDelete: 'RESTRICT')]
     private ?Member $member;
 
-    #[ORM\ManyToOne(targetEntity: Donor::class)]
+    #[ORM\ManyToOne(targetEntity: Contact::class)]
     #[ORM\JoinColumn(nullable: true, onDelete: 'RESTRICT')]
-    private ?Donor $donor;
+    private ?Contact $donor;
 
     #[ORM\Column]
     private int $total;
@@ -85,7 +85,7 @@ class Receipt
         int $sequence,
         ReceiptKind $kind,
         ?Member $member,
-        ?Donor $donor,
+        ?Contact $donor,
         int $total,
         DateTimeImmutable $issuedOn,
         string $issuedBy,
@@ -147,7 +147,7 @@ class Receipt
         return $this->member;
     }
 
-    public function getDonor(): ?Donor
+    public function getDonor(): ?Contact
     {
         return $this->donor;
     }

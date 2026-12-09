@@ -8,18 +8,18 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Plugin\Association\Entity\BankEntry;
+use Plugin\Association\Entity\Contact;
 use Plugin\Association\Entity\Donation;
 use Plugin\Association\Entity\DonationKind;
 use Plugin\Association\Entity\DonationOrigin;
-use Plugin\Association\Entity\Donor;
 use Plugin\Association\Entity\ExemptionKind;
 use Plugin\Association\Entity\ExemptionNotice;
 use Plugin\Association\Entity\Member;
 use Plugin\Association\Entity\Organization;
 use Plugin\Association\Entity\Receipt;
 use Plugin\Association\Entity\ReceiptKind;
+use Plugin\Association\Repository\ContactRepository;
 use Plugin\Association\Repository\DonationRepository;
-use Plugin\Association\Repository\DonorRepository;
 use Plugin\Association\Repository\ExemptionNoticeRepository;
 use Plugin\Association\Repository\ReceiptRepository;
 
@@ -34,7 +34,7 @@ readonly class DonationRecords
 
     public function __construct(
         private ExemptionNoticeRepository $exemptions,
-        private DonorRepository $donors,
+        private ContactRepository $donors,
         private DonationRepository $donations,
         private ReceiptRepository $receipts,
         private EntityManagerInterface $em,
@@ -61,7 +61,7 @@ readonly class DonationRecords
                 $this->exemptions->findBy(['organization' => $organization], ['id' => 'ASC']),
             ),
             'donors' => array_map(
-                static fn(Donor $donor): array => [
+                static fn(Contact $donor): array => [
                     'ref' => $donor->getId(),
                     'name' => $donor->getName(),
                     'street' => $donor->getStreet(),
@@ -192,21 +192,21 @@ readonly class DonationRecords
             return;
         }
         $existing = $organization->getId() === null ? null : $this->donors->findOneBy(['organization' => $organization, 'name' => $name]);
-        if ($existing instanceof Donor) {
-            $context->mapRef(Donor::class, $ref, $existing);
+        if ($existing instanceof Contact) {
+            $context->mapRef(Contact::class, $ref, $existing);
             $context->count(self::KIND_DONORS, Outcome::Matched);
 
             return;
         }
 
-        $donor = new Donor($organization, $this->timestamp($row['created_at'] ?? null));
+        $donor = new Contact($organization, $this->timestamp($row['created_at'] ?? null));
         $donor->setName($name);
         $donor->setStreet($this->text($row['street'] ?? null));
         $donor->setPostalCode($this->text($row['postal_code'] ?? null));
         $donor->setCity($this->text($row['city'] ?? null));
         $donor->setEmail($this->text($row['email'] ?? null));
         $this->em->persist($donor);
-        $context->mapRef(Donor::class, $ref, $donor);
+        $context->mapRef(Contact::class, $ref, $donor);
         $context->count(self::KIND_DONORS, Outcome::Created);
     }
 
@@ -222,8 +222,8 @@ readonly class DonationRecords
         $issuedOn = $this->date($row['issued_on'] ?? null);
         $body = (string) ($row['body'] ?? '');
         $member = $context->resolveRef(Member::class, $row['member_ref'] ?? null);
-        $donor = $context->resolveRef(Donor::class, $row['donor_ref'] ?? null);
-        $hasDonor = $member instanceof Member || $donor instanceof Donor;
+        $donor = $context->resolveRef(Contact::class, $row['donor_ref'] ?? null);
+        $hasDonor = $member instanceof Member || $donor instanceof Contact;
         $isIntact = $body !== '' && hash_equals((string) ($row['checksum'] ?? ''), hash('sha256', $body));
         if (!is_int($ref) && !is_string($ref) || $year < 1 || $sequence < 1 || $kind === null || $issuedOn === null || !$hasDonor || !$isIntact) {
             $context->count(self::KIND_RECEIPTS, Outcome::Dropped);
@@ -244,7 +244,7 @@ readonly class DonationRecords
             $sequence,
             $kind,
             $member instanceof Member ? $member : null,
-            $donor instanceof Donor ? $donor : null,
+            $donor instanceof Contact ? $donor : null,
             (int) ($row['total'] ?? 0),
             $issuedOn,
             (string) ($row['issued_by'] ?? ''),
@@ -273,8 +273,8 @@ readonly class DonationRecords
     {
         $member = $context->resolveRef(Member::class, $row['member_ref'] ?? null);
         $member = $member instanceof Member ? $member : null;
-        $donor = $context->resolveRef(Donor::class, $row['donor_ref'] ?? null);
-        $donor = $donor instanceof Donor ? $donor : null;
+        $donor = $context->resolveRef(Contact::class, $row['donor_ref'] ?? null);
+        $donor = $donor instanceof Contact ? $donor : null;
         $receivedOn = $this->date($row['received_on'] ?? null);
         $kind = DonationKind::tryFrom((string) ($row['kind'] ?? ''));
         $amount = (int) ($row['amount'] ?? 0);
@@ -303,7 +303,7 @@ readonly class DonationRecords
         $context->count(self::KIND_DONATIONS, Outcome::Created);
     }
 
-    private function donationKey(?Member $member, ?Donor $donor, DateTimeImmutable $receivedOn, int $amount): string
+    private function donationKey(?Member $member, ?Contact $donor, DateTimeImmutable $receivedOn, int $amount): string
     {
         $who = '-';
         if ($member !== null) {

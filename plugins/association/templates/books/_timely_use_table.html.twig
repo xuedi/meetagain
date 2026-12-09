@@ -1,0 +1,31 @@
+<table class="table is-fullwidth is-narrow">
+    <tbody>
+        <tr><td>{{ 'association_books.col_income'|trans }}</td><td class="has-text-right">{{ timelyUse.income|association_money(currency) }}</td></tr>
+        <tr><td>{{ 'association_books.timely_spending'|trans }}</td><td class="has-text-right">{{ timelyUse.spending|association_money(currency) }}</td></tr>
+        <tr><td>{{ 'association_books.timely_allocated'|trans }}</td><td class="has-text-right">{{ timelyUse.allocated|association_money(currency) }}</td></tr>
+        <tr><td>{{ 'association_books.timely_released'|trans }}</td><td class="has-text-right">{{ timelyUse.released|association_money(currency) }}</td></tr>
+    </tbody>
+</table>
+<h2>{{ 'association_books.title_carried'|trans }}</h2>
+<table class="table is-fullwidth is-narrow">
+    <thead>
+        <tr>
+            <th>{{ 'association_books.col_origin'|trans }}</th>
+            <th class="has-text-right">{{ 'association_books.col_inflow'|trans }}</th>
+            <th class="has-text-right">{{ 'association_books.col_remaining'|trans }}</th>
+            <th>{{ 'association_books.col_deadline'|trans }}</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for origin in timelyUse.origins %}
+            <tr>
+                <td>{{ origin.label }}</td>
+                <td class="has-text-right">{{ origin.inflow|association_money(currency) }}</td>
+                <td class="has-text-right">{{ origin.remaining|association_money(currency) }}</td>
+                <td>{{ origin.deadline|date('Y-m-d') }} {{ ('association_books.timely_state_' ~ origin.state)|trans }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4">{{ 'association_books.timely_none'|trans }}</td></tr>
+        {% endfor %}
+    </tbody>
+</table>

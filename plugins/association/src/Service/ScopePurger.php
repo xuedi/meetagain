@@ -4,7 +4,10 @@ namespace Plugin\Association\Service;
 
 use App\Publisher\PluginSettings\ScopedDataInterface;
 use Doctrine\DBAL\Connection;
+use League\Flysystem\FilesystemException;
+use League\Flysystem\FilesystemOperator;
 use Override;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 final readonly class ScopePurger implements ScopedDataInterface
 {
@@ -15,6 +18,8 @@ final readonly class ScopePurger implements ScopedDataInterface
 
     public function __construct(
         private Connection $connection,
+        #[Target('privateStorage')]
+        private FilesystemOperator $privateStorage,
     ) {}
 
     #[Override]
@@ -56,8 +61,44 @@ final readonly class ScopePurger implements ScopedDataInterface
         });
     }
 
+    private function purgeBooks(Connection $connection, ?string $scopeId): void
+    {
+        $bookings = 'booking_id IN (SELECT id FROM plg_association_booking WHERE ' . self::ORGANIZATION . ')';
+        $keys = $connection->fetchFirstColumn('SELECT storage_key FROM plg_association_voucher WHERE ' . $bookings, [$scopeId]);
+        $statements = [
+            'DELETE FROM plg_association_voucher WHERE ' . $bookings,
+            'DELETE FROM plg_association_booking_revision WHERE ' . $bookings,
+            'DELETE FROM plg_association_audit_confirmation WHERE report_id IN (SELECT id FROM plg_association_report WHERE ' . self::ORGANIZATION . ')',
+            'DELETE FROM plg_association_report WHERE ' . self::ORGANIZATION,
+            'DELETE FROM plg_association_cash_count WHERE account_id IN (SELECT id FROM plg_association_money_account WHERE ' . self::ORGANIZATION . ')',
+            'DELETE FROM plg_association_allowance WHERE ' . self::ORGANIZATION,
+            'DELETE FROM plg_association_allowance_declaration WHERE ' . self::ORGANIZATION,
+            'DELETE FROM plg_association_reserve_movement WHERE reserve_id IN (SELECT id FROM plg_association_reserve WHERE ' . self::ORGANIZATION . ')',
+            'DELETE FROM plg_association_reserve WHERE ' . self::ORGANIZATION,
+            'UPDATE plg_association_booking SET transfer_id = NULL, reverses_id = NULL WHERE ' . self::ORGANIZATION,
+            'DELETE FROM plg_association_booking WHERE ' . self::ORGANIZATION,
+            'DELETE FROM plg_association_closing WHERE ' . self::ORGANIZATION,
+            'DELETE FROM plg_association_retention_hold WHERE ' . self::ORGANIZATION,
+            'DELETE FROM plg_association_books_export WHERE ' . self::ORGANIZATION,
+            'DELETE FROM plg_association_category WHERE ' . self::ORGANIZATION,
+            'DELETE FROM plg_association_money_account WHERE ' . self::ORGANIZATION,
+            'UPDATE plg_association_organization SET books_closed_through = NULL WHERE scope_id <=> ?',
+        ];
+        foreach ($statements as $statement) {
+            $connection->executeStatement($statement, [$scopeId]);
+        }
+        foreach ($keys as $key) {
+            try {
+                $this->privateStorage->delete((string) $key);
+            } catch (FilesystemException) {
+                continue;
+            }
+        }
+    }
+
     private function purgeFinances(Connection $connection, ?string $scopeId): void
     {
+        $this->purgeBooks($connection, $scopeId);
         $charges = 'charge_id IN (SELECT id FROM plg_association_charge WHERE ' . self::ORGANIZATION . ')';
         $collections = 'collection_id IN (SELECT id FROM plg_association_collection WHERE ' . self::ORGANIZATION . ')';
         $statements = [

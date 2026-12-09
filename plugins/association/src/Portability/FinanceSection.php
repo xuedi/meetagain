@@ -23,6 +23,8 @@ readonly class FinanceSection implements PluginSectionInterface
         private FinanceRecords $financeRecords,
         private SepaRecords $sepaRecords,
         private DonationRecords $donationRecords,
+        private BookRecords $bookRecords,
+        private TreasurerRecords $treasurerRecords,
         private ScopePurger $purger,
         private Resolver $resolver,
     ) {}
@@ -61,6 +63,14 @@ readonly class FinanceSection implements PluginSectionInterface
             DonationRecords::KIND_DONORS => 'association_portability.kind_donors',
             DonationRecords::KIND_RECEIPTS => 'association_portability.kind_receipts',
             DonationRecords::KIND_DONATIONS => 'association_portability.kind_donations',
+            BookRecords::KIND_ACCOUNTS => 'association_portability.kind_money_accounts',
+            BookRecords::KIND_CATEGORIES => 'association_portability.kind_categories',
+            BookRecords::KIND_BOOKINGS => 'association_portability.kind_bookings',
+            BookRecords::KIND_VOUCHERS => 'association_portability.kind_vouchers',
+            BookRecords::KIND_CLOSINGS => 'association_portability.kind_closings',
+            TreasurerRecords::KIND_REPORTS => 'association_portability.kind_reports',
+            TreasurerRecords::KIND_ALLOWANCES => 'association_portability.kind_allowances',
+            TreasurerRecords::KIND_RESERVES => 'association_portability.kind_reserves',
         ];
     }
 
@@ -76,8 +86,10 @@ readonly class FinanceSection implements PluginSectionInterface
         $ledger = $this->financeRecords->export($organization);
         $sepa = $this->sepaRecords->export($organization);
         $donations = $this->donationRecords->export($organization);
+        $books = $this->bookRecords->export($organization, $images);
+        $papers = $this->treasurerRecords->export($organization);
 
-        return [...$dues, ...$ledger, ...$sepa, ...$donations];
+        return [...$dues, ...$ledger, ...$sepa, ...$donations, ...$books, ...$papers];
     }
 
     #[Override]
@@ -93,6 +105,8 @@ readonly class FinanceSection implements PluginSectionInterface
         $this->sepaRecords->import($rows, $organization, $context);
         $this->financeRecords->importAllocationsOf($created, $context);
         $this->donationRecords->import($rows, $organization, $context);
+        $bookings = $this->bookRecords->import($rows, $organization, $context);
+        $this->treasurerRecords->import($rows, $organization, $context, $bookings);
     }
 
     #[Override]

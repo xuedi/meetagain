@@ -10,7 +10,9 @@ use InvalidArgumentException;
 use Override;
 use Plugin\Association\Kernel;
 use Plugin\Association\Security\RegisterChecker;
+use Plugin\Association\Service\AllowanceService;
 use Plugin\Association\Service\BankService;
+use Plugin\Association\Service\BooksService;
 use Plugin\Association\Service\CollectionService;
 use Plugin\Association\Service\OrganizationService;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -24,6 +26,8 @@ final readonly class FinanceReviewProvider implements ReviewNotificationProvider
     public function __construct(
         private BankService $bank,
         private CollectionService $collections,
+        private BooksService $books,
+        private AllowanceService $allowances,
         private OrganizationService $organizations,
         private PluginService $plugins,
         private Security $security,
@@ -56,6 +60,28 @@ final readonly class FinanceReviewProvider implements ReviewNotificationProvider
                 description: $this->translator->trans('association_review.finance_unassigned', ['%count%' => $unassigned]),
                 icon: 'building-columns',
                 detailUrl: $this->urlGenerator->generate('app_admin_association_bank'),
+                canApprove: false,
+                canDeny: false,
+            );
+        }
+        $unbooked = count($this->books->unbookedEntries($organization));
+        if ($unbooked > 0) {
+            $items[] = new ReviewNotificationItem(
+                id: 'books',
+                description: $this->translator->trans('association_review.books_unbooked', ['%count%' => $unbooked]),
+                icon: 'book',
+                detailUrl: $this->urlGenerator->generate('app_admin_association_books_bank'),
+                canApprove: false,
+                canDeny: false,
+            );
+        }
+        $declarations = $this->allowances->countMissingDeclarations($organization);
+        if ($declarations > 0) {
+            $items[] = new ReviewNotificationItem(
+                id: 'declarations',
+                description: $this->translator->trans('association_review.books_declarations', ['%count%' => $declarations]),
+                icon: 'file-signature',
+                detailUrl: $this->urlGenerator->generate('app_admin_association_allowances'),
                 canApprove: false,
                 canDeny: false,
             );

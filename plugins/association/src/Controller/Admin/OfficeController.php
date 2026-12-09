@@ -312,6 +312,11 @@ final class OfficeController extends AbstractTabController implements AdminNavig
                 'class' => OfficeAccess::class,
                 'choice_label' => static fn(OfficeAccess $access): string => $access->label(),
             ])
+            ->add('audits', CheckboxType::class, [
+                'label' => 'association_admin_offices.field_audits',
+                'help' => 'association_admin_offices.help_audits',
+                'required' => false,
+            ])
             ->add('seats', IntegerType::class, [
                 'label' => 'association_admin_offices.field_seats',
                 'attr' => ['min' => 1],

@@ -9,10 +9,10 @@ use App\Admin\Top\AdminTop;
 use App\Admin\Top\Infos\AdminTopInfoHtml;
 use DateTimeImmutable;
 use Plugin\Association\Entity\BankEntry;
+use Plugin\Association\Entity\Contact;
 use Plugin\Association\Entity\Donation;
 use Plugin\Association\Entity\DonationKind;
 use Plugin\Association\Entity\DonationOrigin;
-use Plugin\Association\Entity\Donor;
 use Plugin\Association\Entity\Member;
 use Plugin\Association\Security\RegisterChecker;
 use Plugin\Association\Service\BankService;
@@ -127,9 +127,9 @@ final class DonationController extends AbstractFinanceController implements Admi
             ->add('donor', EntityType::class, [
                 'label' => 'association_admin_donations.field_donor',
                 'help' => 'association_admin_donations.help_donor',
-                'class' => Donor::class,
+                'class' => Contact::class,
                 'choices' => $this->donations->donors($organization),
-                'choice_label' => static fn(Donor $donor): string => $donor->getName(),
+                'choice_label' => static fn(Contact $donor): string => $donor->getName(),
                 'required' => false,
                 'placeholder' => 'association_admin_donations.field_donor_none',
             ])
@@ -171,7 +171,7 @@ final class DonationController extends AbstractFinanceController implements Admi
             ->getForm();
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            /** @var array{member: ?Member, donor: ?Donor, receivedOn: DateTimeImmutable, kind: DonationKind, amount: int, description: ?string, origin: ?DonationOrigin, valuation: ?string} $data */
+            /** @var array{member: ?Member, donor: ?Contact, receivedOn: DateTimeImmutable, kind: DonationKind, amount: int, description: ?string, origin: ?DonationOrigin, valuation: ?string} $data */
             $data = $form->getData();
             $donation = new Donation(
                 $organization,
@@ -233,16 +233,16 @@ final class DonationController extends AbstractFinanceController implements Admi
     {
         $donor = $this->donations->findDonor($this->organization(), $id);
         if ($donor === null) {
-            throw $this->createNotFoundException('Donor not found in the current association.');
+            throw $this->createNotFoundException('Contact not found in the current association.');
         }
 
         return $this->donorForm($request, $donor);
     }
 
-    private function donorForm(Request $request, Donor $donor): Response
+    private function donorForm(Request $request, Contact $donor): Response
     {
         $form = $this
-            ->createFormBuilder($donor, ['data_class' => Donor::class, 'disabled' => !$this->mayManageFinances($request)])
+            ->createFormBuilder($donor, ['data_class' => Contact::class, 'disabled' => !$this->mayManageFinances($request)])
             ->add('name', TextType::class, ['label' => 'association_admin_donations.field_donor_name', 'constraints' => [new NotBlank(), new Length(max: 191)]])
             ->add('street', TextType::class, [
                 'label' => 'association_admin_donations.field_street',

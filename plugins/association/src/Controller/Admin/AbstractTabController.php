@@ -17,6 +17,7 @@ abstract class AbstractTabController extends AbstractController
     public const string GROUP_ASSEMBLIES = 'association_assemblies';
     public const string GROUP_ORGANIZATION = 'association_organization';
     public const string GROUP_FINANCES = 'association_finances';
+    public const string GROUP_BOOKS = 'association_books';
 
     private const array GROUPS = [
         'register' => self::GROUP_REGISTER,
@@ -40,9 +41,36 @@ abstract class AbstractTabController extends AbstractController
         'dunning' => self::GROUP_FINANCES,
         'donations' => self::GROUP_FINANCES,
         'receipts' => self::GROUP_FINANCES,
+        'books' => self::GROUP_BOOKS,
+        'accounts' => self::GROUP_BOOKS,
+        'closings' => self::GROUP_BOOKS,
+        'reports' => self::GROUP_BOOKS,
+        'allowances' => self::GROUP_BOOKS,
+        'exports' => self::GROUP_BOOKS,
+        'timely_use' => self::GROUP_BOOKS,
+        'retention' => self::GROUP_BOOKS,
+        'legal_values' => self::GROUP_ORGANIZATION,
     ];
 
-    private const array FINANCE_TABS = ['finances', 'dues', 'charges', 'mandates', 'collections', 'bank', 'dunning', 'donations', 'receipts'];
+    private const array FINANCE_TABS = [
+        'finances',
+        'dues',
+        'charges',
+        'mandates',
+        'collections',
+        'bank',
+        'dunning',
+        'donations',
+        'receipts',
+        'books',
+        'accounts',
+        'closings',
+        'reports',
+        'allowances',
+        'exports',
+        'timely_use',
+        'retention',
+    ];
 
     public function __construct(
         protected readonly TranslatorInterface $translator,
@@ -70,6 +98,12 @@ abstract class AbstractTabController extends AbstractController
                     label: 'association_admin.menu_finances',
                     route: 'app_admin_association_dues',
                     active: self::GROUP_FINANCES,
+                    role: RegisterChecker::FINANCE_READ_ATTRIBUTE,
+                ),
+                new AdminLink(
+                    label: 'association_admin.menu_books',
+                    route: 'app_admin_association_books',
+                    active: self::GROUP_BOOKS,
                     role: RegisterChecker::FINANCE_READ_ATTRIBUTE,
                 ),
                 new AdminLink(
@@ -107,11 +141,22 @@ abstract class AbstractTabController extends AbstractController
             'dunning' => ['association_admin.tab_dunning', 'app_admin_association_dunning', 'bell'],
             'donations' => ['association_admin.tab_donations', 'app_admin_association_donations', 'hand-holding-heart'],
             'receipts' => ['association_admin.tab_receipts', 'app_admin_association_receipts', 'receipt'],
+            'books' => ['association_admin.tab_books', 'app_admin_association_books', 'book'],
+            'accounts' => ['association_admin.tab_accounts', 'app_admin_association_accounts', 'wallet'],
+            'closings' => ['association_admin.tab_closings', 'app_admin_association_closings', 'lock'],
+            'reports' => ['association_admin.tab_reports', 'app_admin_association_reports', 'chart-pie'],
+            'allowances' => ['association_admin.tab_allowances', 'app_admin_association_allowances', 'hand-holding-dollar'],
+            'exports' => ['association_admin.tab_exports', 'app_admin_association_exports', 'file-export'],
+            'timely_use' => ['association_admin.tab_timely_use', 'app_admin_association_timely_use', 'hourglass-half'],
+            'retention' => ['association_admin.tab_retention', 'app_admin_association_retention', 'box-archive'],
+            'legal_values' => ['association_admin.tab_legal_values', 'app_admin_association_legal_values', 'scale-balanced'],
         ];
 
         $group = [];
         foreach ($tabs as $key => [$label, $route, $icon]) {
-            $hidden = in_array($key, self::FINANCE_TABS, true) && !$this->isGranted(RegisterChecker::FINANCE_READ_ATTRIBUTE);
+            $hidden =
+                in_array($key, self::FINANCE_TABS, true) && !$this->isGranted(RegisterChecker::FINANCE_READ_ATTRIBUTE)
+                || $key === 'legal_values' && !$this->isGranted('ROLE_ADMIN');
             if (self::GROUPS[$key] !== $this->active() || $hidden) {
                 continue;
             }

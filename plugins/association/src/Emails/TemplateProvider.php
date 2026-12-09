@@ -29,6 +29,8 @@ readonly class TemplateProvider implements TemplateProviderInterface
             Reminder::IDENTIFIER => 'Payment reminder - {{association}}',
             MandateCopy::IDENTIFIER => 'Your SEPA direct debit mandate - {{association}}',
             ReceiptReady::IDENTIFIER => 'Your donation receipt no. {{number}} - {{association}}',
+            DeclarationRequest::IDENTIFIER => 'Please sign your declaration for {{year}} - {{association}}',
+            DeclarationCopy::IDENTIFIER => 'Your declaration for {{year}} - {{association}}',
         ],
         'de' => [
             Invitation::IDENTIFIER => 'Verknüpfe deine Mitgliedschaft bei {{association}} mit deinem Konto',
@@ -44,6 +46,8 @@ readonly class TemplateProvider implements TemplateProviderInterface
             Reminder::IDENTIFIER => 'Zahlungserinnerung - {{association}}',
             MandateCopy::IDENTIFIER => 'Dein SEPA-Lastschriftmandat - {{association}}',
             ReceiptReady::IDENTIFIER => 'Deine Zuwendungsbestätigung Nr. {{number}} - {{association}}',
+            DeclarationRequest::IDENTIFIER => 'Bitte unterschreibe deine Erklärung für {{year}} - {{association}}',
+            DeclarationCopy::IDENTIFIER => 'Deine Erklärung für {{year}} - {{association}}',
         ],
         'zh' => [
             Invitation::IDENTIFIER => '将你在 {{association}} 的会员身份关联到你的账户',
@@ -59,6 +63,8 @@ readonly class TemplateProvider implements TemplateProviderInterface
             Reminder::IDENTIFIER => '付款提醒 - {{association}}',
             MandateCopy::IDENTIFIER => '你的 SEPA 直接扣款授权 - {{association}}',
             ReceiptReady::IDENTIFIER => '你的第 {{number}} 号捐赠收据 - {{association}}',
+            DeclarationRequest::IDENTIFIER => '请签署你的 {{year}} 年度声明 - {{association}}',
+            DeclarationCopy::IDENTIFIER => '你的 {{year}} 年度声明 - {{association}}',
         ],
         'fr' => [
             Invitation::IDENTIFIER => 'Relie ton adhésion à {{association}} à ton compte',
@@ -74,6 +80,8 @@ readonly class TemplateProvider implements TemplateProviderInterface
             Reminder::IDENTIFIER => 'Rappel de paiement - {{association}}',
             MandateCopy::IDENTIFIER => 'Ton mandat de prélèvement SEPA - {{association}}',
             ReceiptReady::IDENTIFIER => 'Ton reçu de don n° {{number}} - {{association}}',
+            DeclarationRequest::IDENTIFIER => 'Merci de signer ta déclaration pour {{year}} - {{association}}',
+            DeclarationCopy::IDENTIFIER => 'Ta déclaration pour {{year}} - {{association}}',
         ],
         'es' => [
             Invitation::IDENTIFIER => 'Vincula tu membresía de {{association}} con tu cuenta',
@@ -89,6 +97,8 @@ readonly class TemplateProvider implements TemplateProviderInterface
             Reminder::IDENTIFIER => 'Recordatorio de pago - {{association}}',
             MandateCopy::IDENTIFIER => 'Tu orden de domiciliación SEPA - {{association}}',
             ReceiptReady::IDENTIFIER => 'Tu recibo de donación n.º {{number}} - {{association}}',
+            DeclarationRequest::IDENTIFIER => 'Firma tu declaración de {{year}}, por favor - {{association}}',
+            DeclarationCopy::IDENTIFIER => 'Tu declaración de {{year}} - {{association}}',
         ],
         'pt' => [
             Invitation::IDENTIFIER => 'Liga a tua inscrição de sócio de {{association}} à tua conta',
@@ -104,6 +114,8 @@ readonly class TemplateProvider implements TemplateProviderInterface
             Reminder::IDENTIFIER => 'Lembrete de pagamento - {{association}}',
             MandateCopy::IDENTIFIER => 'A tua autorização de débito direto SEPA - {{association}}',
             ReceiptReady::IDENTIFIER => 'O teu recibo de donativo n.º {{number}} - {{association}}',
+            DeclarationRequest::IDENTIFIER => 'Assina a tua declaração de {{year}}, por favor - {{association}}',
+            DeclarationCopy::IDENTIFIER => 'A tua declaração de {{year}} - {{association}}',
         ],
     ];
 
@@ -159,7 +171,7 @@ readonly class TemplateProvider implements TemplateProviderInterface
                 htmlVariables: $class::HTML_VARIABLES,
             );
         }
-        foreach ([MandateCopy::class, ReceiptReady::class] as $class) {
+        foreach ([MandateCopy::class, ReceiptReady::class, DeclarationRequest::class, DeclarationCopy::class] as $class) {
             $definitions[] = new TemplateDefinition(
                 identifier: $class::IDENTIFIER,
                 subject: $subjects[$class::IDENTIFIER],

@@ -13,9 +13,12 @@ use DateTimeImmutable;
 use Plugin\Association\Entity\Charge;
 use Plugin\Association\Entity\ChargeKind;
 use Plugin\Association\Entity\Member;
+use Plugin\Association\Entity\MoneyAccount;
 use Plugin\Association\Entity\NoticeKind;
 use Plugin\Association\Security\RegisterChecker;
+use Plugin\Association\Service\BooksService;
 use Plugin\Association\Service\ChargeService;
+use Plugin\Association\Service\ChartService;
 use Plugin\Association\Service\CollectionService;
 use Plugin\Association\Service\NoticeService;
 use Plugin\Association\Service\OrganizationService;
@@ -48,6 +51,8 @@ final class ChargeController extends AbstractFinanceController implements AdminN
         private readonly NoticeService $notices,
         private readonly RegisterService $register,
         private readonly CollectionService $collections,
+        private readonly BooksService $books,
+        private readonly ChartService $chart,
     ) {
         parent::__construct($translator, 'charges', $organizations);
     }
@@ -208,12 +213,21 @@ final class ChargeController extends AbstractFinanceController implements AdminN
         $form = $this->paymentForm($charge);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            /** @var array{amount: int, bookedOn: DateTimeImmutable, note: ?string} $data */
+            /** @var array{amount: int, bookedOn: DateTimeImmutable, note: ?string, account: ?MoneyAccount} $data */
             $data = $form->getData();
             $violations = $this->ledger->paymentViolations($charge, $data['amount']);
+            if ($data['account'] !== null) {
+                $violations = [
+                    ...$violations,
+                    ...$this->books->bookingViolations($charge->getOrganization(), $data['account'], $data['bookedOn'], $data['amount'], null, null),
+                ];
+            }
             $this->addErrors($form, $violations);
             if ($violations === []) {
-                $this->ledger->receiveByHand($charge, $data['amount'], $data['bookedOn'], $data['note'], $this->actor());
+                $allocation = $this->ledger->receiveByHand($charge, $data['amount'], $data['bookedOn'], $data['note'], $this->actor());
+                if ($data['account'] !== null) {
+                    $this->books->bookAllocation($allocation, $data['account'], $this->actor());
+                }
 
                 return $this->redirectToRoute('app_admin_association_charges_show', ['id' => $id]);
             }
@@ -300,7 +314,12 @@ final class ChargeController extends AbstractFinanceController implements AdminN
     private function paymentForm(Charge $charge): FormInterface
     {
         return $this
-            ->createFormBuilder(['amount' => max(0, $this->ledger->openOf($charge)), 'bookedOn' => $this->ledger->today(), 'note' => null], [
+            ->createFormBuilder([
+                'amount' => max(0, $this->ledger->openOf($charge)),
+                'bookedOn' => $this->ledger->today(),
+                'note' => null,
+                'account' => $this->chart->mainCash($charge->getOrganization()),
+            ], [
                 'action' => $this->generateUrl('app_admin_association_charges_payment', ['id' => $charge->getId()]),
             ])
             ->add('amount', MoneyType::class, [
@@ -313,22 +332,16 @@ final class ChargeController extends AbstractFinanceController implements AdminN
                 'required' => false,
                 'constraints' => [new Length(max: 191)],
             ])
+            ->add('account', EntityType::class, [
+                'label' => 'association_admin_charges.field_cash_account',
+                'help' => 'association_admin_charges.help_cash_account',
+                'class' => MoneyAccount::class,
+                'choices' => $this->chart->cashAccounts($charge->getOrganization()),
+                'choice_label' => static fn(MoneyAccount $account): string => $account->getName(),
+                'required' => false,
+                'placeholder' => 'association_admin_charges.field_cash_account_none',
+            ])
             ->getForm();
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function dateOptions(string $label): array
-    {
-        return [
-            'label' => $label,
-            'widget' => 'single_text',
-            'input' => 'datetime_immutable',
-            'html5' => false,
-            'format' => 'yyyy-MM-dd',
-            'constraints' => [new NotNull()],
-        ];
     }
 
     private function requireCharge(int $id): Charge

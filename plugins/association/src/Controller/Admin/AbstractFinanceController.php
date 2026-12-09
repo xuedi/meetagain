@@ -14,6 +14,7 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Translation\TranslatableMessage;
+use Symfony\Component\Validator\Constraints\NotNull;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 abstract class AbstractFinanceController extends AbstractTabController
@@ -91,6 +92,21 @@ abstract class AbstractFinanceController extends AbstractTabController
             'input' => 'integer',
             'required' => $required,
             'html5' => false,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function dateOptions(string $label): array
+    {
+        return [
+            'label' => $label,
+            'widget' => 'single_text',
+            'input' => 'datetime_immutable',
+            'html5' => false,
+            'format' => 'yyyy-MM-dd',
+            'constraints' => [new NotNull()],
         ];
     }
 

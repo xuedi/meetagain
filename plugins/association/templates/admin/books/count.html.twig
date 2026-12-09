@@ -1,0 +1,28 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <p class="mb-4">{{ 'association_admin_books.info_count_balance'|trans({'%name%': account.name, '%balance%': balance|association_money(account.organization.currency)}) }}</p>
+        {% if closing %}<p class="has-text-grey mb-4">{{ 'association_admin_books.info_close_box'|trans }}</p>{% endif %}
+
+        {{ form_start(form, {'attr': {'id': 'cash-count'}}) }}
+        {{ form_errors(form) }}
+        {{ form_row(form.day) }}
+        <div class="columns is-multiline">
+            {% for denomination in denominations %}
+                <div class="column is-2">{{ form_row(attribute(form, 'd' ~ denomination)) }}</div>
+            {% endfor %}
+        </div>
+        <div class="columns">
+            <div class="column">{{ form_row(form.countedBy) }}</div>
+            <div class="column">{{ form_row(form.witness) }}</div>
+        </div>
+        {% if closing %}{{ form_row(form.target) }}{% endif %}
+        <button type="submit" class="button is-primary">{{ (closing ? 'association_admin_books.button_close_box' : 'association_admin_books.button_count')|trans }}</button>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

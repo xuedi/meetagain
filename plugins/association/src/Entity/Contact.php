@@ -4,11 +4,11 @@ namespace Plugin\Association\Entity;
 
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
-use Plugin\Association\Repository\DonorRepository;
+use Plugin\Association\Repository\ContactRepository;
 
-#[ORM\Entity(repositoryClass: DonorRepository::class)]
+#[ORM\Entity(repositoryClass: ContactRepository::class)]
 #[ORM\Table(name: 'plg_association_donor')]
-class Donor
+class Contact
 {
     #[ORM\Id, ORM\GeneratedValue, ORM\Column]
     private ?int $id = null;

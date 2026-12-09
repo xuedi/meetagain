@@ -1,0 +1,111 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        {% if report.frozen %}
+            <p class="has-text-grey is-size-7 mb-3">{{ 'association_admin_reports.info_frozen'|trans({'%by%': report.issuedBy, '%date%': report.issuedAt|display_datetime, '%checksum%': report.checksum|slice(0, 16), '%rulebook%': report.rulebookVersion, '%bylaws%': report.bylawsVersion ?? '-'}) }}</p>
+            <div class="box content" id="report-body">{{ report.body|raw }}</div>
+            {% if mayAttach and is_granted('association.finance') %}
+                <form method="post" action="{{ path('app_admin_association_reports_attach', {'id': report.id}) }}" class="box" id="report-attach">
+                    <input type="hidden" name="_token" value="{{ csrf_token('association_reports_attach' ~ report.id) }}">
+                    <p class="mb-3">{{ 'association_admin_reports.info_attach'|trans }}</p>
+                    <div class="field has-addons">
+                        <div class="control">
+                            <div class="select">
+                                <select name="assembly" aria-label="{{ 'association_admin_reports.field_assembly'|trans }}">
+                                    <option value="0">{{ 'association_admin_reports.field_assembly_none'|trans }}</option>
+                                    {% for assembly in assemblies %}
+                                        <option value="{{ assembly.id }}"{% if report.assembly and report.assembly.id == assembly.id %} selected{% endif %}>{{ assembly.title }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="control"><button type="submit" class="button">{{ 'association_admin_reports.button_attach'|trans }}</button></div>
+                    </div>
+                </form>
+            {% endif %}
+        {% else %}
+            <div class="columns">
+                <div class="column is-7">
+                    <form method="post" action="{{ path('app_admin_association_reports_audit_save', {'id': report.id}) }}" id="report-audit-form">
+                        <input type="hidden" name="_token" value="{{ csrf_token('association_reports_audit_save' ~ report.id) }}">
+                        {% set editable = is_granted('association.audit') %}
+                        <div class="field">
+                            <label class="label" for="audit-audited-on">{{ 'association_admin_reports.field_audited_on'|trans }}</label>
+                            <input class="input" id="audit-audited-on" type="text" name="audited_on" value="{{ report.auditedOn ? report.auditedOn|date('Y-m-d') : '' }}"{% if not editable %} disabled{% endif %}>
+                        </div>
+                        <div class="field">
+                            <label class="label" for="audit-scope">{{ 'association_admin_reports.field_scope'|trans }}</label>
+                            <textarea class="textarea" id="audit-scope" name="scope" rows="3"{% if not editable %} disabled{% endif %}>{{ report.scope }}</textarea>
+                        </div>
+                        <div class="field">
+                            <label class="label" for="audit-findings">{{ 'association_admin_reports.field_findings'|trans }}</label>
+                            <textarea class="textarea" id="audit-findings" name="findings" rows="5"{% if not editable %} disabled{% endif %}>{{ report.findings }}</textarea>
+                        </div>
+                        <div class="field">
+                            <label class="checkbox"><input type="checkbox" name="objections" value="1"{% if report.objections %} checked{% endif %}{% if not editable %} disabled{% endif %}> {{ 'association_admin_reports.field_objections'|trans }}</label>
+                        </div>
+                        <div class="field">
+                            <label class="label" for="audit-discharge">{{ 'association_admin_reports.field_discharge'|trans }}</label>
+                            <div class="select">
+                                <select id="audit-discharge" name="discharge"{% if not editable %} disabled{% endif %}>
+                                    <option value=""></option>
+                                    <option value="1"{% if report.recommendsDischarge is same as(true) %} selected{% endif %}>{{ 'association_admin_reports.discharge_yes'|trans }}</option>
+                                    <option value="0"{% if report.recommendsDischarge is same as(false) %} selected{% endif %}>{{ 'association_admin_reports.discharge_no'|trans }}</option>
+                                </select>
+                            </div>
+                        </div>
+                        {% if editable %}
+                            <button type="submit" class="button is-primary">{{ 'association_admin_reports.button_save_audit'|trans }}</button>
+                            <p class="help">{{ 'association_admin_reports.help_save_audit'|trans }}</p>
+                        {% endif %}
+                    </form>
+                </div>
+                <div class="column is-5">
+                    <h2 class="title is-6">{{ 'association_admin_reports.title_auditors'|trans }}</h2>
+                    <ul id="report-auditors" class="mb-4">
+                        {% for auditor in auditors %}
+                            <li>
+                                {{ auditor.displayName }}
+                                {% if confirmed[auditor.id] is defined %}
+                                    <span class="tag is-success">{{ 'association_admin_reports.tag_confirmed'|trans({'%date%': confirmed[auditor.id].confirmedOn|date('Y-m-d')}) }}</span>
+                                {% else %}
+                                    <span class="tag is-light">{{ 'association_admin_reports.tag_open'|trans }}</span>
+                                {% endif %}
+                            </li>
+                        {% else %}
+                            <li class="has-text-grey">{{ 'association_admin_reports.empty_auditors'|trans }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% if mayConfirm %}
+                        <form method="post" action="{{ path('app_admin_association_reports_confirm', {'id': report.id}) }}" id="report-confirm">
+                            <input type="hidden" name="_token" value="{{ csrf_token('association_reports_confirm' ~ report.id) }}">
+                            <button type="submit" class="button is-primary">{{ 'association_admin_reports.button_confirm'|trans }}</button>
+                        </form>
+                    {% endif %}
+                    {% if is_granted('association.finance') and auditors is not empty %}
+                        <form method="post" action="{{ path('app_admin_association_reports_confirm_paper', {'id': report.id}) }}" class="box mt-4" id="report-confirm-paper">
+                            <input type="hidden" name="_token" value="{{ csrf_token('association_reports_confirm_paper' ~ report.id) }}">
+                            <p class="mb-3">{{ 'association_admin_reports.info_confirm_paper'|trans }}</p>
+                            <div class="field has-addons">
+                                <div class="control">
+                                    <div class="select">
+                                        <select name="member" aria-label="{{ 'association_admin_reports.title_auditors'|trans }}">
+                                            {% for auditor in auditors %}{% if confirmed[auditor.id] is not defined %}<option value="{{ auditor.id }}">{{ auditor.displayName }}</option>{% endif %}{% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="control"><input class="input" type="text" name="confirmed_on" value="{{ 'now'|date('Y-m-d') }}" aria-label="{{ 'association_admin_reports.field_confirmed_on'|trans }}"></div>
+                                <div class="control"><button type="submit" class="button">{{ 'association_admin_reports.button_confirm_paper'|trans }}</button></div>
+                            </div>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

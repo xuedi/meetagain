@@ -1,0 +1,2 @@
+<h1>{{ 'association_books.title_accounts'|trans({'%name%': organization.name, '%from%': report.rangeStart|date('Y-m-d'), '%through%': report.rangeEnd|date('Y-m-d')}) }}</h1>
+{% include '@Association/books/_accounts_table.html.twig' with {'accounts': accounts, 'currency': currency} only %}

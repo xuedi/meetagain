@@ -97,6 +97,12 @@ class Organization
     #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
     private ?DateTimeImmutable $machineReceiptsNotifiedOn = null;
 
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?DateTimeImmutable $booksClosedThrough = null;
+
+    #[ORM\Embedded(class: Datev::class, columnPrefix: false)]
+    private Datev $datev;
+
     #[ORM\Column]
     private DateTimeImmutable $createdAt;
 
@@ -105,6 +111,7 @@ class Organization
         $this->scopeId = $scopeId;
         $this->createdAt = $createdAt;
         $this->creditor = new Creditor();
+        $this->datev = new Datev();
     }
 
     public function getId(): ?int
@@ -421,5 +428,50 @@ class Organization
     public function collectsDebits(): bool
     {
         return $this->currency === Scheme::CURRENCY && $this->creditor->isComplete();
+    }
+
+    public function getBooksClosedThrough(): ?DateTimeImmutable
+    {
+        return $this->booksClosedThrough;
+    }
+
+    public function setBooksClosedThrough(?DateTimeImmutable $booksClosedThrough): void
+    {
+        $this->booksClosedThrough = $booksClosedThrough?->setTime(0, 0);
+    }
+
+    public function isBooksClosedOn(DateTimeImmutable $day): bool
+    {
+        return $this->booksClosedThrough !== null && $day->setTime(0, 0) <= $this->booksClosedThrough;
+    }
+
+    public function getDatevConsultant(): ?int
+    {
+        return $this->datev->getConsultant();
+    }
+
+    public function setDatevConsultant(?int $datevConsultant): void
+    {
+        $this->datev->setConsultant($datevConsultant);
+    }
+
+    public function getDatevClient(): ?int
+    {
+        return $this->datev->getClient();
+    }
+
+    public function setDatevClient(?int $datevClient): void
+    {
+        $this->datev->setClient($datevClient);
+    }
+
+    public function getDatevAccountLength(): int
+    {
+        return $this->datev->getAccountLength();
+    }
+
+    public function setDatevAccountLength(int $datevAccountLength): void
+    {
+        $this->datev->setAccountLength($datevAccountLength);
     }
 }

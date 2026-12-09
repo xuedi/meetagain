@@ -1,0 +1,104 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <div class="columns is-multiline mb-4" id="books-balances">
+            {% for row in balances %}
+                <div class="column is-3">
+                    <div class="box">
+                        <p class="heading">{{ row.account.kind.label|trans }}{% if row.account.closedOn %} - {{ 'association_admin_books.tag_box_closed'|trans }}{% endif %}</p>
+                        <p class="has-text-weight-semibold">{{ row.account.name }}</p>
+                        <p class="title is-5">{{ row.balance|association_money(organization.currency) }}</p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        {% if unbooked > 0 %}
+            <div class="notification is-warning" id="books-unbooked">
+                {{ 'association_admin_books.info_unbooked'|trans({'%count%': unbooked}) }}
+                <a href="{{ path('app_admin_association_books_bank') }}">{{ 'association_admin_books.link_unbooked'|trans }}</a>
+            </div>
+        {% endif %}
+
+        <form method="get" action="{{ path('app_admin_association_books') }}" class="columns is-vcentered mb-4" id="books-filter">
+            <div class="column"><input class="input" type="text" name="from" value="{{ filter.from|date('Y-m-d') }}" aria-label="{{ 'association_admin_books.field_from_date'|trans }}"></div>
+            <div class="column"><input class="input" type="text" name="through" value="{{ filter.through|date('Y-m-d') }}" aria-label="{{ 'association_admin_books.field_through_date'|trans }}"></div>
+            <div class="column">
+                <div class="select is-fullwidth">
+                    <select name="account" aria-label="{{ 'association_admin_books.field_account'|trans }}">
+                        <option value="">{{ 'association_admin_books.filter_all_accounts'|trans }}</option>
+                        {% for account in accounts %}<option value="{{ account.id }}"{% if filter.account and filter.account.id == account.id %} selected{% endif %}>{{ account.name }}</option>{% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="column">
+                <div class="select is-fullwidth">
+                    <select name="category" aria-label="{{ 'association_admin_books.field_category'|trans }}">
+                        <option value="">{{ 'association_admin_books.filter_all_categories'|trans }}</option>
+                        {% for category in categories %}<option value="{{ category.id }}"{% if filter.category and filter.category.id == category.id %} selected{% endif %}>{{ category.name }}</option>{% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="column">
+                <div class="select is-fullwidth">
+                    <select name="sphere" aria-label="{{ 'association_admin_books.field_sphere'|trans }}">
+                        <option value="">{{ 'association_admin_books.filter_all_spheres'|trans }}</option>
+                        {% for sphere in spheres %}<option value="{{ sphere }}"{% if filter.sphere == sphere %} selected{% endif %}>{{ ('association_admin_books.sphere_' ~ sphere)|trans }}</option>{% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="column is-narrow"><button type="submit" class="button">{{ 'association_admin_books.button_filter'|trans }}</button></div>
+        </form>
+
+        <table id="filteredTable" class="table is-fullwidth">
+            <thead>
+                <tr>
+                    <th>{{ 'association_admin_books.col_voucher'|trans }}</th>
+                    <th>{{ 'association_admin_books.col_booked_on'|trans }}</th>
+                    <th>{{ 'association_admin_books.col_account'|trans }}</th>
+                    <th>{{ 'association_admin_books.col_text'|trans }}</th>
+                    <th>{{ 'association_admin_books.col_category'|trans }}</th>
+                    <th class="has-text-right">{{ 'association_admin_books.col_amount'|trans }}</th>
+                    <th>
+                        {% if is_granted('association.finance') %}
+                            <a href="{{ path('app_admin_association_books_new') }}" title="{{ 'association_admin_books.button_new'|trans }}">
+                                <span class="icon"><i class="fa fa-plus"></i></span>
+                            </a>
+                        {% endif %}
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in bookings %}
+                    <tr>
+                        <td>{{ booking.voucherNumber }}{% if voucherCounts[booking.id] is defined %} <span class="icon is-small" title="{{ 'association_admin_books.tag_voucher'|trans }}"><i class="fa fa-paperclip"></i></span>{% endif %}</td>
+                        <td>{{ booking.bookedOn|display_date }}</td>
+                        <td>{{ booking.account.name }}</td>
+                        <td>{{ booking.text }}{% if booking.counterparty %}<br><span class="has-text-grey is-size-7">{{ booking.counterparty }}</span>{% endif %}</td>
+                        <td>
+                            {% if booking.transfer %}
+                                <span class="tag is-light">{{ 'association_admin_books.tag_transfer'|trans }}</span>
+                            {% else %}
+                                {{ booking.category.name }}<br><span class="has-text-grey is-size-7">{{ ('association_admin_books.sphere_' ~ booking.sphere)|trans }}</span>
+                            {% endif %}
+                            {% if booking.reverses %}<span class="tag is-light">{{ 'association_admin_books.tag_reversal'|trans }}</span>{% endif %}
+                        </td>
+                        <td class="has-text-right">{{ booking.amount|association_money(booking.currency) }}</td>
+                        <td>
+                            <a href="{{ path('app_admin_association_books_show', {'id': booking.id}) }}" title="{{ 'association_admin_books.button_open'|trans }}">
+                                <span class="icon"><i class="fa fa-eye"></i></span>
+                            </a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="7" class="has-text-grey">{{ 'association_admin_books.empty'|trans }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}
