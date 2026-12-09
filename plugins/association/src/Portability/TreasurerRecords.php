@@ -137,19 +137,18 @@ readonly class TreasurerRecords
      */
     public function import(array $rows, Organization $organization, ImportContext $context, array $bookings): void
     {
-        $isNew = $organization->getId() === null;
-        $this->importReports($rows, $organization, $context, $isNew);
-        $this->importAllowances($rows, $organization, $context, $bookings, $isNew);
-        $this->importReserves($rows, $organization, $context, $isNew);
-        $this->importLogs($rows, $organization, $isNew);
+        $this->importReports($rows, $organization, $context);
+        $this->importAllowances($rows, $organization, $context, $bookings);
+        $this->importReserves($rows, $organization, $context);
+        $this->importLogs($rows, $organization);
     }
 
     /**
      * @param array<array-key, mixed> $rows
      */
-    private function importReports(array $rows, Organization $organization, ImportContext $context, bool $isNew): void
+    private function importReports(array $rows, Organization $organization, ImportContext $context): void
     {
-        if (!$isNew && $this->reports->findForOrganization($organization) !== []) {
+        if ($this->reports->findForOrganization($organization) !== []) {
             return;
         }
         foreach ($this->rowsOf($rows, 'reports') as $row) {
@@ -205,13 +204,13 @@ readonly class TreasurerRecords
     /**
      * @param array<array-key, mixed> $rows
      */
-    private function importReserves(array $rows, Organization $organization, ImportContext $context, bool $isNew): void
+    private function importReserves(array $rows, Organization $organization, ImportContext $context): void
     {
-        if (!$isNew && $this->reserves->findForOrganization($organization) !== []) {
+        if ($this->reserves->findForOrganization($organization) !== []) {
             return;
         }
         $resolutions = [];
-        foreach ($isNew ? [] : $this->resolutions->findRegister($organization, null, null, null) as $resolution) {
+        foreach ($this->resolutions->findRegister($organization, null, null, null) as $resolution) {
             $resolutions[(string) $resolution->registerNumber()] = $resolution;
         }
         foreach ($this->rowsOf($rows, 'reserves') as $row) {
@@ -247,12 +246,11 @@ readonly class TreasurerRecords
     /**
      * @param array<array-key, mixed> $rows
      */
-    private function importLogs(array $rows, Organization $organization, bool $isNew): void
+    private function importLogs(array $rows, Organization $organization): void
     {
-        if (!$isNew) {
-            return;
-        }
-        foreach ($this->rowsOf($rows, 'retention_holds') as $row) {
+        $holds = $this->holds->findForOrganization($organization) === [] ? $this->rowsOf($rows, 'retention_holds') : [];
+        $exports = $this->exports->findForOrganization($organization) === [] ? $this->rowsOf($rows, 'books_exports') : [];
+        foreach ($holds as $row) {
             $reason = HoldReason::tryFrom((string) ($row['reason'] ?? ''));
             if ($reason !== null) {
                 $this->em->persist(
@@ -267,7 +265,7 @@ readonly class TreasurerRecords
                 );
             }
         }
-        foreach ($this->rowsOf($rows, 'books_exports') as $row) {
+        foreach ($exports as $row) {
             $start = $this->date($row['range_start'] ?? null);
             $end = $this->date($row['range_end'] ?? null);
             if ($start !== null && $end !== null) {
@@ -291,9 +289,9 @@ readonly class TreasurerRecords
      * @param array<array-key, mixed> $rows
      * @param array<string, Booking> $bookings
      */
-    private function importAllowances(array $rows, Organization $organization, ImportContext $context, array $bookings, bool $isNew): void
+    private function importAllowances(array $rows, Organization $organization, ImportContext $context, array $bookings): void
     {
-        if (!$isNew && $this->allowances->findForOrganization($organization) !== []) {
+        if ($this->allowances->findForOrganization($organization) !== []) {
             return;
         }
         foreach ($this->rowsOf($rows, 'allowances') as $row) {

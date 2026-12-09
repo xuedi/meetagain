@@ -138,12 +138,11 @@ readonly class BookRecords
      */
     public function import(array $rows, Organization $organization, ImportContext $context): array
     {
-        $isNew = $organization->getId() === null;
-        $accounts = $this->importAccounts($rows, $organization, $context, $isNew);
-        $categories = $this->importCategories($rows, $organization, $context, $isNew);
-        $bookings = $this->importBookings($rows, $organization, $context, $accounts, $categories, $isNew);
-        $this->importClosings($rows, $organization, $context, $bookings, $isNew);
-        $this->importCounts($rows, $context, $accounts, $bookings, $isNew);
+        $accounts = $this->importAccounts($rows, $organization, $context);
+        $categories = $this->importCategories($rows, $organization, $context);
+        $bookings = $this->importBookings($rows, $organization, $context, $accounts, $categories);
+        $this->importClosings($rows, $organization, $context, $bookings);
+        $this->importCounts($rows, $organization, $context, $accounts, $bookings);
         $settings = is_array($rows['books_settings'] ?? null) ? $rows['books_settings'] : [];
         if ($organization->getDatevConsultant() === null) {
             $organization->setDatevConsultant(is_int($settings['datev_consultant'] ?? null) ? $settings['datev_consultant'] : null);
@@ -182,10 +181,10 @@ readonly class BookRecords
      * @param array<array-key, mixed> $rows
      * @return array<int|string, MoneyAccount>
      */
-    private function importAccounts(array $rows, Organization $organization, ImportContext $context, bool $isNew): array
+    private function importAccounts(array $rows, Organization $organization, ImportContext $context): array
     {
         $existing = [];
-        foreach ($isNew ? [] : $this->accounts->findForOrganization($organization) as $account) {
+        foreach ($this->accounts->findForOrganization($organization) as $account) {
             $existing[$account->getName()] = $account;
         }
         $mapped = [];
@@ -224,10 +223,10 @@ readonly class BookRecords
      * @param array<array-key, mixed> $rows
      * @return array<int|string, Category>
      */
-    private function importCategories(array $rows, Organization $organization, ImportContext $context, bool $isNew): array
+    private function importCategories(array $rows, Organization $organization, ImportContext $context): array
     {
         $existing = [];
-        foreach ($isNew ? [] : $this->categories->findForOrganization($organization) as $category) {
+        foreach ($this->categories->findForOrganization($organization) as $category) {
             $existing[$category->getName()] = $category;
         }
         $mapped = [];
@@ -263,10 +262,10 @@ readonly class BookRecords
      * @param array<int|string, Category> $categories
      * @return array<string, Booking> voucher number => booking, imported and existing
      */
-    private function importBookings(array $rows, Organization $organization, ImportContext $context, array $accounts, array $categories, bool $isNew): array
+    private function importBookings(array $rows, Organization $organization, ImportContext $context, array $accounts, array $categories): array
     {
         $byVoucher = [];
-        foreach ($isNew ? [] : $this->bookings->findForOrganization($organization) as $booking) {
+        foreach ($this->bookings->findForOrganization($organization) as $booking) {
             $byVoucher[$booking->getVoucherNumber()] = $booking;
         }
         $created = [];
@@ -349,9 +348,9 @@ readonly class BookRecords
      * @param array<array-key, mixed> $rows
      * @param array<string, Booking> $bookings
      */
-    private function importClosings(array $rows, Organization $organization, ImportContext $context, array $bookings, bool $isNew): void
+    private function importClosings(array $rows, Organization $organization, ImportContext $context, array $bookings): void
     {
-        if (!$isNew && $this->closings->findForOrganization($organization) !== []) {
+        if ($this->closings->findForOrganization($organization) !== []) {
             foreach ($this->rowsOf($rows, 'closings') as $row) {
                 $context->count(self::KIND_CLOSINGS, Outcome::Matched);
             }
@@ -405,9 +404,9 @@ readonly class BookRecords
      * @param array<int|string, MoneyAccount> $accounts
      * @param array<string, Booking> $bookings
      */
-    private function importCounts(array $rows, ImportContext $context, array $accounts, array $bookings, bool $isNew): void
+    private function importCounts(array $rows, Organization $organization, ImportContext $context, array $accounts, array $bookings): void
     {
-        if (!$isNew) {
+        if ($this->counts->findForOrganization($organization) !== []) {
             return;
         }
         foreach ($this->rowsOf($rows, 'cash_counts') as $row) {
