@@ -1,7 +1,7 @@
 {
     "format": "meetagain-group-export",
     "version": "2.0",
-    "exported_at": "2026-01-05T00:00:00+01:00",
+    "exported_at": "2026-11-30T00:00:00+01:00",
     "plugins": [
         "dishes",
         "wishlist"
@@ -179,8 +179,8 @@
                 "de": "Sechs-Gänge-Menü aus Sizilien, live gekocht, mit Weinbegleitung und einem Rezeptheft zum Mitnehmen.",
                 "en": "A six-course Sicilian menu cooked in front of you, with wine pairings and a recipe booklet to take home."
             },
-            "start": "2025-12-13T19:00:00+01:00",
-            "stop": "2025-12-13T23:30:00+01:00",
+            "start": "2026-11-07T19:00:00+01:00",
+            "stop": "2026-11-07T23:30:00+01:00",
             "status": "published",
             "type": "Dinner",
             "series_ref": 9,
@@ -208,8 +208,8 @@
                 "de": "Langtisch-Thali im Gartenhaus. Vegetarisch, auf Bananenblättern serviert, bis nichts mehr da ist.",
                 "en": "A long-table thali dinner in the garden house. Vegetarian, hand-served on banana leaves, served until the food runs out."
             },
-            "start": "2026-01-31T18:30:00+01:00",
-            "stop": "2026-01-31T23:00:00+01:00",
+            "start": "2026-12-26T18:30:00+01:00",
+            "stop": "2026-12-26T23:00:00+01:00",
             "status": "published",
             "type": "Dinner",
             "series_ref": 10,
@@ -237,8 +237,8 @@
                 "de": "Sechs-Gänge-Menü aus Sizilien, live gekocht, mit Weinbegleitung und einem Rezeptheft zum Mitnehmen.",
                 "en": "A six-course Sicilian menu cooked in front of you, with wine pairings and a recipe booklet to take home."
             },
-            "start": "2026-01-13T19:00:00+01:00",
-            "stop": "2026-01-13T23:30:00+01:00",
+            "start": "2026-12-07T19:00:00+01:00",
+            "stop": "2026-12-07T23:30:00+01:00",
             "status": "published",
             "type": "Dinner",
             "series_ref": 9,
@@ -266,8 +266,8 @@
                 "de": "Sechs-Gänge-Menü aus Sizilien, live gekocht, mit Weinbegleitung und einem Rezeptheft zum Mitnehmen.",
                 "en": "A six-course Sicilian menu cooked in front of you, with wine pairings and a recipe booklet to take home."
             },
-            "start": "2026-02-13T19:00:00+01:00",
-            "stop": "2026-02-13T23:30:00+01:00",
+            "start": "2027-01-07T19:00:00+01:00",
+            "stop": "2027-01-07T23:30:00+01:00",
             "status": "published",
             "type": "Dinner",
             "series_ref": 9,
@@ -295,8 +295,8 @@
                 "de": "Sechs-Gänge-Menü aus Sizilien, live gekocht, mit Weinbegleitung und einem Rezeptheft zum Mitnehmen.",
                 "en": "A six-course Sicilian menu cooked in front of you, with wine pairings and a recipe booklet to take home."
             },
-            "start": "2026-03-13T19:00:00+01:00",
-            "stop": "2026-03-13T23:30:00+01:00",
+            "start": "2027-02-07T19:00:00+01:00",
+            "stop": "2027-02-07T23:30:00+01:00",
             "status": "published",
             "type": "Dinner",
             "series_ref": 9,
@@ -324,8 +324,8 @@
                 "de": "Sechs-Gänge-Menü aus Sizilien, live gekocht, mit Weinbegleitung und einem Rezeptheft zum Mitnehmen.",
                 "en": "A six-course Sicilian menu cooked in front of you, with wine pairings and a recipe booklet to take home."
             },
-            "start": "2026-04-13T19:00:00+02:00",
-            "stop": "2026-04-13T23:30:00+02:00",
+            "start": "2027-03-07T19:00:00+01:00",
+            "stop": "2027-03-07T23:30:00+01:00",
             "status": "published",
             "type": "Dinner",
             "series_ref": 9,
@@ -353,8 +353,8 @@
                 "de": "Sechs-Gänge-Menü aus Sizilien, live gekocht, mit Weinbegleitung und einem Rezeptheft zum Mitnehmen.",
                 "en": "A six-course Sicilian menu cooked in front of you, with wine pairings and a recipe booklet to take home."
             },
-            "start": "2026-05-13T19:00:00+02:00",
-            "stop": "2026-05-13T23:30:00+02:00",
+            "start": "2027-04-07T19:00:00+02:00",
+            "stop": "2027-04-07T23:30:00+02:00",
             "status": "published",
             "type": "Dinner",
             "series_ref": 9,
@@ -382,8 +382,8 @@
                 "de": "Sechs-Gänge-Menü aus Sizilien, live gekocht, mit Weinbegleitung und einem Rezeptheft zum Mitnehmen.",
                 "en": "A six-course Sicilian menu cooked in front of you, with wine pairings and a recipe booklet to take home."
             },
-            "start": "2026-06-13T19:00:00+02:00",
-            "stop": "2026-06-13T23:30:00+02:00",
+            "start": "2027-05-07T19:00:00+02:00",
+            "stop": "2027-05-07T23:30:00+02:00",
             "status": "published",
             "type": "Dinner",
             "series_ref": 9,
@@ -411,8 +411,8 @@
                 "de": "Langtisch-Thali im Gartenhaus. Vegetarisch, auf Bananenblättern serviert, bis nichts mehr da ist.",
                 "en": "A long-table thali dinner in the garden house. Vegetarian, hand-served on banana leaves, served until the food runs out."
             },
-            "start": "2026-03-31T18:30:00+02:00",
-            "stop": "2026-03-31T23:00:00+02:00",
+            "start": "2027-01-26T18:30:00+01:00",
+            "stop": "2027-01-26T23:00:00+01:00",
             "status": "published",
             "type": "Dinner",
             "series_ref": 10,
@@ -440,8 +440,95 @@
                 "de": "Langtisch-Thali im Gartenhaus. Vegetarisch, auf Bananenblättern serviert, bis nichts mehr da ist.",
                 "en": "A long-table thali dinner in the garden house. Vegetarian, hand-served on banana leaves, served until the food runs out."
             },
-            "start": "2026-05-31T18:30:00+02:00",
-            "stop": "2026-05-31T23:00:00+02:00",
+            "start": "2027-02-26T18:30:00+01:00",
+            "stop": "2027-02-26T23:00:00+01:00",
+            "status": "published",
+            "type": "Dinner",
+            "series_ref": 10,
+            "featured": false,
+            "location_ref": 14,
+            "host_refs": [
+                14
+            ],
+            "external_rsvp": 0,
+            "creator_email": "Koray.Okumus@example.org",
+            "image_file": "images/a50d367df60a05835ec92da4fa6c1d06e33a60db.jpg"
+        },
+        {
+            "ref": 80,
+            "initial": false,
+            "titles": {
+                "de": "Garten Supper Club - Südindisches Thali",
+                "en": "Garden Supper Club - South Indian Thali"
+            },
+            "descriptions": {
+                "de": "Sambar, Rasam, drei Chutneys, zwei Currys, Reis, Parotta und Payasam zum Nachtisch. Cash-Bar im Gartenhaus.",
+                "en": "Sambar, rasam, three chutneys, two curries, rice, parotta, and payasam for dessert. Cash bar inside the garden house."
+            },
+            "teasers": {
+                "de": "Langtisch-Thali im Gartenhaus. Vegetarisch, auf Bananenblättern serviert, bis nichts mehr da ist.",
+                "en": "A long-table thali dinner in the garden house. Vegetarian, hand-served on banana leaves, served until the food runs out."
+            },
+            "start": "2027-03-26T18:30:00+01:00",
+            "stop": "2027-03-26T23:00:00+01:00",
+            "status": "published",
+            "type": "Dinner",
+            "series_ref": 10,
+            "featured": false,
+            "location_ref": 14,
+            "host_refs": [
+                14
+            ],
+            "external_rsvp": 0,
+            "creator_email": "Koray.Okumus@example.org",
+            "image_file": "images/a50d367df60a05835ec92da4fa6c1d06e33a60db.jpg"
+        },
+        {
+            "ref": 81,
+            "initial": false,
+            "titles": {
+                "de": "Garten Supper Club - Südindisches Thali",
+                "en": "Garden Supper Club - South Indian Thali"
+            },
+            "descriptions": {
+                "de": "Sambar, Rasam, drei Chutneys, zwei Currys, Reis, Parotta und Payasam zum Nachtisch. Cash-Bar im Gartenhaus.",
+                "en": "Sambar, rasam, three chutneys, two curries, rice, parotta, and payasam for dessert. Cash bar inside the garden house."
+            },
+            "teasers": {
+                "de": "Langtisch-Thali im Gartenhaus. Vegetarisch, auf Bananenblättern serviert, bis nichts mehr da ist.",
+                "en": "A long-table thali dinner in the garden house. Vegetarian, hand-served on banana leaves, served until the food runs out."
+            },
+            "start": "2027-04-26T18:30:00+02:00",
+            "stop": "2027-04-26T23:00:00+02:00",
+            "status": "published",
+            "type": "Dinner",
+            "series_ref": 10,
+            "featured": false,
+            "location_ref": 14,
+            "host_refs": [
+                14
+            ],
+            "external_rsvp": 0,
+            "creator_email": "Koray.Okumus@example.org",
+            "image_file": "images/a50d367df60a05835ec92da4fa6c1d06e33a60db.jpg"
+        },
+        {
+            "ref": 82,
+            "initial": false,
+            "titles": {
+                "de": "Garten Supper Club - Südindisches Thali",
+                "en": "Garden Supper Club - South Indian Thali"
+            },
+            "descriptions": {
+                "de": "Sambar, Rasam, drei Chutneys, zwei Currys, Reis, Parotta und Payasam zum Nachtisch. Cash-Bar im Gartenhaus.",
+                "en": "Sambar, rasam, three chutneys, two curries, rice, parotta, and payasam for dessert. Cash bar inside the garden house."
+            },
+            "teasers": {
+                "de": "Langtisch-Thali im Gartenhaus. Vegetarisch, auf Bananenblättern serviert, bis nichts mehr da ist.",
+                "en": "A long-table thali dinner in the garden house. Vegetarian, hand-served on banana leaves, served until the food runs out."
+            },
+            "start": "2027-05-26T18:30:00+02:00",
+            "stop": "2027-05-26T23:00:00+02:00",
             "status": "published",
             "type": "Dinner",
             "series_ref": 10,
@@ -768,7 +855,7 @@
             "position": 1,
             "section_label": "Antipasti",
             "created_by_email": "Natali.Craig@example.org",
-            "created_at": "2025-11-15T19:00:00+01:00"
+            "created_at": "2026-10-10T19:00:00+02:00"
         },
         {
             "event_ref": 70,
@@ -777,7 +864,7 @@
             "position": 2,
             "section_label": "Antipasti",
             "created_by_email": "Natali.Craig@example.org",
-            "created_at": "2025-11-15T19:00:00+01:00"
+            "created_at": "2026-10-10T19:00:00+02:00"
         },
         {
             "event_ref": 70,
@@ -786,7 +873,7 @@
             "position": 3,
             "section_label": "Primi",
             "created_by_email": "Natali.Craig@example.org",
-            "created_at": "2025-11-15T19:00:00+01:00"
+            "created_at": "2026-10-10T19:00:00+02:00"
         },
         {
             "event_ref": 70,
@@ -795,7 +882,7 @@
             "position": 4,
             "section_label": "Secondi",
             "created_by_email": "Natali.Craig@example.org",
-            "created_at": "2025-11-15T19:00:00+01:00"
+            "created_at": "2026-10-10T19:00:00+02:00"
         },
         {
             "event_ref": 70,
@@ -804,7 +891,7 @@
             "position": 5,
             "section_label": "Dolci",
             "created_by_email": "Natali.Craig@example.org",
-            "created_at": "2025-11-15T19:00:00+01:00"
+            "created_at": "2026-10-10T19:00:00+02:00"
         },
         {
             "event_ref": 70,
@@ -813,7 +900,7 @@
             "position": 6,
             "section_label": "Dolci",
             "created_by_email": "Natali.Craig@example.org",
-            "created_at": "2025-11-15T19:00:00+01:00"
+            "created_at": "2026-10-10T19:00:00+02:00"
         }
     ],
     "topics": [],
@@ -922,42 +1009,42 @@
                 "image_file": "images/b15b39e46b5b9b54944a307d7340225658b701dd.jpg",
                 "uploader_email": "Natali.Craig@example.org",
                 "sort_order": 0,
-                "created_at": "2025-01-06T00:00:00+01:00"
+                "created_at": "2025-12-01T00:00:00+01:00"
             },
             {
                 "dish_ref": 2,
                 "image_file": "images/e67cb7fd6fb651ae1106f07e250ba86b0f00faa2.jpg",
                 "uploader_email": "Natali.Craig@example.org",
                 "sort_order": 0,
-                "created_at": "2025-01-06T00:00:00+01:00"
+                "created_at": "2025-12-01T00:00:00+01:00"
             },
             {
                 "dish_ref": 3,
                 "image_file": "images/211a4b6adacaa41ac0ad0750583dab1b03f52179.jpg",
                 "uploader_email": "Natali.Craig@example.org",
                 "sort_order": 0,
-                "created_at": "2025-01-06T00:00:00+01:00"
+                "created_at": "2025-12-01T00:00:00+01:00"
             },
             {
                 "dish_ref": 4,
                 "image_file": "images/23416a5c69b5d58666646b80780cbbaff6350b0d.jpg",
                 "uploader_email": "Natali.Craig@example.org",
                 "sort_order": 0,
-                "created_at": "2025-01-06T00:00:00+01:00"
+                "created_at": "2025-12-01T00:00:00+01:00"
             },
             {
                 "dish_ref": 5,
                 "image_file": "images/31cb1924e003c4becce93897011efc881e5f5162.jpg",
                 "uploader_email": "Natali.Craig@example.org",
                 "sort_order": 0,
-                "created_at": "2025-01-06T00:00:00+01:00"
+                "created_at": "2025-12-01T00:00:00+01:00"
             },
             {
                 "dish_ref": 6,
                 "image_file": "images/d5f7942afee433430e48032edd1558fbc9d04fe2.jpg",
                 "uploader_email": "Natali.Craig@example.org",
                 "sort_order": 0,
-                "created_at": "2025-01-06T00:00:00+01:00"
+                "created_at": "2025-12-01T00:00:00+01:00"
             }
         ]
     },
@@ -967,35 +1054,35 @@
             "item_type": "dish",
             "item_ref": 6,
             "priority_counter": 0,
-            "created_at": "2025-11-30T20:00:00+01:00"
+            "created_at": "2026-10-25T20:00:00+01:00"
         },
         {
             "email": "Koray.Okumus@example.org",
             "item_type": "dish",
             "item_ref": 1,
             "priority_counter": 0,
-            "created_at": "2025-11-30T20:00:00+01:00"
+            "created_at": "2026-10-25T20:00:00+01:00"
         },
         {
             "email": "Phoenix.Baker@example.org",
             "item_type": "dish",
             "item_ref": 4,
             "priority_counter": 0,
-            "created_at": "2025-11-30T20:00:00+01:00"
+            "created_at": "2026-10-25T20:00:00+01:00"
         },
         {
             "email": "Crystal.Liu@example.org",
             "item_type": "dish",
             "item_ref": 6,
             "priority_counter": 0,
-            "created_at": "2025-11-30T20:00:00+01:00"
+            "created_at": "2026-10-25T20:00:00+01:00"
         },
         {
             "email": "Crystal.Liu@example.org",
             "item_type": "dish",
             "item_ref": 3,
             "priority_counter": 0,
-            "created_at": "2025-11-30T20:00:00+01:00"
+            "created_at": "2026-10-25T20:00:00+01:00"
         }
     ],
     "ballots": [
@@ -1007,13 +1094,13 @@
             "status": "tallied",
             "tally_mode": "single",
             "settlement_mode": "automatic",
-            "deadline": "2025-12-12T19:00:00+01:00",
+            "deadline": "2026-11-06T19:00:00+01:00",
             "opened_by_email": "Natali.Craig@example.org",
             "winning_key": "3",
             "tied_keys": [],
             "settled_by_email": null,
             "settled_at": null,
-            "created_at": "2025-11-15T19:00:00+01:00",
+            "created_at": "2026-10-10T19:00:00+02:00",
             "candidates": [
                 {
                     "key": "3",
@@ -1073,13 +1160,13 @@
             "status": "open",
             "tally_mode": "single",
             "settlement_mode": "automatic",
-            "deadline": "2026-01-30T18:30:00+01:00",
+            "deadline": "2026-12-25T18:30:00+01:00",
             "opened_by_email": "Natali.Craig@example.org",
             "winning_key": null,
             "tied_keys": [],
             "settled_by_email": null,
             "settled_at": null,
-            "created_at": "2026-01-03T18:30:00+01:00",
+            "created_at": "2026-11-28T18:30:00+01:00",
             "candidates": [
                 {
                     "key": "1",

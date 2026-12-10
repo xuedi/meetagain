@@ -1,7 +1,7 @@
 {
     "format": "meetagain-group-export",
     "version": "2.0",
-    "exported_at": "2026-01-05T00:00:00+01:00",
+    "exported_at": "2026-11-30T00:00:00+01:00",
     "plugins": [
         "boardgames",
         "fediverse",
@@ -400,8 +400,8 @@
                 "fr": "Rejoins notre rencontre du mercredi au Spreeblick Cafe pour discuter des actualités du weiqi international et jouer quelques parties. Nous avons 6 jeux de plateaux à disposition, mais n'hésite pas à apporter le tien.",
                 "zh": "欢迎参加每周三在施普雷布里克咖啡馆举办的围棋聚会，共同探讨国际围棋动态并切磋棋艺。现场备有6套棋具，您也可自带棋具前来。"
             },
-            "start": "2025-11-12T18:00:00+01:00",
-            "stop": "2025-11-12T21:00:00+01:00",
+            "start": "2026-10-07T18:00:00+02:00",
+            "stop": "2026-10-07T21:00:00+02:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 1,
@@ -441,8 +441,8 @@
                 "fr": "Championnat annuel de la ville pour tous les niveaux. Système d'appariement McMahon, 5 rondes.",
                 "zh": "年度城市锦标赛，所有水平均可参加。麦克马洪配对系统，5轮比赛。"
             },
-            "start": "2026-03-14T09:00:00+01:00",
-            "stop": "2026-03-14T18:00:00+01:00",
+            "start": "2027-02-06T09:00:00+01:00",
+            "stop": "2027-02-06T18:00:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": null,
@@ -480,8 +480,8 @@
                 "fr": "Introduction complète au Go pour les grands débutants. Événement gratuit, tout le matériel fourni.",
                 "zh": "为零基础初学者提供的完整围棋入门。免费活动，提供所有材料。"
             },
-            "start": "2026-02-14T14:00:00+01:00",
-            "stop": "2026-02-14T17:00:00+01:00",
+            "start": "2027-01-09T14:00:00+01:00",
+            "stop": "2027-01-09T17:00:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 2,
@@ -519,8 +519,8 @@
                 "fr": "Regarde un joueur 5-dan affronter plusieurs adversaires à la fois. Commentaires inclus !",
                 "zh": "观看5段棋手同时对抗多名对手。包含解说！"
             },
-            "start": "2026-01-31T15:00:00+01:00",
-            "stop": "2026-01-31T18:00:00+01:00",
+            "start": "2026-12-26T15:00:00+01:00",
+            "stop": "2026-12-26T18:00:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": null,
@@ -557,8 +557,8 @@
                 "fr": "Week-end d'entraînement intensif dans la nature. Conférences, analyses de parties et beaucoup de temps de jeu.",
                 "zh": "在大自然中进行的密集训练周末。讲座、棋局复盘和大量对弈时间。"
             },
-            "start": "2026-02-27T16:00:00+01:00",
-            "stop": "2026-03-01T16:00:00+01:00",
+            "start": "2027-01-22T16:00:00+01:00",
+            "stop": "2027-01-24T16:00:00+01:00",
             "status": "published",
             "type": "Outdoor",
             "series_ref": null,
@@ -597,8 +597,8 @@
                 "fr": "Rejoins notre rencontre du mercredi au Spreeblick Cafe pour discuter des actualités du weiqi international et jouer quelques parties. Nous avons 6 jeux de plateaux à disposition, mais n'hésite pas à apporter le tien.",
                 "zh": "欢迎参加每周三在施普雷布里克咖啡馆举办的围棋聚会，共同探讨国际围棋动态并切磋棋艺。现场备有6套棋具，您也可自带棋具前来。"
             },
-            "start": "2026-01-07T18:00:00+01:00",
-            "stop": "2026-01-07T21:00:00+01:00",
+            "start": "2026-12-02T18:00:00+01:00",
+            "stop": "2026-12-02T21:00:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 1,
@@ -638,8 +638,8 @@
                 "fr": "Rejoins notre rencontre du mercredi au Spreeblick Cafe pour discuter des actualités du weiqi international et jouer quelques parties. Nous avons 6 jeux de plateaux à disposition, mais n'hésite pas à apporter le tien.",
                 "zh": "欢迎参加每周三在施普雷布里克咖啡馆举办的围棋聚会，共同探讨国际围棋动态并切磋棋艺。现场备有6套棋具，您也可自带棋具前来。"
             },
-            "start": "2026-01-14T18:00:00+01:00",
-            "stop": "2026-01-14T21:00:00+01:00",
+            "start": "2026-12-09T18:00:00+01:00",
+            "stop": "2026-12-09T21:00:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 1,
@@ -679,8 +679,8 @@
                 "fr": "Rejoins notre rencontre du mercredi au Spreeblick Cafe pour discuter des actualités du weiqi international et jouer quelques parties. Nous avons 6 jeux de plateaux à disposition, mais n'hésite pas à apporter le tien.",
                 "zh": "欢迎参加每周三在施普雷布里克咖啡馆举办的围棋聚会，共同探讨国际围棋动态并切磋棋艺。现场备有6套棋具，您也可自带棋具前来。"
             },
-            "start": "2026-01-21T18:00:00+01:00",
-            "stop": "2026-01-21T21:00:00+01:00",
+            "start": "2026-12-16T18:00:00+01:00",
+            "stop": "2026-12-16T21:00:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 1,
@@ -720,8 +720,8 @@
                 "fr": "Rejoins notre rencontre du mercredi au Spreeblick Cafe pour discuter des actualités du weiqi international et jouer quelques parties. Nous avons 6 jeux de plateaux à disposition, mais n'hésite pas à apporter le tien.",
                 "zh": "欢迎参加每周三在施普雷布里克咖啡馆举办的围棋聚会，共同探讨国际围棋动态并切磋棋艺。现场备有6套棋具，您也可自带棋具前来。"
             },
-            "start": "2026-01-28T18:00:00+01:00",
-            "stop": "2026-01-28T21:00:00+01:00",
+            "start": "2026-12-23T18:00:00+01:00",
+            "stop": "2026-12-23T21:00:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 1,
@@ -761,8 +761,8 @@
                 "fr": "Rejoins notre rencontre du mercredi au Spreeblick Cafe pour discuter des actualités du weiqi international et jouer quelques parties. Nous avons 6 jeux de plateaux à disposition, mais n'hésite pas à apporter le tien.",
                 "zh": "欢迎参加每周三在施普雷布里克咖啡馆举办的围棋聚会，共同探讨国际围棋动态并切磋棋艺。现场备有6套棋具，您也可自带棋具前来。"
             },
-            "start": "2026-02-04T18:00:00+01:00",
-            "stop": "2026-02-04T21:00:00+01:00",
+            "start": "2026-12-30T18:00:00+01:00",
+            "stop": "2026-12-30T21:00:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 1,
@@ -802,8 +802,8 @@
                 "fr": "Rejoins notre rencontre du mercredi au Spreeblick Cafe pour discuter des actualités du weiqi international et jouer quelques parties. Nous avons 6 jeux de plateaux à disposition, mais n'hésite pas à apporter le tien.",
                 "zh": "欢迎参加每周三在施普雷布里克咖啡馆举办的围棋聚会，共同探讨国际围棋动态并切磋棋艺。现场备有6套棋具，您也可自带棋具前来。"
             },
-            "start": "2026-02-11T18:00:00+01:00",
-            "stop": "2026-02-11T21:00:00+01:00",
+            "start": "2027-01-06T18:00:00+01:00",
+            "stop": "2027-01-06T21:00:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 1,
@@ -843,8 +843,8 @@
                 "fr": "Rejoins notre rencontre du mercredi au Spreeblick Cafe pour discuter des actualités du weiqi international et jouer quelques parties. Nous avons 6 jeux de plateaux à disposition, mais n'hésite pas à apporter le tien.",
                 "zh": "欢迎参加每周三在施普雷布里克咖啡馆举办的围棋聚会，共同探讨国际围棋动态并切磋棋艺。现场备有6套棋具，您也可自带棋具前来。"
             },
-            "start": "2026-02-18T18:00:00+01:00",
-            "stop": "2026-02-18T21:00:00+01:00",
+            "start": "2027-01-13T18:00:00+01:00",
+            "stop": "2027-01-13T21:00:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 1,
@@ -884,8 +884,8 @@
                 "fr": "Rejoins notre rencontre du mercredi au Spreeblick Cafe pour discuter des actualités du weiqi international et jouer quelques parties. Nous avons 6 jeux de plateaux à disposition, mais n'hésite pas à apporter le tien.",
                 "zh": "欢迎参加每周三在施普雷布里克咖啡馆举办的围棋聚会，共同探讨国际围棋动态并切磋棋艺。现场备有6套棋具，您也可自带棋具前来。"
             },
-            "start": "2026-02-25T18:00:00+01:00",
-            "stop": "2026-02-25T21:00:00+01:00",
+            "start": "2027-01-20T18:00:00+01:00",
+            "stop": "2027-01-20T21:00:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 1,
@@ -925,8 +925,8 @@
                 "fr": "Rejoins notre rencontre du mercredi au Spreeblick Cafe pour discuter des actualités du weiqi international et jouer quelques parties. Nous avons 6 jeux de plateaux à disposition, mais n'hésite pas à apporter le tien.",
                 "zh": "欢迎参加每周三在施普雷布里克咖啡馆举办的围棋聚会，共同探讨国际围棋动态并切磋棋艺。现场备有6套棋具，您也可自带棋具前来。"
             },
-            "start": "2026-03-04T18:00:00+01:00",
-            "stop": "2026-03-04T21:00:00+01:00",
+            "start": "2027-01-27T18:00:00+01:00",
+            "stop": "2027-01-27T21:00:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 1,
@@ -966,8 +966,8 @@
                 "fr": "Rejoins notre rencontre du mercredi au Spreeblick Cafe pour discuter des actualités du weiqi international et jouer quelques parties. Nous avons 6 jeux de plateaux à disposition, mais n'hésite pas à apporter le tien.",
                 "zh": "欢迎参加每周三在施普雷布里克咖啡馆举办的围棋聚会，共同探讨国际围棋动态并切磋棋艺。现场备有6套棋具，您也可自带棋具前来。"
             },
-            "start": "2026-03-11T18:00:00+01:00",
-            "stop": "2026-03-11T21:00:00+01:00",
+            "start": "2027-02-03T18:00:00+01:00",
+            "stop": "2027-02-03T21:00:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 1,
@@ -1007,8 +1007,8 @@
                 "fr": "Rejoins notre rencontre du mercredi au Spreeblick Cafe pour discuter des actualités du weiqi international et jouer quelques parties. Nous avons 6 jeux de plateaux à disposition, mais n'hésite pas à apporter le tien.",
                 "zh": "欢迎参加每周三在施普雷布里克咖啡馆举办的围棋聚会，共同探讨国际围棋动态并切磋棋艺。现场备有6套棋具，您也可自带棋具前来。"
             },
-            "start": "2026-03-18T18:00:00+01:00",
-            "stop": "2026-03-18T21:00:00+01:00",
+            "start": "2027-02-10T18:00:00+01:00",
+            "stop": "2027-02-10T21:00:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 1,
@@ -1048,8 +1048,8 @@
                 "fr": "Rejoins notre rencontre du mercredi au Spreeblick Cafe pour discuter des actualités du weiqi international et jouer quelques parties. Nous avons 6 jeux de plateaux à disposition, mais n'hésite pas à apporter le tien.",
                 "zh": "欢迎参加每周三在施普雷布里克咖啡馆举办的围棋聚会，共同探讨国际围棋动态并切磋棋艺。现场备有6套棋具，您也可自带棋具前来。"
             },
-            "start": "2026-03-25T18:00:00+01:00",
-            "stop": "2026-03-25T21:00:00+01:00",
+            "start": "2027-02-17T18:00:00+01:00",
+            "stop": "2027-02-17T21:00:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 1,
@@ -1089,8 +1089,8 @@
                 "fr": "Rejoins notre rencontre du mercredi au Spreeblick Cafe pour discuter des actualités du weiqi international et jouer quelques parties. Nous avons 6 jeux de plateaux à disposition, mais n'hésite pas à apporter le tien.",
                 "zh": "欢迎参加每周三在施普雷布里克咖啡馆举办的围棋聚会，共同探讨国际围棋动态并切磋棋艺。现场备有6套棋具，您也可自带棋具前来。"
             },
-            "start": "2026-04-01T18:00:00+02:00",
-            "stop": "2026-04-01T21:00:00+02:00",
+            "start": "2027-02-24T18:00:00+01:00",
+            "stop": "2027-02-24T21:00:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 1,
@@ -1130,8 +1130,8 @@
                 "fr": "Introduction complète au Go pour les grands débutants. Événement gratuit, tout le matériel fourni.",
                 "zh": "为零基础初学者提供的完整围棋入门。免费活动，提供所有材料。"
             },
-            "start": "2026-03-14T14:00:00+01:00",
-            "stop": "2026-03-14T17:00:00+01:00",
+            "start": "2027-02-09T14:00:00+01:00",
+            "stop": "2027-02-09T17:00:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 2,
@@ -1169,8 +1169,8 @@
                 "fr": "Introduction complète au Go pour les grands débutants. Événement gratuit, tout le matériel fourni.",
                 "zh": "为零基础初学者提供的完整围棋入门。免费活动，提供所有材料。"
             },
-            "start": "2026-04-14T14:00:00+02:00",
-            "stop": "2026-04-14T17:00:00+02:00",
+            "start": "2027-03-09T14:00:00+01:00",
+            "stop": "2027-03-09T17:00:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 2,
@@ -1208,8 +1208,8 @@
                 "fr": "Introduction complète au Go pour les grands débutants. Événement gratuit, tout le matériel fourni.",
                 "zh": "为零基础初学者提供的完整围棋入门。免费活动，提供所有材料。"
             },
-            "start": "2026-05-14T14:00:00+02:00",
-            "stop": "2026-05-14T17:00:00+02:00",
+            "start": "2027-04-09T14:00:00+02:00",
+            "stop": "2027-04-09T17:00:00+02:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 2,
@@ -1247,8 +1247,8 @@
                 "fr": "Introduction complète au Go pour les grands débutants. Événement gratuit, tout le matériel fourni.",
                 "zh": "为零基础初学者提供的完整围棋入门。免费活动，提供所有材料。"
             },
-            "start": "2026-06-14T14:00:00+02:00",
-            "stop": "2026-06-14T17:00:00+02:00",
+            "start": "2027-05-09T14:00:00+02:00",
+            "stop": "2027-05-09T17:00:00+02:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 2,
@@ -2555,7 +2555,7 @@
             "position": 0,
             "section_label": null,
             "created_by_email": "Adem.Lane@example.org",
-            "created_at": "2025-11-20T09:00:00+01:00"
+            "created_at": "2026-10-15T09:00:00+02:00"
         },
         {
             "event_ref": 1,
@@ -2564,7 +2564,7 @@
             "position": 1,
             "section_label": null,
             "created_by_email": "Adem.Lane@example.org",
-            "created_at": "2025-11-20T09:05:00+01:00"
+            "created_at": "2026-10-15T09:05:00+02:00"
         }
     ],
     "topics": [],
@@ -2574,85 +2574,97 @@
             "target_type": "event",
             "target_ref": 1,
             "email": "admin@example.org",
-            "created_at": "2025-11-13T12:00:00+01:00",
-            "content": "Great game analysis session tonight!"
+            "created_at": "2026-10-08T12:00:00+02:00",
+            "content": "Great game analysis session tonight!",
+            "notified_at": null
         },
         {
             "target_type": "event",
             "target_ref": 1,
             "email": "Adem.Lane@example.org",
-            "created_at": "2025-11-13T14:00:00+01:00",
-            "content": "Thanks for teaching me the avalanche joseki"
+            "created_at": "2026-10-08T14:00:00+02:00",
+            "content": "Thanks for teaching me the avalanche joseki",
+            "notified_at": null
         },
         {
             "target_type": "event",
             "target_ref": 1,
             "email": "admin@example.org",
-            "created_at": "2025-11-13T15:00:00+01:00",
-            "content": "@Adem, we should practice that next week"
+            "created_at": "2026-10-08T15:00:00+02:00",
+            "content": "@Adem, we should practice that next week",
+            "notified_at": null
         },
         {
             "target_type": "event",
             "target_ref": 1,
             "email": "Crystal.Liu@example.org",
-            "created_at": "2025-11-13T16:00:00+01:00",
-            "content": "Next time I will challenge you to a handicap game"
+            "created_at": "2026-10-08T16:00:00+02:00",
+            "content": "Next time I will challenge you to a handicap game",
+            "notified_at": null
         },
         {
             "target_type": "event",
             "target_ref": 2,
             "email": "Alisa.Hester@example.org",
-            "created_at": "2026-02-03T19:00:00+01:00",
-            "content": "Looking forward to this! Is there a dan division?"
+            "created_at": "2027-01-12T19:00:00+01:00",
+            "content": "Looking forward to this! Is there a dan division?",
+            "notified_at": null
         },
         {
             "target_type": "event",
             "target_ref": 2,
             "email": "admin@example.org",
-            "created_at": "2026-02-03T21:00:00+01:00",
-            "content": "Yes! Dan and kyu divisions, both use same McMahon system."
+            "created_at": "2027-01-12T21:00:00+01:00",
+            "content": "Yes! Dan and kyu divisions, both use same McMahon system.",
+            "notified_at": null
         },
         {
             "target_type": "event",
             "target_ref": 4,
             "email": "Mollie.Hall@example.org",
-            "created_at": "2026-01-19T18:00:00+01:00",
-            "content": "Can I watch if I don't want to play?"
+            "created_at": "2026-12-14T18:00:00+01:00",
+            "content": "Can I watch if I don't want to play?",
+            "notified_at": null
         },
         {
             "target_type": "event",
             "target_ref": 4,
             "email": "admin@example.org",
-            "created_at": "2026-01-19T19:00:00+01:00",
-            "content": "Absolutely! Spectators are welcome to watch and learn."
+            "created_at": "2026-12-14T19:00:00+01:00",
+            "content": "Absolutely! Spectators are welcome to watch and learn.",
+            "notified_at": null
         },
         {
             "target_type": "event",
             "target_ref": 6,
             "email": "Adem.Lane@example.org",
-            "created_at": "2026-01-05T18:00:00+01:00",
-            "content": "Great to see so many new faces last week!"
+            "created_at": "2026-11-30T18:00:00+01:00",
+            "content": "Great to see so many new faces last week!",
+            "notified_at": null
         },
         {
             "target_type": "event",
             "target_ref": 7,
             "email": "Crystal.Liu@example.org",
-            "created_at": "2026-01-11T18:00:00+01:00",
-            "content": "Thanks for organizing!"
+            "created_at": "2026-12-06T18:00:00+01:00",
+            "content": "Thanks for organizing!",
+            "notified_at": null
         },
         {
             "target_type": "event",
             "target_ref": 9,
             "email": "Mollie.Hall@example.org",
-            "created_at": "2026-01-28T13:00:00+01:00",
-            "content": "I might be a bit late"
+            "created_at": "2026-12-23T13:00:00+01:00",
+            "content": "I might be a bit late",
+            "notified_at": null
         },
         {
             "target_type": "event",
             "target_ref": 19,
             "email": "Aliah.Lane@example.org",
-            "created_at": "2026-03-11T14:00:00+01:00",
-            "content": "Can I bring a friend who has never played?"
+            "created_at": "2027-02-06T14:00:00+01:00",
+            "content": "Can I bring a friend who has never played?",
+            "notified_at": null
         }
     ],
     "change_proposals": [],

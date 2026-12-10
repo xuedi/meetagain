@@ -1,7 +1,7 @@
 {
     "format": "meetagain-group-export",
     "version": "2.0",
-    "exported_at": "2026-01-05T00:00:00+01:00",
+    "exported_at": "2026-11-30T00:00:00+01:00",
     "plugins": [
         "fediverse",
         "glossary",
@@ -155,95 +155,8 @@
     ],
     "events": [
         {
-            "ref": 93,
-            "initial": true,
-            "titles": {
-                "en": "Chinese Phrase Exchange",
-                "zh": "中文短语交流会"
-            },
-            "descriptions": {
-                "en": "We meet at the teahouse, each bring a favourite everyday phrase with its pinyin, and add the best ones to our shared glossary.",
-                "zh": "我们在茶馆见面，每人带一个喜欢的日常短语和拼音，把最好的加入我们的共享词库。"
-            },
-            "teasers": {
-                "en": "A relaxed afternoon of everyday Chinese over tea. Bring a phrase, leave with ten.",
-                "zh": "在茶馆里轻松地聊日常中文。带一个短语来，带十个走。"
-            },
-            "start": "2025-12-21T15:00:00+01:00",
-            "stop": "2025-12-21T17:30:00+01:00",
-            "status": "published",
-            "type": "Regular",
-            "series_ref": 13,
-            "featured": false,
-            "location_ref": 17,
-            "host_refs": [
-                17
-            ],
-            "external_rsvp": 0,
-            "creator_email": "Crystal.Liu@example.org",
-            "image_file": "images/931dd8aa97a2e0e987121dd65808ac66d173cbf6.jpg"
-        },
-        {
-            "ref": 94,
-            "initial": true,
-            "titles": {
-                "en": "Chinese Phrase Exchange - Idioms Special",
-                "zh": "中文短语交流会 - 成语专场"
-            },
-            "descriptions": {
-                "en": "Each member brings one idiom, its literal meaning, and when to actually use it. We add the keepers to the glossary under the Idioms category.",
-                "zh": "每位成员带一个成语、它的字面意思以及实际的用法。我们把好的收录到词库的成语分类里。"
-            },
-            "teasers": {
-                "en": "This edition is all about chengyu - four-character idioms and the stories behind them.",
-                "zh": "本期专攻成语 - 四字成语及其背后的故事。"
-            },
-            "start": "2026-02-01T15:00:00+01:00",
-            "stop": "2026-02-01T17:30:00+01:00",
-            "status": "published",
-            "type": "Regular",
-            "series_ref": 14,
-            "featured": true,
-            "location_ref": 17,
-            "host_refs": [
-                17
-            ],
-            "external_rsvp": 0,
-            "creator_email": "Demi.Wilkinson@example.org",
-            "image_file": "images/2817b36c58d4b2a2249c3a5d30f8dbd1618cc8fa.jpg"
-        },
-        {
-            "ref": 95,
-            "initial": false,
-            "titles": {
-                "en": "Chinese Phrase Exchange",
-                "zh": "中文短语交流会"
-            },
-            "descriptions": {
-                "en": "We meet at the teahouse, each bring a favourite everyday phrase with its pinyin, and add the best ones to our shared glossary.",
-                "zh": "我们在茶馆见面，每人带一个喜欢的日常短语和拼音，把最好的加入我们的共享词库。"
-            },
-            "teasers": {
-                "en": "A relaxed afternoon of everyday Chinese over tea. Bring a phrase, leave with ten.",
-                "zh": "在茶馆里轻松地聊日常中文。带一个短语来，带十个走。"
-            },
-            "start": "2026-01-18T15:00:00+01:00",
-            "stop": "2026-01-18T17:30:00+01:00",
-            "status": "published",
-            "type": "Regular",
-            "series_ref": 13,
-            "featured": false,
-            "location_ref": 17,
-            "host_refs": [
-                17
-            ],
-            "external_rsvp": 0,
-            "creator_email": "Crystal.Liu@example.org",
-            "image_file": "images/931dd8aa97a2e0e987121dd65808ac66d173cbf6.jpg"
-        },
-        {
             "ref": 96,
-            "initial": false,
+            "initial": true,
             "titles": {
                 "en": "Chinese Phrase Exchange",
                 "zh": "中文短语交流会"
@@ -256,8 +169,8 @@
                 "en": "A relaxed afternoon of everyday Chinese over tea. Bring a phrase, leave with ten.",
                 "zh": "在茶馆里轻松地聊日常中文。带一个短语来，带十个走。"
             },
-            "start": "2026-02-01T15:00:00+01:00",
-            "stop": "2026-02-01T17:30:00+01:00",
+            "start": "2026-11-15T15:00:00+01:00",
+            "stop": "2026-11-15T17:30:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 13,
@@ -272,32 +185,32 @@
         },
         {
             "ref": 97,
-            "initial": false,
+            "initial": true,
             "titles": {
-                "en": "Chinese Phrase Exchange",
-                "zh": "中文短语交流会"
+                "en": "Chinese Phrase Exchange - Idioms Special",
+                "zh": "中文短语交流会 - 成语专场"
             },
             "descriptions": {
-                "en": "We meet at the teahouse, each bring a favourite everyday phrase with its pinyin, and add the best ones to our shared glossary.",
-                "zh": "我们在茶馆见面，每人带一个喜欢的日常短语和拼音，把最好的加入我们的共享词库。"
+                "en": "Each member brings one idiom, its literal meaning, and when to actually use it. We add the keepers to the glossary under the Idioms category.",
+                "zh": "每位成员带一个成语、它的字面意思以及实际的用法。我们把好的收录到词库的成语分类里。"
             },
             "teasers": {
-                "en": "A relaxed afternoon of everyday Chinese over tea. Bring a phrase, leave with ten.",
-                "zh": "在茶馆里轻松地聊日常中文。带一个短语来，带十个走。"
+                "en": "This edition is all about chengyu - four-character idioms and the stories behind them.",
+                "zh": "本期专攻成语 - 四字成语及其背后的故事。"
             },
-            "start": "2026-02-15T15:00:00+01:00",
-            "stop": "2026-02-15T17:30:00+01:00",
+            "start": "2026-12-27T15:00:00+01:00",
+            "stop": "2026-12-27T17:30:00+01:00",
             "status": "published",
             "type": "Regular",
-            "series_ref": 13,
-            "featured": false,
+            "series_ref": 14,
+            "featured": true,
             "location_ref": 17,
             "host_refs": [
                 17
             ],
             "external_rsvp": 0,
-            "creator_email": "Crystal.Liu@example.org",
-            "image_file": "images/931dd8aa97a2e0e987121dd65808ac66d173cbf6.jpg"
+            "creator_email": "Demi.Wilkinson@example.org",
+            "image_file": "images/2817b36c58d4b2a2249c3a5d30f8dbd1618cc8fa.jpg"
         },
         {
             "ref": 98,
@@ -314,8 +227,8 @@
                 "en": "A relaxed afternoon of everyday Chinese over tea. Bring a phrase, leave with ten.",
                 "zh": "在茶馆里轻松地聊日常中文。带一个短语来，带十个走。"
             },
-            "start": "2026-03-01T15:00:00+01:00",
-            "stop": "2026-03-01T17:30:00+01:00",
+            "start": "2026-12-13T15:00:00+01:00",
+            "stop": "2026-12-13T17:30:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 13,
@@ -343,8 +256,8 @@
                 "en": "A relaxed afternoon of everyday Chinese over tea. Bring a phrase, leave with ten.",
                 "zh": "在茶馆里轻松地聊日常中文。带一个短语来，带十个走。"
             },
-            "start": "2026-03-15T15:00:00+01:00",
-            "stop": "2026-03-15T17:30:00+01:00",
+            "start": "2026-12-27T15:00:00+01:00",
+            "stop": "2026-12-27T17:30:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 13,
@@ -372,8 +285,8 @@
                 "en": "A relaxed afternoon of everyday Chinese over tea. Bring a phrase, leave with ten.",
                 "zh": "在茶馆里轻松地聊日常中文。带一个短语来，带十个走。"
             },
-            "start": "2026-03-29T15:00:00+02:00",
-            "stop": "2026-03-29T17:30:00+02:00",
+            "start": "2027-01-10T15:00:00+01:00",
+            "stop": "2027-01-10T17:30:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 13,
@@ -390,88 +303,88 @@
             "ref": 101,
             "initial": false,
             "titles": {
-                "en": "Chinese Phrase Exchange - Idioms Special",
-                "zh": "中文短语交流会 - 成语专场"
+                "en": "Chinese Phrase Exchange",
+                "zh": "中文短语交流会"
             },
             "descriptions": {
-                "en": "Each member brings one idiom, its literal meaning, and when to actually use it. We add the keepers to the glossary under the Idioms category.",
-                "zh": "每位成员带一个成语、它的字面意思以及实际的用法。我们把好的收录到词库的成语分类里。"
+                "en": "We meet at the teahouse, each bring a favourite everyday phrase with its pinyin, and add the best ones to our shared glossary.",
+                "zh": "我们在茶馆见面，每人带一个喜欢的日常短语和拼音，把最好的加入我们的共享词库。"
             },
             "teasers": {
-                "en": "This edition is all about chengyu - four-character idioms and the stories behind them.",
-                "zh": "本期专攻成语 - 四字成语及其背后的故事。"
+                "en": "A relaxed afternoon of everyday Chinese over tea. Bring a phrase, leave with ten.",
+                "zh": "在茶馆里轻松地聊日常中文。带一个短语来，带十个走。"
             },
-            "start": "2026-02-15T15:00:00+01:00",
-            "stop": "2026-02-15T17:30:00+01:00",
+            "start": "2027-01-24T15:00:00+01:00",
+            "stop": "2027-01-24T17:30:00+01:00",
             "status": "published",
             "type": "Regular",
-            "series_ref": 14,
+            "series_ref": 13,
             "featured": false,
             "location_ref": 17,
             "host_refs": [
                 17
             ],
             "external_rsvp": 0,
-            "creator_email": "Demi.Wilkinson@example.org",
-            "image_file": "images/2817b36c58d4b2a2249c3a5d30f8dbd1618cc8fa.jpg"
+            "creator_email": "Crystal.Liu@example.org",
+            "image_file": "images/931dd8aa97a2e0e987121dd65808ac66d173cbf6.jpg"
         },
         {
             "ref": 102,
             "initial": false,
             "titles": {
-                "en": "Chinese Phrase Exchange - Idioms Special",
-                "zh": "中文短语交流会 - 成语专场"
+                "en": "Chinese Phrase Exchange",
+                "zh": "中文短语交流会"
             },
             "descriptions": {
-                "en": "Each member brings one idiom, its literal meaning, and when to actually use it. We add the keepers to the glossary under the Idioms category.",
-                "zh": "每位成员带一个成语、它的字面意思以及实际的用法。我们把好的收录到词库的成语分类里。"
+                "en": "We meet at the teahouse, each bring a favourite everyday phrase with its pinyin, and add the best ones to our shared glossary.",
+                "zh": "我们在茶馆见面，每人带一个喜欢的日常短语和拼音，把最好的加入我们的共享词库。"
             },
             "teasers": {
-                "en": "This edition is all about chengyu - four-character idioms and the stories behind them.",
-                "zh": "本期专攻成语 - 四字成语及其背后的故事。"
+                "en": "A relaxed afternoon of everyday Chinese over tea. Bring a phrase, leave with ten.",
+                "zh": "在茶馆里轻松地聊日常中文。带一个短语来，带十个走。"
             },
-            "start": "2026-03-01T15:00:00+01:00",
-            "stop": "2026-03-01T17:30:00+01:00",
+            "start": "2027-02-07T15:00:00+01:00",
+            "stop": "2027-02-07T17:30:00+01:00",
             "status": "published",
             "type": "Regular",
-            "series_ref": 14,
+            "series_ref": 13,
             "featured": false,
             "location_ref": 17,
             "host_refs": [
                 17
             ],
             "external_rsvp": 0,
-            "creator_email": "Demi.Wilkinson@example.org",
-            "image_file": "images/2817b36c58d4b2a2249c3a5d30f8dbd1618cc8fa.jpg"
+            "creator_email": "Crystal.Liu@example.org",
+            "image_file": "images/931dd8aa97a2e0e987121dd65808ac66d173cbf6.jpg"
         },
         {
             "ref": 103,
             "initial": false,
             "titles": {
-                "en": "Chinese Phrase Exchange - Idioms Special",
-                "zh": "中文短语交流会 - 成语专场"
+                "en": "Chinese Phrase Exchange",
+                "zh": "中文短语交流会"
             },
             "descriptions": {
-                "en": "Each member brings one idiom, its literal meaning, and when to actually use it. We add the keepers to the glossary under the Idioms category.",
-                "zh": "每位成员带一个成语、它的字面意思以及实际的用法。我们把好的收录到词库的成语分类里。"
+                "en": "We meet at the teahouse, each bring a favourite everyday phrase with its pinyin, and add the best ones to our shared glossary.",
+                "zh": "我们在茶馆见面，每人带一个喜欢的日常短语和拼音，把最好的加入我们的共享词库。"
             },
             "teasers": {
-                "en": "This edition is all about chengyu - four-character idioms and the stories behind them.",
-                "zh": "本期专攻成语 - 四字成语及其背后的故事。"
+                "en": "A relaxed afternoon of everyday Chinese over tea. Bring a phrase, leave with ten.",
+                "zh": "在茶馆里轻松地聊日常中文。带一个短语来，带十个走。"
             },
-            "start": "2026-03-15T15:00:00+01:00",
-            "stop": "2026-03-15T17:30:00+01:00",
+            "start": "2027-02-21T15:00:00+01:00",
+            "stop": "2027-02-21T17:30:00+01:00",
             "status": "published",
             "type": "Regular",
-            "series_ref": 14,
+            "series_ref": 13,
             "featured": false,
             "location_ref": 17,
             "host_refs": [
                 17
             ],
             "external_rsvp": 0,
-            "creator_email": "Demi.Wilkinson@example.org",
-            "image_file": "images/2817b36c58d4b2a2249c3a5d30f8dbd1618cc8fa.jpg"
+            "creator_email": "Crystal.Liu@example.org",
+            "image_file": "images/931dd8aa97a2e0e987121dd65808ac66d173cbf6.jpg"
         },
         {
             "ref": 104,
@@ -488,8 +401,95 @@
                 "en": "This edition is all about chengyu - four-character idioms and the stories behind them.",
                 "zh": "本期专攻成语 - 四字成语及其背后的故事。"
             },
-            "start": "2026-03-29T15:00:00+02:00",
-            "stop": "2026-03-29T17:30:00+02:00",
+            "start": "2027-01-10T15:00:00+01:00",
+            "stop": "2027-01-10T17:30:00+01:00",
+            "status": "published",
+            "type": "Regular",
+            "series_ref": 14,
+            "featured": false,
+            "location_ref": 17,
+            "host_refs": [
+                17
+            ],
+            "external_rsvp": 0,
+            "creator_email": "Demi.Wilkinson@example.org",
+            "image_file": "images/2817b36c58d4b2a2249c3a5d30f8dbd1618cc8fa.jpg"
+        },
+        {
+            "ref": 105,
+            "initial": false,
+            "titles": {
+                "en": "Chinese Phrase Exchange - Idioms Special",
+                "zh": "中文短语交流会 - 成语专场"
+            },
+            "descriptions": {
+                "en": "Each member brings one idiom, its literal meaning, and when to actually use it. We add the keepers to the glossary under the Idioms category.",
+                "zh": "每位成员带一个成语、它的字面意思以及实际的用法。我们把好的收录到词库的成语分类里。"
+            },
+            "teasers": {
+                "en": "This edition is all about chengyu - four-character idioms and the stories behind them.",
+                "zh": "本期专攻成语 - 四字成语及其背后的故事。"
+            },
+            "start": "2027-01-24T15:00:00+01:00",
+            "stop": "2027-01-24T17:30:00+01:00",
+            "status": "published",
+            "type": "Regular",
+            "series_ref": 14,
+            "featured": false,
+            "location_ref": 17,
+            "host_refs": [
+                17
+            ],
+            "external_rsvp": 0,
+            "creator_email": "Demi.Wilkinson@example.org",
+            "image_file": "images/2817b36c58d4b2a2249c3a5d30f8dbd1618cc8fa.jpg"
+        },
+        {
+            "ref": 106,
+            "initial": false,
+            "titles": {
+                "en": "Chinese Phrase Exchange - Idioms Special",
+                "zh": "中文短语交流会 - 成语专场"
+            },
+            "descriptions": {
+                "en": "Each member brings one idiom, its literal meaning, and when to actually use it. We add the keepers to the glossary under the Idioms category.",
+                "zh": "每位成员带一个成语、它的字面意思以及实际的用法。我们把好的收录到词库的成语分类里。"
+            },
+            "teasers": {
+                "en": "This edition is all about chengyu - four-character idioms and the stories behind them.",
+                "zh": "本期专攻成语 - 四字成语及其背后的故事。"
+            },
+            "start": "2027-02-07T15:00:00+01:00",
+            "stop": "2027-02-07T17:30:00+01:00",
+            "status": "published",
+            "type": "Regular",
+            "series_ref": 14,
+            "featured": false,
+            "location_ref": 17,
+            "host_refs": [
+                17
+            ],
+            "external_rsvp": 0,
+            "creator_email": "Demi.Wilkinson@example.org",
+            "image_file": "images/2817b36c58d4b2a2249c3a5d30f8dbd1618cc8fa.jpg"
+        },
+        {
+            "ref": 107,
+            "initial": false,
+            "titles": {
+                "en": "Chinese Phrase Exchange - Idioms Special",
+                "zh": "中文短语交流会 - 成语专场"
+            },
+            "descriptions": {
+                "en": "Each member brings one idiom, its literal meaning, and when to actually use it. We add the keepers to the glossary under the Idioms category.",
+                "zh": "每位成员带一个成语、它的字面意思以及实际的用法。我们把好的收录到词库的成语分类里。"
+            },
+            "teasers": {
+                "en": "This edition is all about chengyu - four-character idioms and the stories behind them.",
+                "zh": "本期专攻成语 - 四字成语及其背后的故事。"
+            },
+            "start": "2027-02-21T15:00:00+01:00",
+            "stop": "2027-02-21T17:30:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 14,
@@ -505,27 +505,27 @@
     ],
     "rsvps": [
         {
-            "event_ref": 93,
+            "event_ref": 96,
             "email": "Crystal.Liu@example.org",
             "guests": 0
         },
         {
-            "event_ref": 93,
+            "event_ref": 96,
             "email": "Demi.Wilkinson@example.org",
             "guests": 0
         },
         {
-            "event_ref": 93,
+            "event_ref": 96,
             "email": "Kate.Morrison@example.org",
             "guests": 0
         },
         {
-            "event_ref": 94,
+            "event_ref": 97,
             "email": "Crystal.Liu@example.org",
             "guests": 0
         },
         {
-            "event_ref": 94,
+            "event_ref": 97,
             "email": "Demi.Wilkinson@example.org",
             "guests": 0
         }
