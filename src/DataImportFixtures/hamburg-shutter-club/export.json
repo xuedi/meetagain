@@ -1,7 +1,7 @@
 {
     "format": "meetagain-group-export",
     "version": "2.0",
-    "exported_at": "2026-01-05T00:00:00+01:00",
+    "exported_at": "2026-11-30T00:00:00+01:00",
     "plugins": [
         "photos",
         "wishlist"
@@ -202,7 +202,7 @@
     "series": [],
     "events": [
         {
-            "ref": 119,
+            "ref": 122,
             "initial": true,
             "titles": {
                 "de": "Fototour - Kräne und Container",
@@ -216,8 +216,8 @@
                 "de": "Hartes Nachmittagslicht über dem Arbeitshafen: Wiederholung, Schattenkanten und so viel Stahl im Bild, wie hineinpasste.",
                 "en": "Hard afternoon light over the working harbour: repetition, shadow edges, and as much steel in frame as would fit."
             },
-            "start": "2025-11-01T14:00:00+01:00",
-            "stop": "2025-11-01T17:30:00+01:00",
+            "start": "2026-09-26T14:00:00+02:00",
+            "stop": "2026-09-26T17:30:00+02:00",
             "status": "published",
             "type": "Regular",
             "series_ref": null,
@@ -231,7 +231,7 @@
             "image_file": "images/0a7a1cb23a28ff28fa4bd223b12f1f0f80e7dd2a.jpg"
         },
         {
-            "ref": 120,
+            "ref": 123,
             "initial": true,
             "titles": {
                 "de": "Fototour - Blaue Stunde in der Speicherstadt",
@@ -245,8 +245,8 @@
                 "de": "Stative auf der Poggenmühlenbrücke von der Dämmerung bis in die Nacht - Backstein, Spiegelungen im Fleet und je eine sehr lange Belichtung.",
                 "en": "Tripods on the Poggenmühlenbrücke from dusk into full dark - brick, canal reflections, and one very long exposure each."
             },
-            "start": "2025-12-19T19:30:00+01:00",
-            "stop": "2025-12-19T23:00:00+01:00",
+            "start": "2026-11-13T19:30:00+01:00",
+            "stop": "2026-11-13T23:00:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": null,
@@ -260,7 +260,7 @@
             "image_file": "images/3bd0d31bf6fbb08e9901372b6cf63438dfc4c763.jpg"
         },
         {
-            "ref": 121,
+            "ref": 124,
             "initial": true,
             "titles": {
                 "de": "Fototour - Portraits bei vorhandenem Licht",
@@ -274,8 +274,8 @@
                 "de": "Kein Blitz, keine Reflektoren - ein Fenster, ein Modell und was der Nachmittag hergibt.",
                 "en": "No flash, no reflectors - one window, one sitter, and whatever the afternoon gives us."
             },
-            "start": "2026-01-31T15:00:00+01:00",
-            "stop": "2026-01-31T18:30:00+01:00",
+            "start": "2026-12-26T15:00:00+01:00",
+            "stop": "2026-12-26T18:30:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": null,
@@ -291,97 +291,97 @@
     ],
     "rsvps": [
         {
-            "event_ref": 119,
+            "event_ref": 122,
             "email": "Marco.Gross@example.org",
             "guests": 0
         },
         {
-            "event_ref": 119,
+            "event_ref": 122,
             "email": "Noah.Pierre@example.org",
             "guests": 0
         },
         {
-            "event_ref": 119,
+            "event_ref": 122,
             "email": "Orlando.Diggs@example.org",
             "guests": 0
         },
         {
-            "event_ref": 119,
+            "event_ref": 122,
             "email": "Rene.Wells@example.org",
             "guests": 0
         },
         {
-            "event_ref": 119,
+            "event_ref": 122,
             "email": "Sienna.Hewitt@example.org",
             "guests": 0
         },
         {
-            "event_ref": 119,
+            "event_ref": 122,
             "email": "Zahra.Christensen@example.org",
             "guests": 0
         },
         {
-            "event_ref": 120,
+            "event_ref": 123,
             "email": "Kari.Rasmussen@example.org",
             "guests": 0
         },
         {
-            "event_ref": 120,
+            "event_ref": 123,
             "email": "Loki.Bright@example.org",
             "guests": 0
         },
         {
-            "event_ref": 120,
+            "event_ref": 123,
             "email": "Marco.Gross@example.org",
             "guests": 0
         },
         {
-            "event_ref": 120,
+            "event_ref": 123,
             "email": "Noah.Pierre@example.org",
             "guests": 0
         },
         {
-            "event_ref": 120,
+            "event_ref": 123,
             "email": "Rene.Wells@example.org",
             "guests": 0
         },
         {
-            "event_ref": 120,
+            "event_ref": 123,
             "email": "Sienna.Hewitt@example.org",
             "guests": 0
         },
         {
-            "event_ref": 120,
+            "event_ref": 123,
             "email": "Zahra.Christensen@example.org",
             "guests": 0
         },
         {
-            "event_ref": 120,
+            "event_ref": 123,
             "email": "admin@example.org",
             "guests": 0
         },
         {
-            "event_ref": 121,
+            "event_ref": 124,
             "email": "Kari.Rasmussen@example.org",
             "guests": 0
         },
         {
-            "event_ref": 121,
+            "event_ref": 124,
             "email": "Loki.Bright@example.org",
             "guests": 0
         },
         {
-            "event_ref": 121,
+            "event_ref": 124,
             "email": "Marco.Gross@example.org",
             "guests": 0
         },
         {
-            "event_ref": 121,
+            "event_ref": 124,
             "email": "Orlando.Diggs@example.org",
             "guests": 0
         },
         {
-            "event_ref": 121,
+            "event_ref": 124,
             "email": "Sienna.Hewitt@example.org",
             "guests": 0
         }
@@ -1499,166 +1499,166 @@
     },
     "event_items": [
         {
-            "event_ref": 119,
+            "event_ref": 122,
             "item_type": "photo",
             "item_ref": 9,
             "position": 1,
             "section_label": null,
             "created_by_email": "Marco.Gross@example.org",
-            "created_at": "2025-11-02T20:14:00+01:00"
+            "created_at": "2026-09-27T20:14:00+02:00"
         },
         {
-            "event_ref": 119,
+            "event_ref": 122,
             "item_type": "photo",
             "item_ref": 10,
             "position": 2,
             "section_label": null,
             "created_by_email": "Sienna.Hewitt@example.org",
-            "created_at": "2025-11-02T11:02:00+01:00"
+            "created_at": "2026-09-27T11:02:00+02:00"
         },
         {
-            "event_ref": 119,
+            "event_ref": 122,
             "item_type": "photo",
             "item_ref": 11,
             "position": 3,
             "section_label": null,
             "created_by_email": "Orlando.Diggs@example.org",
-            "created_at": "2025-11-03T09:41:00+01:00"
+            "created_at": "2026-09-28T09:41:00+02:00"
         },
         {
-            "event_ref": 119,
+            "event_ref": 122,
             "item_type": "photo",
             "item_ref": 12,
             "position": 4,
             "section_label": null,
             "created_by_email": "Rene.Wells@example.org",
-            "created_at": "2025-11-02T18:33:00+01:00"
+            "created_at": "2026-09-27T18:33:00+02:00"
         },
         {
-            "event_ref": 119,
+            "event_ref": 122,
             "item_type": "photo",
             "item_ref": 13,
             "position": 5,
             "section_label": null,
             "created_by_email": "Zahra.Christensen@example.org",
-            "created_at": "2025-11-02T21:47:00+01:00"
+            "created_at": "2026-09-27T21:47:00+02:00"
         },
         {
-            "event_ref": 119,
+            "event_ref": 122,
             "item_type": "photo",
             "item_ref": 14,
             "position": 6,
             "section_label": null,
             "created_by_email": "Orlando.Diggs@example.org",
-            "created_at": "2025-11-03T09:44:00+01:00"
+            "created_at": "2026-09-28T09:44:00+02:00"
         },
         {
-            "event_ref": 119,
+            "event_ref": 122,
             "item_type": "photo",
             "item_ref": 15,
             "position": 7,
             "section_label": null,
             "created_by_email": "Noah.Pierre@example.org",
-            "created_at": "2025-11-01T22:58:00+01:00"
+            "created_at": "2026-09-26T22:58:00+02:00"
         },
         {
-            "event_ref": 119,
+            "event_ref": 122,
             "item_type": "photo",
             "item_ref": 16,
             "position": 8,
             "section_label": null,
             "created_by_email": "Marco.Gross@example.org",
-            "created_at": "2025-11-02T20:16:00+01:00"
+            "created_at": "2026-09-27T20:16:00+02:00"
         },
         {
-            "event_ref": 119,
+            "event_ref": 122,
             "item_type": "photo",
             "item_ref": 17,
             "position": 9,
             "section_label": null,
             "created_by_email": "Sienna.Hewitt@example.org",
-            "created_at": "2025-11-02T11:05:00+01:00"
+            "created_at": "2026-09-27T11:05:00+02:00"
         },
         {
-            "event_ref": 119,
+            "event_ref": 122,
             "item_type": "photo",
             "item_ref": 18,
             "position": 10,
             "section_label": null,
             "created_by_email": "Noah.Pierre@example.org",
-            "created_at": "2025-11-01T23:02:00+01:00"
+            "created_at": "2026-09-26T23:02:00+02:00"
         },
         {
-            "event_ref": 120,
+            "event_ref": 123,
             "item_type": "photo",
             "item_ref": 19,
             "position": 1,
             "section_label": null,
             "created_by_email": "Rene.Wells@example.org",
-            "created_at": "2025-12-20T10:12:00+01:00"
+            "created_at": "2026-11-14T10:12:00+01:00"
         },
         {
-            "event_ref": 120,
+            "event_ref": 123,
             "item_type": "photo",
             "item_ref": 20,
             "position": 2,
             "section_label": null,
             "created_by_email": "Marco.Gross@example.org",
-            "created_at": "2025-12-20T09:28:00+01:00"
+            "created_at": "2026-11-14T09:28:00+01:00"
         },
         {
-            "event_ref": 120,
+            "event_ref": 123,
             "item_type": "photo",
             "item_ref": 21,
             "position": 3,
             "section_label": null,
             "created_by_email": "Sienna.Hewitt@example.org",
-            "created_at": "2025-12-20T08:50:00+01:00"
+            "created_at": "2026-11-14T08:50:00+01:00"
         },
         {
-            "event_ref": 120,
+            "event_ref": 123,
             "item_type": "photo",
             "item_ref": 22,
             "position": 4,
             "section_label": null,
             "created_by_email": "Zahra.Christensen@example.org",
-            "created_at": "2025-12-20T12:19:00+01:00"
+            "created_at": "2026-11-14T12:19:00+01:00"
         },
         {
-            "event_ref": 120,
+            "event_ref": 123,
             "item_type": "photo",
             "item_ref": 23,
             "position": 5,
             "section_label": null,
             "created_by_email": "Kari.Rasmussen@example.org",
-            "created_at": "2025-12-21T17:05:00+01:00"
+            "created_at": "2026-11-15T17:05:00+01:00"
         },
         {
-            "event_ref": 120,
+            "event_ref": 123,
             "item_type": "photo",
             "item_ref": 24,
             "position": 6,
             "section_label": null,
             "created_by_email": "Kari.Rasmussen@example.org",
-            "created_at": "2025-12-21T17:08:00+01:00"
+            "created_at": "2026-11-15T17:08:00+01:00"
         },
         {
-            "event_ref": 120,
+            "event_ref": 123,
             "item_type": "photo",
             "item_ref": 26,
             "position": 8,
             "section_label": null,
             "created_by_email": "Noah.Pierre@example.org",
-            "created_at": "2025-12-20T19:31:00+01:00"
+            "created_at": "2026-11-14T19:31:00+01:00"
         },
         {
-            "event_ref": 120,
+            "event_ref": 123,
             "item_type": "photo",
             "item_ref": 27,
             "position": 9,
             "section_label": null,
             "created_by_email": "Rene.Wells@example.org",
-            "created_at": "2025-12-20T10:15:00+01:00"
+            "created_at": "2026-11-14T10:15:00+01:00"
         }
     ],
     "topics": [],
@@ -1668,197 +1668,224 @@
             "target_type": "photo",
             "target_ref": 9,
             "email": "Sienna.Hewitt@example.org",
-            "created_at": "2025-11-02T21:30:00+01:00",
-            "content": "How far up were you for this? I did not see anyone go past the second platform."
+            "created_at": "2026-09-27T21:30:00+02:00",
+            "content": "How far up were you for this? I did not see anyone go past the second platform.",
+            "notified_at": null
         },
         {
             "target_type": "photo",
             "target_ref": 9,
             "email": "Marco.Gross@example.org",
-            "created_at": "2025-11-02T22:04:00+01:00",
-            "content": "Second platform is exactly where I was. Anything higher and the van disappears."
+            "created_at": "2026-09-27T22:04:00+02:00",
+            "content": "Second platform is exactly where I was. Anything higher and the van disappears.",
+            "notified_at": null
         },
         {
             "target_type": "photo",
             "target_ref": 9,
             "email": "Noah.Pierre@example.org",
-            "created_at": "2025-11-03T08:12:00+01:00",
-            "content": "The van is the whole picture. Without it this is just a grey deck."
+            "created_at": "2026-09-28T08:12:00+02:00",
+            "content": "The van is the whole picture. Without it this is just a grey deck.",
+            "notified_at": null
         },
         {
             "target_type": "photo",
             "target_ref": 10,
             "email": "Orlando.Diggs@example.org",
-            "created_at": "2025-11-02T12:40:00+01:00",
-            "content": "I would cut the sky here. Everything interesting is in the bottom two thirds."
+            "created_at": "2026-09-27T12:40:00+02:00",
+            "content": "I would cut the sky here. Everything interesting is in the bottom two thirds.",
+            "notified_at": null
         },
         {
             "target_type": "photo",
             "target_ref": 10,
             "email": "Sienna.Hewitt@example.org",
-            "created_at": "2025-11-02T13:05:00+01:00",
-            "content": "Tried that and it stopped reading as a road. The sky is what tells you how long the row is."
+            "created_at": "2026-09-27T13:05:00+02:00",
+            "content": "Tried that and it stopped reading as a road. The sky is what tells you how long the row is.",
+            "notified_at": null
         },
         {
             "target_type": "photo",
             "target_ref": 11,
             "email": "Zahra.Christensen@example.org",
-            "created_at": "2025-11-03T11:20:00+01:00",
-            "content": "This is my favourite from the whole walk and none of us were standing anywhere near you."
+            "created_at": "2026-09-28T11:20:00+02:00",
+            "content": "This is my favourite from the whole walk and none of us were standing anywhere near you.",
+            "notified_at": null
         },
         {
             "target_type": "photo",
             "target_ref": 11,
             "email": "Rene.Wells@example.org",
-            "created_at": "2025-11-03T12:02:00+01:00",
-            "content": "Two hundred is cheating a bit. Good cheating though."
+            "created_at": "2026-09-28T12:02:00+02:00",
+            "content": "Two hundred is cheating a bit. Good cheating though.",
+            "notified_at": null
         },
         {
             "target_type": "photo",
             "target_ref": 12,
             "email": "Marco.Gross@example.org",
-            "created_at": "2025-11-03T09:15:00+01:00",
-            "content": "The white superstructure on the left is doing a lot of work holding this together."
+            "created_at": "2026-09-28T09:15:00+02:00",
+            "content": "The white superstructure on the left is doing a lot of work holding this together.",
+            "notified_at": null
         },
         {
             "target_type": "photo",
             "target_ref": 13,
             "email": "Noah.Pierre@example.org",
-            "created_at": "2025-11-03T07:55:00+01:00",
-            "content": "That green is unreal. Did you touch the saturation at all?"
+            "created_at": "2026-09-28T07:55:00+02:00",
+            "content": "That green is unreal. Did you touch the saturation at all?",
+            "notified_at": null
         },
         {
             "target_type": "photo",
             "target_ref": 13,
             "email": "Zahra.Christensen@example.org",
-            "created_at": "2025-11-03T08:41:00+01:00",
-            "content": "Not a bit. Evergreen hulls really are that colour, it is a shock in person too."
+            "created_at": "2026-09-28T08:41:00+02:00",
+            "content": "Not a bit. Evergreen hulls really are that colour, it is a shock in person too.",
+            "notified_at": null
         },
         {
             "target_type": "photo",
             "target_ref": 13,
             "email": "Sienna.Hewitt@example.org",
-            "created_at": "2025-11-03T10:33:00+01:00",
-            "content": "Upright was the right call."
+            "created_at": "2026-09-28T10:33:00+02:00",
+            "content": "Upright was the right call.",
+            "notified_at": null
         },
         {
             "target_type": "photo",
             "target_ref": 15,
             "email": "Rene.Wells@example.org",
-            "created_at": "2025-11-02T09:22:00+01:00",
-            "content": "You could have gone a lot slower than 1/1600 here and kept it sharp."
+            "created_at": "2026-09-27T09:22:00+02:00",
+            "content": "You could have gone a lot slower than 1/1600 here and kept it sharp.",
+            "notified_at": null
         },
         {
             "target_type": "photo",
             "target_ref": 15,
             "email": "Noah.Pierre@example.org",
-            "created_at": "2025-11-02T10:01:00+01:00",
-            "content": "Probably. I had no idea how fast they drop and did not want to find out the hard way."
+            "created_at": "2026-09-27T10:01:00+02:00",
+            "content": "Probably. I had no idea how fast they drop and did not want to find out the hard way.",
+            "notified_at": null
         },
         {
             "target_type": "photo",
             "target_ref": 17,
             "email": "Kari.Rasmussen@example.org",
-            "created_at": "2025-11-03T14:50:00+01:00",
-            "content": "Square suits this. I would have ruined it by cropping wide."
+            "created_at": "2026-09-28T14:50:00+02:00",
+            "content": "Square suits this. I would have ruined it by cropping wide.",
+            "notified_at": null
         },
         {
             "target_type": "photo",
             "target_ref": 18,
             "email": "Marco.Gross@example.org",
-            "created_at": "2025-11-02T20:20:00+01:00",
-            "content": "I walked straight past this beam. Annoyed about it."
+            "created_at": "2026-09-27T20:20:00+02:00",
+            "content": "I walked straight past this beam. Annoyed about it.",
+            "notified_at": null
         },
         {
             "target_type": "photo",
             "target_ref": 21,
             "email": "Loki.Bright@example.org",
-            "created_at": "2025-12-20T12:04:00+01:00",
-            "content": "Six of us stood in a row and got six versions of this. Yours is the one."
+            "created_at": "2026-11-14T12:04:00+01:00",
+            "content": "Six of us stood in a row and got six versions of this. Yours is the one.",
+            "notified_at": null
         },
         {
             "target_type": "photo",
             "target_ref": 21,
             "email": "Kari.Rasmussen@example.org",
-            "created_at": "2025-12-20T13:31:00+01:00",
-            "content": "It is the reflection. You were a step further left than the rest of us and it lines up."
+            "created_at": "2026-11-14T13:31:00+01:00",
+            "content": "It is the reflection. You were a step further left than the rest of us and it lines up.",
+            "notified_at": null
         },
         {
             "target_type": "photo",
             "target_ref": 20,
             "email": "Sienna.Hewitt@example.org",
-            "created_at": "2025-12-20T12:10:00+01:00",
-            "content": "This is the smarter picture and you know it."
+            "created_at": "2026-11-14T12:10:00+01:00",
+            "content": "This is the smarter picture and you know it.",
+            "notified_at": null
         },
         {
             "target_type": "photo",
             "target_ref": 20,
             "email": "Zahra.Christensen@example.org",
-            "created_at": "2025-12-20T14:47:00+01:00",
-            "content": "Agreed. Everyone else photographed the view, Marco photographed the place we were standing."
+            "created_at": "2026-11-14T14:47:00+01:00",
+            "content": "Agreed. Everyone else photographed the view, Marco photographed the place we were standing.",
+            "notified_at": null
         },
         {
             "target_type": "photo",
             "target_ref": 23,
             "email": "Rene.Wells@example.org",
-            "created_at": "2025-12-21T19:12:00+01:00",
-            "content": "The mono conversion makes the sky look like weather rather than noise. Nicely done."
+            "created_at": "2026-11-15T19:12:00+01:00",
+            "content": "The mono conversion makes the sky look like weather rather than noise. Nicely done.",
+            "notified_at": null
         },
         {
             "target_type": "photo",
             "target_ref": 23,
             "email": "Marco.Gross@example.org",
-            "created_at": "2025-12-21T20:40:00+01:00",
-            "content": "ISO 50 and thirty seconds. There is nothing left to go wrong at that point."
+            "created_at": "2026-11-15T20:40:00+01:00",
+            "content": "ISO 50 and thirty seconds. There is nothing left to go wrong at that point.",
+            "notified_at": null
         },
         {
             "target_type": "photo",
             "target_ref": 19,
             "email": "Noah.Pierre@example.org",
-            "created_at": "2025-12-20T11:33:00+01:00",
-            "content": "Proof that turning up early is worth more than any filter."
+            "created_at": "2026-11-14T11:33:00+01:00",
+            "content": "Proof that turning up early is worth more than any filter.",
+            "notified_at": null
         },
         {
             "target_type": "photo",
             "target_ref": 22,
             "email": "Kari.Rasmussen@example.org",
-            "created_at": "2025-12-20T16:08:00+01:00",
-            "content": "The dark edge on the left is what makes it. Without it the eye falls straight out of the frame."
+            "created_at": "2026-11-14T16:08:00+01:00",
+            "content": "The dark edge on the left is what makes it. Without it the eye falls straight out of the frame.",
+            "notified_at": null
         },
         {
             "target_type": "photo",
             "target_ref": 27,
             "email": "Zahra.Christensen@example.org",
-            "created_at": "2025-12-20T15:21:00+01:00",
-            "content": "Did not even notice this corner existed and I walked past it twice."
+            "created_at": "2026-11-14T15:21:00+01:00",
+            "content": "Did not even notice this corner existed and I walked past it twice.",
+            "notified_at": null
         },
         {
             "target_type": "photo",
             "target_ref": 29,
             "email": "Orlando.Diggs@example.org",
-            "created_at": "2025-11-24T10:14:00+01:00",
-            "content": "Where is this exactly? I have looked at the map twice and still cannot place it."
+            "created_at": "2026-10-19T10:14:00+02:00",
+            "content": "Where is this exactly? I have looked at the map twice and still cannot place it.",
+            "notified_at": null
         },
         {
             "target_type": "photo",
             "target_ref": 29,
             "email": "Rene.Wells@example.org",
-            "created_at": "2025-11-24T11:47:00+01:00",
-            "content": "Bubendeyufer, west of the terminal. Easiest from the ferry stop, then about fifteen minutes on foot."
+            "created_at": "2026-10-19T11:47:00+02:00",
+            "content": "Bubendeyufer, west of the terminal. Easiest from the ferry stop, then about fifteen minutes on foot.",
+            "notified_at": null
         },
         {
             "target_type": "photo",
             "target_ref": 31,
             "email": "Sienna.Hewitt@example.org",
-            "created_at": "2025-12-20T13:55:00+01:00",
-            "content": "So this is what you were doing while the rest of us were setting up tripods."
+            "created_at": "2026-11-14T13:55:00+01:00",
+            "content": "So this is what you were doing while the rest of us were setting up tripods.",
+            "notified_at": null
         }
     ],
     "change_proposals": [
         {
             "ref": 2,
             "target_type": "event",
-            "target_ref": 121,
+            "target_ref": 124,
             "changes": {
                 "title_en": {
                     "before": "Photo Walk - Available Light Portraits",
@@ -1887,14 +1914,14 @@
                 }
             },
             "email": "Orlando.Diggs@example.org",
-            "created_at": "2026-01-02T00:00:00+01:00",
+            "created_at": "2026-11-27T00:00:00+01:00",
             "reason": null,
             "requested_scope": null
         },
         {
             "ref": 3,
             "target_type": "event",
-            "target_ref": 120,
+            "target_ref": 123,
             "changes": {
                 "title_en": {
                     "before": "Photo Walk - Blue Hour in the Speicherstadt",
@@ -1918,7 +1945,7 @@
                 }
             },
             "email": "Zahra.Christensen@example.org",
-            "created_at": "2026-01-02T00:00:00+01:00",
+            "created_at": "2026-11-27T00:00:00+01:00",
             "reason": null,
             "requested_scope": null
         }

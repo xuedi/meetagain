@@ -1,7 +1,7 @@
 {
     "format": "meetagain-group-export",
     "version": "2.0",
-    "exported_at": "2026-01-05T00:00:00+01:00",
+    "exported_at": "2026-11-30T00:00:00+01:00",
     "plugins": [
         "films",
         "photos",
@@ -184,8 +184,8 @@
                 "de": "Unsere letzte Vorführung - gewählt, geschaut und bei einem Glas Wein heftig diskutiert.",
                 "en": "Our last screening - we voted, we watched, we argued about it afterwards over a glass of wine."
             },
-            "start": "2025-12-12T20:00:00+01:00",
-            "stop": "2025-12-12T23:30:00+01:00",
+            "start": "2026-11-06T20:00:00+01:00",
+            "stop": "2026-11-06T23:30:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 7,
@@ -213,8 +213,8 @@
                 "de": "Unsere nächste Vorführung. Die Abstimmung läuft - entscheidet mit, was wir gemeinsam schauen.",
                 "en": "Our next screening. Voting is open now - pick what we watch together."
             },
-            "start": "2026-01-16T20:00:00+01:00",
-            "stop": "2026-01-16T23:30:00+01:00",
+            "start": "2026-12-11T20:00:00+01:00",
+            "stop": "2026-12-11T23:30:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 8,
@@ -242,8 +242,8 @@
                 "de": "Unsere letzte Vorführung - gewählt, geschaut und bei einem Glas Wein heftig diskutiert.",
                 "en": "Our last screening - we voted, we watched, we argued about it afterwards over a glass of wine."
             },
-            "start": "2026-01-09T20:00:00+01:00",
-            "stop": "2026-01-09T23:30:00+01:00",
+            "start": "2026-12-04T20:00:00+01:00",
+            "stop": "2026-12-04T23:30:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 7,
@@ -271,8 +271,8 @@
                 "de": "Unsere letzte Vorführung - gewählt, geschaut und bei einem Glas Wein heftig diskutiert.",
                 "en": "Our last screening - we voted, we watched, we argued about it afterwards over a glass of wine."
             },
-            "start": "2026-01-23T20:00:00+01:00",
-            "stop": "2026-01-23T23:30:00+01:00",
+            "start": "2026-12-18T20:00:00+01:00",
+            "stop": "2026-12-18T23:30:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 7,
@@ -300,8 +300,8 @@
                 "de": "Unsere letzte Vorführung - gewählt, geschaut und bei einem Glas Wein heftig diskutiert.",
                 "en": "Our last screening - we voted, we watched, we argued about it afterwards over a glass of wine."
             },
-            "start": "2026-02-06T20:00:00+01:00",
-            "stop": "2026-02-06T23:30:00+01:00",
+            "start": "2027-01-01T20:00:00+01:00",
+            "stop": "2027-01-01T23:30:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 7,
@@ -329,8 +329,8 @@
                 "de": "Unsere letzte Vorführung - gewählt, geschaut und bei einem Glas Wein heftig diskutiert.",
                 "en": "Our last screening - we voted, we watched, we argued about it afterwards over a glass of wine."
             },
-            "start": "2026-02-20T20:00:00+01:00",
-            "stop": "2026-02-20T23:30:00+01:00",
+            "start": "2027-01-15T20:00:00+01:00",
+            "stop": "2027-01-15T23:30:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 7,
@@ -358,8 +358,8 @@
                 "de": "Unsere letzte Vorführung - gewählt, geschaut und bei einem Glas Wein heftig diskutiert.",
                 "en": "Our last screening - we voted, we watched, we argued about it afterwards over a glass of wine."
             },
-            "start": "2026-03-06T20:00:00+01:00",
-            "stop": "2026-03-06T23:30:00+01:00",
+            "start": "2027-01-29T20:00:00+01:00",
+            "stop": "2027-01-29T23:30:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 7,
@@ -387,8 +387,8 @@
                 "de": "Unsere letzte Vorführung - gewählt, geschaut und bei einem Glas Wein heftig diskutiert.",
                 "en": "Our last screening - we voted, we watched, we argued about it afterwards over a glass of wine."
             },
-            "start": "2026-03-20T20:00:00+01:00",
-            "stop": "2026-03-20T23:30:00+01:00",
+            "start": "2027-02-12T20:00:00+01:00",
+            "stop": "2027-02-12T23:30:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 7,
@@ -416,8 +416,8 @@
                 "de": "Unsere letzte Vorführung - gewählt, geschaut und bei einem Glas Wein heftig diskutiert.",
                 "en": "Our last screening - we voted, we watched, we argued about it afterwards over a glass of wine."
             },
-            "start": "2026-04-03T20:00:00+02:00",
-            "stop": "2026-04-03T23:30:00+02:00",
+            "start": "2027-02-26T20:00:00+01:00",
+            "stop": "2027-02-26T23:30:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 7,
@@ -445,8 +445,8 @@
                 "de": "Unsere nächste Vorführung. Die Abstimmung läuft - entscheidet mit, was wir gemeinsam schauen.",
                 "en": "Our next screening. Voting is open now - pick what we watch together."
             },
-            "start": "2026-01-30T20:00:00+01:00",
-            "stop": "2026-01-30T23:30:00+01:00",
+            "start": "2026-12-25T20:00:00+01:00",
+            "stop": "2026-12-25T23:30:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 8,
@@ -474,8 +474,8 @@
                 "de": "Unsere nächste Vorführung. Die Abstimmung läuft - entscheidet mit, was wir gemeinsam schauen.",
                 "en": "Our next screening. Voting is open now - pick what we watch together."
             },
-            "start": "2026-02-13T20:00:00+01:00",
-            "stop": "2026-02-13T23:30:00+01:00",
+            "start": "2027-01-08T20:00:00+01:00",
+            "stop": "2027-01-08T23:30:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 8,
@@ -503,8 +503,8 @@
                 "de": "Unsere nächste Vorführung. Die Abstimmung läuft - entscheidet mit, was wir gemeinsam schauen.",
                 "en": "Our next screening. Voting is open now - pick what we watch together."
             },
-            "start": "2026-02-27T20:00:00+01:00",
-            "stop": "2026-02-27T23:30:00+01:00",
+            "start": "2027-01-22T20:00:00+01:00",
+            "stop": "2027-01-22T23:30:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 8,
@@ -532,8 +532,8 @@
                 "de": "Unsere nächste Vorführung. Die Abstimmung läuft - entscheidet mit, was wir gemeinsam schauen.",
                 "en": "Our next screening. Voting is open now - pick what we watch together."
             },
-            "start": "2026-03-13T20:00:00+01:00",
-            "stop": "2026-03-13T23:30:00+01:00",
+            "start": "2027-02-05T20:00:00+01:00",
+            "stop": "2027-02-05T23:30:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 8,
@@ -561,8 +561,8 @@
                 "de": "Unsere nächste Vorführung. Die Abstimmung läuft - entscheidet mit, was wir gemeinsam schauen.",
                 "en": "Our next screening. Voting is open now - pick what we watch together."
             },
-            "start": "2026-03-27T20:00:00+01:00",
-            "stop": "2026-03-27T23:30:00+01:00",
+            "start": "2027-02-19T20:00:00+01:00",
+            "stop": "2027-02-19T23:30:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 8,
@@ -1176,7 +1176,7 @@
             "position": null,
             "section_label": null,
             "created_by_email": "Eduard.Franz@example.org",
-            "created_at": "2025-11-14T20:00:00+01:00"
+            "created_at": "2026-10-09T20:00:00+02:00"
         },
         {
             "event_ref": 56,
@@ -1185,7 +1185,7 @@
             "position": 1,
             "section_label": null,
             "created_by_email": "Drew.Cano@example.org",
-            "created_at": "2025-12-13T10:00:00+01:00"
+            "created_at": "2026-11-07T10:00:00+01:00"
         },
         {
             "event_ref": 56,
@@ -1194,7 +1194,7 @@
             "position": 2,
             "section_label": null,
             "created_by_email": "Drew.Cano@example.org",
-            "created_at": "2025-12-13T10:05:00+01:00"
+            "created_at": "2026-11-07T10:05:00+01:00"
         },
         {
             "event_ref": 56,
@@ -1203,7 +1203,7 @@
             "position": 3,
             "section_label": null,
             "created_by_email": "Drew.Cano@example.org",
-            "created_at": "2025-12-13T10:10:00+01:00"
+            "created_at": "2026-11-07T10:10:00+01:00"
         }
     ],
     "topics": [
@@ -1212,21 +1212,21 @@
             "parent_ref": null,
             "title": "Screening suggestions",
             "author_email": "Eduard.Franz@example.org",
-            "created_at": "2025-12-15T18:00:00+01:00"
+            "created_at": "2026-11-09T18:00:00+01:00"
         },
         {
             "ref": 7,
             "parent_ref": 6,
             "title": "classics",
             "author_email": "Lana.Steiner@example.org",
-            "created_at": "2025-12-15T18:00:00+01:00"
+            "created_at": "2026-11-09T18:00:00+01:00"
         },
         {
             "ref": 8,
             "parent_ref": null,
             "title": "off topic",
             "author_email": "Belle.Woods@example.org",
-            "created_at": "2025-12-15T18:00:00+01:00"
+            "created_at": "2026-11-09T18:00:00+01:00"
         }
     ],
     "circulation": [],
@@ -1235,22 +1235,25 @@
             "target_type": "topic",
             "target_ref": 6,
             "email": "Drew.Cano@example.org",
-            "created_at": "2025-12-27T00:00:00+01:00",
-            "content": "Seconded, and the arthouse near the canal shows his restorations."
+            "created_at": "2026-11-21T00:00:00+01:00",
+            "content": "Seconded, and the arthouse near the canal shows his restorations.",
+            "notified_at": null
         },
         {
             "target_type": "topic",
             "target_ref": 7,
             "email": "Crystal.Liu@example.org",
-            "created_at": "2025-12-26T00:00:00+01:00",
-            "content": "Anything pre-1960 counts here, no arguing about the exact year."
+            "created_at": "2026-11-20T00:00:00+01:00",
+            "content": "Anything pre-1960 counts here, no arguing about the exact year.",
+            "notified_at": null
         },
         {
             "target_type": "topic",
             "target_ref": 8,
             "email": "Drew.Cano@example.org",
-            "created_at": "2025-12-26T00:00:00+01:00",
-            "content": "Where is everyone going after the screening?"
+            "created_at": "2026-11-20T00:00:00+01:00",
+            "content": "Where is everyone going after the screening?",
+            "notified_at": null
         }
     ],
     "change_proposals": [],
@@ -1261,42 +1264,42 @@
             "item_type": "film",
             "item_ref": 20,
             "priority_counter": 0,
-            "created_at": "2025-11-30T20:00:00+01:00"
+            "created_at": "2026-10-25T20:00:00+01:00"
         },
         {
             "email": "Lana.Steiner@example.org",
             "item_type": "film",
             "item_ref": 21,
             "priority_counter": 0,
-            "created_at": "2025-11-30T20:00:00+01:00"
+            "created_at": "2026-10-25T20:00:00+01:00"
         },
         {
             "email": "Belle.Woods@example.org",
             "item_type": "film",
             "item_ref": 21,
             "priority_counter": 0,
-            "created_at": "2025-11-30T20:00:00+01:00"
+            "created_at": "2026-10-25T20:00:00+01:00"
         },
         {
             "email": "Belle.Woods@example.org",
             "item_type": "film",
             "item_ref": 19,
             "priority_counter": 0,
-            "created_at": "2025-11-30T20:00:00+01:00"
+            "created_at": "2026-10-25T20:00:00+01:00"
         },
         {
             "email": "Drew.Cano@example.org",
             "item_type": "film",
             "item_ref": 20,
             "priority_counter": 0,
-            "created_at": "2025-11-30T20:00:00+01:00"
+            "created_at": "2026-10-25T20:00:00+01:00"
         },
         {
             "email": "Drew.Cano@example.org",
             "item_type": "film",
             "item_ref": 17,
             "priority_counter": 0,
-            "created_at": "2025-11-30T20:00:00+01:00"
+            "created_at": "2026-10-25T20:00:00+01:00"
         }
     ],
     "ballots": [
@@ -1308,13 +1311,13 @@
             "status": "tallied",
             "tally_mode": "single",
             "settlement_mode": "automatic",
-            "deadline": "2025-12-11T20:00:00+01:00",
+            "deadline": "2026-11-05T20:00:00+01:00",
             "opened_by_email": "Eduard.Franz@example.org",
             "winning_key": "16",
             "tied_keys": [],
             "settled_by_email": null,
             "settled_at": null,
-            "created_at": "2025-11-14T20:00:00+01:00",
+            "created_at": "2026-10-09T20:00:00+02:00",
             "candidates": [
                 {
                     "key": "16",
@@ -1374,13 +1377,13 @@
             "status": "open",
             "tally_mode": "single",
             "settlement_mode": "automatic",
-            "deadline": "2026-01-15T20:00:00+01:00",
+            "deadline": "2026-12-10T20:00:00+01:00",
             "opened_by_email": "Eduard.Franz@example.org",
             "winning_key": null,
             "tied_keys": [],
             "settled_by_email": null,
             "settled_at": null,
-            "created_at": "2025-12-19T20:00:00+01:00",
+            "created_at": "2026-11-13T20:00:00+01:00",
             "candidates": [
                 {
                     "key": "20",
