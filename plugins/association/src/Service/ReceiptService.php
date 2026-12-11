@@ -143,13 +143,13 @@ readonly class ReceiptService
             $key = sprintf(
                 '%s%d-%d',
                 $donation->getMember() === null ? 'd' : 'm',
-                (int) ($donation->getMember()?->getId() ?? $donation->getDonor()?->getId()),
+                (int) ($donation->getMember()?->getId() ?? $donation->getContact()?->getId()),
                 $year,
             );
             $groups[$key] ??= [
                 'key' => $key,
                 'member' => $donation->getMember(),
-                'donor' => $donation->getDonor(),
+                'donor' => $donation->getContact(),
                 'year' => $year,
                 'donations' => [],
                 'total' => 0,
@@ -185,7 +185,7 @@ readonly class ReceiptService
             if ($donation->getReceipt() !== null && !$donation->getReceipt()->isCancelled()) {
                 $refusals[] = new TranslatableMessage('association_admin_receipts.refused_receipted');
             }
-            $sameDonor = $donation->getMember() === $first->getMember() && $donation->getDonor() === $first->getDonor();
+            $sameDonor = $donation->getMember() === $first->getMember() && $donation->getContact() === $first->getContact();
             $sameYear = $donation->getReceivedOn()->format('Y') === $first->getReceivedOn()->format('Y');
             if (!$sameDonor || !$sameYear) {
                 $refusals[] = new TranslatableMessage('association_admin_receipts.refused_mixed');
@@ -200,7 +200,7 @@ readonly class ReceiptService
         if ($kind === ReceiptKind::InKind && $first->getKind() !== DonationKind::InKind) {
             $refusals[] = new TranslatableMessage('association_admin_receipts.refused_in_kind');
         }
-        [$name, $address] = $this->donorIdentity($first->getMember(), $first->getDonor());
+        [$name, $address] = $this->donorIdentity($first->getMember(), $first->getContact());
         if (trim($name) === '' || trim($address) === '') {
             $refusals[] = new TranslatableMessage('association_admin_receipts.refused_address');
         }
@@ -220,7 +220,7 @@ readonly class ReceiptService
             return '';
         }
         $first = $donations[0];
-        [$name, $address] = $this->donorIdentity($first->getMember(), $first->getDonor());
+        [$name, $address] = $this->donorIdentity($first->getMember(), $first->getContact());
         $total = 0;
         $hasWaiver = false;
         $rows = [];
@@ -292,7 +292,7 @@ readonly class ReceiptService
                 $sequence,
                 $kind,
                 $first->getMember(),
-                $first->getDonor(),
+                $first->getContact(),
                 $total,
                 $issuedOn,
                 (string) $actor?->getName(),

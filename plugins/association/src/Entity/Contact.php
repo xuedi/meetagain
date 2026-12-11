@@ -7,7 +7,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Plugin\Association\Repository\ContactRepository;
 
 #[ORM\Entity(repositoryClass: ContactRepository::class)]
-#[ORM\Table(name: 'plg_association_donor')]
+#[ORM\Table(name: 'plg_association_contact')]
 class Contact
 {
     #[ORM\Id, ORM\GeneratedValue, ORM\Column]

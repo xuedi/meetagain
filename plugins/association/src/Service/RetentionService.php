@@ -303,8 +303,8 @@ readonly class RetentionService
                 continue;
             }
             $used =
-                $this->entityManager->getRepository(Donation::class)->count(['donor' => $contact])
-                + $this->entityManager->getRepository(Receipt::class)->count(['donor' => $contact])
+                $this->entityManager->getRepository(Donation::class)->count(['contact' => $contact])
+                + $this->entityManager->getRepository(Receipt::class)->count(['contact' => $contact])
                 + $this->entityManager->getRepository(Allowance::class)->count(['contact' => $contact])
                 + $this->entityManager->getRepository(AllowanceDeclaration::class)->count(['contact' => $contact]);
             if ($used === 0) {

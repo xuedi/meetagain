@@ -129,7 +129,7 @@ readonly class DonationService
     public function violations(Donation $donation, ?BankEntry $entry): array
     {
         $violations = [];
-        if (($donation->getMember() === null) === ($donation->getDonor() === null)) {
+        if (($donation->getMember() === null) === ($donation->getContact() === null)) {
             $violations[] = new TranslatableMessage('association_admin_donations.violation_one_donor');
         }
         if ($donation->getAmount() <= 0) {

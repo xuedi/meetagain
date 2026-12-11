@@ -140,7 +140,7 @@ readonly class Anonymizer implements AnonymizerInterface
                 rewritten: ['counterparty_name', 'counterparty_iban', 'remittance'],
                 kept: ['fingerprint', 'bank_reference', 'currency', 'end_to_end_id', 'mandate_reference', 'return_reason', 'suggested_charges'],
             ),
-            Claim::columns('plg_association_donor', rewritten: ['name', 'email'], cleared: ['street', 'postal_code', 'city']),
+            Claim::columns('plg_association_contact', rewritten: ['name', 'email'], cleared: ['street', 'postal_code', 'city']),
             Claim::columns('plg_association_donation', rewritten: ['description', 'valuation']),
             Claim::columns(
                 'plg_association_receipt',
@@ -264,11 +264,11 @@ readonly class Anonymizer implements AnonymizerInterface
             'counterparty_name' => "CASE WHEN counterparty_name IS NULL THEN NULL ELSE CONCAT('Party ', id) END",
         ]);
         $count += $this->scrubber->fill('plg_association_bank_entry', 'remittance');
-        $count += $this->scrubber->rewrite('plg_association_donor', [
+        $count += $this->scrubber->rewrite('plg_association_contact', [
             'name' => "CONCAT('Contact ', id)",
-            'email' => sprintf('CASE WHEN email IS NULL THEN NULL ELSE %s END', $this->scrubber->address('donor')),
+            'email' => sprintf('CASE WHEN email IS NULL THEN NULL ELSE %s END', $this->scrubber->address('contact')),
         ]);
-        $this->scrubber->clear('plg_association_donor', 'street', 'postal_code', 'city');
+        $this->scrubber->clear('plg_association_contact', 'street', 'postal_code', 'city');
         $count += $this->scrubber->fill('plg_association_donation', 'description', 'valuation');
         $count += $this->scrubber->rewrite(
             'plg_association_receipt',

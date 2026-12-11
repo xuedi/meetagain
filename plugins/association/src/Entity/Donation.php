@@ -24,7 +24,7 @@ class Donation
 
     #[ORM\ManyToOne(targetEntity: Contact::class)]
     #[ORM\JoinColumn(nullable: true, onDelete: 'RESTRICT')]
-    private ?Contact $donor;
+    private ?Contact $contact;
 
     #[ORM\Column(type: Types::DATE_IMMUTABLE)]
     private DateTimeImmutable $receivedOn;
@@ -58,7 +58,7 @@ class Donation
     public function __construct(
         Organization $organization,
         ?Member $member,
-        ?Contact $donor,
+        ?Contact $contact,
         DateTimeImmutable $receivedOn,
         DonationKind $kind,
         int $amount,
@@ -66,7 +66,7 @@ class Donation
     ) {
         $this->organization = $organization;
         $this->member = $member;
-        $this->donor = $donor;
+        $this->contact = $contact;
         $this->receivedOn = $receivedOn->setTime(0, 0);
         $this->kind = $kind;
         $this->amount = $amount;
@@ -88,14 +88,14 @@ class Donation
         return $this->member;
     }
 
-    public function getDonor(): ?Contact
+    public function getContact(): ?Contact
     {
-        return $this->donor;
+        return $this->contact;
     }
 
     public function donorName(): string
     {
-        return $this->member?->getDisplayName() ?? $this->donor?->getName() ?? '';
+        return $this->member?->getDisplayName() ?? $this->contact?->getName() ?? '';
     }
 
     public function getReceivedOn(): DateTimeImmutable
