@@ -280,6 +280,12 @@ events:
     button_map: 'Carte'
     filter_country_all: 'Tous les pays'
     filter_city_all: 'Toutes les villes'
+    aria_filter_time: 'Période'
+    aria_filter_sort: 'Ordre de tri'
+    aria_filter_type: 'Type d''événement'
+    aria_filter_rsvp: 'Participation'
+    aria_filter_country: 'Pays'
+    aria_filter_city: 'Ville'
 comment:
     heading: 'Commentaires'
     input_placeholder: 'Écris un commentaire...'

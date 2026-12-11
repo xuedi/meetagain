@@ -280,6 +280,12 @@ events:
     button_map: 'Mapa'
     filter_country_all: 'Todos los países'
     filter_city_all: 'Todas las ciudades'
+    aria_filter_time: 'Periodo'
+    aria_filter_sort: 'Orden'
+    aria_filter_type: 'Tipo de evento'
+    aria_filter_rsvp: 'Asistencia'
+    aria_filter_country: 'País'
+    aria_filter_city: 'Ciudad'
 comment:
     heading: 'Comentarios'
     input_placeholder: 'Escribe un comentario...'

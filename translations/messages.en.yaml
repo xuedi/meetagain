@@ -280,6 +280,12 @@ events:
     button_map: 'Map'
     filter_country_all: 'All countries'
     filter_city_all: 'All cities'
+    aria_filter_time: 'Time range'
+    aria_filter_sort: 'Sort order'
+    aria_filter_type: 'Event type'
+    aria_filter_rsvp: 'Attendance'
+    aria_filter_country: 'Country'
+    aria_filter_city: 'City'
 comment:
     heading: 'Comments'
     input_placeholder: 'Write a comment...'

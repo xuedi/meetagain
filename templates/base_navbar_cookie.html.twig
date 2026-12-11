@@ -17,7 +17,7 @@
     </div>
     {% if not on_cookie_page %}
     <div class="dropdown-menu" id="dropdown-cookie">
-        <div class="dropdown-content" role="dialog" aria-labelledby="cookie-form-title" aria-describedby="cookie-form-description" data-fragment-url="{{ path('app_cookie_consent_fragment') }}"></div>
+        <div class="dropdown-content" role="dialog" aria-label="{{ 'cookie.consent_headline'|trans }}" data-fragment-url="{{ path('app_cookie_consent_fragment') }}"></div>
     </div>
     {% endif %}
 </div>

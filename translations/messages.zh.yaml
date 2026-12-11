@@ -280,6 +280,12 @@ events:
     button_map: '地图'
     filter_country_all: '所有国家'
     filter_city_all: '所有城市'
+    aria_filter_time: '时间范围'
+    aria_filter_sort: '排序方式'
+    aria_filter_type: '活动类型'
+    aria_filter_rsvp: '参加情况'
+    aria_filter_country: '国家'
+    aria_filter_city: '城市'
 comment:
     heading: '评论'
     input_placeholder: '写下评论...'

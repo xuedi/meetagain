@@ -47,7 +47,13 @@ readonly class EventGeoFilterContributor implements EventFilterFormContributorIn
                 $countries[$country->name] = $country->iso2;
             }
         }
-        $builder->add('country', ChoiceType::class, ['data' => '', 'label' => false, 'required' => false, 'choices' => $countries]);
+        $builder->add('country', ChoiceType::class, [
+            'data' => '',
+            'label' => false,
+            'attr' => ['aria-label' => $this->translator->trans('events.aria_filter_country')],
+            'required' => false,
+            'choices' => $countries,
+        ]);
 
         $selected = $this->selectedCountry();
         if ($selected === null || !in_array($selected, $countries, true)) {
@@ -61,7 +67,13 @@ readonly class EventGeoFilterContributor implements EventFilterFormContributorIn
         foreach ($views as $city) {
             $cities[$city->name] = $city->slug;
         }
-        $builder->add('city', ChoiceType::class, ['data' => '', 'label' => false, 'required' => false, 'choices' => $cities]);
+        $builder->add('city', ChoiceType::class, [
+            'data' => '',
+            'label' => false,
+            'attr' => ['aria-label' => $this->translator->trans('events.aria_filter_city')],
+            'required' => false,
+            'choices' => $cities,
+        ]);
     }
 
     /**

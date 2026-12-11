@@ -28,6 +28,7 @@ class EventFilterType extends AbstractType
         $builder->add('time', ChoiceType::class, [
             'data' => EventTimeFilter::Future,
             'label' => false,
+            'attr' => ['aria-label' => $this->translator->trans('events.aria_filter_time')],
             'choices' => [
                 $this->translator->trans('events.filter_time_all') => EventTimeFilter::All,
                 $this->translator->trans('events.filter_time_past') => EventTimeFilter::Past,
@@ -36,6 +37,7 @@ class EventFilterType extends AbstractType
         ])->add('sort', ChoiceType::class, [
             'data' => EventSortFilter::OldToNew,
             'label' => false,
+            'attr' => ['aria-label' => $this->translator->trans('events.aria_filter_sort')],
             'choices' => [
                 $this->translator->trans('events.filter_sort_past') => EventSortFilter::OldToNew,
                 $this->translator->trans('events.filter_sort_future') => EventSortFilter::NewToOld,
@@ -43,6 +45,7 @@ class EventFilterType extends AbstractType
         ])->add('type', ChoiceType::class, [
             'data' => EventType::All,
             'label' => false,
+            'attr' => ['aria-label' => $this->translator->trans('events.aria_filter_type')],
             'choices' => [
                 $this->translator->trans('events.filter_type_all') => EventType::All,
                 $this->translator->trans('events.filter_type_regular') => EventType::Regular,
@@ -52,6 +55,7 @@ class EventFilterType extends AbstractType
         ])->add('rsvp', ChoiceType::class, [
             'data' => EventRsvpFilter::All,
             'label' => false,
+            'attr' => ['aria-label' => $this->translator->trans('events.aria_filter_rsvp')],
             'choices' => [
                 $this->translator->trans('events.filter_who_all') => EventRsvpFilter::All,
                 $this->translator->trans('events.filter_who_my') => EventRsvpFilter::My,
