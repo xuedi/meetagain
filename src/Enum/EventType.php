@@ -10,6 +10,7 @@ enum EventType: int
     case Regular = 2;
     case Outdoor = 3;
     case Dinner = 4;
+    case Online = 5;
 
     public static function getChoices(TranslatorInterface $translator): array
     {

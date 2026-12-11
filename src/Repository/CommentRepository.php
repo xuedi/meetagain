@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Comment;
+use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use SortDirection;
@@ -28,11 +29,15 @@ class CommentRepository extends ServiceEntityRepository
             ->addSelect('u')
             ->leftJoin('u.image', 'i')
             ->addSelect('i')
+            ->leftJoin('c.attachments', 'a')
+            ->addSelect('a')
             ->where('c.targetType = :targetType')
             ->andWhere('c.targetId = :targetId')
             ->setParameter('targetType', $targetType)
             ->setParameter('targetId', $targetId)
             ->orderBy('c.createdAt', SortDirection::Descending)
+            ->addOrderBy('c.id', SortDirection::Descending)
+            ->addOrderBy('a.position', SortDirection::Ascending)
             ->getQuery()
             ->getResult();
     }
@@ -134,5 +139,60 @@ class CommentRepository extends ServiceEntityRepository
         }
 
         return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * @param array<int>|null $restrictToTargetIds null = no restriction
+     * @return list<Comment>
+     */
+    public function findMatchingForTargetType(string $targetType, string $pattern, ?array $restrictToTargetIds, int $limit): array
+    {
+        if ($restrictToTargetIds === []) {
+            return [];
+        }
+
+        $qb = $this
+            ->createQueryBuilder('c')
+            ->leftJoin('c.user', 'u')
+            ->addSelect('u')
+            ->where('c.targetType = :targetType')
+            ->andWhere('c.content LIKE :pattern OR c.id IN (SELECT IDENTITY(a.comment) FROM App\Entity\CommentAttachment a WHERE a.originalName LIKE :pattern)')
+            ->setParameter('targetType', $targetType)
+            ->setParameter('pattern', $pattern)
+            ->orderBy('c.createdAt', SortDirection::Descending)
+            ->addOrderBy('c.id', SortDirection::Descending)
+            ->setMaxResults($limit);
+
+        if ($restrictToTargetIds !== null) {
+            $qb->andWhere('c.targetId IN (:targetIds)')->setParameter('targetIds', $restrictToTargetIds);
+        }
+
+        return array_values($qb->getQuery()->getResult());
+    }
+
+    /**
+     * @return list<array{userId: int, createdAt: DateTimeImmutable}> oldest first, comments of removed accounts left out
+     */
+    public function findAuthorTimeline(string $targetType, int $targetId): array
+    {
+        $rows = $this
+            ->createQueryBuilder('c')
+            ->select('IDENTITY(c.user) AS userId, c.createdAt AS createdAt')
+            ->where('c.targetType = :targetType')
+            ->andWhere('c.targetId = :targetId')
+            ->andWhere('c.user IS NOT NULL')
+            ->setParameter('targetType', $targetType)
+            ->setParameter('targetId', $targetId)
+            ->orderBy('c.createdAt', SortDirection::Ascending)
+            ->addOrderBy('c.id', SortDirection::Ascending)
+            ->getQuery()
+            ->getArrayResult();
+
+        $timeline = [];
+        foreach ($rows as $row) {
+            $timeline[] = ['userId' => (int) $row['userId'], 'createdAt' => $row['createdAt']];
+        }
+
+        return $timeline;
     }
 }

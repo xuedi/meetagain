@@ -2,6 +2,7 @@
 
 namespace App\Service\Member;
 
+use App\Comment\AttachmentService;
 use App\Entity\NotificationSettings;
 use App\Entity\User;
 use App\EntityActionDispatcher;
@@ -45,6 +46,7 @@ readonly class Erasure implements TaskInterface
         private EntityManagerInterface $em,
         private ClockInterface $clock,
         private LoggerInterface $logger,
+        private AttachmentService $attachments,
     ) {}
 
     public function getIdentifier(): string
@@ -60,7 +62,7 @@ readonly class Erasure implements TaskInterface
     public function getDescription(): string
     {
         return sprintf(
-            'Erases the members who deleted their account, or were deleted by an admin, more than %d days ago. It deletes their RSVPs, follows, blocks, own activity, profile pictures, push subscriptions, tokens and the other rows that only concern them, scrubs their address from support requests, reports, the send log and the security logs, and turns their account into an anonymous placeholder. What they wrote stays, shown as written by a deleted member. Until then an admin can restore the account.',
+            'Erases the members who deleted their account, or were deleted by an admin, more than %d days ago. It deletes their RSVPs, follows, blocks, own activity, profile pictures, the files they attached to comments, push subscriptions, tokens and the other rows that only concern them, scrubs their address from support requests, reports, the send log and the security logs, and turns their account into an anonymous placeholder. What they wrote stays, shown as written by a deleted member. Until then an admin can restore the account.',
             self::ERASURE_WINDOW_DAYS,
         );
     }
@@ -93,6 +95,7 @@ readonly class Erasure implements TaskInterface
         $this->userRepo->deleteRelations($user);
         $this->activityRepo->deleteForUser($userId);
         $this->removeProfileImages($user);
+        $this->attachments->forgetUploadsOf($user);
         $this->supportRequestRepo->anonymiseRequester($userId, $email);
         $this->itemReportRepo->anonymiseNotifier($userId, $email);
         $this->rateLimitLogRepo->forgetIdentifier($email);

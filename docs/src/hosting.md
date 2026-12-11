@@ -90,9 +90,11 @@ MAILER_DSN=smtp://user:password@smtp.example.com:587
 
 Generate both secrets with `openssl rand -hex 16` and `openssl rand -base64 32`. Never keep the values from
 the repository's `.env.dist`, which is public. Keep `APP_SECRET_BOX_KEY` stable afterwards: it encrypts stored
-secrets such as plugin API keys, and they cannot be read with another key. To change it, keep the old key in a file,
-set the new one, restart, and run `bin/console app:secretbox:rotate < old-key-file`: it re-encrypts every stored
-secret under the new key, or changes nothing if one of them opens under neither key.
+secrets such as plugin API keys, and they cannot be read with another key. To change it, write a file with two lines,
+the old key and then the new one, and run `bin/console app:secretbox:rotate --check < keys-file`, which writes
+nothing. Then set the new key, restart, and run `bin/console app:secretbox:rotate < keys-file`: it re-encrypts every
+stored secret under the new key, or changes nothing if one of them opens under neither key. Delete the file once a
+last `--check` reports nothing left under the old key.
 
 Optionally, set `METRICS_DSN` to send runtime metrics to a VictoriaMetrics collector. See
 [Metrics](core-development/metrics.md).

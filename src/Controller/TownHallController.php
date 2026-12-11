@@ -6,9 +6,11 @@ use App\Entity\Topic;
 use App\Entity\User;
 use App\Service\TownHall\AccessService;
 use App\Service\TownHall\InvalidTopicException;
+use App\Service\TownHall\ReplyNotifier;
 use App\Service\TownHall\TileCollector;
 use App\Service\TownHall\TopicService;
 use App\Service\TownHallService;
+use SensitiveParameter;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -22,6 +24,7 @@ final class TownHallController extends AbstractController
         private readonly TownHallService $townHallService,
         private readonly TopicService $topicService,
         private readonly TileCollector $tileCollector,
+        private readonly ReplyNotifier $replyNotifier,
     ) {}
 
     #[Route('', name: 'app_townhall', methods: ['GET'])]
@@ -50,6 +53,23 @@ final class TownHallController extends AbstractController
         return $this->render('town_hall/forum.html.twig', [
             ...$this->treeContext(null),
             'activity' => $this->topicService->getRecentActivity(),
+        ]);
+    }
+
+    #[Route('/forum/search', name: 'app_townhall_forum_search', methods: ['GET'])]
+    #[IsGranted('ROLE_USER')]
+    public function search(Request $request): Response
+    {
+        $this->guardEnabled();
+
+        $query = trim((string) $request->query->get('q', ''));
+
+        return $this->render('town_hall/forum_search.html.twig', [
+            ...$this->treeContext(null),
+            'query' => $query,
+            'results' => $this->topicService->search($query),
+            'minLength' => TopicService::SEARCH_MIN_LENGTH,
+            'limit' => TopicService::SEARCH_LIMIT,
         ]);
     }
 
@@ -103,7 +123,46 @@ final class TownHallController extends AbstractController
             'breadcrumb' => $this->topicService->ancestors($topic),
             'canRename' => $this->topicService->canRename($topic, $actor),
             'canDelete' => $this->topicService->canDelete($topic, $actor),
+            'isParticipant' => $this->replyNotifier->isParticipant($topic, $actor),
+            'isUnsubscribed' => $this->replyNotifier->isUnsubscribed($topic, $actor),
         ]);
+    }
+
+    #[Route('/forum/{topicId}/mail', name: 'app_townhall_forum_mail', requirements: ['topicId' => '\d+'], methods: ['POST'])]
+    #[IsGranted('ROLE_USER')]
+    public function toggleReplyMail(Request $request, int $topicId): Response
+    {
+        $this->guardEnabled();
+        $this->guardCsrf($request, 'town_hall_topic_mail_' . $topicId);
+
+        $topic = $this->requireTopic($topicId);
+        $userId = (int) $this->getAuthedUser()->getId();
+        if ($request->request->getBoolean('subscribe')) {
+            $this->replyNotifier->resubscribe((int) $topic->getId(), $userId);
+            $this->addFlash('success', 'town_hall.flash_reply_mail_on');
+        } else {
+            $this->replyNotifier->unsubscribe((int) $topic->getId(), $userId);
+            $this->addFlash('success', 'town_hall.flash_reply_mail_off');
+        }
+
+        return $this->redirectToRoute('app_townhall_forum_topic', $this->localeWith($request, ['topicId' => $topicId]));
+    }
+
+    #[Route(
+        '/forum/{topicId}/unsubscribe/{userId}/{token}',
+        name: 'app_townhall_forum_unsubscribe',
+        requirements: ['topicId' => '\d+', 'userId' => '\d+', 'token' => '[a-f0-9]{64}'],
+        methods: ['GET'],
+    )]
+    public function unsubscribeByMail(int $topicId, int $userId, #[SensitiveParameter] string $token): Response
+    {
+        if (!$this->replyNotifier->isValidToken($userId, $topicId, $token)) {
+            throw $this->createNotFoundException();
+        }
+
+        $this->replyNotifier->unsubscribe($topicId, $userId);
+
+        return $this->render('town_hall/forum_unsubscribed.html.twig');
     }
 
     #[Route('/forum/{topicId}/rename', name: 'app_townhall_forum_rename', requirements: ['topicId' => '\d+'], methods: ['POST'])]

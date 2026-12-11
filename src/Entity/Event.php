@@ -17,6 +17,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 class Event
 {
     public const int MAX_EXTERNAL_RSVP = 9999;
+    public const int ONLINE_URL_MAX_LENGTH = 500;
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -58,6 +59,16 @@ class Event
 
     #[ORM\Column(nullable: true, enumType: EventType::class)]
     private ?EventType $type = null;
+
+    #[ORM\Column(length: self::ONLINE_URL_MAX_LENGTH, nullable: true)]
+    #[Assert\Length(max: self::ONLINE_URL_MAX_LENGTH, maxMessage: 'admin_event.validator_online_url_too_long')]
+    #[Assert\Url(
+        message: 'admin_event.validator_online_url_https',
+        protocols: ['https'],
+        requireTld: true,
+        tldMessage: 'admin_event.validator_online_url_https',
+    )]
+    private ?string $onlineUrl = null;
 
     /**
      * @var Collection<int, EventTranslation>
@@ -283,6 +294,23 @@ class Event
         $this->type = $type;
 
         return $this;
+    }
+
+    public function getOnlineUrl(): ?string
+    {
+        return $this->onlineUrl;
+    }
+
+    public function setOnlineUrl(?string $onlineUrl): static
+    {
+        $this->onlineUrl = $onlineUrl;
+
+        return $this;
+    }
+
+    public function isOnline(): bool
+    {
+        return $this->onlineUrl !== null && $this->onlineUrl !== '';
     }
 
     public function hasMap(): bool

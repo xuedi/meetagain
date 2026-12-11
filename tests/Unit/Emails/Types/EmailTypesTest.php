@@ -78,6 +78,7 @@ class EmailTypesTest extends TestCase
                 $this->config,
                 $eventRepo,
                 $em,
+                $this->createStub(TranslatorInterface::class),
             ),
             'EventComment' => new EventCommentEmail(
                 $this->blocklist,

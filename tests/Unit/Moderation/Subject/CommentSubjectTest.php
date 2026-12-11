@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Moderation\Subject;
 
+use App\Comment\AttachmentService;
 use App\Comment\CommentService;
 use App\Comment\TargetProviderInterface;
 use App\Comment\TargetRegistry;
@@ -98,6 +99,15 @@ class CommentSubjectTest extends TestCase
         $config = new HtmlSanitizerConfig()->allowSafeElements();
         $sanitizer = new ContentSanitizer(new HtmlSanitizer($config), new HtmlSanitizer($config));
 
-        return new CommentSubject(new CommentService($repository, $em ?? $this->createStub(EntityManagerInterface::class), $sanitizer, $registry), $registry);
+        return new CommentSubject(
+            new CommentService(
+                $repository,
+                $em ?? $this->createStub(EntityManagerInterface::class),
+                $sanitizer,
+                $registry,
+                $this->createStub(AttachmentService::class),
+            ),
+            $registry,
+        );
     }
 }

@@ -17,6 +17,7 @@ class NotificationSettings implements JsonSerializable
         'eventReminder',
         'upcomingEvents',
         'attendedEventUpdate',
+        'forumReplies',
     ];
 
     public const array PUSH_CATEGORIES = [
@@ -42,6 +43,8 @@ class NotificationSettings implements JsonSerializable
 
     public bool $attendedEventUpdate;
 
+    public bool $forumReplies;
+
     /** @var array<string, bool> */
     public array $push;
 
@@ -63,6 +66,7 @@ class NotificationSettings implements JsonSerializable
         $this->eventReminder = $data['eventReminder'] ?? true;
         $this->upcomingEvents = $data['upcomingEvents'] ?? true;
         $this->attendedEventUpdate = $data['attendedEventUpdate'] ?? true;
+        $this->forumReplies = $data['forumReplies'] ?? true;
 
         $push = is_array($data['push'] ?? null) ? $data['push'] : [];
         $this->push = [];
@@ -96,6 +100,7 @@ class NotificationSettings implements JsonSerializable
             'eventReminder' => $this->eventReminder,
             'upcomingEvents' => $this->upcomingEvents,
             'attendedEventUpdate' => $this->attendedEventUpdate,
+            'forumReplies' => $this->forumReplies,
             'push' => $this->push,
             'quietHours' => [
                 'enabled' => $this->quietHoursEnabled,
@@ -140,6 +145,11 @@ class NotificationSettings implements JsonSerializable
                 'value' => $this->attendedEventUpdate,
                 'label' => 'profile_config.toggle_event_update',
             ],
+            [
+                'key' => 'forumReplies',
+                'value' => $this->forumReplies,
+                'label' => 'profile_config.toggle_forum_replies',
+            ],
         ];
     }
 
@@ -167,6 +177,7 @@ class NotificationSettings implements JsonSerializable
             'eventReminder' => $this->eventReminder = $value,
             'upcomingEvents' => $this->upcomingEvents = $value,
             'attendedEventUpdate' => $this->attendedEventUpdate = $value,
+            'forumReplies' => $this->forumReplies = $value,
             default => throw new InvalidArgumentException(sprintf("Invalid type: '%s'", $type)),
         };
 
@@ -271,6 +282,7 @@ class NotificationSettings implements JsonSerializable
             'eventReminder' => $this->eventReminder,
             'upcomingEvents' => $this->upcomingEvents,
             'attendedEventUpdate' => $this->attendedEventUpdate,
+            'forumReplies' => $this->forumReplies,
             default => throw new InvalidArgumentException(sprintf("Invalid type: '%s'", $type)),
         };
     }

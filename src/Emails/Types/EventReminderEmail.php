@@ -19,16 +19,20 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use Module\Email\Contract\BlocklistInterface;
+use Module\Email\Contract\DateText;
 use Module\Email\Contract\DateValue;
 use Module\Email\Contract\DueContext;
 use Module\Email\Contract\MailerInterface;
 use Module\Email\Contract\ScheduledEmailInterface;
 use Module\Email\Contract\ScheduledMailItem;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 readonly class EventReminderEmail extends EmailAbstract implements ScheduledEmailInterface
 {
     public const string WINDOW = 'PT5H';
+    private const string SAMPLE_ONLINE_URL = 'https://meet.example.org/wednesday-table';
+    private const string START_PLACEHOLDER = '<ma-date-0>';
 
     public function __construct(
         BlocklistInterface $blocklist,
@@ -37,6 +41,7 @@ readonly class EventReminderEmail extends EmailAbstract implements ScheduledEmai
         private ConfigService $config,
         private EventRepository $eventRepo,
         private EntityManagerInterface $em,
+        private TranslatorInterface $translator,
     ) {
         parent::__construct($blocklist, $samples, $mailer);
     }
@@ -64,6 +69,7 @@ readonly class EventReminderEmail extends EmailAbstract implements ScheduledEmai
                 'eventDate' => $sample->eventDate,
                 'eventTime' => $sample->eventTime,
                 'eventId' => $sample->eventId,
+                'placeHtml' => $this->placeHtml($sample->eventLocation, self::SAMPLE_ONLINE_URL, $sample->eventTime, $locale),
                 'host' => $sample->host,
                 'lang' => $locale,
             ],
@@ -108,10 +114,44 @@ readonly class EventReminderEmail extends EmailAbstract implements ScheduledEmai
             'eventDate' => DateValue::date($event->getStart()),
             'eventTime' => DateValue::time($event->getStart()),
             'eventId' => $event->getId(),
+            'placeHtml' => $this->placeHtml($event->getLocation()?->getName(), $event->getOnlineUrl(), DateValue::time($event->getStart()), $language),
             'lang' => $language,
         ]);
 
         return [$email];
+    }
+
+    private function placeHtml(?string $venue, ?string $onlineUrl, DateValue $start, string $language): DateText
+    {
+        $html = '';
+        if ($venue !== null && $venue !== '') {
+            $venueHtml = sprintf('<strong>%s</strong>', htmlspecialchars($venue));
+            $html .= sprintf('<p>%s</p>', $this->translator->trans('email_event_reminder.place_venue', ['%venue%' => $venueHtml], null, $language));
+        }
+        if ($onlineUrl !== null && $onlineUrl !== '') {
+            $html .= $this->onlineSection($onlineUrl, $language);
+        }
+
+        return new DateText($html, [self::START_PLACEHOLDER => $start]);
+    }
+
+    private function onlineSection(string $onlineUrl, string $language): string
+    {
+        $url = htmlspecialchars($onlineUrl, ENT_QUOTES);
+        $heading = htmlspecialchars($this->translator->trans('email_event_reminder.online_heading', [], null, $language));
+        $hint = $this->translator->trans('email_event_reminder.online_hint', ['%time%' => self::START_PLACEHOLDER], null, $language);
+        $button = htmlspecialchars($this->translator->trans('email_event_reminder.online_button', [], null, $language));
+        $link = sprintf('<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>', $url, $url);
+        $fallback = $this->translator->trans('email_event_reminder.online_link_fallback', ['%link%' => $link], null, $language);
+
+        return sprintf(
+            '<div class="card"><p><strong>%s</strong></p><p>%s</p><p><a class="button" href="%s" target="_blank" rel="noopener noreferrer">%s</a></p><p>%s</p></div>',
+            $heading,
+            $hint,
+            $url,
+            $button,
+            $fallback,
+        );
     }
 
     public function getMaxSendBy(array $context, DateTimeImmutable $now): ?DateTimeImmutable

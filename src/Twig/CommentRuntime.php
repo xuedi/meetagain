@@ -2,6 +2,7 @@
 
 namespace App\Twig;
 
+use App\Comment\AttachmentService;
 use App\Comment\CommentService;
 use App\Comment\TargetRegistry;
 use App\Entity\Comment;
@@ -28,6 +29,7 @@ final readonly class CommentRuntime implements RuntimeExtensionInterface
             return '';
         }
 
+        $attachable = $this->commentService->attachableTarget($targetType);
         $sendable = $this->commentService->sendableTarget($targetType);
         $user = $this->security->getUser();
         $sendRecipients = 0;
@@ -44,6 +46,12 @@ final readonly class CommentRuntime implements RuntimeExtensionInterface
             'showHeading' => $showHeading,
             'sendWording' => $sendable?->sendWording($sendRecipients),
             'canSend' => $sendRecipients > 0,
+            'attachable' => $attachable !== null,
+            'textOptional' => $attachable?->isTextOptional() === true,
+            'maxFiles' => AttachmentService::MAX_FILES,
+            'maxFileMegabytes' => (AttachmentService::MAX_FILE_BYTES / 1024) / 1024,
+            'acceptTypes' => implode(',', [...AttachmentService::IMAGE_MIME_TYPES, ...AttachmentService::DOCUMENT_MIME_TYPES, '.md', '.odt', '.docx', '.epub']),
+            'inlineTypes' => AttachmentService::INLINE_MIME_TYPES,
         ]);
     }
 }

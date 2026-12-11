@@ -2,7 +2,8 @@
     Upcoming Event Card -- Compact clickable row for an upcoming event
 
     Renders a single upcoming event as a Bulma `media` row with a date pill,
-    localized title, start time and location. Shared between the EventTeaser CMS
+    localized title, start time, location and the online marker (never the link,
+    the card is part of a shared render). Shared between the EventTeaser CMS
     block sidebar and the plugins "Upcoming events" sidebar so both
     surfaces look identical.
 
@@ -35,6 +36,12 @@
                 <span class="icon-text">
                     <span class="icon is-small has-text-grey-light"><i class="fas fa-location-dot"></i></span>
                     <span>{{ event.location.name }}</span>
+                </span>
+            {% endif %}
+            {% if event.online %}
+                <span class="icon-text">
+                    <span class="icon is-small has-text-grey-light"><i class="fas fa-video"></i></span>
+                    <span>{{ 'events.tag_online'|trans }}</span>
                 </span>
             {% endif %}
         </div>

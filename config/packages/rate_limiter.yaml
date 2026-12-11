@@ -48,6 +48,10 @@ framework:
             policy: 'fixed_window'
             limit: 10
             interval: '1 hour'
+        comment_upload:
+            policy: 'sliding_window'
+            limit: 524288000
+            interval: '1 day'
 
 when@test:
     framework:
@@ -100,3 +104,7 @@ when@test:
                 policy: 'fixed_window'
                 limit: 999999
                 interval: '1 hour'
+            comment_upload:
+                policy: 'sliding_window'
+                limit: 99999999999
+                interval: '1 day'

@@ -4,8 +4,11 @@ namespace App\Entity;
 
 use App\Repository\CommentRepository;
 use DateTimeImmutable;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use SortDirection;
 
 #[ORM\Entity(repositoryClass: CommentRepository::class)]
 #[ORM\Index(name: 'idx_comment_target', columns: ['target_type', 'target_id'])]
@@ -37,6 +40,19 @@ class Comment
 
     #[ORM\Column(nullable: true)]
     private ?DateTimeImmutable $notifiedAt = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?DateTimeImmutable $editedAt = null;
+
+    /** @var Collection<int, CommentAttachment> */
+    #[ORM\OneToMany(targetEntity: CommentAttachment::class, mappedBy: 'comment')]
+    #[ORM\OrderBy(['position' => SortDirection::Ascending])]
+    private Collection $attachments;
+
+    public function __construct()
+    {
+        $this->attachments = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -111,6 +127,43 @@ class Comment
     public function setNotifiedAt(?DateTimeImmutable $notifiedAt): static
     {
         $this->notifiedAt = $notifiedAt;
+
+        return $this;
+    }
+
+    public function getEditedAt(): ?DateTimeImmutable
+    {
+        return $this->editedAt;
+    }
+
+    public function setEditedAt(?DateTimeImmutable $editedAt): static
+    {
+        $this->editedAt = $editedAt;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, CommentAttachment>
+     */
+    public function getAttachments(): Collection
+    {
+        return $this->attachments;
+    }
+
+    public function addAttachment(CommentAttachment $attachment): static
+    {
+        if (!$this->attachments->contains($attachment)) {
+            $this->attachments->add($attachment);
+            $attachment->setComment($this);
+        }
+
+        return $this;
+    }
+
+    public function removeAttachment(CommentAttachment $attachment): static
+    {
+        $this->attachments->removeElement($attachment);
 
         return $this;
     }

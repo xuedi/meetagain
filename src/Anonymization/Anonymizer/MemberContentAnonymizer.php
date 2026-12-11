@@ -31,6 +31,7 @@ readonly class MemberContentAnonymizer implements AnonymizerInterface
             Claim::columns('support_request', rewritten: ['email', 'message'], cleared: ['ip_address'], kept: ['token', 'email_verify_token', 'locale']),
             Claim::columns('support_message', rewritten: ['content'], cleared: ['ip_address']),
             Claim::columns('support_request_view'),
+            Claim::columns('topic_unsubscribe'),
             Claim::columns('moderation_report', rewritten: ['subject_label', 'excerpt', 'remarks', 'resolution_note'], kept: ['subject_type']),
             Claim::columns('item_report', rewritten: ['explanation', 'notifier_name', 'notifier_email'], kept: ['item_type', 'item_label', 'locale']),
             Claim::columns('image_report', rewritten: ['remarks']),

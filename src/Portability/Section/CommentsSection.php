@@ -46,6 +46,23 @@ readonly class CommentsSection implements SectionInterface
     #[Override]
     public function export(Scope $scope, ImageWriterInterface $images): array
     {
+        $rows = [];
+        foreach ($this->exportedComments($scope) as $comment) {
+            $rows[] = [
+                ...$this->identity($comment),
+                'content' => $comment->getContent(),
+                'notified_at' => $comment->getNotifiedAt()?->format(DateTimeInterface::ATOM),
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @return list<Comment>
+     */
+    public function exportedComments(Scope $scope): array
+    {
         $targets = [
             ...$scope->itemIds,
             EventTargetProvider::TYPE => $scope->eventIds,
@@ -54,7 +71,7 @@ readonly class CommentsSection implements SectionInterface
         ];
         ksort($targets);
 
-        $rows = [];
+        $exported = [];
         foreach ($targets as $targetType => $targetIds) {
             if ($targetIds === []) {
                 continue;
@@ -66,19 +83,44 @@ readonly class CommentsSection implements SectionInterface
                 if ($author !== null && !$scope->grants($author, DataCategory::Interactions)) {
                     continue;
                 }
-
-                $rows[] = [
-                    'target_type' => $targetType,
-                    'target_ref' => $comment->getTargetId(),
-                    'email' => $author?->getEmail(),
-                    'created_at' => $comment->getCreatedAt()?->format(DateTimeInterface::ATOM),
-                    'content' => $comment->getContent(),
-                    'notified_at' => $comment->getNotifiedAt()?->format(DateTimeInterface::ATOM),
-                ];
+                $exported[] = $comment;
             }
         }
 
-        return $rows;
+        return $exported;
+    }
+
+    /**
+     * @return array{target_type: string, target_ref: int|null, email: string|null, created_at: string|null}
+     */
+    public function identity(Comment $comment): array
+    {
+        return [
+            'target_type' => (string) $comment->getTargetType(),
+            'target_ref' => $comment->getTargetId(),
+            'email' => $comment->getUser()?->getEmail(),
+            'created_at' => $comment->getCreatedAt()?->format(DateTimeInterface::ATOM),
+        ];
+    }
+
+    /**
+     * @param array<array-key, mixed> $identity
+     */
+    public function findImported(array $identity, ImportContext $context): ?Comment
+    {
+        $targetType = (string) ($identity['target_type'] ?? '');
+        $targetId = $this->targetId($targetType, $identity['target_ref'] ?? null, $context);
+        $createdAt = $this->date($identity['created_at'] ?? null);
+        $email = $identity['email'] ?? null;
+        $author = $context->resolveRef(User::class, $email);
+        $authorMissing = $email !== null && $author === null;
+        if ($targetId === null || $createdAt === null || $authorMissing) {
+            return null;
+        }
+
+        return $this->em
+            ->getRepository(Comment::class)
+            ->findOneBy(['targetType' => $targetType, 'targetId' => $targetId, 'user' => $author, 'createdAt' => $createdAt]);
     }
 
     #[Override]

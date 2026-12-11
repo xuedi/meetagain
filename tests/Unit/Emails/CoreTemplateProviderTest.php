@@ -80,6 +80,7 @@ final class CoreTemplateProviderTest extends TestCase
             [
                 EmailType::Announcement->value => ['content'],
                 EmailType::AdminNotification->value => ['sections'],
+                EmailType::EventReminder->value => ['placeHtml'],
                 EmailType::UpcomingEvents->value => ['eventsHtml'],
                 EmailType::SeriesRescheduled->value => ['removedDatesHtml'],
             ],

@@ -14,9 +14,15 @@
         - sendWording (SendWording|null, optional) -- audience wording when the target supports sending
         - canSend    (bool, optional)    -- the viewer may send their own comments; default: false
         - sendModalId (string, optional) -- id of the thread's send confirm overlay
-    Depends on: _components/image.html.twig; assets/js/post-link.js (data-post); assets/js/comment-send.js
+        - attachable (bool, optional)    -- the target accepts files; default: false
+        - maxLength  (int, optional)     -- character cap for the edit form; default: 5000
+        - maxFiles   (int, optional)     -- files a comment may carry, for the edit form
+        - acceptTypes (string, optional) -- the edit form's file accept list
+        - inlineTypes (array, optional)  -- MIME types that open in a new tab; default: none
+    Depends on: _components/image.html.twig; assets/js/post-link.js (data-post); assets/js/comment-send.js;
+                assets/js/comment-attachments.js (gallery, data-fancybox)
 #}
-<div class="box">
+<div class="box" id="comment-{{ comment.id }}">
     <article class="media">
         <div class="media-left">
             <figure class="image is-64x64">
@@ -35,6 +41,9 @@
                         </a>
                         {% endif %}
                         <small class="level-item">{{ comment.createdAt | time_diff }}</small>
+                        {% if comment.editedAt %}
+                            <small class="level-item has-text-grey" title="{{ comment.editedAt|display_datetime }}">{{ 'comment.edited'|trans }}</small>
+                        {% endif %}
                         {% if comment.notifiedAt and sendWording is defined and sendWording %}
                             {% set sentLabel = sendWording.sentNote ~ ' ' ~ 'comment.sent_at'|trans({'%date%': comment.notifiedAt|display_datetime}) %}
                             <span class="level-item icon is-small has-text-grey-light has-tooltip has-tooltip-wide" tabindex="0"
@@ -88,10 +97,103 @@
                         </div>
                     {% endif %}
                 </nav>
-                <p>
-                    {{ comment.content|safe_message }}
-                </p>
+                {% if comment.content is not empty %}
+                    <p>
+                        {{ comment.content|safe_message }}
+                    </p>
+                {% endif %}
             </div>
+            {% if comment.attachments is not empty %}
+                {% set images = comment.attachments|filter(a => a.image) %}
+                {% set files = comment.attachments|filter(a => not a.image) %}
+                {% if images|length == 1 %}
+                    {% set image = images|first %}
+                    <div class="comment-attachments-single mb-3" data-comment-gallery>
+                        <a data-action="comment-image-open" data-fancybox="comment-{{ comment.id }}" data-type="image"
+                           href="{{ path('app_comment_attachment', {'id': image.id, 'variant': 'display'}) }}">
+                            <img src="{{ path('app_comment_attachment', {'id': image.id, 'variant': 'display'}) }}"
+                                 width="{{ image.width }}" height="{{ image.height }}" loading="lazy" alt="{{ image.originalName }}">
+                        </a>
+                    </div>
+                {% elseif images|length > 1 %}
+                    <div class="comment-attachments-grid mb-3" data-comment-gallery>
+                        {% for image in images %}
+                            <a data-action="comment-image-open" data-fancybox="comment-{{ comment.id }}" data-type="image"
+                               href="{{ path('app_comment_attachment', {'id': image.id, 'variant': 'display'}) }}">
+                                <img src="{{ path('app_comment_attachment', {'id': image.id, 'variant': 'thumbnail'}) }}"
+                                     width="400" height="400" loading="lazy" alt="{{ image.originalName }}">
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                {% for file in files %}
+                    {% if file.removed %}
+                        <p class="comment-attachment-file has-text-grey is-size-7 is-flex is-align-items-center mb-2">
+                            <span class="icon"><i class="fas fa-ban" aria-hidden="true"></i></span>
+                            <span>{{ 'comment.attachment_removed'|trans }}</span>
+                        </p>
+                    {% else %}
+                        {% set icon = file.mimeType == 'application/pdf' ? 'fa-file-pdf'
+                            : (file.mimeType starts with 'text/' ? 'fa-file-lines'
+                            : (file.mimeType == 'application/epub+zip' ? 'fa-book' : 'fa-file-word')) %}
+                        <div class="comment-attachment-file box is-shadowless has-background-light is-flex is-align-items-center is-gap-1 p-2 mb-2">
+                            <span class="icon is-medium"><i class="fas {{ icon }} fa-lg" aria-hidden="true"></i></span>
+                            <span class="comment-attachment-name">{{ file.originalName }}</span>
+                            <small class="has-text-grey">{{ file.size|format_bytes }}</small>
+                            {% if file.mimeType in inlineTypes|default([]) %}
+                                <a data-action="comment-file-click" class="button is-small ml-auto"
+                                   href="{{ path('app_comment_attachment', {'id': file.id}) }}" target="_blank" rel="noopener">
+                                    <span class="icon"><i class="fas fa-up-right-from-square" aria-hidden="true"></i></span>
+                                    <span>{{ 'comment.attachment_open'|trans }}</span>
+                                </a>
+                            {% else %}
+                                <a data-action="comment-download-click" class="button is-small ml-auto"
+                                   href="{{ path('app_comment_attachment', {'id': file.id}) }}" download>
+                                    <span class="icon"><i class="fas fa-download" aria-hidden="true"></i></span>
+                                    <span>{{ 'comment.attachment_download'|trans }}</span>
+                                </a>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+            {% if comment.user and app.user and comment.user.id == app.user.id %}
+                <details class="comment-edit mt-2" data-action="comment-edit-open">
+                    <summary class="is-size-7 has-text-link">{{ 'comment.action_edit'|trans }}</summary>
+                    <form data-action="comment-edit-submit" method="post" class="mt-2"
+                          action="{{ path('app_comment_edit', {'targetType': targetType, 'targetId': targetId, 'id': comment.id}) }}"
+                          {% if attachable|default(false) %}enctype="multipart/form-data"{% endif %}>
+                        <input type="hidden" name="_token" value="{{ csrf_token('app_comment_edit' ~ comment.id) }}">
+                        <div class="field">
+                            <div class="control">
+                                <textarea class="textarea" name="content" rows="3" maxlength="{{ maxLength|default(5000) }}"
+                                          aria-label="{{ 'comment.action_edit'|trans }}">{{ comment.content }}</textarea>
+                            </div>
+                        </div>
+                        {% if attachable|default(false) %}
+                            {% for attachment in comment.attachments|filter(a => not a.removed) %}
+                                <label class="checkbox is-block is-size-7">
+                                    <input type="checkbox" name="remove_attachments[]" value="{{ attachment.id }}">
+                                    {{ 'comment.attachment_remove'|trans({'%name%': attachment.originalName}) }}
+                                </label>
+                            {% endfor %}
+                            <div class="field mt-2">
+                                <div class="file is-small has-name" data-comment-file>
+                                    <label class="file-label">
+                                        <input class="file-input" type="file" name="files[]" multiple accept="{{ acceptTypes }}">
+                                        <span class="file-cta">
+                                            <span class="file-icon"><i class="fas fa-paperclip" aria-hidden="true"></i></span>
+                                            <span class="file-label">{{ 'comment.attach_label'|trans }}</span>
+                                        </span>
+                                        <span class="file-name" data-comment-file-name>{{ 'comment.attach_none'|trans }}</span>
+                                    </label>
+                                </div>
+                            </div>
+                        {% endif %}
+                        <button type="submit" class="button is-small is-link">{{ 'comment.button_save'|trans }}</button>
+                    </form>
+                </details>
+            {% endif %}
         </div>
     </article>
 </div>

@@ -55,6 +55,7 @@ admin_email_templates:
     trigger_support_invitation: 'a steward invites the administrators into a request'
     trigger_moderation_warning: 'a moderator warns the author of a reported member, comment or message'
     trigger_account_deletion: 'a member deletes their own account - confirmation to the member'
+    trigger_topic_reply: 'someone replies in a forum topic the member started or posted in'
 admin_email_sendlog:
     col_subject: 'Subject'
     page_title: 'Email Send Log'

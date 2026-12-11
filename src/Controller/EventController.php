@@ -159,6 +159,7 @@ final class EventController extends AbstractController
                 'pluginBottomSidebarTiles' => $id ? $this->eventService->getPluginEventTiles($id, EventTileLocation::BottomSidebar) : [],
                 'pluginImageBox' => $this->eventService->getPluginImageBox($id),
                 'event' => $event,
+                'onlineUrl' => $this->isGranted('ROLE_USER') ? $event->getOnlineUrl() : null,
                 'json_ld' => $this->eventSchemaService->buildSchema($event, $canonicalUrl, $locale),
                 'json_ld_siblings' => $this->eventSchemaService->buildSiblingSchemas($upcomingSiblings, $locale),
                 'upcomingSiblings' => $upcomingSiblings,

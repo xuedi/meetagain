@@ -312,6 +312,61 @@ class RecurringServiceTest extends TestCase
         static::assertSame('Anchor Description', $childTranslation->getDescription());
     }
 
+    public function testUpdateRecurringEventsCarriesTheOnlineLinkToFollowersButNotToALockedOne(): void
+    {
+        // Arrange
+        $anchor = $this->makeEvent(1);
+        $anchor->setSeries($this->makeSeries(9, EventInterval::Weekly));
+        $anchor->setOnlineUrl('https://meet.example.org/new-room');
+        $follower = $this->makeEvent(2);
+        $follower->setOnlineUrl('https://meet.example.org/old-room');
+        $locked = $this->makeEvent(3, EventStatus::Locked);
+        $locked->setOnlineUrl('https://meet.example.org/old-room');
+
+        $repo = $this->createStub(EventRepository::class);
+        $repo->method('findFollowUpEvents')->willReturn([$follower, $locked]);
+        $service = $this->createService($repo, $this->createStub(EntityManagerInterface::class));
+
+        // Act
+        $service->updateRecurringEvents($anchor);
+
+        // Assert
+        static::assertSame('https://meet.example.org/new-room', $follower->getOnlineUrl());
+        static::assertSame('https://meet.example.org/old-room', $locked->getOnlineUrl());
+    }
+
+    public function testANewSeriesMemberCarriesTheOnlineLinkOfItsTemplate(): void
+    {
+        // Arrange
+        $series = $this->makeSeries(9, EventInterval::Weekly);
+        $template = $this->makeEvent(1);
+        $template->setStart(new DateTimeImmutable('2026-06-08 19:00'));
+        $template->setSeries($series);
+        $template->setOnlineUrl('https://meet.example.org/weekly');
+
+        $seriesRepo = $this->createStub(EventSeriesRepository::class);
+        $seriesRepo->method('findOpen')->willReturn([$series]);
+        $seriesRepo->method('find')->willReturn($series);
+        $repo = $this->createStub(EventRepository::class);
+        $repo->method('findNewestSeriesMember')->willReturn($template);
+
+        $created = [];
+        $em = $this->createStub(EntityManagerInterface::class);
+        $em->method('persist')->willReturnCallback(static function (object $entity) use (&$created): void {
+            $created[] = $entity;
+        });
+        $service = $this->createService($repo, $em, $seriesRepo);
+
+        // Act
+        $service->extentRecurringEvents();
+
+        // Assert
+        static::assertNotEmpty($created);
+        foreach ($created as $event) {
+            static::assertSame('https://meet.example.org/weekly', $event->getOnlineUrl());
+        }
+    }
+
     private function makeFutureEvent(int $id, string $start, ?string $stop = null, EventStatus $status = EventStatus::Published): EventStub
     {
         $event = new EventStub();

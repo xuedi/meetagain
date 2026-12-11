@@ -7,6 +7,7 @@ use App\Entity\EventTranslation;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Validator\Validation;
 
 class EventTest extends TestCase
 {
@@ -73,5 +74,47 @@ class EventTest extends TestCase
         yield 'the description stands in without a teaser' => [null, '<p>We play Go.</p>', 'We play Go.'];
         yield 'tags leave a space between words' => [null, '<h2>Go</h2><p>night &amp; day</p>', 'Go night & day'];
         yield 'the title stands in without either' => [null, '', 'Go night'];
+    }
+
+    public static function onlineUrlProvider(): iterable
+    {
+        yield 'no link is accepted' => [null, []];
+        yield 'an https meeting link is accepted' => ['https://meet.jit.si/reading-circle', []];
+        yield 'a plain http link is refused' => ['http://meet.jit.si/reading-circle', ['admin_event.validator_online_url_https']];
+        yield 'a javascript link is refused' => ['javascript:alert(1)', ['admin_event.validator_online_url_https']];
+        yield 'a host without a top-level domain is refused' => ['https://intranet/room', ['admin_event.validator_online_url_https']];
+        yield 'a link longer than the column is refused' => [
+            'https://meet.example.org/' . str_repeat('a', Event::ONLINE_URL_MAX_LENGTH),
+            ['admin_event.validator_online_url_too_long'],
+        ];
+    }
+
+    #[DataProvider('onlineUrlProvider')]
+    public function testTheOnlineLinkMustBeAnHttpsAddressWithinTheColumnLength(?string $onlineUrl, array $expectedMessages): void
+    {
+        // Arrange
+        $validator = Validation::createValidatorBuilder()->enableAttributeMapping()->getValidator();
+        $event = new Event()->setOnlineUrl($onlineUrl);
+
+        // Act
+        $violations = $validator->validateProperty($event, 'onlineUrl');
+
+        // Assert
+        $messages = [];
+        foreach ($violations as $violation) {
+            $messages[] = $violation->getMessageTemplate();
+        }
+        static::assertSame($expectedMessages, $messages);
+    }
+
+    public function testAnEventIsOnlineOnlyWhenItCarriesALink(): void
+    {
+        // Arrange
+        $event = new Event();
+
+        // Act & Assert
+        static::assertFalse($event->isOnline());
+        static::assertFalse($event->setOnlineUrl('')->isOnline());
+        static::assertTrue($event->setOnlineUrl('https://meet.example.org/room')->isOnline());
     }
 }

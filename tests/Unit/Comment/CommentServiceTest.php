@@ -2,6 +2,8 @@
 
 namespace Tests\Unit\Comment;
 
+use App\Comment\AttachableTargetInterface;
+use App\Comment\AttachmentService;
 use App\Comment\CommentService;
 use App\Comment\InvalidContentException;
 use App\Comment\SendableTargetInterface;
@@ -20,6 +22,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 class CommentServiceTest extends TestCase
 {
@@ -236,6 +239,100 @@ class CommentServiceTest extends TestCase
         self::assertNull($comment->getNotifiedAt());
     }
 
+    public static function optionalTextProvider(): iterable
+    {
+        yield 'attachable target, file, no text' => [true, 1, '', null];
+        yield 'attachable target, no file, no text' => [true, 0, '', InvalidContentException::REASON_EMPTY];
+        yield 'plain target, no text' => [false, 0, '', InvalidContentException::REASON_EMPTY];
+        yield 'plain target, a file' => [false, 1, 'Look', InvalidContentException::REASON_FILE_COUNT];
+    }
+
+    #[DataProvider('optionalTextProvider')]
+    public function testTextIsOptionalOnlyOnAnAttachableTargetWithAFile(bool $attachable, int $files, string $content, ?string $expectedReason): void
+    {
+        // Arrange
+        $provider = $attachable ? $this->attachableTarget() : null;
+        $service = $this->makeService($this->createStub(EntityManagerInterface::class), $provider);
+        $uploads = array_fill(0, $files, $this->upload());
+
+        // Act
+        $reason = null;
+        try {
+            $service->create('topic', 7, $this->makeUser(1), $content, $uploads);
+        } catch (InvalidContentException $exception) {
+            $reason = $exception->reason;
+        }
+
+        // Assert
+        self::assertSame($expectedReason, $reason);
+    }
+
+    public function testOnlyTheAuthorMayEdit(): void
+    {
+        // Arrange
+        $service = $this->makeService($this->createStub(EntityManagerInterface::class));
+        $author = $this->makeUser(1);
+        $admin = $this->makeUser(2);
+        $admin->setRole(UserRole::Admin);
+        $comment = $this->makeComment($author);
+
+        // Act
+        $authorMay = $service->canEdit($comment, $author);
+        $adminMay = $service->canEdit($comment, $admin);
+
+        // Assert
+        self::assertTrue($authorMay);
+        self::assertFalse($adminMay);
+    }
+
+    public function testAnEditOfASentCommentKeepsItsSentMarkerAndSendsNothing(): void
+    {
+        // Arrange
+        $target = $this->sendableTarget(true, 3);
+        $target->expects(self::never())->method('send');
+        $target->expects(self::never())->method('onCommentCreated');
+        $service = $this->makeService($this->createStub(EntityManagerInterface::class), $target);
+        $comment = $this->makeComment($this->makeUser(1));
+        $sentAt = new DateTimeImmutable('2026-01-01 10:00');
+        $comment->setNotifiedAt($sentAt);
+
+        // Act
+        $service->edit($comment, 'Moved inside, room 2.');
+
+        // Assert
+        self::assertSame('Moved inside, room 2.', $comment->getContent());
+        self::assertSame($sentAt, $comment->getNotifiedAt());
+        self::assertNotNull($comment->getEditedAt());
+    }
+
+    public function testAnEditRunsTheSameContentRules(): void
+    {
+        // Arrange
+        $service = $this->makeService($this->createStub(EntityManagerInterface::class));
+        $comment = $this->makeComment($this->makeUser(1));
+
+        // Act + Assert
+        $this->expectException(InvalidContentException::class);
+        $service->edit($comment, '   ');
+    }
+
+    private function attachableTarget(): TargetProviderInterface&AttachableTargetInterface
+    {
+        $target = $this->createStubForIntersectionOfInterfaces([TargetProviderInterface::class, AttachableTargetInterface::class]);
+        $target->method('getTypeKey')->willReturn('topic');
+        $target->method('isTextOptional')->willReturn(true);
+
+        return $target;
+    }
+
+    private function upload(): UploadedFile
+    {
+        $path = (string) tempnam(sys_get_temp_dir(), 'upload');
+        file_put_contents($path, '%PDF-1.4');
+
+        return new UploadedFile($path, 'notes.pdf', 'application/pdf', null, true);
+    }
+
     private function sendableTarget(bool $canSend, int $recipients): MockObject&TargetProviderInterface&SendableTargetInterface
     {
         $target = $this->createMockForIntersectionOfInterfaces([TargetProviderInterface::class, SendableTargetInterface::class]);
@@ -267,6 +364,7 @@ class CommentServiceTest extends TestCase
             $em,
             new ContentSanitizer(new HtmlSanitizer($config), new HtmlSanitizer($config)),
             new TargetRegistry($provider === null ? [] : [$provider]),
+            $this->createStub(AttachmentService::class),
         );
     }
 

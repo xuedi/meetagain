@@ -37,6 +37,7 @@ final class EventsSectionTest extends SectionTestCase
         $source->setType(EventType::cases()[0]);
         $source->setFeatured(true);
         $source->setLocation($this->withId(new Location(), 7));
+        $source->setOnlineUrl('https://meet.example.org/go-night');
         $source->setSeries($this->withId(new EventSeries(), 3));
         $source->setUser($creator);
         $source->addTranslation($this->translation('en', 'Go night', 'Bring a board', 'Every Monday'));
@@ -63,6 +64,7 @@ final class EventsSectionTest extends SectionTestCase
         static::assertSame(EventType::cases()[0], $event->getType());
         static::assertTrue($event->isFeatured());
         static::assertSame($venue, $event->getLocation());
+        static::assertSame('https://meet.example.org/go-night', $event->getOnlineUrl());
         static::assertSame($series, $event->getSeries());
         static::assertSame($host, $event->getUser());
         static::assertFalse($event->isInitial());
@@ -139,6 +141,18 @@ final class EventsSectionTest extends SectionTestCase
         // Assert
         static::assertNull($this->onlyPersisted(Event::class)->getSeries());
         static::assertSame([], array_filter($this->persisted, static fn(object $entity): bool => $entity instanceof EventSeries));
+    }
+
+    public function testAnArchivedMeetingLinkThatIsNotHttpsIsDropped(): void
+    {
+        // Arrange
+        $row = ['start' => '2030-01-01 10:00', 'titles' => ['en' => 'Call'], 'online_url' => 'javascript:alert(1)'];
+
+        // Act
+        $this->section()->import([$row], $this->context());
+
+        // Assert
+        static::assertNull($this->onlyPersisted(Event::class)->getOnlineUrl());
     }
 
     public function testAnEventWithoutAKnownVenueOrCreatorFallsBackToAnUnknownVenueAndTheSystemUser(): void

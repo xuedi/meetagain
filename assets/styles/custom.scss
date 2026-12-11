@@ -617,6 +617,39 @@ body.admin-shell-no-scroll {
     }
 }
 
+// -- Comment attachments --
+
+.comment-attachments-single img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 4px;
+}
+
+.comment-attachments-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+
+    @media (min-width: 769px) {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    img {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1;
+        object-fit: cover;
+        border-radius: 4px;
+    }
+}
+
+.comment-attachment-file .comment-attachment-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
 // JSTable's vendor CSS forces white-space:nowrap on every cell; prose columns opt back out.
 .item-list .dt-table td.item-cell-prose {
     white-space: normal;

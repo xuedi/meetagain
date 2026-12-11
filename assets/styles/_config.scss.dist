@@ -10,5 +10,5 @@ $warning:          #ffe08a;
 $danger:           #f14668;
 
 // Text greys (accessibility contrast overrides — darker than Bulma defaults)
-$text-grey:        #767676;
+$text-grey:        #6b6b6b;
 $text-grey-light:  #959595;

@@ -1,0 +1,62 @@
+{% extends 'town_hall/forum_base.html.twig' %}
+
+{% block title %}{{ 'town_hall.forum_search_title'|trans }}{% endblock %}
+
+{% block forum_main %}
+    {% include 'town_hall/_forum_search_form.html.twig' with { query: query } %}
+
+    {% if query|length < minLength %}
+        <p class="has-text-grey">{{ 'town_hall.forum_search_too_short'|trans({'%count%': minLength}) }}</p>
+    {% elseif results.topics is empty and results.comments is empty %}
+        <p class="has-text-grey">{{ 'town_hall.forum_search_empty'|trans({'%query%': query}) }}</p>
+    {% else %}
+        {% if results.topics is not empty %}
+            <div class="box">
+                <h2 class="title is-5">{{ 'town_hall.forum_search_topics'|trans }}</h2>
+                <ul>
+                    {% for row in results.topics %}
+                        <li>
+                            <a href="{{ path('app_townhall_forum_topic', { _locale: app.request.locale, topicId: row.topic.id }) }}">
+                                {% for node in row.topicPath %}{% if not loop.first %} &rsaquo; {% endif %}{{ node.title }}{% endfor %}
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        {% if results.comments is not empty %}
+            <div class="box">
+                <h2 class="title is-5">{{ 'town_hall.forum_search_comments'|trans }}</h2>
+                {% for row in results.comments %}
+                    <article class="media">
+                        <div class="media-content">
+                            <div class="content">
+                                <p>
+                                    <strong>{{ member_name(row.comment.user) }}</strong>
+                                    <small class="has-text-grey">{{ row.comment.createdAt|display_datetime }}</small>
+                                    <br>
+                                    {% if row.comment.content is not empty %}
+                                        {{ row.comment.content|striptags|u.truncate(240, '...') }}
+                                    {% endif %}
+                                    {% if row.comment.attachments is not empty %}
+                                        <br>
+                                        <span class="has-text-grey is-size-7"><i class="fas fa-paperclip" aria-hidden="true"></i> {{ row.comment.attachments|map(a => a.originalName)|join(', ') }}</span>
+                                    {% endif %}
+                                    <br>
+                                    <a class="is-size-7" href="{{ path('app_townhall_forum_topic', { _locale: app.request.locale, topicId: row.topic.id }) }}#comment-{{ row.comment.id }}">
+                                        {% for node in row.topicPath %}{% if not loop.first %} &rsaquo; {% endif %}{{ node.title }}{% endfor %}
+                                    </a>
+                                </p>
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% if results.topics|length >= limit or results.comments|length >= limit %}
+            <p class="has-text-grey is-size-7">{{ 'town_hall.forum_search_limited'|trans({'%count%': limit}) }}</p>
+        {% endif %}
+    {% endif %}
+{% endblock %}

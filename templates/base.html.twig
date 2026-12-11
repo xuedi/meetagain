@@ -95,22 +95,24 @@
 </head>
 <body id="body" class="has-navbar-fixed-top mt-5">
 {% include 'base_navbar.html.twig' %}
+<main>
 {% block body %}{% endblock %}
+</main>
 {% for message in app.flashes('success') %}
     <div class="notification is-success flashNotification">
-        <button class="delete"></button>
+        <button class="delete" aria-label="{{ 'chrome.aria_close'|trans }}"></button>
         {{ message|trans }}
     </div>
 {% endfor %}
 {% for message in app.flashes('warning') %}
     <div class="notification is-warning flashNotification">
-        <button class="delete"></button>
+        <button class="delete" aria-label="{{ 'chrome.aria_close'|trans }}"></button>
         {{ message|trans }}
     </div>
 {% endfor %}
 {% for message in app.flashes('error') %}
     <div class="notification is-danger flashNotification">
-        <button class="delete"></button>
+        <button class="delete" aria-label="{{ 'chrome.aria_close'|trans }}"></button>
         {{ message|trans }}
     </div>
 {% endfor %}

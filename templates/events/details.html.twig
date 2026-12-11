@@ -39,6 +39,9 @@
                             {% if event.canceled %}
                                 <span class="tag is-danger is-medium ml-2">{{ "events.tag_canceled"|trans }}</span>
                             {% endif %}
+                            {% if event.online %}
+                                {% include 'events/_partials/online_tag.html.twig' with {sizeClass: 'is-medium'} only %}
+                            {% endif %}
                         </h1>
                         {% if editLink %}
                             <span class="ml-3 is-flex-shrink-0">

@@ -37,6 +37,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use Module\Email\Contract\BlocklistInterface;
+use Module\Email\Contract\DateText;
 use Module\Email\Contract\MailerInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -316,6 +317,7 @@ class EmailTypeSendTest extends TestCase
             $this->config,
             $this->createStub(EventRepository::class),
             $this->createStub(EntityManagerInterface::class),
+            $this->createStub(TranslatorInterface::class),
         );
         $context = [
             'user' => $this->makeUser(),
@@ -329,6 +331,62 @@ class EmailTypeSendTest extends TestCase
         // Assert
         static::assertTrue($passes);
         static::assertCount(1, $messages);
+    }
+
+    public function testTheEventReminderCarriesTheMeetingLinkOfAnOnlineEvent(): void
+    {
+        // Arrange
+        $translator = $this->createStub(TranslatorInterface::class);
+        $translator->method('trans')->willReturnCallback(static fn(string $key, array $parameters = []): string => $key . ' ' . implode(' ', $parameters));
+        $email = new EventReminderEmail(
+            $this->blocklist,
+            $this->mockSampleFactory(),
+            $this->createStub(MailerInterface::class),
+            $this->config,
+            $this->createStub(EventRepository::class),
+            $this->createStub(EntityManagerInterface::class),
+            $translator,
+        );
+        $online = new Event()
+            ->setStart(new DateTimeImmutable('2026-06-01 19:00:00'))
+            ->setOnlineUrl('https://meet.example.org/room?a=1&b=2');
+        $inPerson = new Event()
+            ->setStart(new DateTimeImmutable('2026-06-01 19:00:00'))
+            ->setLocation(new Location()->setName('Café <Brett>'));
+
+        // Act
+        $onlineContext = $email->compose(['user' => $this->makeUser(), 'event' => $online])[0]->getContext();
+        $inPersonContext = $email->compose(['user' => $this->makeUser(), 'event' => $inPerson])[0]->getContext();
+
+        // Assert
+        $onlinePlace = $onlineContext['placeHtml'];
+        static::assertInstanceOf(DateText::class, $onlinePlace);
+        static::assertStringContainsString('email_event_reminder.online_heading', $onlinePlace->text);
+        static::assertStringContainsString('email_event_reminder.online_hint <ma-date-0>', $onlinePlace->text);
+        static::assertStringContainsString('<a class="button" href="https://meet.example.org/room?a=1&amp;b=2"', $onlinePlace->text);
+        static::assertStringContainsString('rel="noopener noreferrer"', $onlinePlace->text);
+        static::assertStringNotContainsString('email_event_reminder.place_venue', $onlinePlace->text);
+        static::assertArrayHasKey('<ma-date-0>', $onlinePlace->dates);
+        static::assertSame('', $onlineContext['eventLocation']);
+
+        $inPersonPlace = $inPersonContext['placeHtml'];
+        static::assertInstanceOf(DateText::class, $inPersonPlace);
+        static::assertSame('<p>email_event_reminder.place_venue <strong>Café &lt;Brett&gt;</strong></p>', $inPersonPlace->text);
+    }
+
+    public function testTheEventCommentMailNeverCarriesTheMeetingLink(): void
+    {
+        // Arrange
+        $email = new EventCommentEmail($this->blocklist, $this->mockSampleFactory(), $this->createStub(MailerInterface::class), $this->config);
+        $event = new Event()
+            ->setStart(new DateTimeImmutable('2026-06-01 19:00:00'))
+            ->setOnlineUrl('https://meet.example.org/secret-room');
+
+        // Act
+        $context = $email->compose(['user' => $this->makeUser(), 'event' => $event, 'authorName' => 'Thea', 'comment' => 'See you'])[0]->getContext();
+
+        // Assert
+        static::assertStringNotContainsString('secret-room', (string) json_encode($context));
     }
 
     public function testRsvpAggregatedComposesWhenAttendeesPresent(): void
@@ -470,6 +528,7 @@ class EmailTypeSendTest extends TestCase
             $this->config,
             $this->createStub(EventRepository::class),
             $this->createStub(EntityManagerInterface::class),
+            $this->createStub(TranslatorInterface::class),
         );
 
         $this->expectException(InvalidArgumentException::class);
@@ -485,6 +544,7 @@ class EmailTypeSendTest extends TestCase
             $this->config,
             $this->createStub(EventRepository::class),
             $this->createStub(EntityManagerInterface::class),
+            $this->createStub(TranslatorInterface::class),
         );
 
         static::assertFalse($email->guardCheck([
@@ -502,6 +562,7 @@ class EmailTypeSendTest extends TestCase
             $this->config,
             $this->createStub(EventRepository::class),
             $this->createStub(EntityManagerInterface::class),
+            $this->createStub(TranslatorInterface::class),
         );
         $user = $this->makeUser(settings: new NotificationSettings(['eventReminder' => false]));
 
@@ -517,6 +578,7 @@ class EmailTypeSendTest extends TestCase
             $this->config,
             $this->createStub(EventRepository::class),
             $this->createStub(EntityManagerInterface::class),
+            $this->createStub(TranslatorInterface::class),
         );
         $user = $this->makeUser(settings: new NotificationSettings(['eventReminder' => true]));
 

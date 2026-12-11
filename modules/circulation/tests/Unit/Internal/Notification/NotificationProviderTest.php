@@ -2,6 +2,7 @@
 
 namespace Module\Circulation\Tests\Unit\Internal\Notification;
 
+use App\Comment\AttachmentService;
 use App\Comment\CommentService;
 use App\Comment\TargetRegistry;
 use App\Entity\Comment;
@@ -131,6 +132,7 @@ class NotificationProviderTest extends TestCase
             $this->createStub(EntityManagerInterface::class),
             new ContentSanitizer($sanitizer, $sanitizer),
             new TargetRegistry([]),
+            $this->createStub(AttachmentService::class),
         );
     }
 

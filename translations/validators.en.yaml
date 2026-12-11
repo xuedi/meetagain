@@ -213,6 +213,8 @@ Error: Error
 
 # Admin event namespace - series creation
 'admin_event.validator_series_name_required': 'Please enter a name for the series.'
+'admin_event.validator_online_url_https': 'The online link must be a valid https address.'
+'admin_event.validator_online_url_too_long': 'The online link is too long, maximum {{ limit }} characters.'
 
 # Admin system SEO namespace - series canonical threshold
 'admin_seo_canonical.validator_threshold_range': 'The threshold must be between {{ min }} and {{ max }} percent.'

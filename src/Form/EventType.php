@@ -27,6 +27,7 @@ use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\Extension\Core\Type\UrlType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\Image;
@@ -119,11 +120,22 @@ class EventType extends AbstractType
             ])
             ->add('location', ChoiceType::class, [
                 'label' => $this->translator->trans('admin_event.form_label_location'),
-                'required' => true,
+                'required' => false,
                 'mapped' => false,
                 'choices' => $this->locationChoices($event),
                 'choice_translation_domain' => false,
+                'placeholder' => $this->translator->trans('admin_event.form_placeholder_online'),
                 'attr' => ['class' => 'is-fullwidth'],
+            ])
+            ->add('onlineUrl', UrlType::class, [
+                'label' => $this->translator->trans('admin_event.form_label_online_url'),
+                'help' => $this->translator->trans('admin_event.form_help_online_url'),
+                'required' => false,
+                'default_protocol' => 'https',
+                'attr' => [
+                    'maxlength' => Event::ONLINE_URL_MAX_LENGTH,
+                    'placeholder' => 'https://',
+                ],
             ])
             ->add('ballotTerms', BallotTermsType::class, [
                 'notice' => $this->venueBallotNotice(),

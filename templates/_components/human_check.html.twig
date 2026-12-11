@@ -47,6 +47,7 @@
             <div class="is-flex is-align-items-center" style="gap: 0.75rem;">
                 <img src="data:image/png;base64, {{ form.vars.captchaImage }}" alt="{{ (label|default('security.label_captcha'))|trans }}" data-captcha-image>
                 <div class="control is-flex-grow-1">
+                    {{ form_label(form.captcha, null, {'label_attr': {'class': 'is-sr-only'}}) }}
                     {{ form_widget(form.captcha) }}
                 </div>
             </div>

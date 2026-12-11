@@ -174,6 +174,7 @@ admin_system_import:
     clean_backup_link: 'Ir a Exportar'
     label_clean: 'Eliminar el contenido de esta instancia antes de importar'
     confirm_clean: 'Esto elimina el contenido de esta instancia y lo sustituye por el archivo. ¿Continuar?'
+    kind_comment_attachments: 'Adjuntos de comentarios'
 admin_system_config:
     intro: 'Ajustes del sitio: identidad, remitente, pie de página e interruptores.'
     heading_website_settings: 'Ajustes del sitio web'

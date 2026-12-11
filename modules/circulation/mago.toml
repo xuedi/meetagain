@@ -60,10 +60,11 @@ permit = [
     "App\\Activity\\MessageAbstract",                                  # the three activity messages extend core's base
     "App\\Comment\\TargetProviderInterface",                           # the handover chat is a private comment target
     "App\\Comment\\CommentService",                                    # the unread-chat bell entry asks it whether a thread is unread
-    "App\\Entity\\Comment",                                            # CommentService is final, so the unread-chat test builds the real one over these four
+    "App\\Entity\\Comment",                                            # CommentService is final, so the unread-chat test builds the real one over these five
     "App\\Repository\\CommentRepository",                              # the same
     "App\\Comment\\TargetRegistry",                                    # the same
     "App\\Service\\Security\\ContentSanitizer",                        # the same
+    "App\\Comment\\AttachmentService",                                 # the same
     "PHPUnit\\**",
     "Tests\\Module\\**",                                               # the shared module test harness: ModuleKernel and Members
     "Doctrine\\**",

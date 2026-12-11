@@ -148,6 +148,22 @@ class EventObjectTest extends TestCase
         static::assertArrayNotHasKey('content', $document);
     }
 
+    public function testTheMeetingLinkIsNeverPublished(): void
+    {
+        // Arrange
+        $event = $this->event()->setOnlineUrl('https://meet.example.org/secret-room');
+        $config = new Config()
+            ->setContent(Content::Full)
+            ->setLocation(Location::Address)
+            ->setImage(true);
+
+        // Act
+        $document = $this->build($event, $config);
+
+        // Assert
+        static::assertStringNotContainsString('secret-room', (string) json_encode($document));
+    }
+
     /** @return array<string, mixed> */
     private function build(Event $event, Config $config): array
     {

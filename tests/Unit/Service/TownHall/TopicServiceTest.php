@@ -4,6 +4,7 @@ namespace Tests\Unit\Service\TownHall;
 
 use App\Activity\ActivityService;
 use App\Activity\Messages\StartedTopic;
+use App\Comment\AttachmentService;
 use App\Comment\CommentService;
 use App\Comment\TargetRegistry;
 use App\Entity\Topic;
@@ -268,6 +269,40 @@ class TopicServiceTest extends TestCase
         self::assertNull($service->get(7));
     }
 
+    public function testSearchOnlyCoversTheTopicsTheScopeChainShows(): void
+    {
+        // Arrange
+        $topics = $this->createMock(TopicRepository::class);
+        $topics->expects(self::once())->method('findTitleMatches')->with('%Satz\\_ung%', [1, 2], TopicService::SEARCH_LIMIT)->willReturn([]);
+        $comments = $this->createMock(CommentRepository::class);
+        $comments
+            ->expects(self::once())
+            ->method('findMatchingForTargetType')
+            ->with(TopicService::TYPE, '%Satz\\_ung%', [1, 2], TopicService::SEARCH_LIMIT)
+            ->willReturn([]);
+        $service = $this->makeService(topics: $topics, comments: $comments, scopeFilters: [$this->makeScopeFilter([1, 2])]);
+
+        // Act
+        $results = $service->search('  Satz_ung ');
+
+        // Assert
+        self::assertSame(['topics' => [], 'comments' => []], $results);
+    }
+
+    public function testATooShortSearchQueriesNothing(): void
+    {
+        // Arrange
+        $topics = $this->createMock(TopicRepository::class);
+        $topics->expects(self::never())->method('findTitleMatches');
+        $service = $this->makeService(topics: $topics);
+
+        // Act
+        $results = $service->search('a');
+
+        // Assert
+        self::assertSame(['topics' => [], 'comments' => []], $results);
+    }
+
     /**
      * @param array<TopicScopeFilterInterface> $scopeFilters
      * @param array<EntityActionInterface> $entityActionHandlers
@@ -288,7 +323,7 @@ class TopicServiceTest extends TestCase
         return new TopicService(
             $topics ?? $this->createStub(TopicRepository::class),
             $commentRepo,
-            new CommentService($commentRepo, $entityManager, $sanitizer, new TargetRegistry([])),
+            new CommentService($commentRepo, $entityManager, $sanitizer, new TargetRegistry([]), $this->createStub(AttachmentService::class)),
             $entityManager,
             $sanitizer,
             $activityService ?? $this->createStub(ActivityService::class),

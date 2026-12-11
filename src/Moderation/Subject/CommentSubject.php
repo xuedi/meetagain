@@ -40,11 +40,16 @@ final readonly class CommentSubject implements SubjectProviderInterface
             return null;
         }
 
-        return new SubjectSnapshot(
-            label: sprintf('%s #%d', $targetType, $targetId),
-            excerpt: mb_substr((string) $comment->getContent(), 0, self::EXCERPT_LENGTH),
-            author: $author,
-        );
+        $text = (string) $comment->getContent();
+        if ($text === '') {
+            $names = [];
+            foreach ($comment->getAttachments() as $attachment) {
+                $names[] = $attachment->getOriginalName();
+            }
+            $text = implode(', ', $names);
+        }
+
+        return new SubjectSnapshot(label: sprintf('%s #%d', $targetType, $targetId), excerpt: mb_substr($text, 0, self::EXCERPT_LENGTH), author: $author);
     }
 
     #[Override]
