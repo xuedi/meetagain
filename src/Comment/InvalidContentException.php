@@ -11,6 +11,7 @@ final class InvalidContentException extends InvalidArgumentException
     public const string REASON_FILE_TYPE = 'file_type';
     public const string REASON_FILE_SIZE = 'file_size';
     public const string REASON_FILE_COUNT = 'file_count';
+    public const string REASON_UPLOAD_BUDGET = 'upload_budget';
 
     public function __construct(
         public readonly string $reason,

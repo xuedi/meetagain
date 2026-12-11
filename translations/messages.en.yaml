@@ -326,6 +326,7 @@ comment:
     flash_file_type: 'This kind of file cannot be attached. Images, PDF, text, Markdown, ODT, DOCX and EPUB are allowed.'
     flash_file_size: 'A file is larger than %size% MB or could not be uploaded.'
     flash_file_count: 'A comment can carry at most %count% files.'
+    flash_upload_budget: 'You have reached today''s upload limit for attachments. Please try again tomorrow.'
 error:
     page_title: 'Error'
     404_heading: 'Error: Page not found'

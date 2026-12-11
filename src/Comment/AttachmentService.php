@@ -25,6 +25,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Mime\MimeTypes;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Throwable;
 use UnexpectedValueException;
 
@@ -79,6 +80,7 @@ readonly class AttachmentService
         private LoggerInterface $logger,
         #[AutowireIterator(KeyProviderInterface::class)]
         private iterable $keyProviders,
+        private RateLimiterFactoryInterface $commentUploadLimiter,
     ) {}
 
     public function find(int $id): ?CommentAttachment
@@ -90,12 +92,13 @@ readonly class AttachmentService
      * @param list<UploadedFile> $files
      * @throws InvalidContentException
      */
-    public function validate(array $files, int $alreadyAttached = 0): void
+    public function validate(array $files, ?User $uploader, int $alreadyAttached = 0): void
     {
         if (($alreadyAttached + count($files)) > self::MAX_FILES) {
             throw new InvalidContentException(InvalidContentException::REASON_FILE_COUNT);
         }
 
+        $bytes = 0;
         foreach ($files as $file) {
             if (!$file->isValid() || (int) $file->getSize() > self::MAX_FILE_BYTES) {
                 throw new InvalidContentException(InvalidContentException::REASON_FILE_SIZE);
@@ -103,6 +106,12 @@ readonly class AttachmentService
             if ($this->detectMimeType($file->getPathname()) === null) {
                 throw new InvalidContentException(InvalidContentException::REASON_FILE_TYPE);
             }
+            $bytes += (int) $file->getSize();
+        }
+
+        $limiterKey = sprintf('user-%d', (int) $uploader?->getId());
+        if ($bytes > 0 && !$this->commentUploadLimiter->create($limiterKey)->consume($bytes)->isAccepted()) {
+            throw new InvalidContentException(InvalidContentException::REASON_UPLOAD_BUDGET);
         }
     }
 

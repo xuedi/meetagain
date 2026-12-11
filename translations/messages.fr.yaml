@@ -326,6 +326,7 @@ comment:
     flash_file_type: 'Ce type de fichier ne peut pas être joint. Sont acceptés : images, PDF, texte, Markdown, ODT, DOCX et EPUB.'
     flash_file_size: 'Un fichier dépasse %size% Mo ou n''a pas pu être téléversé.'
     flash_file_count: 'Un commentaire peut contenir au plus %count% fichiers.'
+    flash_upload_budget: 'Tu as atteint ta limite d''envoi de pièces jointes pour aujourd''hui. Réessaie demain.'
 error:
     page_title: 'Erreur'
     404_heading: 'Erreur : page introuvable'

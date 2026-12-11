@@ -52,7 +52,7 @@ final readonly class CommentService
      */
     public function create(string $targetType, int $targetId, User $user, string $content, array $files = []): Comment
     {
-        $this->guardFiles($targetType, $files, 0);
+        $this->guardFiles($targetType, $files, $user, 0);
         $clean = $this->cleanContent($targetType, $content, count($files));
 
         $comment = new Comment();
@@ -92,7 +92,7 @@ final readonly class CommentService
         }
 
         $remaining = $comment->getAttachments()->count() - count($removed);
-        $this->guardFiles($targetType, $files, $remaining);
+        $this->guardFiles($targetType, $files, $comment->getUser(), $remaining);
         $clean = $this->cleanContent($targetType, $content, $remaining + count($files));
 
         $this->attachments->attach($comment, $comment->getUser(), $files, $this->nextPosition($comment));
@@ -204,7 +204,7 @@ final readonly class CommentService
      * @param list<UploadedFile> $files
      * @throws InvalidContentException
      */
-    private function guardFiles(string $targetType, array $files, int $alreadyAttached): void
+    private function guardFiles(string $targetType, array $files, ?User $uploader, int $alreadyAttached): void
     {
         if ($files === []) {
             return;
@@ -213,7 +213,7 @@ final readonly class CommentService
             throw new InvalidContentException(InvalidContentException::REASON_FILE_COUNT);
         }
 
-        $this->attachments->validate($files, $alreadyAttached);
+        $this->attachments->validate($files, $uploader, $alreadyAttached);
     }
 
     /**

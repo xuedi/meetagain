@@ -153,7 +153,7 @@ final class CommentController extends AbstractController
             throw $this->createNotFoundException();
         }
 
-        if (!$this->commentService->canEdit($comment, $this->getAuthedUser())) {
+        if (!$provider->canComment($targetId) || !$this->commentService->canEdit($comment, $this->getAuthedUser())) {
             $this->addFlash('warning', 'comment.flash_not_allowed');
 
             return $this->redirect($returnUrl);
@@ -257,6 +257,7 @@ final class CommentController extends AbstractController
                 '%size%' => (AttachmentService::MAX_FILE_BYTES / 1024) / 1024,
             ]),
             InvalidContentException::REASON_FILE_COUNT => $this->translator->trans('comment.flash_file_count', ['%count%' => AttachmentService::MAX_FILES]),
+            InvalidContentException::REASON_UPLOAD_BUDGET => 'comment.flash_upload_budget',
             default => 'comment.flash_empty',
         };
 

@@ -326,6 +326,7 @@ comment:
     flash_file_type: 'Este tipo de archivo no se puede adjuntar. Se permiten imágenes, PDF, texto, Markdown, ODT, DOCX y EPUB.'
     flash_file_size: 'Un archivo supera los %size% MB o no se pudo subir.'
     flash_file_count: 'Un comentario puede llevar como máximo %count% archivos.'
+    flash_upload_budget: 'Has alcanzado tu límite diario de subida de archivos adjuntos. Vuelve a intentarlo mañana.'
 error:
     page_title: 'Error'
     404_heading: 'Error: Página no encontrada'

@@ -9,6 +9,7 @@ use App\Comment\Encryption\StreamCipher;
 use App\Comment\InvalidContentException;
 use App\Entity\Comment;
 use App\Entity\CommentAttachment;
+use App\Entity\User;
 use App\Repository\CommentAttachmentRepository;
 use App\Service\Media\ImageService;
 use App\Service\Media\MetadataStripper;
@@ -23,6 +24,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
+use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
 
 class AttachmentServiceTest extends TestCase
 {
@@ -61,7 +64,7 @@ class AttachmentServiceTest extends TestCase
         // Act
         $reason = null;
         try {
-            $service->validate([$upload]);
+            $service->validate([$upload], null);
         } catch (InvalidContentException $exception) {
             $reason = $exception->reason;
         }
@@ -78,7 +81,41 @@ class AttachmentServiceTest extends TestCase
 
         // Act + Assert
         $this->expectExceptionObject(new InvalidContentException(InvalidContentException::REASON_FILE_COUNT));
-        $service->validate($uploads, 1);
+        $service->validate($uploads, null, 1);
+    }
+
+    public function testUploadsPastTheDailyBudgetAreRefused(): void
+    {
+        // Arrange
+        $text = str_repeat('x', 60);
+        $service = $this->makeService(uploadBudget: 100);
+        $member = $this->member(7);
+        $service->validate([$this->upload($text, 'a.txt')], $member);
+
+        // Act
+        $reason = null;
+        try {
+            $service->validate([$this->upload($text, 'b.txt')], $member);
+        } catch (InvalidContentException $exception) {
+            $reason = $exception->reason;
+        }
+
+        // Assert
+        self::assertSame(InvalidContentException::REASON_UPLOAD_BUDGET, $reason);
+    }
+
+    public function testTheBudgetIsKeptPerMember(): void
+    {
+        // Arrange
+        $text = str_repeat('x', 60);
+        $service = $this->makeService(uploadBudget: 100);
+        $service->validate([$this->upload($text, 'a.txt')], $this->member(7));
+
+        // Act
+        $service->validate([$this->upload($text, 'b.txt')], $this->member(8));
+
+        // Assert
+        $this->addToAssertionCount(1);
     }
 
     public static function nameProvider(): iterable
@@ -233,7 +270,15 @@ class AttachmentServiceTest extends TestCase
         self::assertCount(3, $attachment->storedKeys());
     }
 
-    private function makeService(?LoggerInterface $logger = null): AttachmentService
+    private function member(int $id): User
+    {
+        $user = $this->createStub(User::class);
+        $user->method('getId')->willReturn($id);
+
+        return $user;
+    }
+
+    private function makeService(?LoggerInterface $logger = null, int $uploadBudget = 1_000_000): AttachmentService
     {
         $imageService = $this->createStub(ImageService::class);
         $imageService->method('exceedsPixelBound')->willReturn(false);
@@ -247,6 +292,12 @@ class AttachmentServiceTest extends TestCase
             new MetadataStripper(),
             $logger ?? $this->createStub(LoggerInterface::class),
             [$this->keyProvider()],
+            new RateLimiterFactory([
+                'id' => 'comment_upload',
+                'policy' => 'sliding_window',
+                'limit' => $uploadBudget,
+                'interval' => '1 day',
+            ], new InMemoryStorage()),
         );
     }
 

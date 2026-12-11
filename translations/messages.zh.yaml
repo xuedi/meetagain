@@ -326,6 +326,7 @@ comment:
     flash_file_type: '无法附加此类文件。允许的类型：图片、PDF、文本、Markdown、ODT、DOCX 和 EPUB。'
     flash_file_size: '有文件超过 %size% MB 或无法上传。'
     flash_file_count: '一条评论最多可带 %count% 个文件。'
+    flash_upload_budget: '你今天的附件上传额度已用完，请明天再试。'
 error:
     page_title: '错误'
     404_heading: '错误：找不到页面'
