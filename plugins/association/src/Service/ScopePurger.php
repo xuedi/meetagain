@@ -118,7 +118,7 @@ final readonly class ScopePurger implements ScopedDataInterface
             'DELETE FROM plg_association_bank_statement WHERE ' . self::ORGANIZATION,
             'UPDATE plg_association_receipt SET replaces_id = NULL WHERE ' . self::ORGANIZATION,
             'DELETE FROM plg_association_receipt WHERE ' . self::ORGANIZATION,
-            'DELETE FROM plg_association_donor WHERE ' . self::ORGANIZATION,
+            'DELETE FROM plg_association_contact WHERE ' . self::ORGANIZATION,
             'DELETE FROM plg_association_mandate WHERE ' . self::ORGANIZATION,
             'DELETE FROM plg_association_exemption_notice WHERE ' . self::ORGANIZATION,
         ];

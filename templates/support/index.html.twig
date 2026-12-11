@@ -15,7 +15,9 @@
 
                     {{ form_start(form, {attr: {'data-action': 'support-form-submit'}}) }}
                     {% if form.vars.submitted and not form.vars.valid %}<span hidden data-action="support-form-error" data-action-field="{{ form.children|filter(child => (child.vars.errors ?? [])|length > 0)|keys|join(',') }}"></span>{% endif %}
-                    {{ form_row(form.audience) }}
+                    {% if form.audience is defined %}
+                        {{ form_row(form.audience) }}
+                    {% endif %}
                     {{ form_row(form.message) }}
 
                     {% if form.meta is defined %}
@@ -35,10 +37,14 @@
                     <div class="box has-background-info-light">
                         <h2 class="title is-5">{{ 'support.sidebar_title'|trans }}</h2>
                         <div class="content">
-                            <p>{{ 'support.sidebar_intro'|trans }}</p>
-                            <p><strong>{{ 'support.audience_organizer'|trans }}</strong><br>{{ 'support.audience_organizer_help'|trans }}</p>
-                            <p><strong>{{ 'support.audience_admin'|trans }}</strong><br>{{ 'support.audience_admin_help'|trans }}</p>
-                            <p>{{ 'support.sidebar_freeform'|trans }}</p>
+                            {% if form.audience is defined %}
+                                <p>{{ 'support.sidebar_intro'|trans }}</p>
+                                <p><strong>{{ 'support.audience_organizer'|trans }}</strong><br>{{ 'support.audience_organizer_help'|trans }}</p>
+                                <p><strong>{{ 'support.audience_admin'|trans }}</strong><br>{{ 'support.audience_admin_help'|trans }}</p>
+                                <p>{{ 'support.sidebar_freeform'|trans }}</p>
+                            {% else %}
+                                <p>{{ 'support.sidebar_intro_fixed'|trans }}</p>
+                            {% endif %}
                             {% if not app.user %}
                                 <p class="is-size-7 has-text-grey">{{ 'support.sidebar_no_secrets'|trans }}</p>
                             {% endif %}

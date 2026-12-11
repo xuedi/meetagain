@@ -88,13 +88,11 @@ final class RequestsController extends AbstractSupportController implements Admi
         $request = $this->requireRequest($id);
 
         $createdAt = $this->datePreference->display($request->getCreatedAt(), Kind::DateTime);
-        $audienceLabel = $this->translator->trans($request->getAudience()->label());
         $status = $request->getStatus();
         $statusLabel = $this->translator->trans($status->label());
 
         $info = [
             new AdminTopInfoHtml(sprintf('<strong>%s</strong>', $createdAt)),
-            new AdminTopInfoHtml(sprintf('<span class="tag is-light is-medium">%s</span>', htmlspecialchars($audienceLabel, ENT_QUOTES | ENT_HTML5, 'UTF-8'))),
             new AdminTopInfoHtml(sprintf(
                 '<span class="tag %s is-medium">%s</span>',
                 $status->tagVariant(),
@@ -127,16 +125,6 @@ final class RequestsController extends AbstractSupportController implements Admi
                 icon: 'circle-check',
                 variant: 'is-warning',
             );
-        if ($request->canInviteAdmins() && !$this->isGranted('ROLE_ADMIN')) {
-            $actions[] = new AdminTopActionForm(
-                label: $this->translator->trans('admin_support.button_invite_admins'),
-                target: $this->generateUrl('app_admin_support_invite_admins', ['id' => $request->getId()]),
-                csrfTokenId: 'app_admin_support_invite_admins' . $request->getId(),
-                icon: 'user-plus',
-                variant: 'is-warning',
-                confirm: $this->translator->trans('admin_support.warning_invite_admins_confirm'),
-            );
-        }
         if ($request->canVouchEmail() && $this->isGranted('ROLE_ADMIN')) {
             $actions[] = new AdminTopActionForm(
                 label: $this->translator->trans('admin_support.button_vouch_email'),

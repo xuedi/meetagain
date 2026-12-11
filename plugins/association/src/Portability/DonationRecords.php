@@ -79,7 +79,7 @@ readonly class DonationRecords
                     'sequence' => $receipt->getSequence(),
                     'kind' => $receipt->getKind()->value,
                     'member_ref' => $receipt->getMember()?->getId(),
-                    'donor_ref' => $receipt->getDonor()?->getId(),
+                    'donor_ref' => $receipt->getContact()?->getId(),
                     'total' => $receipt->getTotal(),
                     'issued_on' => $receipt->getIssuedOn()->format('Y-m-d'),
                     'issued_by' => $receipt->getIssuedBy(),
@@ -98,7 +98,7 @@ readonly class DonationRecords
             'donations' => array_map(
                 static fn(Donation $donation): array => [
                     'member_ref' => $donation->getMember()?->getId(),
-                    'donor_ref' => $donation->getDonor()?->getId(),
+                    'donor_ref' => $donation->getContact()?->getId(),
                     'received_on' => $donation->getReceivedOn()->format('Y-m-d'),
                     'kind' => $donation->getKind()->value,
                     'amount' => $donation->getAmount(),
@@ -138,7 +138,7 @@ readonly class DonationRecords
         }
         $existing = [];
         foreach ($organization->getId() === null ? [] : $this->donations->findForOrganization($organization) as $donation) {
-            $existing[$this->donationKey($donation->getMember(), $donation->getDonor(), $donation->getReceivedOn(), $donation->getAmount())] = true;
+            $existing[$this->donationKey($donation->getMember(), $donation->getContact(), $donation->getReceivedOn(), $donation->getAmount())] = true;
         }
         foreach ($this->rowsOf($rows, 'donations') as $row) {
             $this->importDonation($row, $organization, $context, $existing);

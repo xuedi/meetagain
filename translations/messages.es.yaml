@@ -633,6 +633,7 @@ support:
     meta_description: '¿Una pregunta, una sugerencia o un problema con el sitio? Escribe al equipo que lo lleva y recibe la respuesta por correo.'
     sidebar_title: 'Cómo podemos ayudarte'
     sidebar_intro: 'Envíanos un mensaje y te responderemos lo antes posible. Elige quién debe leerlo:'
+    sidebar_intro_fixed: 'Envíanos un mensaje y te responderemos lo antes posible.'
     response_time: 'Normalmente respondemos en un plazo de 2 días laborables.'
     page_title: 'Contacto y soporte'
     label_captcha: 'Captcha'

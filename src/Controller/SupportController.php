@@ -8,21 +8,28 @@ use App\Entity\User;
 use App\EntityActionDispatcher;
 use App\Enum\EntityAction;
 use App\Enum\SecurityEventType;
+use App\Enum\SupportAudience;
 use App\Enum\SupportRequestStatus;
 use App\Form\SupportRequestType;
 use App\Service\Security\ContentSanitizer;
 use App\Service\Security\SecurityService;
+use App\Service\Support\AudienceProviderInterface;
 use App\Service\Support\ThreadService;
 use DateTimeImmutable;
 use SensitiveParameter;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Traversable;
 
 final class SupportController extends AbstractController
 {
+    /**
+     * @param Traversable<AudienceProviderInterface> $audienceProviders
+     */
     public function __construct(
         private readonly SupportNotificationEmail $supportNotificationEmail,
         #[Autowire(service: 'limiter.support')]
@@ -31,6 +38,8 @@ final class SupportController extends AbstractController
         private readonly ContentSanitizer $contentSanitizer,
         private readonly ThreadService $threadService,
         private readonly EntityActionDispatcher $entityActionDispatcher,
+        #[AutowireIterator(AudienceProviderInterface::class)]
+        private readonly Traversable $audienceProviders,
     ) {}
 
     #[Route('/support', name: 'app_support_redirect')]
@@ -56,7 +65,11 @@ final class SupportController extends AbstractController
         $user = $this->getUser();
         $isGuest = !$user instanceof User;
 
-        $form = $this->createForm(SupportRequestType::class, null, ['guest' => $isGuest]);
+        $fixedAudience = $this->fixedAudience();
+        $form = $this->createForm(SupportRequestType::class, null, [
+            'guest' => $isGuest,
+            'audience_choice' => $fixedAudience === null,
+        ]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && !$this->supportLimiter->create($request->getClientIp())->consume()->isAccepted()) {
@@ -73,7 +86,7 @@ final class SupportController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $supportRequest = new SupportRequest();
             $supportRequest->setRequester($isGuest ? null : $user);
-            $supportRequest->setAudience($form->get('audience')->getData());
+            $supportRequest->setAudience($fixedAudience ?? $form->get('audience')->getData());
             $supportRequest->setMessage($this->contentSanitizer->escape((string) $form->get('message')->getData()));
             $supportRequest->setCreatedAt(new DateTimeImmutable());
             $supportRequest->setStatus(SupportRequestStatus::New);
@@ -96,5 +109,17 @@ final class SupportController extends AbstractController
         }
 
         return $this->render('support/index.html.twig', ['form' => $form]);
+    }
+
+    private function fixedAudience(): ?SupportAudience
+    {
+        foreach ($this->audienceProviders as $provider) {
+            $audience = $provider->getAudience();
+            if ($audience !== null) {
+                return $audience;
+            }
+        }
+
+        return null;
     }
 }

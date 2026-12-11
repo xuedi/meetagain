@@ -20,10 +20,6 @@
                             <td>{{ request.createdAt|display_datetime }}</td>
                         </tr>
                         <tr>
-                            <th>{{ 'admin_support.col_audience'|trans }}</th>
-                            <td><span class="tag is-light">{{ request.audience.label()|trans }}</span></td>
-                        </tr>
-                        <tr>
                             <th>{{ 'admin_support.col_requester'|trans }}</th>
                             <td>
                                 {{ request.requesterLabel ?? 'admin_support.requester_guest'|trans }}
@@ -100,9 +96,6 @@
                     </tbody>
                 </table>
 
-                {% if request.canInviteAdmins() %}
-                    <p class="has-text-grey is-size-7">{{ 'admin_support.invite_admins_hint'|trans }}</p>
-                {% endif %}
                 {% if request.email is not null and not request.isEmailVerified() %}
                     <p class="has-text-grey is-size-7 mt-2">{{ 'admin_support.email_unverified_note'|trans }}</p>
                     {% if request.canVouchEmail() and is_granted('ROLE_ADMIN') %}
@@ -168,7 +161,6 @@
                                 {% for other in sameIpRequests %}
                                     <tr>
                                         <td>{{ other.createdAt|display_datetime }}</td>
-                                        <td><span class="tag is-light">{{ other.audience.label()|trans }}</span></td>
                                         <td><span class="tag {{ other.status.tagVariant() }}">{{ other.status.label()|trans }}</span></td>
                                         <td class="col-narrow">
                                             <a href="{{ path('app_admin_support_request_show', {id: other.id}) }}" title="{{ 'admin_support.col_same_ip_open'|trans }}">
@@ -220,6 +212,21 @@
                             '%date%': request.invitedAdminsAt|display_datetime,
                         }) }}
                     </p>
+                {% elseif request.canInviteAdmins() and not is_granted('ROLE_ADMIN') %}
+                    <div class="box mb-4">
+                        <p class="has-text-weight-semibold">
+                            <span class="icon has-text-warning-dark"><i class="fa fa-wrench"></i></span>
+                            {{ 'admin_support.handover_title'|trans }}
+                        </p>
+                        <p class="mt-2">{{ 'admin_support.handover_body'|trans }}</p>
+                        <a href="{{ path('app_admin_support_invite_admins', {'id': request.id}) }}"
+                           class="button is-warning mt-3"
+                           data-post
+                           data-csrf-token="{{ csrf_token('app_admin_support_invite_admins' ~ request.id) }}">
+                            <span class="icon is-small"><i class="fa fa-user-plus"></i></span>
+                            <span>{{ 'admin_support.button_invite_admins'|trans }}</span>
+                        </a>
+                    </div>
                 {% endif %}
 
                 {{ form_start(replyForm, {'action': path('app_admin_support_reply', {'id': request.id})}) }}
