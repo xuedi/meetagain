@@ -12,7 +12,7 @@ use Override;
 
 readonly class MoveDateFormatToSettings implements DataHotfixInterface
 {
-    private const string LEGACY_KEY = 'date_format';
+    public const string LEGACY_KEY = 'date_format';
 
     public function __construct(
         private ConfigRepository $configRepository,
