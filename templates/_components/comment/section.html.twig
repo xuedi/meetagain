@@ -16,8 +16,15 @@
         - showHeading (bool, optional)  -- render the "Comments" heading; default: true
         - sendWording (SendWording|null, required) -- audience wording when the target supports sending
         - canSend    (bool, required)   -- the visitor may send a comment and someone would receive it
+        - attachable (bool, required)   -- the target accepts files on a comment
+        - textOptional (bool, required) -- a comment that carries a file may go without text
+        - maxFiles   (int, required)    -- files a comment may carry
+        - maxFileMegabytes (int, required) -- size cap of one file
+        - acceptTypes (string, required) -- the file input's accept list
+        - inlineTypes (array, required) -- MIME types that open in a new tab instead of downloading
     Depends on: _components/comment/entry.html.twig, send_modal.html.twig;
-                assets/js/event-details.js (#replyInput), assets/js/comment-send.js
+                assets/js/event-details.js (#replyInput), assets/js/comment-send.js,
+                assets/js/comment-attachments.js and js/vendor/fancybox.umd.js when attachable
 #}
 {% if showHeading is not defined or showHeading %}
     <h2 class="title is-4">{{ 'comment.heading'|trans }}</h2>
@@ -30,17 +37,38 @@
         'sendWording': sendWording,
         'canSend': canSend,
         'sendModalId': 'comment-send-' ~ targetType ~ '-' ~ targetId,
+        'attachable': attachable,
+        'maxLength': maxLength,
+        'maxFiles': maxFiles,
+        'acceptTypes': acceptTypes,
+        'inlineTypes': inlineTypes,
     } %}
 {% endfor %}
 {% if canComment and is_granted('ROLE_USER') %}
-    <form data-action="comment-form-submit" method="post" action="{{ path('app_comment_create', {'targetType': targetType, 'targetId': targetId}) }}">
+    <form data-action="comment-form-submit" method="post" action="{{ path('app_comment_create', {'targetType': targetType, 'targetId': targetId}) }}"
+          {% if attachable %}enctype="multipart/form-data"{% endif %}>
         <input type="hidden" name="_token" value="{{ csrf_token('app_comment_create' ~ targetType ~ targetId) }}">
         <div class="field">
             <div class="control">
                 <textarea class="textarea" id="replyInput" name="content" rows="3" maxlength="{{ maxLength }}"
-                          placeholder="{{ 'comment.input_placeholder'|trans }}" required></textarea>
+                          placeholder="{{ 'comment.input_placeholder'|trans }}" {% if not textOptional %}required{% endif %}></textarea>
             </div>
         </div>
+        {% if attachable %}
+            <div class="field">
+                <div class="file is-small has-name" data-comment-file>
+                    <label class="file-label">
+                        <input class="file-input" type="file" name="files[]" multiple accept="{{ acceptTypes }}">
+                        <span class="file-cta">
+                            <span class="file-icon"><i class="fas fa-paperclip" aria-hidden="true"></i></span>
+                            <span class="file-label">{{ 'comment.attach_label'|trans }}</span>
+                        </span>
+                        <span class="file-name" data-comment-file-name>{{ 'comment.attach_none'|trans }}</span>
+                    </label>
+                </div>
+                <p class="help">{{ 'comment.attach_help'|trans({'%count%': maxFiles, '%size%': maxFileMegabytes}) }}</p>
+            </div>
+        {% endif %}
         <div class="buttons">
             <button class="button is-link">{{ 'comment.button_add'|trans }}</button>
             {% if canSend %}
@@ -53,6 +81,10 @@
             {% endif %}
         </div>
     </form>
+{% endif %}
+{% if attachable %}
+    <script src="{{ asset('js/vendor/fancybox.umd.js') }}" defer></script>
+    <script src="{{ asset('js/comment-attachments.js') }}" defer></script>
 {% endif %}
 {% if canSend %}
     {% include '_components/comment/send_modal.html.twig' with {

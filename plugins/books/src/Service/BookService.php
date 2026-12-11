@@ -2,6 +2,7 @@
 
 namespace Plugin\Books\Service;
 
+use App\Comment\CommentService;
 use App\Enum\ImageType;
 use App\Enum\ItemAction;
 use App\Item\ActionDispatcher;
@@ -28,6 +29,7 @@ readonly class BookService
         private AdminFilterService $adminItemFilter,
         private ActionDispatcher $dispatcher,
         private ImageLocationService $imageLocationService,
+        private CommentService $comments,
     ) {}
 
     public function createFromIsbn(string $isbn, int $userId): ?Book
@@ -134,6 +136,7 @@ readonly class BookService
         $this->em->remove($book);
         $this->em->flush();
 
+        $this->comments->deleteAllFor(self::ITEM_TYPE, $bookId);
         $this->dispatcher->dispatch(ItemAction::Deleted, self::ITEM_TYPE, $bookId);
     }
 

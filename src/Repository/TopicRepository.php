@@ -93,4 +93,28 @@ class TopicRepository extends ServiceEntityRepository
             ->getQuery()
             ->getSingleScalarResult();
     }
+
+    /**
+     * @param array<int>|null $allowedIds null = no restriction
+     * @return list<Topic>
+     */
+    public function findTitleMatches(string $pattern, ?array $allowedIds, int $limit): array
+    {
+        if ($allowedIds === []) {
+            return [];
+        }
+
+        $qb = $this
+            ->createQueryBuilder('t')
+            ->where('t.title LIKE :pattern')
+            ->setParameter('pattern', $pattern)
+            ->orderBy('t.createdAt', SortDirection::Descending)
+            ->setMaxResults($limit);
+
+        if ($allowedIds !== null) {
+            $qb->andWhere('t.id IN (:ids)')->setParameter('ids', $allowedIds);
+        }
+
+        return array_values($qb->getQuery()->getResult());
+    }
 }

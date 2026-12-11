@@ -28,6 +28,7 @@ readonly class KindLabels
         'circulation_handovers' => 'admin_system_import.kind_circulation_handovers',
         'circulation_ledger' => 'admin_system_import.kind_circulation_ledger',
         'comments' => 'admin_system_import.kind_comments',
+        'comment_attachments' => 'admin_system_import.kind_comment_attachments',
         'change_proposals' => 'admin_system_import.kind_change_proposals',
         'ballots' => 'admin_system_import.kind_ballots',
         'trust' => 'admin_system_import.kind_trust',

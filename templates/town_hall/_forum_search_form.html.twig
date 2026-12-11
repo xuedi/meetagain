@@ -1,0 +1,12 @@
+<form class="mb-4" method="get" action="{{ path('app_townhall_forum_search', { _locale: app.request.locale }) }}" role="search">
+    <div class="field has-addons">
+        <div class="control is-expanded has-icons-left">
+            <input class="input" type="search" name="q" value="{{ query|default('') }}" minlength="2"
+                   placeholder="{{ 'town_hall.forum_search_placeholder'|trans }}" aria-label="{{ 'town_hall.forum_search_placeholder'|trans }}">
+            <span class="icon is-left"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></span>
+        </div>
+        <div class="control">
+            <button type="submit" class="button is-link">{{ 'town_hall.forum_search_button'|trans }}</button>
+        </div>
+    </div>
+</form>

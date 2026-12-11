@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Service;
 
+use App\Comment\AttachmentService;
 use App\Comment\CommentService;
 use App\Comment\TargetRegistry;
 use App\Emails\Types\NotificationEventCanceledEmail;
@@ -761,6 +762,7 @@ class EventServiceTest extends TestCase
             $this->createStub(EntityManagerInterface::class),
             new ContentSanitizer(new HtmlSanitizer($config), new HtmlSanitizer($config)),
             new TargetRegistry([]),
+            $this->createStub(AttachmentService::class),
         );
     }
 }

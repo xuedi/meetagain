@@ -8,6 +8,7 @@ use App\Comment\TopicTargetProvider;
 use App\Entity\Topic;
 use App\Entity\User;
 use App\Service\TownHall\AccessService;
+use App\Service\TownHall\ReplyNotifier;
 use App\Service\TownHall\TopicService;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
@@ -121,6 +122,7 @@ class TopicTargetProviderTest extends TestCase
             $urlGenerator ?? $this->createStub(UrlGeneratorInterface::class),
             $activityService ?? $this->createStub(ActivityService::class),
             $em,
+            $this->createStub(ReplyNotifier::class),
         );
     }
 }

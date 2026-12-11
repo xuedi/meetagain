@@ -24,4 +24,5 @@ enum EmailType: string
     case ItemReportDecision = 'item_report_decision';
     case ModerationWarning = 'moderation_warning';
     case AccountDeletion = 'account_deletion';
+    case TopicReply = 'topic_reply';
 }

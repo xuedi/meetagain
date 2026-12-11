@@ -23,6 +23,8 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 readonly class TopicService
 {
     public const string TYPE = 'topic';
+    public const int SEARCH_LIMIT = 50;
+    public const int SEARCH_MIN_LENGTH = 2;
 
     /**
      * @param iterable<TopicScopeFilterInterface> $scopeFilters
@@ -80,7 +82,15 @@ readonly class TopicService
      */
     public function getRecentActivity(int $limit = 10): array
     {
-        $comments = $this->comments->findRecentForTargetType(self::TYPE, $limit, $this->resolveTopicIds());
+        return $this->withTopics($this->comments->findRecentForTargetType(self::TYPE, $limit, $this->resolveTopicIds()));
+    }
+
+    /**
+     * @param array<Comment> $comments
+     * @return list<array{comment: Comment, topic: Topic, topicPath: list<Topic>}>
+     */
+    private function withTopics(array $comments): array
+    {
         if ($comments === []) {
             return [];
         }
@@ -99,6 +109,29 @@ readonly class TopicService
         }
 
         return $rows;
+    }
+
+    /**
+     * @return array{topics: list<array{topic: Topic, topicPath: list<Topic>}>, comments: list<array{comment: Comment, topic: Topic, topicPath: list<Topic>}>}
+     */
+    public function search(string $query): array
+    {
+        $term = trim($query);
+        if (mb_strlen($term) < self::SEARCH_MIN_LENGTH) {
+            return ['topics' => [], 'comments' => []];
+        }
+
+        $pattern = '%' . addcslashes($term, '%_\\') . '%';
+        $visibleIds = $this->resolveTopicIds();
+
+        $topics = [];
+        foreach ($this->topics->findTitleMatches($pattern, $visibleIds, self::SEARCH_LIMIT) as $topic) {
+            $topics[] = ['topic' => $topic, 'topicPath' => $this->ancestors($topic)];
+        }
+
+        $comments = $this->comments->findMatchingForTargetType(self::TYPE, $pattern, $visibleIds, self::SEARCH_LIMIT);
+
+        return ['topics' => $topics, 'comments' => $this->withTopics($comments)];
     }
 
     public function countVisible(): int

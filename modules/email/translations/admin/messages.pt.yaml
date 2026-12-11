@@ -55,6 +55,7 @@ admin_email_templates:
     trigger_support_invitation: 'um Steward convida os administradores para um pedido'
     trigger_moderation_warning: 'um moderador avisa o autor de um membro, comentário ou mensagem denunciado'
     trigger_account_deletion: 'um membro apaga a própria conta - confirmação para o membro'
+    trigger_topic_reply: 'alguém responde num tópico do fórum que o membro iniciou ou onde publicou'
 admin_email_sendlog:
     col_subject: 'Assunto'
     page_title: 'Registo de envios de email'

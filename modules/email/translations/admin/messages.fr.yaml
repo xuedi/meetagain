@@ -55,6 +55,7 @@ admin_email_templates:
     trigger_support_invitation: 'un steward invite les administrateurs sur une demande'
     trigger_moderation_warning: 'la modération avertit l''auteur d''un membre, commentaire ou message signalé'
     trigger_account_deletion: 'un membre supprime son propre compte - confirmation au membre'
+    trigger_topic_reply: 'quelqu''un répond dans un sujet du forum que le membre a lancé ou où il a écrit'
 admin_email_sendlog:
     col_subject: 'Objet'
     page_title: 'Journal d''envoi des e-mails'

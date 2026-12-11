@@ -20,7 +20,7 @@
             "link": "#485fc7",
             "primary": "#00d1b2",
             "success": "#48c78e",
-            "text-grey": "#767676",
+            "text-grey": "#6b6b6b",
             "text-grey-light": "#959595",
             "warning": "#ffe08a"
         },
@@ -150,6 +150,7 @@
             "series_ref": 11,
             "featured": true,
             "location_ref": 15,
+            "online_url": null,
             "host_refs": [
                 15
             ],
@@ -179,6 +180,7 @@
             "series_ref": 12,
             "featured": false,
             "location_ref": 16,
+            "online_url": null,
             "host_refs": [
                 16
             ],
@@ -208,6 +210,7 @@
             "series_ref": 11,
             "featured": false,
             "location_ref": 15,
+            "online_url": null,
             "host_refs": [
                 15
             ],
@@ -237,6 +240,7 @@
             "series_ref": 11,
             "featured": false,
             "location_ref": 15,
+            "online_url": null,
             "host_refs": [
                 15
             ],
@@ -266,6 +270,7 @@
             "series_ref": 11,
             "featured": false,
             "location_ref": 15,
+            "online_url": null,
             "host_refs": [
                 15
             ],
@@ -295,6 +300,7 @@
             "series_ref": 11,
             "featured": false,
             "location_ref": 15,
+            "online_url": null,
             "host_refs": [
                 15
             ],
@@ -324,6 +330,7 @@
             "series_ref": 11,
             "featured": false,
             "location_ref": 15,
+            "online_url": null,
             "host_refs": [
                 15
             ],
@@ -353,6 +360,7 @@
             "series_ref": 11,
             "featured": false,
             "location_ref": 15,
+            "online_url": null,
             "host_refs": [
                 15
             ],
@@ -382,6 +390,7 @@
             "series_ref": 12,
             "featured": false,
             "location_ref": 16,
+            "online_url": null,
             "host_refs": [
                 16
             ],
@@ -411,6 +420,7 @@
             "series_ref": 12,
             "featured": false,
             "location_ref": 16,
+            "online_url": null,
             "host_refs": [
                 16
             ],
@@ -440,6 +450,7 @@
             "series_ref": 12,
             "featured": false,
             "location_ref": 16,
+            "online_url": null,
             "host_refs": [
                 16
             ],
@@ -469,6 +480,7 @@
             "series_ref": 12,
             "featured": false,
             "location_ref": 16,
+            "online_url": null,
             "host_refs": [
                 16
             ],
@@ -498,6 +510,7 @@
             "series_ref": 12,
             "featured": false,
             "location_ref": 16,
+            "online_url": null,
             "host_refs": [
                 16
             ],
@@ -611,6 +624,7 @@
     "topics": [],
     "circulation": [],
     "comments": [],
+    "comment_attachments": [],
     "change_proposals": [],
     "trust": [],
     "wishlist": [],

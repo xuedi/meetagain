@@ -667,6 +667,7 @@ admin_secretbox:
     col_subsystem: 'Sous-système'
     col_count: 'Enregistrements chiffrés'
     no_consumers: 'Aucun consommateur enregistré.'
+    consumer_attachment_key: 'Clé des pièces jointes (toute l''installation)'
 admin_security:
     button_security_measures: 'Mesures de sécurité'
     tab_incidents: 'Incidents'

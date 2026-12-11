@@ -47,6 +47,8 @@ Plugins implement additional interfaces only for the capabilities they need. Eac
 | `Event\ImageBoxProviderInterface`                            | Replace the event page's image box with your own      | `getPluginKey()`, `renderImageBox()`                   |
 | `Event\EventScopeProviderInterface`                          | Run request-less work under an event's own narrowing  | `runForEvent()`                                        |
 | `Comment\TargetProviderInterface`                            | Host the shared comment section on your own pages     | `getTypeKey()`, `getReturnUrl()`, `canComment()`       |
+| `Comment\AttachableTargetInterface`                          | Let members attach files to comments on your target   | `canRead()`, `isTextOptional()`                        |
+| `Comment\Encryption\KeyProviderInterface`                    | Choose the key comment attachments are sealed under   | `keyForTarget()`, `keyById()`                          |
 | `Module\Circulation\Contract\ParticipationProviderInterface` | Let your item type circulate as physical copies       | `isEnabled()`                                          |
 | `Module\Circulation\Contract\ContextProviderInterface`       | Decide which shelf circulation rows are filed under   | `getContext()`, `getPriority()`                        |
 | `Module\Circulation\Contract\EligibilityProviderInterface`   | Decide who may join a circulation waiting list        | `canRequest()`                                         |
@@ -926,6 +928,16 @@ Notes:
   `App\Comment\SendableTargetInterface`: `canSend()`, `countRecipients()`, `send()` and `sendWording()`. The section
   then shows a send button and a confirm overlay, and core sends each comment at most once. Without the interface
   nothing changes. `App\Comment\EventTargetProvider` is the reference.
+- To let members attach files, also implement `App\Comment\AttachableTargetInterface`. `canRead()` is asked on every
+  download, so return what your detail page itself checks; `isTextOptional()` says whether a comment that carries a file
+  may go without text. The section then shows a file input, images render in the post with a gallery overlay, and
+  core stores every file encrypted in the private storage behind a download route that answers 404 to anyone your
+  `canRead()` refuses. Deleting comments through `CommentService` deletes their files too.
+  `App\Comment\TopicTargetProvider` is the reference.
+- Attachments are sealed under one install-wide key unless a `Comment\Encryption\KeyProviderInterface` answers
+  first. A plugin that separates content by owner can return a key per owner from `keyForTarget()` and recognise its
+  own ids in `keyById()`; return `null` for everything else. Store the key sealed with `SecretBox` and implement
+  `SecretBoxConsumerInterface` too, or a key rotation loses every file sealed under it.
 
 ---
 

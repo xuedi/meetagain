@@ -38,6 +38,7 @@ readonly class CoreTemplateProvider implements TemplateProviderInterface
             EmailType::ItemReportDecision->value => 'A decision on your report about {{itemLabel}}',
             EmailType::ModerationWarning->value => 'A note from the moderators of {{url}}',
             EmailType::AccountDeletion->value => 'Your account on {{url}} was deleted',
+            EmailType::TopicReply->value => '{{authorName}} replied in {{topicTitle}}',
         ],
         'de' => [
             EmailType::VerificationRequest->value => 'Bitte bestätige deine E-Mail',
@@ -60,6 +61,7 @@ readonly class CoreTemplateProvider implements TemplateProviderInterface
             EmailType::ItemReportDecision->value => 'Entscheidung zu deiner Meldung über {{itemLabel}}',
             EmailType::ModerationWarning->value => 'Ein Hinweis der Moderation von {{url}}',
             EmailType::AccountDeletion->value => 'Dein Konto auf {{url}} wurde gelöscht',
+            EmailType::TopicReply->value => '{{authorName}} hat in {{topicTitle}} geantwortet',
         ],
         'zh' => [
             EmailType::VerificationRequest->value => '请确认您的邮箱',
@@ -82,6 +84,7 @@ readonly class CoreTemplateProvider implements TemplateProviderInterface
             EmailType::ItemReportDecision->value => '关于你对 {{itemLabel}} 的举报的处理结果',
             EmailType::ModerationWarning->value => '来自 {{url}} 管理团队的提醒',
             EmailType::AccountDeletion->value => '您在 {{url}} 的账户已删除',
+            EmailType::TopicReply->value => '{{authorName}} 在 {{topicTitle}} 中回复了',
         ],
         'fr' => [
             EmailType::VerificationRequest->value => 'Merci de confirmer ton adresse e-mail',
@@ -104,6 +107,7 @@ readonly class CoreTemplateProvider implements TemplateProviderInterface
             EmailType::ItemReportDecision->value => 'Décision sur ton signalement concernant {{itemLabel}}',
             EmailType::ModerationWarning->value => 'Un message de la modération de {{url}}',
             EmailType::AccountDeletion->value => 'Ton compte sur {{url}} a été supprimé',
+            EmailType::TopicReply->value => '{{authorName}} a répondu dans {{topicTitle}}',
         ],
         'es' => [
             EmailType::VerificationRequest->value => 'Confirma tu correo electrónico',
@@ -126,6 +130,7 @@ readonly class CoreTemplateProvider implements TemplateProviderInterface
             EmailType::ItemReportDecision->value => 'Decisión sobre tu denuncia de {{itemLabel}}',
             EmailType::ModerationWarning->value => 'Un aviso de la moderación de {{url}}',
             EmailType::AccountDeletion->value => 'Tu cuenta en {{url}} ha sido eliminada',
+            EmailType::TopicReply->value => '{{authorName}} respondió en {{topicTitle}}',
         ],
         'pt' => [
             EmailType::VerificationRequest->value => 'Confirma o teu endereço de e-mail',
@@ -148,6 +153,7 @@ readonly class CoreTemplateProvider implements TemplateProviderInterface
             EmailType::ItemReportDecision->value => 'Uma decisão sobre a tua denúncia relativa a {{itemLabel}}',
             EmailType::ModerationWarning->value => 'Uma mensagem da moderação de {{url}}',
             EmailType::AccountDeletion->value => 'A tua conta em {{url}} foi eliminada',
+            EmailType::TopicReply->value => '{{authorName}} respondeu em {{topicTitle}}',
         ],
     ];
 
@@ -303,6 +309,16 @@ readonly class CoreTemplateProvider implements TemplateProviderInterface
             'erasureDate',
             'host',
             'url',
+            'lang',
+            'greeting',
+        ],
+        EmailType::TopicReply->value => [
+            'username',
+            'authorName',
+            'topicId',
+            'topicTitle',
+            'unsubscribePath',
+            'host',
             'lang',
             'greeting',
         ],

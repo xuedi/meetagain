@@ -667,6 +667,7 @@ admin_secretbox:
     col_subsystem: 'Subsistema'
     col_count: 'Registros cifrados'
     no_consumers: 'No hay consumidores registrados.'
+    consumer_attachment_key: 'Clave de adjuntos de comentarios (toda la instalación)'
 admin_security:
     button_security_measures: 'Medidas de seguridad'
     tab_incidents: 'Incidentes'

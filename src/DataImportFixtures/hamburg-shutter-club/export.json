@@ -20,7 +20,7 @@
             "link": "#485fc7",
             "primary": "#00d1b2",
             "success": "#48c78e",
-            "text-grey": "#767676",
+            "text-grey": "#6b6b6b",
             "text-grey-light": "#959595",
             "warning": "#ffe08a"
         },
@@ -223,6 +223,7 @@
             "series_ref": null,
             "featured": false,
             "location_ref": 19,
+            "online_url": null,
             "host_refs": [
                 20
             ],
@@ -252,6 +253,7 @@
             "series_ref": null,
             "featured": false,
             "location_ref": 20,
+            "online_url": null,
             "host_refs": [
                 21
             ],
@@ -281,6 +283,7 @@
             "series_ref": null,
             "featured": true,
             "location_ref": 21,
+            "online_url": null,
             "host_refs": [
                 20
             ],
@@ -1881,6 +1884,7 @@
             "notified_at": null
         }
     ],
+    "comment_attachments": [],
     "change_proposals": [
         {
             "ref": 2,

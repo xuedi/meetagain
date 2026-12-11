@@ -667,6 +667,7 @@ admin_secretbox:
     col_subsystem: '子系统'
     col_count: '加密记录数'
     no_consumers: '未注册使用者。'
+    consumer_attachment_key: '评论附件密钥（全站）'
 admin_security:
     button_security_measures: '防护措施'
     tab_incidents: '安全事件'

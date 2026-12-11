@@ -2,6 +2,7 @@
 
 namespace Plugin\Photos\Tests\Unit\Service;
 
+use App\Comment\AttachmentService;
 use App\Comment\CommentService;
 use App\Comment\TargetRegistry;
 use App\Entity\Image;
@@ -230,7 +231,13 @@ class PhotoServiceTest extends TestCase
         $repository = $comments ?? $this->createStub(CommentRepository::class);
         $sanitizer = new ContentSanitizer($this->createStub(HtmlSanitizerInterface::class), $this->createStub(HtmlSanitizerInterface::class));
 
-        return new CommentService($repository, $this->createStub(EntityManagerInterface::class), $sanitizer, new TargetRegistry([]));
+        return new CommentService(
+            $repository,
+            $this->createStub(EntityManagerInterface::class),
+            $sanitizer,
+            new TargetRegistry([]),
+            $this->createStub(AttachmentService::class),
+        );
     }
 
     private function imageService(): ImageService

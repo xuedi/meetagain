@@ -174,6 +174,7 @@ admin_system_import:
     clean_backup_link: 'Go to Export'
     label_clean: 'Delete this instance''s content before importing'
     confirm_clean: 'This deletes the content of this instance and replaces it with the archive. Continue?'
+    kind_comment_attachments: 'Comment attachments'
 admin_system_config:
     intro: 'Site-wide settings: identity, sender, footer, and on/off toggles.'
     heading_website_settings: 'Website settings'
