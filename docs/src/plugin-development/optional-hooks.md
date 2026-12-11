@@ -30,6 +30,7 @@ Plugins implement additional interfaces only for the capabilities they need. Eac
 | `SitemapUrlFilterInterface`                                  | Keep a published URL out of `/sitemap.xml`            | `isListed()`                                           |
 | `WellKnownProviderInterface`                                 | Serve a document under `/.well-known/`                | `getSuffix()`, `getPriority()`, `provide()`            |
 | `UrlOwnerProviderInterface`                                  | Name the host that owns a route                       | `getOwnerHost()`                                       |
+| `Support\AudienceProviderInterface`                          | Decide who reads a contact-form message               | `getAudience()`                                        |
 | `FollowerEventNotificationFilterInterface`                   | Drop follower-RSVP email recipients per event         | `isFollowerAllowed()`                                  |
 | `ImageAttributionFilterInterface`                            | Narrow which attributed images `/attributions` shows  | `getVisibleImageIdFilter()`, `getCacheScope()`         |
 | `DataHotfixInterface`                                        | Ship a one-off data repair that runs once per DB      | `getIdentifier()`, `execute()`                         |

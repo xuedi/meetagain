@@ -633,6 +633,7 @@ support:
     meta_description: '对本站有疑问、反馈或遇到问题？给背后的团队发一条消息，我们会通过电子邮件回复你。'
     sidebar_title: '我们如何帮助您'
     sidebar_intro: '给我们发送消息，我们会尽快回复您。请选择由谁来阅读：'
+    sidebar_intro_fixed: '给我们发送消息，我们会尽快回复您。'
     response_time: '我们通常在2个工作日内回复。'
     page_title: '联系与支持'
     label_captcha: '验证码'

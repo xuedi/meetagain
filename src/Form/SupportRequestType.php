@@ -17,13 +17,17 @@ class SupportRequestType extends AbstractType
     #[Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $builder->add('audience', EnumType::class, [
-            'class' => SupportAudience::class,
-            'choice_label' => static fn(SupportAudience $audience): string => $audience->label(),
-            'expanded' => true,
-            'label' => 'support.form_label_audience',
-            'constraints' => [new NotBlank()],
-        ])->add('message', TextareaType::class, [
+        if ($options['audience_choice'] === true) {
+            $builder->add('audience', EnumType::class, [
+                'class' => SupportAudience::class,
+                'choice_label' => static fn(SupportAudience $audience): string => $audience->label(),
+                'expanded' => true,
+                'label' => 'support.form_label_audience',
+                'constraints' => [new NotBlank()],
+            ]);
+        }
+
+        $builder->add('message', TextareaType::class, [
             'label' => 'support.form_label_message',
             'constraints' => [
                 new NotBlank(message: 'support.validator_message_blank'),
@@ -46,7 +50,9 @@ class SupportRequestType extends AbstractType
         $resolver->setDefaults([
             'data_class' => null,
             'guest' => true,
+            'audience_choice' => true,
         ]);
         $resolver->setAllowedTypes('guest', 'bool');
+        $resolver->setAllowedTypes('audience_choice', 'bool');
     }
 }
