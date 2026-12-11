@@ -12,10 +12,7 @@
     <div class="navbar-item dropdown is-hoverable pl-0">
         <div class="dropdown-trigger is-hoverable">
             <button data-action="nav-language-open" data-action-place="header" class="button" aria-haspopup="menu" aria-label="{{ 'chrome.aria_select_language'|trans }}">
-                <span class="icon">
-                    <img class="is-flag" src="{{ asset('images/flags/' ~ app.request.locale ~ '.svg') }}" width="32" height="24"
-                         alt=""/>
-                </span>
+                {% include '_components/flag.html.twig' with {'code': app.request.locale} only %}
                 <span class="icon is-small"><i class="fas fa-angle-down" aria-hidden="true"></i></span>
             </button>
         </div>
@@ -24,10 +21,7 @@
                 {% for entry in entries %}
                     <nobr>
                         <a data-action="nav-language-click" data-action-place="header" class="navbar-item" href="{{ entry.href }}" role="menuitem" hreflang="{{ entry.code }}">
-                            <figure class="flag-icon">
-                                <img class="is-flag" src="{{ asset('images/flags/' ~ entry.code ~ '.svg') }}" width="32" height="24"
-                                     alt=""/>
-                            </figure>
+                            {% include '_components/flag.html.twig' with {'code': entry.code} only %}
                             <span class="ml-3">
                                 {{ ('language_'~entry.code) | trans({}, "messages", entry.code) }}
                             </span>

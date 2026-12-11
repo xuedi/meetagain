@@ -87,9 +87,7 @@
                 <details data-action="nav-language-open" data-action-place="burger" class="navbar-burger-submenu" data-language-switcher>
                     <summary aria-label="{{ 'chrome.aria_select_language'|trans }}">
                         <span class="is-inline-flex is-align-items-center">
-                            <figure class="flag-icon mr-3">
-                                <img class="is-flag" src="{{ asset('images/flags/' ~ currentLocale ~ '.svg') }}" width="32" height="24" alt=""/>
-                            </figure>
+                            {% include '_components/flag.html.twig' with {'code': currentLocale, 'class': 'mr-3'} only %}
                             <span>{{ ('language_' ~ currentLocale)|trans({}, 'messages', currentLocale) }}</span>
                         </span>
                     </summary>
@@ -98,9 +96,7 @@
                             {% for code, link in altLanguages %}
                                 <li>
                                     <a data-action="nav-language-click" data-action-place="burger" class="is-flex is-align-items-center" href="{{ link }}" hreflang="{{ code }}">
-                                        <figure class="flag-icon mr-3">
-                                            <img class="is-flag" src="{{ asset('images/flags/' ~ code ~ '.svg') }}" width="32" height="24" alt=""/>
-                                        </figure>
+                                        {% include '_components/flag.html.twig' with {'code': code, 'class': 'mr-3'} only %}
                                         <span lang="{{ code }}">{{ ('language_' ~ code)|trans({}, 'messages', code) }}</span>
                                         <span class="ml-2 has-text-grey">({{ ('language_' ~ code)|trans }})</span>
                                     </a>
