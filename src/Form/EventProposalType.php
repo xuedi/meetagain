@@ -46,7 +46,7 @@ class EventProposalType extends AbstractType
             ->add('type', EnumType::class, [
                 'class' => EventTypeEnum::class,
                 'label' => $this->translator->trans('event_proposal.form_label_type'),
-                'choices' => [EventTypeEnum::Regular, EventTypeEnum::Outdoor, EventTypeEnum::Dinner],
+                'choices' => [EventTypeEnum::Regular, EventTypeEnum::Outdoor, EventTypeEnum::Dinner, EventTypeEnum::Online],
                 'choice_label' => fn(EventTypeEnum $type): string => $this->translator->trans('event_proposal.type_' . strtolower($type->name)),
                 'placeholder' => $this->translator->trans('event_proposal.form_placeholder_type'),
                 'required' => false,

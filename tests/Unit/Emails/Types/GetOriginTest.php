@@ -23,6 +23,7 @@ use Module\Email\Contract\MailerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Tests\Unit\Emails\SampleFactoryTrait;
 
 class GetOriginTest extends TestCase
@@ -111,6 +112,7 @@ class GetOriginTest extends TestCase
                 $config,
                 $this->createStub(EventRepository::class),
                 $this->createStub(EntityManagerInterface::class),
+                $this->createStub(TranslatorInterface::class),
             ),
             default => $this->buildViaReflection($class, $blocklist, $samples, $mailer, $config),
         };

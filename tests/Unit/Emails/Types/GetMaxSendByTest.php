@@ -63,6 +63,7 @@ final class GetMaxSendByTest extends TestCase
             $this->createStub(ConfigService::class),
             $this->createStub(EventRepository::class),
             $this->createStub(EntityManagerInterface::class),
+            $this->createStub(TranslatorInterface::class),
         );
         $result = $email->getMaxSendBy([
             'event' => $this->eventStartingAt($eventStart),
@@ -80,6 +81,7 @@ final class GetMaxSendByTest extends TestCase
             $this->createStub(ConfigService::class),
             $this->createStub(EventRepository::class),
             $this->createStub(EntityManagerInterface::class),
+            $this->createStub(TranslatorInterface::class),
         );
 
         static::assertNull($email->getMaxSendBy([], new DateTimeImmutable(self::NOW)));

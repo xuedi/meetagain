@@ -86,6 +86,7 @@ readonly class EventsSection implements SectionInterface
                 'series_ref' => $event->getSeries()?->getId(),
                 'featured' => $event->isFeatured() ?? false,
                 'location_ref' => $event->getLocation()?->getId(),
+                'online_url' => $event->getOnlineUrl(),
                 'host_refs' => $hostRefs,
                 'external_rsvp' => $event->getExternalRsvp(),
                 'creator_email' => $scope->creditEmail($event->getUser()),
@@ -122,6 +123,7 @@ readonly class EventsSection implements SectionInterface
             $event->setCreatedAt(new DateTimeImmutable());
             $event->setStart($start);
             $event->setLocation($this->resolveLocation($row, $context));
+            $event->setOnlineUrl($this->onlineUrl($row));
             $event->setStatus(EventStatus::tryFrom((string) ($row['status'] ?? '')) ?? EventStatus::Published);
 
             if (isset($row['stop']) && $row['stop'] !== '') {
@@ -162,6 +164,19 @@ readonly class EventsSection implements SectionInterface
             }
             $context->count($this->getKey(), Outcome::Created);
         }
+    }
+
+    /**
+     * @param array<array-key, mixed> $row
+     */
+    private function onlineUrl(array $row): ?string
+    {
+        $url = $row['online_url'] ?? null;
+        if (!is_string($url) || !str_starts_with($url, 'https://') || mb_strlen($url) > Event::ONLINE_URL_MAX_LENGTH) {
+            return null;
+        }
+
+        return $url;
     }
 
     /**

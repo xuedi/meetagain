@@ -243,12 +243,16 @@ readonly class UpcomingDigestEmail extends EmailAbstract implements ScheduledEma
         $lang = $user->getLocale();
         $moreInfo = htmlspecialchars($this->translator->trans('email_upcoming_events.button_more_info', [], null, $lang));
         $rsvp = htmlspecialchars($this->translator->trans('email_upcoming_events.button_rsvp', [], null, $lang));
+        $online = htmlspecialchars($this->translator->trans('email_upcoming_events.tag_online', [], null, $lang));
 
         $html = '';
         $dates = [];
         foreach ($events as $event) {
             $title = htmlspecialchars($event->getTitle($lang));
             $location = htmlspecialchars($event->getLocation()?->getName() ?? '');
+            if ($event->isOnline()) {
+                $location = $location === '' ? $online : $location . ' + ' . $online;
+            }
             $date = sprintf('<ma-date-%d>', count($dates));
             $dates[$date] = DateValue::dateTime($event->getStart());
             $host = $this->urlOwner->getOwnerHost('app_event_details', ['id' => $event->getId()]);

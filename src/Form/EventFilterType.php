@@ -51,6 +51,7 @@ class EventFilterType extends AbstractType
                 $this->translator->trans('events.filter_type_regular') => EventType::Regular,
                 $this->translator->trans('events.filter_type_outdoor') => EventType::Outdoor,
                 $this->translator->trans('events.filter_type_dinner') => EventType::Dinner,
+                $this->translator->trans('events.filter_type_online') => EventType::Online,
             ],
         ])->add('rsvp', ChoiceType::class, [
             'data' => EventRsvpFilter::All,

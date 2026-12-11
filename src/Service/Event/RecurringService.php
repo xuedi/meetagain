@@ -96,6 +96,7 @@ readonly class RecurringService implements TaskInterface
                 continue;
             }
             $child->setLocation($event->getLocation());
+            $child->setOnlineUrl($event->getOnlineUrl());
             $child->setPreviewImage($event->getPreviewImage());
             foreach ($event->getTranslation() as $eventTranslation) {
                 $this->copyTranslation($eventTranslation, $child);
@@ -355,6 +356,7 @@ readonly class RecurringService implements TaskInterface
         $recurringEvent->setStatus(EventStatus::Published);
         $recurringEvent->setFeatured(false);
         $recurringEvent->setLocation($template->getLocation());
+        $recurringEvent->setOnlineUrl($template->getOnlineUrl());
         $recurringEvent->setPreviewImage($template->getPreviewImage());
         $recurringEvent->setInitial(false);
         $recurringEvent->setStart($start);

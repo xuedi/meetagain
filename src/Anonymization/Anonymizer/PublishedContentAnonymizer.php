@@ -5,10 +5,17 @@ namespace App\Anonymization\Anonymizer;
 use App\Anonymization\AnonymizerInterface;
 use App\Anonymization\Claim;
 use App\Anonymization\Context;
+use App\Anonymization\Scrubber;
 use Override;
 
 readonly class PublishedContentAnonymizer implements AnonymizerInterface
 {
+    public const string ONLINE_URL_PLACEHOLDER = 'https://meeting.example.invalid/';
+
+    public function __construct(
+        private Scrubber $scrubber,
+    ) {}
+
     #[Override]
     public function getOrder(): int
     {
@@ -19,7 +26,7 @@ readonly class PublishedContentAnonymizer implements AnonymizerInterface
     public function getClaims(): array
     {
         return [
-            Claim::columns('event'),
+            Claim::columns('event', rewritten: ['online_url']),
             Claim::columns('event_translation', kept: ['language', 'title', 'description', 'teaser']),
             Claim::columns('event_series', kept: ['name', 'rule_spec']),
             Claim::columns('event_canonical_root', kept: ['locale']),
@@ -48,5 +55,12 @@ readonly class PublishedContentAnonymizer implements AnonymizerInterface
     }
 
     #[Override]
-    public function anonymize(Context $context): void {}
+    public function anonymize(Context $context): void
+    {
+        $links = $this->scrubber->rewrite('event', ['online_url' => 'CONCAT(:placeholder, id)'], 'online_url IS NOT NULL', [
+            'placeholder' => self::ONLINE_URL_PLACEHOLDER,
+        ]);
+
+        $context->report(sprintf('event meeting links: %d', $links));
+    }
 }

@@ -96,6 +96,7 @@ final class EmailTypeBlocklistTest extends TestCase
             $this->config,
             $this->createStub(EventRepository::class),
             $this->createStub(EntityManagerInterface::class),
+            $this->createStub(TranslatorInterface::class),
         );
 
         static::assertFalse($email->guardCheck([

@@ -151,7 +151,7 @@ readonly class CoreTemplateProvider implements TemplateProviderInterface
         ],
     ];
 
-    private const array HTML_VARIABLES = ['content', 'sections', 'eventsHtml', 'removedDatesHtml'];
+    private const array HTML_VARIABLES = ['content', 'sections', 'eventsHtml', 'removedDatesHtml', 'placeHtml'];
 
     private const array VARIABLES = [
         EmailType::VerificationRequest->value => ['username', 'token', 'redirectQuery', 'host', 'url', 'lang', 'greeting'],
@@ -236,6 +236,7 @@ readonly class CoreTemplateProvider implements TemplateProviderInterface
             'eventDate',
             'eventTime',
             'eventId',
+            'placeHtml',
             'host',
             'lang',
             'greeting',

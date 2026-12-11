@@ -35,6 +35,10 @@
         {% endfor %}
     </div>
 </div>
+{% if event.online %}
+    {% include 'events/details/online.html.twig' %}
+{% endif %}
+{% if event.location or not event.online %}
 <div class="box mt-5">
     <h2 class="title is-4">{{ 'events.label_location'|trans }}</h2>
     {% if event.location %}
@@ -60,6 +64,7 @@
         <p class="has-text-grey">{{ 'location.box_no_venue'|trans }}</p>
     {% endif %}
 </div>
+{% endif %}
 {% if upcomingSiblings is not empty %}
     <div class="box mt-5">
         <h2 class="title is-4">{{ 'events.label_later_events'|trans }}</h2>
