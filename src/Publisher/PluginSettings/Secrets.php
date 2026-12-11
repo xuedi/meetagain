@@ -75,6 +75,28 @@ final readonly class Secrets
         return $tally;
     }
 
+    public function forget(): int
+    {
+        $dropped = 0;
+        foreach ($this->descriptors->getProviders() as $key => $descriptor) {
+            if (!$descriptor->createDefault() instanceof SecretKeysInterface) {
+                continue;
+            }
+
+            foreach ($this->records($key) as [$store, $scopeId, $data]) {
+                $secrets = $this->secretValues($data);
+                if ($secrets === []) {
+                    continue;
+                }
+
+                $store->save($key, $data::fromArray(array_diff_key($data->toArray(), $secrets)), $scopeId);
+                $dropped += count($secrets);
+            }
+        }
+
+        return $dropped;
+    }
+
     /**
      * @return Generator<array{StoreInterface, ?string, Data&SecretKeysInterface}>
      */
