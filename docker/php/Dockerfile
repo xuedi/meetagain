@@ -57,7 +57,7 @@ COPY php.ini /usr/local/etc/php/conf.d/99-custom.ini
 
 # --- Build tools (Dart Sass) ----------------------------------------------
 # A version bump needs the new tarball's sha256 below, or the build fails.
-ARG DART_SASS_VERSION=1.86.3
+ARG DART_SASS_VERSION=1.109.0
 ARG DART_SASS_SHA256=ec1dc6db6c21b71013cc1783e54e05fd67b36c1a254482d694e97a8ba1d36571
 RUN set -eux; \
     curl -fsSL -o /tmp/dart-sass.tar.gz "https://github.com/sass/dart-sass/releases/download/${DART_SASS_VERSION}/dart-sass-${DART_SASS_VERSION}-linux-x64.tar.gz"; \
