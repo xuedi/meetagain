@@ -189,10 +189,20 @@
     {% if emptyState %}
         {% if emptyState.html %}
             {{ emptyState.html|raw }}
-        {% else %}
+        {% elseif emptyState.filtered %}
             <section class="section py-5">
                 <div class="container">
-                    <p class="has-text-centered has-text-grey">{{ (emptyState.filtered ? 'events.list_empty_filtered' : 'events.list_empty_upcoming')|trans }}</p>
+                    <p class="has-text-centered has-text-grey">{{ 'events.list_empty_filtered'|trans }}</p>
+                </div>
+            </section>
+        {% else %}
+            <section class="section py-0">
+                <div class="container">
+                    {% include '_components/empty_state.html.twig' with {
+                        icon: 'fa-solid fa-calendar-days',
+                        heading: 'events.list_empty_upcoming',
+                        paragraphs: ['events.list_empty_upcoming_what', 'events.list_empty_upcoming_calendar'],
+                    } only %}
                 </div>
             </section>
         {% endif %}

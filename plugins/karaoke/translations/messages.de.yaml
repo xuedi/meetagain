@@ -10,6 +10,8 @@ karaoke:
     confirm_delete: 'Dieses Lied samt Liedtext löschen?'
     sidebar_info: 'Lieder zum Mitsingen, mit dem Liedtext und einer Übersetzung Zeile für Zeile.'
     list_empty: 'Noch keine Lieder.'
+    list_empty_hint_what: 'Diese Liste sammelt die Lieder zum gemeinsamen Singen. Ein Lied ist ein Video mit seinem Text Zeile für Zeile, jede Zeile mit Übersetzung.'
+    list_empty_hint_grow: 'Die Liedseite folgt dem Video beim Abspielen, und Tags ordnen die Liste, etwa nach Sprache.'
     col_title: 'Titel'
     col_artist: 'Interpret'
     col_language: 'Sprache'

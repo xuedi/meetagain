@@ -1,0 +1,12 @@
+<div class="box has-background-info-light">
+    <h2 class="title is-5">{{ 'town_hall.info_heading'|trans }}</h2>
+    <div class="content">
+        <p>{{ 'town_hall.info_intro'|trans }}</p>
+        <ul>
+            <li><a href="{{ path('app_townhall', { _locale: app.request.locale }) }}">{{ 'town_hall.nav_dashboard'|trans }}</a> - {{ 'town_hall.info_dashboard'|trans }}</li>
+            <li><a href="{{ path('app_townhall_forum', { _locale: app.request.locale }) }}">{{ 'town_hall.nav_forum'|trans }}</a> - {{ 'town_hall.info_forum'|trans }}</li>
+            <li><a href="{{ path('app_townhall_gallery', { _locale: app.request.locale }) }}">{{ 'town_hall.nav_gallery'|trans }}</a> - {{ 'town_hall.info_gallery'|trans }}</li>
+        </ul>
+        <p>{{ 'town_hall.info_posting'|trans }}</p>
+    </div>
+</div>

@@ -21,6 +21,8 @@ boardgames_game:
     page_title_edit: '%name% bearbeiten'
     sidebar_info: 'Alle Brettspiele der Gruppe und wer ein Exemplar besitzt.'
     list_empty: 'Noch keine Brettspiele.'
+    list_empty_hint_what: 'Das ist der Katalog der Brettspiele, die die Mitglieder spielen. Mitglieder markieren die Spiele, die sie besitzen, in ihrem Regal und können zusagen, eines zu einem Treffen mitzubringen, damit alle sehen, was auf den Tisch kommt.'
+    list_empty_hint_grow: 'Jedes Spiel hat eine eigene Seite mit Kommentaren, und Tags ordnen die Liste.'
     button_lookup: 'Suchen & anlegen'
     button_manual: 'Manuell anlegen'
     button_search: 'Suchen'

@@ -36,6 +36,8 @@ films_film:
     confirm_delete: 'Eliminar este filme?'
     flash_deleted: 'Filme eliminado.'
     list_empty: 'Ainda não há filmes.'
+    list_empty_hint_what: 'Esta lista reúne os filmes que os membros viram juntos ou querem ver.'
+    list_empty_hint_grow: 'Cada filme tem a sua página, e as etiquetas ordenam a lista, por exemplo por género.'
     sidebar_info: 'Todos os filmes que o clube viu ou tem em lista, dos mais recentes para os mais antigos.'
     browser_title_list: 'Lista de filmes'
     page_title_new: 'Adicionar novo filme'

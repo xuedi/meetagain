@@ -36,6 +36,8 @@ dishes_dish:
     button_cancel: '取消'
     confirm_delete: '删除此菜肴？'
     list_empty: '暂无菜肴。'
+    list_empty_hint_what: '这个列表汇集聚会上提供的菜品，每道菜都有介绍，有人带了相机时还有照片。'
+    list_empty_hint_grow: '这里添加的菜品可以放进聚会的菜单，标签用于整理列表。'
     sidebar_info: '大家分享过的全部菜肴，有人拍了照片的还配有图片。'
     no_preview: '暂无图片'
     label_preview: '预览图片'

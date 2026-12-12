@@ -30,9 +30,15 @@
                                                  tiles/grid/gallery layouts (list mode relies on the
                                                  page's own header button). Shown even when empty.
         - addLabel     (string, optional)     -- translation key for the add tile; default: 'item.add'
+        - emptyHint    (list<string>, optional) -- translation keys of paragraphs saying what an entry
+                                                 is and how the list grows. An empty, unfiltered list
+                                                 then renders _components/empty_state.html.twig with
+                                                 emptyMessage as heading, and addUrl as its button for
+                                                 a steward, in every layout. Default: none
         - tilesPerRowMobile (int, optional)   -- tiles per row below the tablet breakpoint, 1 or 2;
                                                  2 suits image-first cells. Default: 1
-    Depends on: item_view_mode(), item_list_cell() (ItemViewExtension); assets/js/item-gallery.js
+    Depends on: item_view_mode(), item_list_cell() (ItemViewExtension); item_facet_current()
+                (ItemFacetExtension); _components/empty_state.html.twig; assets/js/item-gallery.js
                 and js/vendor/fancybox.umd.js (loaded by the list page) for the gallery layout
 #}
 {% import _self as itemList %}
@@ -65,8 +71,19 @@
 {% set showAdd = addUrl is defined and addUrl and is_granted('ROLE_STEWARD') %}
 {% set addLabel = addLabel|default('item.add') %}
 {% set gridRatio = gridRatio|default('square') %}
+{% set explainEmpty = itemIds is empty and emptyHint|default([]) is not empty and item_facet_current().isEmpty() %}
 <div class="item-list" data-item-list="{{ itemType }}">
-    {% if itemIds is empty and not (showAdd and current != 'list') %}
+    {% if explainEmpty %}
+        {% include '_components/empty_state.html.twig' with {
+            heading: emptyMessage|default('item.list_empty'),
+            paragraphs: emptyHint,
+            ctaUrl: showAdd ? addUrl : null,
+            ctaLabel: addLabel,
+            ctaIcon: 'fa-solid fa-plus',
+            action: 'item-add-click',
+            actionPlace: 'empty',
+        } only %}
+    {% elseif itemIds is empty and not (showAdd and current != 'list') %}
         <p class="has-text-grey">{{ (emptyMessage|default('item.list_empty'))|trans }}</p>
     {% elseif current == 'list' %}
         <table class="table is-fullwidth is-hoverable">

@@ -24,6 +24,8 @@ glossary:
     button_delete_yes: '是'
     link_back_to_list: '返回术语表'
     list_empty: '暂无条目。'
+    list_empty_hint_what: '这是成员共同维护的词典。成员提议词条，由组织者批准，之后的修改也以同样方式审核。'
+    list_empty_hint_grow: '每个人都可以用词汇训练器私下学习这些词条，标签用于整理列表。'
     sidebar_info: '由社区收集并解释的词条，欢迎任何人提交新词条。'
     button_edit: '编辑'
     button_review_suggestions: '审核建议'

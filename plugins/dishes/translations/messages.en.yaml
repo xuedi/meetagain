@@ -36,6 +36,8 @@ dishes_dish:
     button_cancel: 'Cancel'
     confirm_delete: 'Delete this dish?'
     list_empty: 'No dishes yet.'
+    list_empty_hint_what: 'This list collects the dishes served at the meetups, each with its description and photos where someone brought a camera.'
+    list_empty_hint_grow: 'A dish added here can be put on a meetup''s menu, and tags sort the list.'
     sidebar_info: 'Every dish shared by the group, with photos where someone brought a camera.'
     no_preview: 'No image available'
     label_preview: 'Preview image'

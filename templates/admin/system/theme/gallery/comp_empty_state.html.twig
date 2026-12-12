@@ -1,0 +1,30 @@
+{#
+    Gallery: Empty state component -- What an empty page will show and how it fills
+
+    Source: templates/_components/empty_state.html.twig. Variants: with and without the call to
+    action.
+
+    Used in:    admin/system/theme/gallery/index.html.twig
+    Parameters: none
+    Depends on: _components/empty_state.html.twig
+#}
+<p class="is-size-7 has-text-grey">
+    {{ 'admin_system_gallery.source_of_truth'|trans }}
+    <code>templates/_components/empty_state.html.twig</code>
+</p>
+
+<h3 class="title is-6 mt-4">{{ 'admin_system_gallery.variation_label'|trans }} (a) with a call to action</h3>
+{% include '_components/empty_state.html.twig' with {
+    icon: 'fa-solid fa-images',
+    heading: 'admin_system_gallery.empty_state_heading',
+    paragraphs: ['admin_system_gallery.empty_state_body_source', 'admin_system_gallery.empty_state_body_start'],
+    ctaUrl: '#',
+    ctaLabel: 'admin_system_gallery.empty_card_cta',
+    ctaIcon: 'fa-solid fa-plus',
+} only %}
+
+<h3 class="title is-6 mt-5">{{ 'admin_system_gallery.variation_label'|trans }} (b) explanation only</h3>
+{% include '_components/empty_state.html.twig' with {
+    heading: 'admin_system_gallery.empty_state_heading',
+    paragraphs: ['admin_system_gallery.empty_state_body_source'],
+} only %}

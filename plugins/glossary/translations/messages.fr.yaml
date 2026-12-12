@@ -24,6 +24,8 @@ glossary:
     button_delete_yes: 'Oui'
     link_back_to_list: 'Retour au glossaire'
     list_empty: 'Aucune entrée pour le moment.'
+    list_empty_hint_what: 'Voici le dictionnaire partagé des membres. Un membre propose une entrée, un organisateur la valide, et les corrections ultérieures sont vérifiées de la même façon.'
+    list_empty_hint_grow: 'Chacun peut étudier les entrées en privé avec l''entraîneur de vocabulaire, et les tags trient la liste.'
     sidebar_info: 'Termes collectés et expliqués par la communauté ; tout le monde peut en proposer un nouveau.'
     button_edit: 'Modifier'
     button_review_suggestions: 'Examiner les suggestions'

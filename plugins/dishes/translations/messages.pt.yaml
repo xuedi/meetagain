@@ -36,6 +36,8 @@ dishes_dish:
     button_cancel: 'Cancelar'
     confirm_delete: 'Eliminar este prato?'
     list_empty: 'Ainda não há pratos.'
+    list_empty_hint_what: 'Esta lista reúne os pratos servidos nos encontros, cada um com a sua descrição e fotos quando alguém levou uma câmara.'
+    list_empty_hint_grow: 'Um prato adicionado aqui pode entrar no menu de um encontro, e as etiquetas ordenam a lista.'
     sidebar_info: 'Todos os pratos partilhados pelo grupo, com fotos quando alguém levou câmara.'
     no_preview: 'Sem imagem disponível'
     label_preview: 'Imagem de pré-visualização'

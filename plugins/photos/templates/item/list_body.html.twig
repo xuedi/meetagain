@@ -1,5 +1,16 @@
 {% set viewMode = item_view_mode('photo', 'gallery').value %}
-{% if photos is empty and not canAdd %}
+{% if photos is empty and item_facet_current().isEmpty() %}
+    {% include '_components/empty_state.html.twig' with {
+        icon: 'fa-solid fa-camera',
+        heading: 'photos_photo.list_empty',
+        paragraphs: ['photos_photo.list_empty_hint_what', 'photos_photo.list_empty_hint_grow'],
+        ctaUrl: canAdd ? path('app_plugin_photos_photo_add') : null,
+        ctaLabel: 'photos_views.button_add',
+        ctaIcon: 'fa-solid fa-plus',
+        action: 'photos-add-click',
+        actionPlace: 'empty',
+    } only %}
+{% elseif photos is empty and not canAdd %}
     <p class="has-text-grey">{{ 'photos_photo.list_empty'|trans }}</p>
 {% elseif viewMode == 'tiles' %}
     {% include '@Photos/views/tiles.html.twig' %}

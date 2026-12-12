@@ -21,6 +21,8 @@ boardgames_game:
     page_title_edit: '编辑 %name%'
     sidebar_info: '小组能玩的所有桌游，以及谁拥有实体版。'
     list_empty: '还没有桌游。'
+    list_empty_hint_what: '这是成员们玩的桌游目录。成员可以在自己的游戏架上标记拥有的游戏，并承诺带一款去聚会，这样大家都能看到桌上会有什么。'
+    list_empty_hint_grow: '每款游戏都有自己的页面和评论，标签用于整理列表。'
     button_lookup: '搜索并添加'
     button_manual: '手动添加'
     button_search: '搜索'

@@ -26,6 +26,8 @@ books_book:
     confirm_delete: 'Eliminar este livro?'
     link_manual_entry: 'Adicionar manualmente'
     list_empty: 'Ainda não há livros.'
+    list_empty_hint_what: 'Esta lista reúne os livros que os membros leem, recomendam e emprestam uns aos outros. Cada livro tem a sua página com comentários para opiniões.'
+    list_empty_hint_grow: 'As etiquetas ordenam a lista, por exemplo por género, e um exemplar pode passar de um membro para o seguinte.'
     sidebar_info: 'Todos os livros que o clube leu ou pôs na estante, por título.'
     no_cover: 'Sem capa disponível'
     field_isbn: 'ISBN'

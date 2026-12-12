@@ -36,6 +36,8 @@ dishes_dish:
     button_cancel: 'Cancelar'
     confirm_delete: '¿Eliminar este plato?'
     list_empty: 'Todavía no hay platos.'
+    list_empty_hint_what: 'Esta lista reúne los platos servidos en los encuentros, cada uno con su descripción y fotos cuando alguien llevó una cámara.'
+    list_empty_hint_grow: 'Un plato añadido aquí puede formar parte del menú de un encuentro, y las etiquetas ordenan la lista.'
     sidebar_info: 'Todos los platos compartidos por el grupo, con fotos donde alguien trajo una cámara.'
     no_preview: 'No hay imagen disponible'
     label_preview: 'Imagen de vista previa'

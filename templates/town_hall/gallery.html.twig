@@ -10,7 +10,21 @@
 <section class="section">
     <div class="container">
         {% include 'town_hall/_header.html.twig' with { active: 'gallery' } %}
-        {% include 'town_hall/_gallery_stage.html.twig' with { images: images } only %}
+        {% if images is empty %}
+            {% include '_components/empty_state.html.twig' with {
+                icon: 'fa-solid fa-images',
+                heading: 'town_hall.gallery_empty_heading',
+                paragraphs: ['town_hall.gallery_source', 'town_hall.gallery_empty_start', 'town_hall.gallery_empty_forum'],
+                ctaUrl: path('app_event', { _locale: app.request.locale }),
+                ctaLabel: 'town_hall.gallery_button_events',
+                ctaIcon: 'fa-solid fa-calendar-days',
+                action: 'townhall-gallery-events-click',
+                actionPlace: 'empty',
+            } only %}
+        {% else %}
+            <p class="has-text-grey mb-4">{{ 'town_hall.gallery_source'|trans }}</p>
+            {% include 'town_hall/_gallery_stage.html.twig' with { images: images } only %}
+        {% endif %}
     </div>
 </section>
 {% endblock %}

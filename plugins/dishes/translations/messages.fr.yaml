@@ -36,6 +36,8 @@ dishes_dish:
     button_cancel: 'Annuler'
     confirm_delete: 'Supprimer ce plat ?'
     list_empty: 'Aucun plat pour le moment.'
+    list_empty_hint_what: 'Cette liste rassemble les plats servis lors des rencontres, chacun avec sa description et des photos quand quelqu''un avait un appareil.'
+    list_empty_hint_grow: 'Un plat ajouté ici peut figurer au menu d''une rencontre, et les tags trient la liste.'
     sidebar_info: 'Tous les plats partagés par le groupe, avec des photos quand quelqu''un a apporté un appareil.'
     no_preview: 'Aucune image disponible'
     label_preview: 'Image d''aperçu'

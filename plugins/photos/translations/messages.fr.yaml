@@ -36,6 +36,8 @@ photos_photo:
     hint_translations: 'Le titre et la description sont facultatifs. Choisis une langue pour modifier son contenu.'
     sidebar_info: 'Toutes les photos partagées par le groupe, avec les réglages de l''appareil utilisés.'
     list_empty: 'Aucune photo pour le moment.'
+    list_empty_hint_what: 'Cette liste rassemble les photos ajoutées aux événements. Chaque photo garde ses réglages d''appareil et a ses propres commentaires.'
+    list_empty_hint_grow: 'Une photo ajoutée dans l''encadré photos d''un événement arrive aussi ici, avec un tag pour l''événement d''où elle vient.'
     button_edit: 'Modifier'
     button_delete: 'Supprimer'
     button_submit: 'Ajouter la photo'

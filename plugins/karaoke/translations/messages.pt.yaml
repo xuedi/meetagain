@@ -10,6 +10,8 @@ karaoke:
     confirm_delete: 'Eliminar esta canção e a sua letra?'
     sidebar_info: 'Canções para cantar em conjunto, com a letra e uma tradução linha a linha.'
     list_empty: 'Ainda não há canções.'
+    list_empty_hint_what: 'Esta lista reúne as canções para cantar em conjunto. Uma canção é um vídeo com a letra linha a linha, cada linha com a sua tradução.'
+    list_empty_hint_grow: 'A página da canção acompanha o vídeo enquanto toca, e as etiquetas ordenam a lista, por exemplo por idioma.'
     col_title: 'Título'
     col_artist: 'Artista'
     col_language: 'Idioma'

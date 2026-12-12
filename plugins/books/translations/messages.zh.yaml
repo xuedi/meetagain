@@ -26,6 +26,8 @@ books_book:
     confirm_delete: '删除这本书？'
     link_manual_entry: '改为手动添加'
     list_empty: '暂无书籍。'
+    list_empty_hint_what: '这个列表汇集成员阅读、推荐和互相借阅的书。每本书都有自己的页面，可以在评论中分享看法。'
+    list_empty_hint_grow: '标签用于整理列表，例如按类型，一本实体书也可以在成员之间传阅。'
     sidebar_info: '俱乐部读过或已上架的全部书籍，按标题排序。'
     no_cover: '暂无封面'
     field_isbn: 'ISBN'

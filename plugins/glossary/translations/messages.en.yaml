@@ -24,6 +24,8 @@ glossary:
     button_delete_yes: 'Yes'
     link_back_to_list: 'Back to the glossary'
     list_empty: 'No entries yet.'
+    list_empty_hint_what: 'This is the members'' shared dictionary. A member proposes an entry, an organizer approves it, and later corrections are reviewed the same way.'
+    list_empty_hint_grow: 'Everyone can study the entries privately with the vocabulary trainer, and tags sort the list.'
     sidebar_info: 'Terms collected and explained by the community; anyone can suggest a new one.'
     button_edit: 'Edit'
     button_review_suggestions: 'Review suggestions'
