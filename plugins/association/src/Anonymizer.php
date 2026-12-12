@@ -6,6 +6,7 @@ use App\Anonymization\AnonymizerInterface;
 use App\Anonymization\Claim;
 use App\Anonymization\Context;
 use App\Anonymization\Scrubber;
+use App\Service\Security\SecretBoxException;
 use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
@@ -19,6 +20,8 @@ use Plugin\Association\Service\ClosingService;
 
 readonly class Anonymizer implements AnonymizerInterface
 {
+    private const string UNREADABLE_IBAN = 'DE00000000000000000000';
+
     public function __construct(
         private Scrubber $scrubber,
         private Connection $connection,
@@ -286,10 +289,11 @@ readonly class Anonymizer implements AnonymizerInterface
             'correction_reason' => "CASE WHEN correction_reason IS NULL THEN NULL ELSE 'Anonymized' END",
         ]);
         $count += $this->rewriteExclusions();
-        $count += $this->rewriteEncrypted('plg_association_mandate', 'iban', fn(string $iban): string => $this->iban->fake($iban));
-        $count += $this->rewriteEncrypted('plg_association_bank_entry', 'counterparty_iban', fn(string $iban): string => $this->iban->fake($iban));
+        $fakeIban = fn(string $iban): string => $this->iban->fake($iban);
+        $count += $this->rewriteEncrypted('plg_association_mandate', 'iban', $fakeIban, self::UNREADABLE_IBAN);
+        $count += $this->rewriteEncrypted('plg_association_bank_entry', 'counterparty_iban', $fakeIban, self::UNREADABLE_IBAN);
 
-        return $count + $this->rewriteEncrypted('plg_association_member', 'birth_date', $this->shiftBirthDate(...));
+        return $count + $this->rewriteEncrypted('plg_association_member', 'birth_date', $this->shiftBirthDate(...), null);
     }
 
     private function anonymizeBooks(): int
@@ -389,16 +393,18 @@ readonly class Anonymizer implements AnonymizerInterface
     /**
      * @param callable(string): string $rewrite
      */
-    private function rewriteEncrypted(string $table, string $column, callable $rewrite): int
+    private function rewriteEncrypted(string $table, string $column, callable $rewrite, ?string $unreadable): int
     {
         $count = 0;
         $rows = $this->connection->fetchAllAssociative(sprintf('SELECT id, %1$s AS value FROM %2$s WHERE %1$s IS NOT NULL', $column, $table));
         foreach ($rows as $row) {
-            $cleartext = $this->cipher->decrypt((string) $row['value']);
-            if ($cleartext === null) {
-                continue;
+            try {
+                $cleartext = $this->cipher->decrypt((string) $row['value']);
+            } catch (SecretBoxException) {
+                $cleartext = $unreadable;
             }
-            $count += $this->connection->update($table, [$column => $this->cipher->encrypt($rewrite($cleartext))], ['id' => $row['id']]);
+            $sealed = $cleartext === null ? null : $this->cipher->encrypt($rewrite($cleartext));
+            $count += $this->connection->update($table, [$column => $sealed], ['id' => $row['id']]);
         }
 
         return $count;
