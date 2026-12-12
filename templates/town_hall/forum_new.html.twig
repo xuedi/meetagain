@@ -15,8 +15,9 @@
             <div class="field">
                 <label class="label" for="topic-title">{{ 'town_hall.forum_title_label'|trans }}</label>
                 <div class="control">
-                    <input class="input" id="topic-title" type="text" name="title" maxlength="{{ maxTitleLength }}" required autofocus>
+                    <input class="input" id="topic-title" type="text" name="title" maxlength="{{ maxTitleLength }}" required autofocus aria-describedby="topic-title-help">
                 </div>
+                <p class="help" id="topic-title-help">{{ 'town_hall.forum_title_help'|trans }}</p>
             </div>
             <div class="field is-grouped">
                 <div class="control">

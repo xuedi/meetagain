@@ -36,6 +36,8 @@ photos_photo:
     hint_translations: 'Titel und Beschreibung sind optional. Wähle eine Sprache, um ihren Inhalt zu bearbeiten.'
     sidebar_info: 'Alle Fotos aus der Gruppe, samt der Kameraeinstellungen, mit denen sie entstanden sind.'
     list_empty: 'Noch keine Fotos.'
+    list_empty_hint_what: 'Diese Liste sammelt die Fotos, die zu Veranstaltungen hochgeladen wurden. Jedes Foto behält seine Kameraeinstellungen und hat eigene Kommentare.'
+    list_empty_hint_grow: 'Ein Foto aus dem Fotobereich einer Veranstaltung landet auch hier, mit einem Tag für die Veranstaltung, von der es stammt.'
     button_edit: 'Bearbeiten'
     button_delete: 'Löschen'
     button_submit: 'Foto hinzufügen'

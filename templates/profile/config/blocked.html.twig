@@ -1,5 +1,7 @@
 {% extends 'profile/config/_layout.html.twig' %}
 
+{% set infoKey = 'profile_config.info_blocked' %}
+
 {% block title %}{{ 'profile_config.menu_blocked'|trans }}{% endblock %}
 
 {% block config_main %}
@@ -42,15 +44,5 @@
                 </tbody>
             </table>
         {% endif %}
-    </div>
-{% endblock %}
-
-{% block config_info %}
-    <div class="box has-background-info-light">
-        <h2 class="title is-5">{{ 'profile_config.info_blocked_heading'|trans }}</h2>
-        <div class="content">
-            <p>{{ 'profile_config.info_blocked_effect'|trans }}</p>
-            <p>{{ 'profile_config.info_blocked_how'|trans }}</p>
-        </div>
     </div>
 {% endblock %}

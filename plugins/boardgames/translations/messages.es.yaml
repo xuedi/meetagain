@@ -21,6 +21,8 @@ boardgames_game:
     page_title_edit: 'Editar %name%'
     sidebar_info: 'Todos los juegos que el grupo puede jugar, y quien tiene una copia.'
     list_empty: 'Todavia no hay juegos de mesa.'
+    list_empty_hint_what: 'Este es el catálogo de juegos de mesa a los que juegan los miembros. Los miembros marcan en su estantería los juegos que tienen y pueden comprometerse a llevar uno a un encuentro, para que todos vean qué habrá en la mesa.'
+    list_empty_hint_grow: 'Cada juego tiene su propia página con comentarios, y las etiquetas ordenan la lista.'
     button_lookup: 'Buscar y anadir'
     button_manual: 'Anadir manualmente'
     button_search: 'Buscar'

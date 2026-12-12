@@ -1,40 +1,54 @@
 {% extends 'town_hall/forum_base.html.twig' %}
 
 {% block forum_main %}
-    {% include 'town_hall/_forum_search_form.html.twig' %}
+    {% if childrenByParent[0]|default([]) is empty %}
+        {% include '_components/empty_state.html.twig' with {
+            icon: 'fa-solid fa-comments',
+            heading: 'town_hall.forum_empty_heading',
+            paragraphs: ['town_hall.forum_empty_topics', 'town_hall.forum_empty_posts', 'town_hall.forum_empty_mail', 'town_hall.forum_empty_start'],
+            params: { '%depth%': maxDepth, '%count%': maxFiles, '%size%': maxFileMegabytes },
+            ctaUrl: path('app_townhall_forum_new', { _locale: app.request.locale }),
+            ctaLabel: 'town_hall.forum_button_first_topic',
+            ctaIcon: 'fa-solid fa-plus',
+            action: 'townhall-topic-new-click',
+            actionPlace: 'empty',
+        } only %}
+    {% else %}
+        {% include 'town_hall/_forum_search_form.html.twig' %}
 
-    <div class="box">
-        <h2 class="title is-5">{{ 'town_hall.forum_activity_heading'|trans }}</h2>
+        <div class="box">
+            <h2 class="title is-5">{{ 'town_hall.forum_activity_heading'|trans }}</h2>
 
-        {% if activity is empty %}
-            <p class="has-text-grey">{{ 'town_hall.forum_activity_empty'|trans }}</p>
-        {% else %}
-            {% for row in activity %}
-                <article class="media">
-                    <div class="media-content">
-                        <div class="content">
-                            <p>
-                                <strong>{{ member_name(row.comment.user) }}</strong>
-                                <small class="has-text-grey">{{ row.comment.createdAt|display_datetime }}</small>
-                                <br>
-                                {% if row.comment.content is not empty %}
-                                    {{ row.comment.content|striptags|u.truncate(180, '...') }}
-                                {% else %}
-                                    <span class="has-text-grey"><i class="fas fa-paperclip" aria-hidden="true"></i> {{ row.comment.attachments|map(a => a.originalName)|join(', ')|u.truncate(180, '...') }}</span>
-                                {% endif %}
-                                <br>
-                                <a class="is-size-7" href="{{ path('app_townhall_forum_topic', { _locale: app.request.locale, topicId: row.topic.id }) }}">
-                                    {% for node in row.topicPath %}{% if not loop.first %} &rsaquo; {% endif %}{{ node.title }}{% endfor %}
-                                </a>
-                            </p>
+            {% if activity is empty %}
+                <p class="has-text-grey">{{ 'town_hall.forum_activity_empty'|trans }}</p>
+            {% else %}
+                {% for row in activity %}
+                    <article class="media">
+                        <div class="media-content">
+                            <div class="content">
+                                <p>
+                                    <strong>{{ member_name(row.comment.user) }}</strong>
+                                    <small class="has-text-grey">{{ row.comment.createdAt|display_datetime }}</small>
+                                    <br>
+                                    {% if row.comment.content is not empty %}
+                                        {{ row.comment.content|striptags|u.truncate(180, '...') }}
+                                    {% else %}
+                                        <span class="has-text-grey"><i class="fas fa-paperclip" aria-hidden="true"></i> {{ row.comment.attachments|map(a => a.originalName)|join(', ')|u.truncate(180, '...') }}</span>
+                                    {% endif %}
+                                    <br>
+                                    <a class="is-size-7" href="{{ path('app_townhall_forum_topic', { _locale: app.request.locale, topicId: row.topic.id }) }}">
+                                        {% for node in row.topicPath %}{% if not loop.first %} &rsaquo; {% endif %}{{ node.title }}{% endfor %}
+                                    </a>
+                                </p>
+                            </div>
                         </div>
-                    </div>
-                </article>
-            {% endfor %}
-        {% endif %}
-    </div>
+                    </article>
+                {% endfor %}
+            {% endif %}
+        </div>
 
-    <article class="message is-info">
-        <div class="message-body">{{ 'town_hall.forum_pick_hint'|trans }}</div>
-    </article>
+        <article class="message is-info">
+            <div class="message-body">{{ 'town_hall.forum_pick_hint'|trans }}</div>
+        </article>
+    {% endif %}
 {% endblock %}

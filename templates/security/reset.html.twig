@@ -6,11 +6,9 @@
 {% block body %}
 
     <section class="section">
-        <div class="container">
-
-            <div class="columns is-centered mt-5">
-                <div class="column is-6-tablet is-5-desktop">
-
+        <div class="container is-max-desktop mt-5">
+            {% embed '_components/info_layout.html.twig' with {key: 'security.info_reset', link: {url: path('app_login'), label: 'security.info_reset_link', icon: 'arrow-left'}} %}
+                {% block info_main %}
                     <h1 class="title is-5">{{ "security.page_title_reset"|trans }}</h1>
 
                     {{ form_start(form, {attr: {'data-action': 'reset-form-submit'}}) }}
@@ -24,23 +22,8 @@
                     {{ form_end(form) }}
                     {% include '_components/captcha_refresh.html.twig' with {'form': form.meta} only %}
 
-                </div>
-
-                <div class="column is-5-tablet is-4-desktop">
-                    {% include '_components/info_sidebar.html.twig' with {
-                        title: 'security.reset_sidebar_title'|trans,
-                        intro: 'security.reset_sidebar_intro'|trans,
-                        bullets: [
-                            'security.reset_sidebar_bullet1'|trans,
-                            'security.reset_sidebar_bullet2'|trans,
-                            'security.reset_sidebar_bullet3'|trans,
-                        ],
-                        link_url: path('app_login'),
-                        link_text: 'security.reset_sidebar_link'|trans,
-                        link_icon: 'arrow-left',
-                    } only %}
-                </div>
-            </div>
+                {% endblock %}
+            {% endembed %}
 
         </div>
     </section>

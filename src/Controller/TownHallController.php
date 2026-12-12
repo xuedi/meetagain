@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Comment\AttachmentService;
 use App\Entity\Topic;
 use App\Entity\User;
 use App\Service\TownHall\AccessService;
@@ -53,6 +54,8 @@ final class TownHallController extends AbstractController
         return $this->render('town_hall/forum.html.twig', [
             ...$this->treeContext(null),
             'activity' => $this->topicService->getRecentActivity(),
+            'maxFiles' => AttachmentService::MAX_FILES,
+            'maxFileMegabytes' => intdiv(AttachmentService::MAX_FILE_BYTES, 1024 * 1024),
         ]);
     }
 

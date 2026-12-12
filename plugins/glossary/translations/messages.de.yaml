@@ -24,6 +24,8 @@ glossary:
     button_delete_yes: 'Ja'
     link_back_to_list: 'Zurück zum Glossar'
     list_empty: 'Noch keine Einträge.'
+    list_empty_hint_what: 'Das ist das gemeinsame Wörterbuch der Mitglieder. Ein Mitglied schlägt einen Eintrag vor, ein Organisator gibt ihn frei, und spätere Korrekturen werden genauso geprüft.'
+    list_empty_hint_grow: 'Alle können die Einträge privat mit dem Vokabeltrainer lernen, und Tags ordnen die Liste.'
     sidebar_info: 'Von der Community gesammelte und erklärte Begriffe; neue Vorschläge sind willkommen.'
     button_edit: 'Bearbeiten'
     button_review_suggestions: 'Vorschläge prüfen'

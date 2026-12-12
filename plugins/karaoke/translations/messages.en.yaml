@@ -10,6 +10,8 @@ karaoke:
     confirm_delete: 'Delete this song and its lyrics?'
     sidebar_info: 'Songs to sing along to, with the lyrics and a translation line by line.'
     list_empty: 'No songs yet.'
+    list_empty_hint_what: 'This list collects the songs to sing together. A song is a video with its lyrics line by line, each line with a translation.'
+    list_empty_hint_grow: 'The song page follows the video as it plays, and tags sort the list, for example by language.'
     col_title: 'Title'
     col_artist: 'Artist'
     col_language: 'Language'

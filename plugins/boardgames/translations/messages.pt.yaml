@@ -21,6 +21,8 @@ boardgames_game:
     page_title_edit: 'Editar %name%'
     sidebar_info: 'Todos os jogos de tabuleiro que o grupo pode jogar e quem tem um exemplar.'
     list_empty: 'Ainda não há jogos de tabuleiro.'
+    list_empty_hint_what: 'Este é o catálogo de jogos de tabuleiro que os membros jogam. Os membros marcam na sua prateleira os jogos que têm e podem comprometer-se a levar um a um encontro, para que todos vejam o que vai estar na mesa.'
+    list_empty_hint_grow: 'Cada jogo tem a sua página com comentários, e as etiquetas ordenam a lista.'
     button_lookup: 'Pesquisar e adicionar'
     button_manual: 'Adicionar manualmente'
     button_search: 'Pesquisar'

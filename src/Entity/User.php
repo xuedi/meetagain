@@ -34,6 +34,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     public const int PASSWORD_MIN_LENGTH = 5;
     public const string ERASED_EMAIL_DOMAIN = 'erased.invalid';
     public const string CONFIRMATION_LINK_LIFETIME = '+5 days';
+    public const string INFO_PANEL_KEY_PATTERN = '/^[a-z0-9_.]{1,120}$/';
+    public const int HIDDEN_INFO_PANELS_MAX = 200;
 
     #[ORM\Column(length: 64, nullable: true)]
     private ?string $name = null;
@@ -118,6 +120,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
 
     #[ORM\Column(nullable: true)]
     private ?array $notificationSettings = null;
+
+    /** @var list<string>|null */
+    #[ORM\Column(nullable: true)]
+    private ?array $hiddenInfoPanels = null;
 
     public function __construct()
     {
@@ -567,6 +573,35 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     public function setNotificationSettings(?NotificationSettings $notificationSettings): static
     {
         $this->notificationSettings = $notificationSettings->jsonSerialize();
+
+        return $this;
+    }
+
+    /** @return list<string> */
+    public function getHiddenInfoPanels(): array
+    {
+        return $this->hiddenInfoPanels ?? [];
+    }
+
+    public function isInfoPanelHidden(string $key): bool
+    {
+        return in_array($key, $this->getHiddenInfoPanels(), true);
+    }
+
+    public function setInfoPanelHidden(string $key, bool $hidden): static
+    {
+        $keys = array_values(array_diff($this->getHiddenInfoPanels(), [$key]));
+        if ($hidden && count($keys) < self::HIDDEN_INFO_PANELS_MAX) {
+            $keys[] = $key;
+        }
+        $this->hiddenInfoPanels = $keys === [] ? null : $keys;
+
+        return $this;
+    }
+
+    public function clearHiddenInfoPanels(): static
+    {
+        $this->hiddenInfoPanels = null;
 
         return $this;
     }

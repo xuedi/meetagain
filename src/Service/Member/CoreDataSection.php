@@ -56,6 +56,7 @@ readonly class CoreDataSection implements DataSectionInterface
                 'consent_openstreetmap' => (bool) $user->isOsmConsent(),
                 'date_style' => $user->getDateStyle()?->value,
                 'time_style' => $user->getTimeStyle()?->value,
+                'hidden_info_panels' => $user->getHiddenInfoPanels(),
             ],
             'rsvps' => array_values(array_map(fn(Event $event): array => [
                 'event_id' => $event->getId(),

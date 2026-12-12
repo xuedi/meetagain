@@ -26,6 +26,8 @@ books_book:
     confirm_delete: 'Delete this book?'
     link_manual_entry: 'Add manually instead'
     list_empty: 'No books yet.'
+    list_empty_hint_what: 'This list collects the books the members read, recommend and lend each other. Each book has its own page with a comment thread for opinions.'
+    list_empty_hint_grow: 'Tags sort the list, for example by genre, and a copy can travel from one member to the next.'
     sidebar_info: 'Every book the club has read or put on the shelf, listed by title.'
     no_cover: 'No cover available'
     field_isbn: 'ISBN'

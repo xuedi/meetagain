@@ -24,6 +24,8 @@ glossary:
     button_delete_yes: 'Sim'
     link_back_to_list: 'Voltar ao glossário'
     list_empty: 'Ainda não há entradas.'
+    list_empty_hint_what: 'Este é o dicionário partilhado dos membros. Um membro propõe uma entrada, um organizador aprova-a, e as correções posteriores são revistas da mesma forma.'
+    list_empty_hint_grow: 'Todos podem estudar as entradas em privado com o treinador de vocabulário, e as etiquetas ordenam a lista.'
     sidebar_info: 'Termos recolhidos e explicados pela comunidade; qualquer pessoa pode sugerir um novo.'
     button_edit: 'Editar'
     button_review_suggestions: 'Rever sugestões'

@@ -80,5 +80,9 @@
         </ul>
     </nav>
 
+    {% if commentCounts[topic.id]|default(0) == 0 %}
+        <p class="has-text-grey mb-4">{{ 'town_hall.forum_topic_empty'|trans }}</p>
+    {% endif %}
+
     {{ comment_section('topic', topic.id, false) }}
 {% endblock %}

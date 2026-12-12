@@ -25,6 +25,7 @@ final class AppBundle
         'js/item-list.js',
         'js/item-gallery.js',
         'js/city-picker.js',
+        'js/info-panel.js',
     ];
 
     private ?string $hash = null;

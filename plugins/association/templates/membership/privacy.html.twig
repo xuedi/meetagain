@@ -1,5 +1,8 @@
 {% extends '@Association/membership/_layout.html.twig' %}
 
+{% set infoKey = 'association_membership.info_privacy_page' %}
+{% set infoHideable = false %}
+
 {% block title %}{{ 'association_membership.privacy_title'|trans({'%name%': organization.name}) }}{% endblock %}
 
 {% block main %}

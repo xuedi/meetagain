@@ -36,6 +36,8 @@ dishes_dish:
     button_cancel: 'Abbrechen'
     confirm_delete: 'Dieses Gericht löschen?'
     list_empty: 'Noch keine Gerichte.'
+    list_empty_hint_what: 'Diese Liste sammelt die Gerichte, die bei den Treffen serviert werden, jedes mit Beschreibung und Fotos, wenn jemand eine Kamera dabeihatte.'
+    list_empty_hint_grow: 'Ein Gericht von hier kann auf die Speisekarte eines Treffens kommen, und Tags ordnen die Liste.'
     sidebar_info: 'Alle Gerichte aus der Runde, mit Fotos, wo jemand eines gemacht hat.'
     no_preview: 'Kein Bild verfügbar'
     label_preview: 'Vorschaubild'

@@ -1,4 +1,4 @@
-{% embed '_components/item/gallery.html.twig' with { 'empty': images is empty } %}
+{% embed '_components/item/gallery.html.twig' %}
     {% block slides %}
         {% for image in images %}
             {% include '_components/item/styles/slide.html.twig' with {

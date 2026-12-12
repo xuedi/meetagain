@@ -3,6 +3,8 @@
 {% block body %}
 
     {% set menu = get_profile_config_menu() %}
+    {% set main %}{{ block('config_main') }}{% endset %}
+    {% set info %}{{ block('config_info') }}{% endset %}
 
     <section class="section">
         <div class="container">
@@ -11,15 +13,14 @@
                     {{ include('profile/config/_menu.html.twig', {menu: menu}) }}
                 </div>
                 <div class="column">
-                    {% set info %}{{ block('config_info') }}{% endset %}
-                    {% if info|trim is not empty %}
-                        <div class="columns">
-                            <div class="column is-7">{{ block('config_main') }}</div>
-                            <div class="column is-5">{{ info }}</div>
-                        </div>
-                    {% else %}
-                        {{ block('config_main') }}
-                    {% endif %}
+                    {% embed '_components/info_layout.html.twig' with {
+                        key: infoKey|default(''),
+                        hideable: infoHideable ?? true,
+                        parameters: infoParameters|default({}),
+                    } %}
+                        {% block info_main %}{{ main }}{% endblock %}
+                        {% block info_boxes %}{{ parent() }}{{ info }}{% endblock %}
+                    {% endembed %}
                 </div>
             </div>
         </div>

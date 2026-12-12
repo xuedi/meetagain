@@ -21,6 +21,8 @@ boardgames_game:
     page_title_edit: 'Modifier %name%'
     sidebar_info: 'Tous les jeux que le groupe peut jouer, et qui en possede un exemplaire.'
     list_empty: 'Aucun jeu de societe pour l''instant.'
+    list_empty_hint_what: 'Voici le catalogue des jeux de société auxquels jouent les membres. Les membres marquent les jeux qu''ils possèdent sur leur étagère et peuvent s''engager à en apporter un à une rencontre, pour que chacun voie ce qui sera sur la table.'
+    list_empty_hint_grow: 'Chaque jeu a sa propre page avec des commentaires, et les tags trient la liste.'
     button_lookup: 'Rechercher et ajouter'
     button_manual: 'Ajouter manuellement'
     button_search: 'Rechercher'

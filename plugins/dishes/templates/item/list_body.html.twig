@@ -1,5 +1,16 @@
 {% set viewMode = item_view_mode('dish').value %}
-{% if dishes is empty and not is_granted('ROLE_STEWARD') %}
+{% if dishes is empty and item_facet_current().isEmpty() %}
+    {% include '_components/empty_state.html.twig' with {
+        icon: 'fa-solid fa-utensils',
+        heading: 'dishes_dish.list_empty',
+        paragraphs: ['dishes_dish.list_empty_hint_what', 'dishes_dish.list_empty_hint_grow'],
+        ctaUrl: is_granted('ROLE_STEWARD') ? path('app_plugin_dishes_dish_add') : null,
+        ctaLabel: 'dishes_dish.button_add',
+        ctaIcon: 'fa-solid fa-plus',
+        action: 'dishes-add-click',
+        actionPlace: 'empty',
+    } only %}
+{% elseif dishes is empty and not is_granted('ROLE_STEWARD') %}
     <p class="has-text-grey">{{ 'dishes_dish.list_empty'|trans }}</p>
 {% elseif viewMode == 'tiles' %}
     {% include '@Dishes/views/tiles.html.twig' %}

@@ -1,5 +1,7 @@
 {% extends 'profile/config/_layout.html.twig' %}
 
+{% set infoKey = 'profile_config.info_export' %}
+
 {% block title %}{{ 'profile_config.menu_export'|trans }}{% endblock %}
 
 {% block config_main %}
@@ -15,18 +17,5 @@
             </div>
             <button class="button is-link">{{ 'profile_config.button_export'|trans }}</button>
         </form>
-    </div>
-{% endblock %}
-
-{% block config_info %}
-    <div class="box has-background-info-light">
-        <h2 class="title is-5">{{ 'profile_config.info_export_heading'|trans }}</h2>
-        <div class="content">
-            <p>{{ 'profile_config.export_intro'|trans }}</p>
-            <ul>
-                <li>{{ 'profile_config.info_export_password'|trans }}</li>
-                <li>{{ 'profile_config.info_export_not_stored'|trans }}</li>
-            </ul>
-        </div>
     </div>
 {% endblock %}

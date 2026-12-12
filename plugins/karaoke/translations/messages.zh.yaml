@@ -10,6 +10,8 @@ karaoke:
     confirm_delete: '删除这首歌曲及其歌词？'
     sidebar_info: '跟着唱的歌曲，逐行显示歌词和翻译。'
     list_empty: '还没有歌曲。'
+    list_empty_hint_what: '这个列表汇集大家一起唱的歌。每首歌是一段视频加逐行歌词，每行都附有翻译。'
+    list_empty_hint_grow: '歌曲页面会随视频播放同步显示歌词，标签用于整理列表，例如按语言。'
     col_title: '标题'
     col_artist: '歌手'
     col_language: '语言'

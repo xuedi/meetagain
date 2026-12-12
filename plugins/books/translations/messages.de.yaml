@@ -26,6 +26,8 @@ books_book:
     confirm_delete: 'Dieses Buch löschen?'
     link_manual_entry: 'Stattdessen manuell hinzufügen'
     list_empty: 'Noch keine Bücher.'
+    list_empty_hint_what: 'Diese Liste sammelt die Bücher, die die Mitglieder lesen, empfehlen und einander leihen. Jedes Buch hat eine eigene Seite mit Kommentaren für Meinungen.'
+    list_empty_hint_grow: 'Tags ordnen die Liste, etwa nach Genre, und ein Exemplar kann von einem Mitglied zum nächsten wandern.'
     sidebar_info: 'Alle Bücher, die der Club gelesen oder ins Regal gestellt hat, nach Titel sortiert.'
     no_cover: 'Kein Cover verfügbar'
     field_isbn: 'ISBN'

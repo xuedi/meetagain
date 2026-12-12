@@ -1,0 +1,44 @@
+{#
+    Empty State -- what will appear on an empty page, where it comes from and how to start
+
+    Takes the place of missing content: a centred icon, a heading and a few paragraphs that say
+    what the page collects and how it fills, with at most one call to action. It replaces the
+    content rather than explaining it, so it is no info box and may carry the button. A filtered
+    empty result keeps its single line instead.
+
+    Used in:    town_hall/gallery.html.twig, town_hall/forum.html.twig,
+                _components/item/list.html.twig, events/index.html.twig,
+                plugins/dishes/templates/item/list_body.html.twig,
+                plugins/photos/templates/item/list_body.html.twig
+    Parameters:
+        - heading     (string, required)       -- translation key of the heading
+        - paragraphs  (list<string>, optional) -- translation keys of the body paragraphs; default: []
+        - params      (array, optional)        -- placeholders passed to every paragraph; default: {}
+        - icon        (string, optional)       -- Font Awesome classes; default: 'fa-solid fa-inbox'
+        - ctaUrl      (string, optional)       -- target of the call to action; no button when unset
+        - ctaLabel    (string, optional)       -- translation key of the button label
+        - ctaIcon     (string, optional)       -- Font Awesome classes of the button icon
+        - action      (string, optional)       -- data-action name of the button
+        - actionPlace (string, optional)       -- data-action-place of the button
+#}
+<div class="columns is-centered py-5">
+    <div class="column is-10-tablet is-8-desktop has-text-centered">
+        <span class="icon is-large has-text-grey-light mb-3" aria-hidden="true">
+            <i class="{{ icon|default('fa-solid fa-inbox') }} fa-2x"></i>
+        </span>
+        <h2 class="title is-5 has-text-grey-dark">{{ heading|trans }}</h2>
+        {% if paragraphs|default([]) is not empty %}
+            <div class="content has-text-grey">
+                {% for paragraph in paragraphs %}
+                    <p>{{ paragraph|trans(params|default({})) }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% if ctaUrl|default(null) %}
+            <a {% if action|default(null) %}data-action="{{ action }}"{% if actionPlace|default(null) %} data-action-place="{{ actionPlace }}"{% endif %} {% endif %}class="button is-link mt-2" href="{{ ctaUrl }}">
+                {% if ctaIcon|default(null) %}<span class="icon"><i class="{{ ctaIcon }}" aria-hidden="true"></i></span>{% endif %}
+                <span>{{ ctaLabel|trans }}</span>
+            </a>
+        {% endif %}
+    </div>
+</div>

@@ -63,10 +63,11 @@ final class ThemeController extends AbstractSettingsController implements AdminN
         ['key' => 'empty_states', 'partial' => 'empty_states', 'category' => 'feedback'],
         ['key' => 'warning_box', 'partial' => 'comp_warning_box', 'category' => 'feedback'],
         ['key' => 'danger_zone', 'partial' => 'danger_zone', 'category' => 'feedback'],
-        ['key' => 'sidebar_concept', 'partial' => 'sidebar_concept', 'category' => 'frontend'],
+        ['key' => 'comp_info_layout', 'partial' => 'comp_info_layout', 'category' => 'frontend'],
         ['key' => 'item_filter', 'partial' => 'comp_item_filter', 'category' => 'frontend'],
         ['key' => 'comp_usercard', 'partial' => 'comp_usercard', 'category' => 'frontend'],
         ['key' => 'comp_side_menu', 'partial' => 'comp_side_menu', 'category' => 'frontend'],
+        ['key' => 'comp_empty_state', 'partial' => 'comp_empty_state', 'category' => 'frontend'],
     ];
 
     public function __construct(

@@ -85,6 +85,27 @@ instead of a formatted string; the mail queue formats it for each recipient.
 
 ---
 
+## Put help text in the info layout
+
+A page that explains itself beside its content wraps that content in `_components/info_layout.html.twig` instead
+of building its own side column. The component owns the column widths and lets a signed-in member hide the help; the
+choice is remembered per key.
+
+```twig
+{% embed '_components/info_layout.html.twig' with {key: 'myplugin_page.info'} %}
+    {% block info_main %}...your page content...{% endblock %}
+{% endembed %}
+```
+
+The key is a translation prefix of your own namespace. Each box is `<key>_<n>_title`, paragraphs `<key>_<n>_p1`,
+`_p2`, ... and list items `<key>_<n>_li1`, `_li2`, ..., counted from `_1` until a number is missing. A box that needs
+links or conditions goes into your own `{% block info_boxes %}`; `{{ parent() }}` inside it renders the translated
+boxes first. Pass `width: 'aside'` for a wide page that needs a narrow column, and `hideable: false` when the box
+states what the member agrees to. The docblock of the component lists every parameter, and the component gallery in
+the admin area shows it live.
+
+---
+
 ## Use `#[AutoconfigureTag]` for auto-registration
 
 Optional interface implementations are discovered automatically when you add the tag attribute.

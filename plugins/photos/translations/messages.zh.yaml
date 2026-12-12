@@ -36,6 +36,8 @@ photos_photo:
     hint_translations: '标题和描述为选填。选择一种语言以编辑其内容。'
     sidebar_info: '小组分享的全部照片，并附有拍摄时的相机参数。'
     list_empty: '暂无照片。'
+    list_empty_hint_what: '这个列表汇集上传到活动的照片。每张照片保留相机参数，并有自己的评论。'
+    list_empty_hint_grow: '在活动照片栏中添加的照片也会出现在这里，并带有来源活动的标签。'
     button_edit: '编辑'
     button_delete: '删除'
     button_submit: '添加照片'

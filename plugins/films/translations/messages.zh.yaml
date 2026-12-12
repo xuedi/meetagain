@@ -36,6 +36,8 @@ films_film:
     confirm_delete: '确定删除这部电影吗？'
     flash_deleted: '电影已删除。'
     list_empty: '暂无电影。'
+    list_empty_hint_what: '这个列表汇集成员一起看过或想看的电影。'
+    list_empty_hint_grow: '每部电影都有自己的页面，标签用于整理列表，例如按类型。'
     sidebar_info: '俱乐部看过或已排片的全部电影，最新的排在前面。'
     browser_title_list: '电影列表'
     page_title_new: '添加新电影'

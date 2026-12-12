@@ -1,6 +1,7 @@
 {% extends 'profile/config/_layout.html.twig' %}
 
 {% set privacyToggles = get_profile_config_privacy_toggles(user) %}
+{% set infoKey = 'profile_config.info_settings' %}
 
 {% block title %}{{ 'profile_config.menu_settings'|trans }}{% endblock %}
 
@@ -109,16 +110,22 @@
             </div>
         {% endfor %}
     </div>
+
+    {% if user.hiddenInfoPanels is not empty %}
+        <div class="box">
+            <h2 class="title is-5">{{ 'profile_config.section_info_panels'|trans }}</h2>
+            <form class="field is-grouped is-align-items-center" method="post" action="{{ path('app_profile_config_info_panel_reset') }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('info_panel_reset') }}">
+                <div class="control is-expanded">{{ 'profile_config.info_panels_hidden_count'|trans({'%count%': user.hiddenInfoPanels|length}) }}</div>
+                <div class="control">
+                    <button type="submit" class="button is-small">{{ 'profile_config.button_info_panels_reset'|trans }}</button>
+                </div>
+            </form>
+        </div>
+    {% endif %}
 {% endblock %}
 
 {% block config_info %}
-    <div class="box has-background-info-light">
-        <h2 class="title is-5">{{ 'profile_config.info_notifications_heading'|trans }}</h2>
-        <div class="content">
-            <p>{{ 'profile_config.info_notifications_master'|trans }}</p>
-            <p>{{ 'profile_config.info_notifications_account'|trans }}</p>
-        </div>
-    </div>
     <div class="box has-background-info-light">
         <h2 class="title is-5">{{ 'profile_config.info_privacy_heading'|trans }}</h2>
         <div class="content">

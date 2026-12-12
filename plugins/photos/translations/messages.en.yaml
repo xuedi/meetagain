@@ -36,6 +36,8 @@ photos_photo:
     hint_translations: 'Title and description are optional. Select a language to edit its content.'
     sidebar_info: 'Every photo the group has shared, with the camera settings it was taken with.'
     list_empty: 'No photos yet.'
+    list_empty_hint_what: 'This list collects the photos uploaded to events. Each photo keeps its camera settings and has its own comments.'
+    list_empty_hint_grow: 'A photo added in an event''s photo box lands here too, tagged with the event it came from.'
     button_edit: 'Edit'
     button_delete: 'Delete'
     button_submit: 'Add photo'
