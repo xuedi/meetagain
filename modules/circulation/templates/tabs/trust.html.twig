@@ -9,11 +9,7 @@
     Parameters:
         - context (string, required) -- the circulation context whose standing is shown
 #}
-<div class="columns">
-    <div class="column is-8">
-        {{ trust_table(context) }}
-    </div>
-    <div class="column is-4">
-        {{ trust_info(context) }}
-    </div>
-</div>
+{% embed '_components/info_layout.html.twig' with {key: 'circulation.info_trust', width: 'aside'} %}
+    {% block info_main %}{{ trust_table(context) }}{% endblock %}
+    {% block info_boxes %}{{ trust_info(context) }}{% endblock %}
+{% endembed %}

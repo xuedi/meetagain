@@ -7,6 +7,7 @@ use App\DateFormat\Config as DateFormatConfig;
 use App\DateFormat\Preference;
 use App\Emails\Types\AccountDeletionEmail;
 use App\Entity\NotificationSettings;
+use App\Entity\User;
 use App\Form\AccountDeletionType;
 use App\Form\ChangePassword;
 use App\Form\DateStylesType;
@@ -248,6 +249,49 @@ final class ConfigController extends AbstractController
 
         if ($request->isXmlHttpRequest()) {
             return new JsonResponse(['newStatus' => $newStatus]);
+        }
+
+        return $this->redirectToRoute('app_profile_config');
+    }
+
+    #[Route('/info-panel', name: 'app_profile_config_info_panel', methods: ['POST'])]
+    public function infoPanel(Request $request): Response
+    {
+        if (!$this->isCsrfTokenValid('info_panel', (string) $request->request->get('_token'))) {
+            throw new BadRequestHttpException('Invalid CSRF token.');
+        }
+        $this->denyAccessUnlessGranted(PermissionAttribute::USER_UPDATE_SELF);
+
+        $key = (string) $request->request->get('key');
+        if (preg_match(User::INFO_PANEL_KEY_PATTERN, $key) !== 1) {
+            throw new BadRequestHttpException('Invalid info panel key.');
+        }
+        $this->getAuthedUser()->setInfoPanelHidden($key, $request->request->getBoolean('hidden'));
+        $this->em->flush();
+
+        return $request->isXmlHttpRequest() ? new Response(null, Response::HTTP_NO_CONTENT) : $this->redirectBack($request);
+    }
+
+    #[Route('/info-panel/reset', name: 'app_profile_config_info_panel_reset', methods: ['POST'])]
+    public function resetInfoPanels(Request $request): Response
+    {
+        if (!$this->isCsrfTokenValid('info_panel_reset', (string) $request->request->get('_token'))) {
+            throw new BadRequestHttpException('Invalid CSRF token.');
+        }
+        $this->denyAccessUnlessGranted(PermissionAttribute::USER_UPDATE_SELF);
+
+        $this->getAuthedUser()->clearHiddenInfoPanels();
+        $this->em->flush();
+        $this->addFlash('success', 'profile_config.flash_info_panels_reset');
+
+        return $this->redirectToRoute('app_profile_config');
+    }
+
+    private function redirectBack(Request $request): Response
+    {
+        $referer = (string) $request->headers->get('referer');
+        if ($referer !== '' && parse_url($referer, PHP_URL_HOST) === $request->getHost()) {
+            return $this->redirect($referer);
         }
 
         return $this->redirectToRoute('app_profile_config');

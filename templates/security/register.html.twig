@@ -6,14 +6,12 @@
 {% block body %}
 
     <section class="section">
-        <div class="container">
-
-            <div class="columns is-centered mt-5">
-                <div class="column is-6-tablet is-5-desktop">
-
+        <div class="container is-max-desktop mt-5">
+            {% set redirectQuery = redirect|default(null) ? {'redirect': redirect} : {} %}
+            {% set loginPath = path('app_login', redirectQuery) %}
+            {% embed '_components/info_layout.html.twig' with {key: 'security.info_register', link: {url: loginPath, label: 'security.info_register_link', icon: 'sign-in-alt'}} %}
+                {% block info_main %}
                     <h1 class="title is-5">{{ "security.headline_register"|trans }}</h1>
-                    {% set redirectQuery = redirect|default(null) ? {'redirect': redirect} : {} %}
-                    {% set loginPath = path('app_login', redirectQuery) %}
 
                     {{ form_start(form, {action: path('app_register', redirectQuery), attr: {'data-action': 'register-form-submit'}}) }}
                     {% if form.vars.submitted and not form.vars.valid %}<span hidden data-action="register-form-error" data-action-field="{{ form.children|filter(child => (child.vars.errors ?? [])|length > 0)|keys|join(',') }}"></span>{% endif %}
@@ -52,23 +50,8 @@
                     {{ form_end(form) }}
                     {% include '_components/captcha_refresh.html.twig' with {'form': form.meta} only %}
 
-                </div>
-
-                <div class="column is-5-tablet is-4-desktop">
-                    {% include '_components/info_sidebar.html.twig' with {
-                        title: 'security.register_sidebar_title'|trans,
-                        intro: 'security.register_sidebar_intro'|trans,
-                        bullets: [
-                            'security.register_sidebar_bullet1'|trans,
-                            'security.register_sidebar_bullet2'|trans,
-                            'security.register_sidebar_bullet3'|trans,
-                        ],
-                        link_url: loginPath,
-                        link_text: 'security.register_sidebar_link'|trans,
-                        link_icon: 'sign-in-alt',
-                    } only %}
-                </div>
-            </div>
+                {% endblock %}
+            {% endembed %}
 
         </div>
     </section>

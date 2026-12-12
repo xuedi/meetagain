@@ -1,0 +1,37 @@
+{#
+    Gallery: Info layout component -- page content beside a column of hideable info boxes
+
+    Source: templates/_components/info_layout.html.twig.
+    The split width with boxes from translations and the hide toggle, then the aside width with
+    hideable off. Hide the first one to see the collapsed state and the show button.
+
+    Used in:    admin/system/theme/gallery/index.html.twig
+    Parameters: none
+    Depends on: _components/info_layout.html.twig
+#}
+<p class="is-size-7 has-text-grey">
+    {{ 'admin_system_gallery.source_of_truth'|trans }}
+    <code>templates/_components/info_layout.html.twig</code>
+</p>
+
+<div class="mt-3">
+    {% embed '_components/info_layout.html.twig' with {key: 'admin_system_gallery.info_layout_demo'} %}
+        {% block info_main %}
+            <div class="box">
+                <h3 class="title is-5">{{ 'admin_system_gallery.info_layout_demo_main_title'|trans }}</h3>
+                <p>{{ 'admin_system_gallery.info_layout_demo_main_body'|trans }}</p>
+            </div>
+        {% endblock %}
+    {% endembed %}
+</div>
+
+<div class="mt-5">
+    {% embed '_components/info_layout.html.twig' with {key: 'admin_system_gallery.info_layout_demo', width: 'aside', hideable: false} %}
+        {% block info_main %}
+            <div class="box">
+                <h3 class="title is-5">{{ 'admin_system_gallery.info_layout_demo_main_title'|trans }}</h3>
+                <p>{{ 'admin_system_gallery.info_layout_demo_main_body'|trans }}</p>
+            </div>
+        {% endblock %}
+    {% endembed %}
+</div>

@@ -6,13 +6,11 @@
 {% block body %}
 
     <section class="section">
-        <div class="container">
-
-            <div class="columns is-centered mt-5">
-                <div class="column is-6-tablet is-5-desktop">
-
+        <div class="container is-max-desktop mt-5">
+            {% set registerPath = path('app_register', registerRedirect ? {'redirect': registerRedirect} : {}) %}
+            {% embed '_components/info_layout.html.twig' with {key: 'security.info_login', link: {url: registerPath, label: 'security.info_login_link', icon: 'arrow-right'}} %}
+                {% block info_main %}
                     <h1 class="title is-5">{{ "security.headline_login"|trans }}</h1>
-                    {% set registerPath = path('app_register', registerRedirect ? {'redirect': registerRedirect} : {}) %}
 
                     <form method="post" data-action="login-form-submit">
                         <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
@@ -59,23 +57,8 @@
                         {% include '_components/captcha_refresh.html.twig' with {'form': meta} only %}
                     {% endif %}
 
-                </div>
-
-                <div class="column is-5-tablet is-4-desktop">
-                    {% include '_components/info_sidebar.html.twig' with {
-                        title: 'security.login_sidebar_title'|trans,
-                        intro: 'security.login_sidebar_intro'|trans,
-                        bullets: [
-                            'security.login_sidebar_bullet1'|trans,
-                            'security.login_sidebar_bullet2'|trans,
-                            'security.login_sidebar_bullet3'|trans,
-                        ],
-                        link_url: registerPath,
-                        link_text: 'security.login_sidebar_link'|trans,
-                        link_icon: 'arrow-right',
-                    } only %}
-                </div>
-            </div>
+                {% endblock %}
+            {% endembed %}
 
         </div>
     </section>

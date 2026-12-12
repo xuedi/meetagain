@@ -1,0 +1,95 @@
+{#
+    Info Layout -- A page's content beside a column of info boxes the member can hide
+
+    Wraps a page's content and pairs it with a side column of info boxes. The boxes come from
+    translations named after the key (`<key>_<n>_title`, paragraphs `<key>_<n>_p<m>`, then list items
+    `<key>_<n>_li<m>`), or from the page's own `info_boxes` block when it needs links or conditions;
+    an override can render the translated boxes too with `parent()`. A signed-in member can hide the
+    column; the choice is stored per key on the user and the content then fills the row. Guests
+    always see the boxes. Without boxes the content renders alone. The component owns the column
+    widths, so pages pass none.
+
+    Used in:    templates/profile/config/_layout.html.twig, town_hall/index.html.twig, support/index.html.twig,
+                security/login, register, reset and reset_password, error/500.html.twig;
+                association membership/_layout.html.twig and membership/invitation.html.twig;
+                circulation tabs/trust.html.twig;
+                admin/system/theme/gallery/comp_info_layout.html.twig
+    Parameters:
+        - key        (string, required)  -- translation prefix of the boxes and the stored preference key
+        - width      (string, optional)  -- 'split' (is-7 / is-5 from tablet up) or 'aside' (content fills, narrow
+                                           info from desktop up, stacked below); default: 'split'
+        - hideable   (bool, optional)    -- false keeps the boxes visible with no toggle; default: true
+        - parameters (map, optional)     -- translation parameters for every box string; default: {}
+        - link       (map, optional)     -- {url, label, icon} closing the last translated box; default: none
+    Blocks:
+        - info_main  -- the page content
+        - info_boxes -- optional override of the translated boxes
+    Depends on: info_panel_boxes(), info_panel_hidden() (InfoPanelExtension);
+                assets/js/info-panel.js (form[data-info-panel-toggle] inside [data-info-panel])
+#}
+{% set parameters = parameters|default({}) %}
+{% set canHide = (hideable ?? true) and app.user is not null %}
+{% set isAside = (width|default('split')) == 'aside' %}
+{% set columnsClass = isAside ? 'columns is-desktop' : 'columns' %}
+{% set asideClass = isAside ? 'is-3-desktop' : 'is-5' %}
+{% set mainClass = isAside ? '' : 'is-7' %}
+{% set main %}{% block info_main %}{% endblock %}{% endset %}
+{% set boxes %}
+    {%- block info_boxes -%}
+        {% for box in info_panel_boxes(key) %}
+            <div class="box has-background-info-light">
+                {% if box.title %}
+                    <h2 class="title is-5">{{ box.title|trans(parameters) }}</h2>
+                {% endif %}
+                <div class="content">
+                    {% for paragraph in box.paragraphs %}
+                        <p>{{ paragraph|trans(parameters) }}</p>
+                    {% endfor %}
+                    {% if box.items is not empty %}
+                        <ul>
+                            {% for item in box.items %}
+                                <li>{{ item|trans(parameters) }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                    {% if loop.last and link is defined %}
+                        <p>
+                            <a href="{{ link.url }}" class="icon-text">
+                                <span class="icon"><i class="fas fa-{{ link.icon|default('arrow-right') }}"></i></span>
+                                <span>{{ link.label|trans(parameters) }}</span>
+                            </a>
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    {%- endblock -%}
+{% endset %}
+{% if boxes|trim is empty %}
+    {{ main }}
+{% else %}
+    <div class="info-layout{{ canHide and info_panel_hidden(key) ? ' is-collapsed' }}" data-info-panel>
+        {% if canHide %}
+            <div class="info-layout-toggle is-flex is-justify-content-flex-end">
+                {% for toggle in [
+                    {class: 'info-layout-show', hidden: 0, icon: 'circle-info', label: 'shared.info_panel_show'},
+                    {class: 'info-layout-hide', hidden: 1, icon: 'eye-slash', label: 'shared.info_panel_hide'},
+                ] %}
+                    <form class="{{ toggle.class }}" method="post" action="{{ path('app_profile_config_info_panel') }}" data-info-panel-toggle>
+                        <input type="hidden" name="_token" value="{{ csrf_token('info_panel') }}">
+                        <input type="hidden" name="key" value="{{ key }}">
+                        <input type="hidden" name="hidden" value="{{ toggle.hidden }}">
+                        <button type="submit" class="button is-small is-ghost has-text-grey">
+                            <span class="icon"><i class="fas fa-{{ toggle.icon }}"></i></span>
+                            <span>{{ toggle.label|trans }}</span>
+                        </button>
+                    </form>
+                {% endfor %}
+            </div>
+        {% endif %}
+        <div class="{{ columnsClass }}">
+            <div class="column info-layout-main {{ mainClass }}">{{ main }}</div>
+            <div class="column info-layout-aside {{ asideClass }}">{{ boxes }}</div>
+        </div>
+    </div>
+{% endif %}

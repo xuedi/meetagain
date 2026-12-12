@@ -1,5 +1,7 @@
 {% extends '@Association/membership/_layout.html.twig' %}
 
+{% set infoKey = 'association_membership.info_payments' %}
+
 {% block title %}{{ 'association_membership.menu_payments'|trans }} - {{ organization.name }}{% endblock %}
 
 {% block main %}
@@ -81,14 +83,4 @@
             </ul>
         </div>
     {% endif %}
-{% endblock %}
-
-{% block info %}
-    <div class="box has-background-info-light">
-        <div class="content is-small">
-            <p>{{ 'association_membership.explain_mandate'|trans }}</p>
-            <p>{{ 'association_membership.explain_pre_notification'|trans }}</p>
-            <p>{{ 'association_membership.explain_receipts'|trans }}</p>
-        </div>
-    </div>
 {% endblock %}

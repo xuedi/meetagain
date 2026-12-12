@@ -1,5 +1,8 @@
 {% extends '@Association/membership/_layout.html.twig' %}
 
+{% set infoKey = 'association_membership.info_membership' %}
+{% set infoHideable = false %}
+
 {% block title %}{{ 'association_membership.menu_membership'|trans }} - {{ organization.name }}{% endblock %}
 
 {% block main %}

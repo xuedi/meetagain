@@ -6,11 +6,9 @@
 {% block body %}
 
     <section class="section">
-        <div class="container">
-
-            <div class="columns is-centered mt-5">
-                <div class="column is-6-tablet is-5-desktop">
-
+        <div class="container is-max-desktop mt-5">
+            {% embed '_components/info_layout.html.twig' with {key: 'support.info'} %}
+                {% block info_main %}
                     <h1 class="title is-5">{{ 'chrome.nav_contact' | trans }}</h1>
 
                     {{ form_start(form, {attr: {'data-action': 'support-form-submit'}}) }}
@@ -30,10 +28,8 @@
                     {% endif %}
 
                     <p class="is-size-7 has-text-grey mt-4">{{ 'support.response_time'|trans }}</p>
-
-                </div>
-
-                <div class="column is-5-tablet is-4-desktop">
+                {% endblock %}
+                {% block info_boxes %}
                     <div class="box has-background-info-light">
                         <h2 class="title is-5">{{ 'support.sidebar_title'|trans }}</h2>
                         <div class="content">
@@ -50,10 +46,23 @@
                             {% endif %}
                         </div>
                     </div>
-
-                </div>
-            </div>
-
+                    <div class="box has-background-info-light">
+                        <h2 class="title is-5">{{ 'support.next_heading'|trans }}</h2>
+                        <div class="content">
+                            <ol>
+                                {% if app.user %}
+                                    <li>{{ 'support.next_member_send'|trans }}</li>
+                                    <li>{{ 'support.next_member_inbox'|trans }}</li>
+                                {% else %}
+                                    <li>{{ 'support.next_guest_page'|trans }}</li>
+                                    <li>{{ 'support.next_guest_email'|trans }}</li>
+                                    <li>{{ 'support.next_guest_answer'|trans }}</li>
+                                {% endif %}
+                            </ol>
+                        </div>
+                    </div>
+                {% endblock %}
+            {% endembed %}
         </div>
     </section>
 

@@ -5,11 +5,9 @@
 {% block body %}
 
     <section class="section">
-        <div class="container">
-
-            <div class="columns is-centered mt-5">
-                <div class="column is-6-tablet is-5-desktop">
-
+        <div class="container is-max-desktop mt-5">
+            {% embed '_components/info_layout.html.twig' with {key: 'error.info_500', link: {url: path('app_default'), label: 'error.info_500_link', icon: 'arrow-left'}, hideable: false} %}
+                {% block info_main %}
                     <h1 class="title is-5">
                         <span class="icon-text">
                             <span class="icon has-text-danger"><i class="fas fa-triangle-exclamation"></i></span>
@@ -60,23 +58,8 @@
                         </div>
                     </div>
 
-                </div>
-
-                <div class="column is-5-tablet is-4-desktop">
-                    {% include '_components/info_sidebar.html.twig' with {
-                        title: 'error.500_sidebar_title'|trans,
-                        intro: 'error.500_sidebar_intro'|trans,
-                        bullets: [
-                            'error.500_sidebar_bullet1'|trans,
-                            'error.500_sidebar_bullet2'|trans,
-                            'error.500_sidebar_bullet3'|trans,
-                        ],
-                        link_url: path('app_default'),
-                        link_text: 'error.500_sidebar_link'|trans,
-                        link_icon: 'arrow-left',
-                    } only %}
-                </div>
-            </div>
+                {% endblock %}
+            {% endembed %}
 
         </div>
     </section>

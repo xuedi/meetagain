@@ -617,6 +617,23 @@ body.admin-shell-no-scroll {
     }
 }
 
+// -- Info layout --
+
+.info-layout:not(.is-collapsed) .info-layout-show,
+.info-layout.is-collapsed .info-layout-hide,
+.info-layout.is-collapsed .info-layout-aside {
+    display: none;
+}
+
+.info-layout.is-collapsed .info-layout-main {
+    flex: 1 1 0;
+    width: auto;
+}
+
+.info-layout .info-layout-main {
+    min-width: 0;
+}
+
 // -- Comment attachments --
 
 .comment-attachments-single img {
