@@ -44,7 +44,7 @@
                                 <a href="{{ path('app_admin_association_allowances_declaration', {'id': row.declaration.id}) }}"><span class="tag is-success">{{ 'association_admin_allowances.tag_signed'|trans }}</span></a>
                             {% else %}
                                 {% if row.declaration and row.declaration.requestedOn %}
-                                    <span class="tag is-info">{{ 'association_admin_allowances.tag_requested'|trans({'%date%': row.declaration.requestedOn|date('Y-m-d')}) }}</span>
+                                    <span class="tag is-info">{{ 'association_admin_allowances.tag_requested'|trans({'%date%': row.declaration.requestedOn|display_date}) }}</span>
                                 {% else %}
                                     <span class="tag is-warning">{{ 'association_admin_allowances.tag_missing'|trans }}</span>
                                 {% endif %}

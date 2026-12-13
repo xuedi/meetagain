@@ -198,7 +198,7 @@
                                 </td>
                                 <td>
                                     <span class="tag {{ voter.present ? 'is-success' : 'is-light' }}">{{ voter.presence.label|trans }}</span>
-                                    {% if voter.checkedInAt and voter.present %}<span class="is-size-7 has-text-grey">{{ voter.checkedInAt|date('H:i') }}</span>{% endif %}
+                                    {% if voter.checkedInAt and voter.present %}<span class="is-size-7 has-text-grey">{{ voter.checkedInAt|display_time }}</span>{% endif %}
                                 </td>
                                 <td>{{ weights[voter.id] ?? 1 }}</td>
                                 <td>

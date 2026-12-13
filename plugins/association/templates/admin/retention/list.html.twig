@@ -21,7 +21,7 @@
                     <tr>
                         <td>{{ ('association_admin_retention.class_' ~ class)|trans }}</td>
                         <td>{{ row.years }}</td>
-                        <td>{{ row.cutoff ? row.cutoff|date('Y-m-d') : '-' }}</td>
+                        <td>{{ row.cutoff ? row.cutoff|display_date : '-' }}</td>
                         <td>{{ row.due }}</td>
                     </tr>
                 {% else %}

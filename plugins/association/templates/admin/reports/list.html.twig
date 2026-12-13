@@ -28,7 +28,7 @@
                             {% else %}
                                 <span class="tag is-light">{{ 'association_admin_reports.state_ok'|trans({'%percent%': counter.percent ?? 0}) }}</span>
                             {% endif %}
-                            {% if counter.limit %}<br><span class="has-text-grey is-size-7">{{ 'association_admin_reports.info_valid_from'|trans({'%date%': counter.limit.validFrom|date('Y-m-d')}) }}</span>{% endif %}
+                            {% if counter.limit %}<br><span class="has-text-grey is-size-7">{{ 'association_admin_reports.info_valid_from'|trans({'%date%': counter.limit.validFrom|display_date}) }}</span>{% endif %}
                         </td>
                     </tr>
                 {% else %}

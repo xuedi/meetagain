@@ -19,8 +19,8 @@
             <tbody>
             {% for activity in activities %}
                 <tr>
-                    <td>{{ activity.createdAt | date('Y-m-d') }}</td>
-                    <td>{{ activity.createdAt | date('H:i') }}</td>
+                    <td>{{ activity.createdAt | display_date }}</td>
+                    <td>{{ activity.createdAt | display_time }}</td>
                     <td>
                         {{ activity.user ? activity.user.email : '-' }}
                         {% if activity.user and activity.user.id != userFilterId %}

@@ -72,7 +72,7 @@
                             <li>
                                 {{ auditor.displayName }}
                                 {% if confirmed[auditor.id] is defined %}
-                                    <span class="tag is-success">{{ 'association_admin_reports.tag_confirmed'|trans({'%date%': confirmed[auditor.id].confirmedOn|date('Y-m-d')}) }}</span>
+                                    <span class="tag is-success">{{ 'association_admin_reports.tag_confirmed'|trans({'%date%': confirmed[auditor.id].confirmedOn|display_date}) }}</span>
                                 {% else %}
                                     <span class="tag is-light">{{ 'association_admin_reports.tag_open'|trans }}</span>
                                 {% endif %}
