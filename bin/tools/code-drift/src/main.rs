@@ -34,7 +34,7 @@ struct Detector {
     rule: &'static str,
 }
 
-const DETECTORS: [Detector; 11] = [
+const DETECTORS: [Detector; 12] = [
     Detector {
         id: "tiny",
         title: "classes that have not earned their file",
@@ -59,6 +59,11 @@ const DETECTORS: [Detector; 11] = [
         id: "fqcn",
         title: "fully-qualified class names used inline",
         rule: "use statements are always required - no FQCNs inline",
+    },
+    Detector {
+        id: "forbidden-import",
+        title: "imports of classes the standards replace",
+        rule: "a class listed in FORBIDDEN_IMPORTS is never imported - use its replacement",
     },
     Detector {
         id: "static",
@@ -94,8 +99,8 @@ const DETECTORS: [Detector; 11] = [
 
 /// Find PHP code that has drifted from the written coding standards.
 ///
-/// Detectors: tiny, fat, repo-in-controller, mutable-service, fqcn, static, log-rethrow,
-/// raw-sql, echo-name, attribute-style, one-liner. `fat` and the judgement tier of `tiny` are informational: they
+/// Detectors: tiny, fat, repo-in-controller, mutable-service, fqcn, forbidden-import, static,
+/// log-rethrow, raw-sql, echo-name, attribute-style, one-liner. `fat` and the judgement tier of `tiny` are informational: they
 /// never fail `--check` and accept no allow entry. `one-liner` fails it only once ONE_LINER_CHECK=yes.
 ///
 /// Allow entries live in each repo's tests/codeDriftAllow.txt, one per line:
@@ -224,6 +229,7 @@ fn main() -> ExitCode {
                     .into_iter()
                     .collect(),
                 "fqcn" => lines::fqcn(file),
+                "forbidden-import" => lines::forbidden_import(file, &config.forbidden_imports),
                 "static" => lines::static_methods(file),
                 "log-rethrow" => structure::log_rethrow(file),
                 "raw-sql" => lines::raw_sql(file),

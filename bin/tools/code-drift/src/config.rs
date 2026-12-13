@@ -1,6 +1,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use crate::lines::ForbiddenImport;
 use crate::oneliner::{Rules, Weights};
 
 pub struct Config {
@@ -13,6 +14,7 @@ pub struct Config {
     pub layer_words: Vec<String>,
     pub name_families: Vec<String>,
     pub name_family_paths: Vec<String>,
+    pub forbidden_imports: Vec<ForbiddenImport>,
     pub tiny_max_lines: usize,
     pub one_liner: Rules,
     pub one_liner_enforced: bool,
@@ -49,6 +51,11 @@ pub fn load() -> Result<Config, String> {
             .into_iter()
             .map(|path| path.trim_end_matches('/').to_string())
             .collect(),
+        forbidden_imports: config
+            .list("FORBIDDEN_IMPORTS")
+            .iter()
+            .map(|entry| forbidden_import(entry))
+            .collect(),
         tiny_max_lines: config.number("TINY_MAX_LINES", 60)?,
         one_liner: Rules {
             positions: config.list("ONE_LINER_POSITIONS"),
@@ -71,6 +78,18 @@ pub fn load() -> Result<Config, String> {
             .scalar("POLICY_DOC")
             .unwrap_or_else(|| "the project's coding standards".to_string()),
     })
+}
+
+/// `Name` or `Name:Replacement`, written with or without the leading backslash.
+fn forbidden_import(entry: &str) -> ForbiddenImport {
+    let (name, replacement) = match entry.split_once(':') {
+        Some((name, replacement)) => (name, Some(replacement.trim().to_string())),
+        None => (entry, None),
+    };
+    ForbiddenImport {
+        name: name.trim().trim_start_matches('\\').to_string(),
+        replacement: replacement.filter(|r| !r.is_empty()),
+    }
 }
 
 fn lowercase(names: Vec<String>) -> Vec<String> {
