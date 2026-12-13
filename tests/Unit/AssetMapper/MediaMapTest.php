@@ -6,6 +6,7 @@ use App\AssetMapper\MediaMap;
 use App\AssetMapper\OpaqueMediaPathResolver;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
+use Symfony\Component\AssetMapper\AssetMapperRepository;
 use Symfony\Component\AssetMapper\MappedAsset;
 
 class MediaMapTest extends TestCase
@@ -19,14 +20,15 @@ class MediaMapTest extends TestCase
         $assetMapper = $this->createStub(AssetMapperInterface::class);
         $assetMapper->method('allAssets')->willReturn([$assetA, $assetB]);
 
-        $mediaMap = new MediaMap($assetMapper, new OpaqueMediaPathResolver());
+        $resolver = new OpaqueMediaPathResolver($this->createStub(AssetMapperRepository::class));
+        $mediaMap = new MediaMap($assetMapper, $resolver);
 
         // Act
         $map = $mediaMap->build();
 
         // Assert
-        $expectedHashA = new OpaqueMediaPathResolver()->hashLogicalPath('images/logo.png');
-        $expectedHashB = new OpaqueMediaPathResolver()->hashLogicalPath('images/banner.webp');
+        $expectedHashA = $resolver->hashLogicalPath('images/logo.png');
+        $expectedHashB = $resolver->hashLogicalPath('images/banner.webp');
 
         $this->assertArrayHasKey($expectedHashA, $map);
         $this->assertArrayHasKey($expectedHashB, $map);
@@ -40,7 +42,8 @@ class MediaMapTest extends TestCase
         $assetMapper = $this->createStub(AssetMapperInterface::class);
         $assetMapper->method('allAssets')->willReturn([]);
 
-        $mediaMap = new MediaMap($assetMapper, new OpaqueMediaPathResolver());
+        $resolver = new OpaqueMediaPathResolver($this->createStub(AssetMapperRepository::class));
+        $mediaMap = new MediaMap($assetMapper, $resolver);
 
         // Act & Assert
         $this->assertSame([], $mediaMap->build());
