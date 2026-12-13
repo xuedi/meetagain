@@ -29,7 +29,7 @@
     <tbody>
     {% for image in images %}
         <tr>
-            <td>{{ image.createdAt | date('Y-m-d') }}</td>
+            <td>{{ image.createdAt | display_date }}</td>
             <td>{{ image.uploader.email }}</td>
             <td>
                 <div class="dropdown is-hoverable">

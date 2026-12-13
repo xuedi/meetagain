@@ -20,7 +20,7 @@
             <tbody>
             {% for log in logs %}
                 <tr>
-                    <td>{{ log.date | date('Y-m-d  H:i') }}</td>
+                    <td>{{ log.date | display_datetime }}</td>
                     <td>{{ log.type }}</td>
                     <td>{{ log.level }}</td>
                     <td>{{ log.message|shortened(80) }}</td>

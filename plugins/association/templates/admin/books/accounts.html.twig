@@ -48,7 +48,7 @@
                     {% for count in row.counts|slice(0, 3) %}
                         <tr class="is-size-7">
                             <td colspan="5" class="has-text-grey">
-                                {{ 'association_admin_books.info_count'|trans({'%date%': count.countedOn|date('Y-m-d'), '%counted%': count.counted|association_money(currency), '%book%': count.bookBalance|association_money(currency), '%by%': count.countedBy}) }}
+                                {{ 'association_admin_books.info_count'|trans({'%date%': count.countedOn|display_date, '%counted%': count.counted|association_money(currency), '%book%': count.bookBalance|association_money(currency), '%by%': count.countedBy}) }}
                                 {% if count.differenceAmount != 0 %}<span class="tag is-warning">{{ 'association_admin_books.tag_difference'|trans({'%amount%': count.differenceAmount|association_money(currency)}) }}</span>{% endif %}
                             </td>
                         </tr>

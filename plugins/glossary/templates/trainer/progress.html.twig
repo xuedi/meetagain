@@ -167,7 +167,7 @@
                             <tbody>
                                 {% for day in progress.activity %}
                                     <tr title="{{ 'glossary_trainer.activity_value'|trans({'%reviewed%': day.reviewed, '%correct%': day.correct}) }}">
-                                        <td class="is-narrow">{{ day.day|date('m-d') }}</td>
+                                        <td class="is-narrow">{{ day.day|display_date }}</td>
                                         <td class="is-vcentered">
                                             <progress class="progress is-small is-link" value="{{ day.reviewed }}" max="{{ maxReviewed }}">{{ day.reviewed }}</progress>
                                         </td>

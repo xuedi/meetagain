@@ -45,6 +45,11 @@ NAME_FAMILIES=ProviderInterface,FilterInterface,FilterService,FilterResult,Notif
 # docs, and its reduced names (Top, Tab, Link, Section) would collide at every use site.
 NAME_FAMILY_PATHS=src/Admin
 
+# `forbidden-import`: classes production code never imports, each `Name` or `Name:Replacement`.
+# A mutable DateTime resolves to DBAL's deprecated mutable types and lets a callee change the
+# caller's date.
+FORBIDDEN_IMPORTS=DateTime:DateTimeImmutable
+
 # `one-liner`: a method works its result out in statements and returns a named value. Each
 # expression in a handover position gets a logic score and is flagged above ONE_LINER_THRESHOLD.
 # Positions: return, yield, arrow (an arrow function's body), array-value, match-arm, argument

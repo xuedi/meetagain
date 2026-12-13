@@ -1,0 +1,6 @@
+# Templates whose dates stay ISO although a person reads them. Checked by the core's
+# tests/Unit/Template/DateLiteralTest.php: every other |date('...') a reader sees goes through
+# display_date, display_datetime or display_time. An entry is a file or a folder, and needs a reason.
+#
+# Format: <path relative to this plugin> // why its dates stay fixed
+templates/books/ // frozen documents: rendered once when issued and stored, so no reader's style applies

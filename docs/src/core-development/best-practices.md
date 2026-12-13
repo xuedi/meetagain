@@ -111,6 +111,15 @@ Doctrine stores the `string` backing value in the database and reconstructs the 
 
 ---
 
+## Dates are `DateTimeImmutable`
+
+Entity date columns and every date bound into a query use `DateTimeImmutable`. A mutable `DateTime` maps to DBAL's
+deprecated mutable types, and a method that modifies it changes its caller's value as well. `code-drift
+forbidden-import` flags a `use DateTime;` in production code; the list it checks is `FORBIDDEN_IMPORTS` in
+`config/tools/code-drift.dist`.
+
+---
+
 ## Return typed nullables, not empty strings
 
 A `null` return unambiguously signals "nothing here". An empty string is ambiguous — it

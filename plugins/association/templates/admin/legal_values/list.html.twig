@@ -25,7 +25,7 @@
                 {% for value in values %}
                     <tr>
                         <td>{{ ('association_admin_legal_values.key_' ~ value.key)|trans }}</td>
-                        <td>{{ value.validFrom|date('Y-m-d') }}</td>
+                        <td>{{ value.validFrom|display_date }}</td>
                         <td class="has-text-right">{{ value.unit.value == 'money' ? value.value|association_money('EUR') : 'association_admin_legal_values.years'|trans({'%count%': value.value}) }}</td>
                         <td>{% if value.stored %}<span class="tag is-info">{{ 'association_admin_legal_values.tag_stored'|trans }}</span>{% endif %}</td>
                     </tr>

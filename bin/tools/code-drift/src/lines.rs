@@ -2,6 +2,11 @@ use std::collections::HashSet;
 
 use crate::source::{Finding, PhpFile};
 
+pub struct ForbiddenImport {
+    pub name: String,
+    pub replacement: Option<String>,
+}
+
 pub struct NameRules {
     pub layer_words: Vec<String>,
     pub families: Vec<String>,
@@ -101,6 +106,67 @@ pub fn fqcn(file: &PhpFile) -> Vec<Finding> {
             row: format!("{}:{}:{}", file.path, number, raw),
         })
         .collect()
+}
+
+/// Only a top-level import counts: an indented `use` inside a class body pulls in a trait.
+pub fn forbidden_import(file: &PhpFile, forbidden: &[ForbiddenImport]) -> Vec<Finding> {
+    if forbidden.is_empty() {
+        return Vec::new();
+    }
+    let statement = regex!(r"^use\s+([^;]+);");
+
+    let mut found = Vec::new();
+    for (number, raw, code) in file.lines() {
+        let Some(captures) = statement.captures(code) else {
+            continue;
+        };
+        for imported in imported_names(&captures[1]) {
+            let Some(rule) = forbidden
+                .iter()
+                .find(|rule| rule.name.eq_ignore_ascii_case(&imported))
+            else {
+                continue;
+            };
+            let advice = rule
+                .replacement
+                .as_ref()
+                .map(|replacement| format!("  (use {} instead)", replacement))
+                .unwrap_or_default();
+            found.push(Finding {
+                detector: "forbidden-import",
+                path: file.path.clone(),
+                symbol: Some(rule.name.clone()),
+                row: format!("{}:{}:{}{}", file.path, number, raw, advice),
+            });
+        }
+    }
+    found
+}
+
+/// Class names one `use` clause imports, without a leading backslash or an alias. `use function`
+/// and `use const` import no class.
+fn imported_names(clause: &str) -> Vec<String> {
+    let clause = clause.trim();
+    let kind = clause.split_whitespace().next();
+    if matches!(kind, Some("function") | Some("const")) {
+        return Vec::new();
+    }
+    let (prefix, items) = match (clause.find('{'), clause.rfind('}')) {
+        (Some(open), Some(close)) if open < close => {
+            (clause[..open].trim(), &clause[open + 1..close])
+        }
+        _ => ("", clause),
+    };
+
+    let mut names = Vec::new();
+    for item in items.split(',') {
+        let Some(name) = item.split_whitespace().next() else {
+            continue;
+        };
+        let full = format!("{}{}", prefix, name);
+        names.push(full.trim_start_matches('\\').to_string());
+    }
+    names
 }
 
 pub fn static_methods(file: &PhpFile) -> Vec<Finding> {
@@ -423,6 +489,79 @@ mod tests {
         assert!(fqcn(&file).is_empty());
     }
 
+    fn forbidden() -> Vec<ForbiddenImport> {
+        vec![
+            ForbiddenImport {
+                name: "DateTime".to_string(),
+                replacement: Some("DateTimeImmutable".to_string()),
+            },
+            ForbiddenImport {
+                name: "Vendor\\Clock\\Mutable".to_string(),
+                replacement: None,
+            },
+        ]
+    }
+
+    #[test]
+    fn forbidden_import_flags_the_import_and_names_the_replacement() {
+        let file = php(
+            "src/Service/Clock.php",
+            "namespace App\\Service;\n\nuse DateTime;\n\nfinal readonly class Clock\n{\n}\n",
+        );
+        let found = forbidden_import(&file, &forbidden());
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].symbol.as_deref(), Some("DateTime"));
+        assert_eq!(
+            found[0].row,
+            "src/Service/Clock.php:5:use DateTime;  (use DateTimeImmutable instead)"
+        );
+    }
+
+    #[test]
+    fn forbidden_import_sees_a_backslash_an_alias_a_list_and_any_case() {
+        for statement in [
+            "use \\DateTime;",
+            "use DateTime as Moment;",
+            "use DateTimeZone, DateTime;",
+            "use datetime;",
+        ] {
+            let file = php("src/Service/Clock.php", &format!("{}\n", statement));
+            assert_eq!(
+                forbidden_import(&file, &forbidden()).len(),
+                1,
+                "{}",
+                statement
+            );
+        }
+    }
+
+    #[test]
+    fn forbidden_import_reads_a_group_import() {
+        let file = php(
+            "src/Service/Clock.php",
+            "use Vendor\\Clock\\{Immutable, Mutable as Old};\n",
+        );
+        let found = forbidden_import(&file, &forbidden());
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].symbol.as_deref(), Some("Vendor\\Clock\\Mutable"));
+        assert!(found[0].row.ends_with("Old};"));
+    }
+
+    #[test]
+    fn forbidden_import_ignores_lookalikes_traits_functions_and_comments() {
+        let file = php(
+            "src/Service/Clock.php",
+            "use DateTimeImmutable;\nuse App\\DateTime;\nuse function DateTime;\n// use DateTime;\n\nfinal class Clock\n{\n    use DateTime;\n}\n",
+        );
+        assert!(forbidden_import(&file, &forbidden()).is_empty());
+    }
+
+    #[test]
+    fn forbidden_import_with_an_empty_list_flags_nothing() {
+        let file = php("src/Service/Clock.php", "use DateTime;\n");
+        assert!(forbidden_import(&file, &[]).is_empty());
+    }
+
     #[test]
     fn static_flags_a_static_method_on_a_service() {
         let file = php(
@@ -499,7 +638,9 @@ mod tests {
         );
         let found = attribute_style(&file);
         assert_eq!(found.len(), 1);
-        assert!(found[0].row.starts_with("src/Controller/ShelfController.php:3:"));
+        assert!(found[0]
+            .row
+            .starts_with("src/Controller/ShelfController.php:3:"));
         assert!(found[0].row.ends_with("(one attribute per #[...])"));
     }
 

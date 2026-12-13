@@ -8,6 +8,8 @@
 	}
 
 	frankenphp {
+		num_threads 8
+		max_threads 16
 		php_ini {
 			memory_limit 1G
 			max_execution_time 300
