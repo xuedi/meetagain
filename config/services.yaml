@@ -81,6 +81,8 @@ services:
 
     App\AssetMapper\OpaqueMediaPathResolver:
         decorates: asset_mapper.public_assets_path_resolver
+        arguments:
+            $repository: '@asset_mapper.repository'
 
     App\Controller\SecurityController:
         arguments:
