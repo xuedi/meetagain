@@ -17,6 +17,8 @@ use Symfony\Component\Routing\Attribute\Route;
 final class NodeInfoController extends AbstractController
 {
     public const string SCHEMA = 'http://nodeinfo.diaspora.software/ns/schema/2.1';
+    public const string REPOSITORY = 'https://github.com/xuedi/meetagain';
+    public const string HOMEPAGE = 'https://meetagain.org';
 
     private const int MAX_AGE = 3600;
 
@@ -27,6 +29,8 @@ final class NodeInfoController extends AbstractController
         private readonly CoreConfigService $coreConfig,
         #[Autowire(param: Kernel::PLUGINS_PARAMETER)]
         private readonly array $plugins,
+        #[Autowire(env: 'default::APP_DISPLAY_VERSION')]
+        private readonly ?string $displayVersion = null,
     ) {}
 
     #[Route('/nodeinfo/2.1', name: 'app_plugin_fediverse_nodeinfo', methods: ['GET'])]
@@ -37,13 +41,19 @@ final class NodeInfoController extends AbstractController
         }
 
         $accounts = $this->accountService->countLive();
+        $version = $this->displayVersion;
+        if ($version === null || $version === '') {
+            $version = $this->plugins['fediverse']['version'] ?? '0';
+        }
         $response = new JsonResponse(null, Response::HTTP_OK, ['Content-Type' => 'application/json; profile="' . self::SCHEMA . '#"']);
         $response->setEncodingOptions(JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
         $response->setData([
             'version' => '2.1',
             'software' => [
                 'name' => 'meetagain',
-                'version' => $this->plugins['fediverse']['version'] ?? '0',
+                'version' => $version,
+                'repository' => self::REPOSITORY,
+                'homepage' => self::HOMEPAGE,
             ],
             'protocols' => ['activitypub'],
             'services' => ['inbound' => [], 'outbound' => []],
