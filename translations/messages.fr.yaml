@@ -49,6 +49,7 @@ security:
     meta_description_register: 'Crée ton compte pour répondre aux événements, rejoindre des groupes et écrire aux autres membres.'
     headline_login: 'Connexion à ton compte'
     link_forgot_password: 'Mot de passe oublié ?'
+    label_remember_me: 'Rester connecté sur cet appareil'
     login_error_reset_link: 'Réinitialiser le mot de passe'
     register_exists_login: 'Se connecter'
     register_exists_reset: 'Réinitialiser le mot de passe'

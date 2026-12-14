@@ -49,6 +49,7 @@ security:
     meta_description_register: 'Create your account to RSVP to events, join groups and write to other members, with your profile and privacy settings in your hands.'
     headline_login: 'Log in to your account'
     link_forgot_password: 'Forgot your password?'
+    label_remember_me: 'Stay logged in on this device'
     login_error_reset_link: 'Reset your password'
     register_exists_login: 'Log in instead'
     register_exists_reset: 'Reset your password'
