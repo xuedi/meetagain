@@ -15,6 +15,7 @@ use App\EntityActionDispatcher;
 use App\Enum\EntityAction;
 use App\Enum\EventRsvpFilter;
 use App\Enum\EventSortFilter;
+use App\Enum\EventStatus;
 use App\Enum\EventTileLocation;
 use App\Enum\EventTimeFilter;
 use App\Enum\EventType;
@@ -315,6 +316,89 @@ readonly class EventService
         }
 
         $this->entityActionDispatcher->dispatch(EntityAction::DeleteEvent, $eventId);
+    }
+
+    /** @return array{dates: int, notices: int} */
+    public function deleteWithNotices(Event $event, bool $allFollowing): array
+    {
+        $series = $event->getSeries();
+        $targets = [$event];
+        if ($allFollowing && $series !== null) {
+            $targets = [$event, ...$this->laterSeriesMembers($event)];
+            $series->setRule(null);
+            $series->setRuleSpec(null);
+            $this->em->flush();
+        }
+
+        $now = new DateTimeImmutable();
+        $notices = 0;
+        foreach ($targets as $target) {
+            foreach ($this->noticeRecipients($target, $now) as $user) {
+                $notices += $this->notificationEventCanceledEmail->send(['user' => $user, 'event' => $target]);
+            }
+            $this->delete($target);
+        }
+
+        return ['dates' => count($targets), 'notices' => $notices];
+    }
+
+    /** @return array{later: int, laterLocked: int, isFirst: bool, regenerates: bool, notices: int, followingNotices: int} */
+    public function deletionOutlook(Event $event): array
+    {
+        $now = new DateTimeImmutable();
+        $notices = count($this->noticeRecipients($event, $now));
+        $series = $event->getSeries();
+        if ($series === null) {
+            return ['later' => 0, 'laterLocked' => 0, 'isFirst' => true, 'regenerates' => false, 'notices' => $notices, 'followingNotices' => $notices];
+        }
+
+        $later = $this->laterSeriesMembers($event);
+        $laterLocked = 0;
+        $followingNotices = $notices;
+        foreach ($later as $member) {
+            if ($member->getStatus() === EventStatus::Locked) {
+                ++$laterLocked;
+            }
+            $followingNotices += count($this->noticeRecipients($member, $now));
+        }
+
+        $members = $this->repo->findSeriesMembers([(int) $series->getId()]);
+        $first = reset($members);
+        $isFirst = $first === false || $first->getId() === $event->getId();
+        $newest = $this->repo->findNewestSeriesMember((int) $series->getId());
+        $regenerates = $series->getRule() !== null && $event->getStart() > $now && $newest?->getId() === $event->getId();
+
+        return [
+            'later' => count($later),
+            'laterLocked' => $laterLocked,
+            'isFirst' => $isFirst,
+            'regenerates' => $regenerates,
+            'notices' => $notices,
+            'followingNotices' => $followingNotices,
+        ];
+    }
+
+    /** @return list<Event> */
+    private function laterSeriesMembers(Event $event): array
+    {
+        $series = $event->getSeries();
+        if ($series === null) {
+            return [];
+        }
+
+        $members = $this->repo->findFollowUpEvents(seriesId: (int) $series->getId(), greaterThan: $event->getStart());
+
+        return array_values(array_filter($members, static fn(Event $member): bool => $member->getId() !== $event->getId()));
+    }
+
+    /** @return list<User> */
+    private function noticeRecipients(Event $event, DateTimeImmutable $now): array
+    {
+        if ($event->isCanceled() || $event->getStart() <= $now) {
+            return [];
+        }
+
+        return array_values($event->getRsvp()->toArray());
     }
 
     public function uncancelEvent(Event $event): void

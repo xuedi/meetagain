@@ -5,6 +5,7 @@ namespace App\Controller\Admin;
 use App\Activity\ActivityService;
 use App\Activity\Messages\AdminEventCancelled;
 use App\Activity\Messages\AdminEventCreated;
+use App\Activity\Messages\AdminEventDeleted;
 use App\Activity\Messages\AdminEventEdited;
 use App\Admin\Navigation\AdminLink;
 use App\Admin\Navigation\AdminNavigationConfig;
@@ -411,9 +412,18 @@ final class EventController extends AbstractController implements AdminNavigatio
         $this->denyAccessUnlessGranted(PermissionAttribute::EVENT_DELETE, $event);
         $this->assertEventActionAllowed($request, 'app_admin_event_delete', $event);
 
-        $this->addFlash('error', $this->translator->trans('admin_event.flash_delete_not_implemented'));
+        $user = $this->getAuthedUser();
+        $eventId = (int) $event->getId();
+        $eventName = $event->getTitle($request->getLocale());
+        $result = $this->eventService->deleteWithNotices($event, $request->request->getBoolean('allFollowing'));
+        $this->activityService->log(AdminEventDeleted::TYPE, $user, ['event_id' => $eventId, 'event_name' => $eventName]);
+        $flashKey = $result['notices'] > 0 ? 'admin_event.flash_deleted_notified' : 'admin_event.flash_deleted';
+        $this->addFlash('success', $this->translator->trans($flashKey, [
+            '%count%' => $result['dates'],
+            '%notices%' => $result['notices'],
+        ]));
 
-        return $this->redirectToRoute('app_admin_event_edit', ['id' => $event->getId()]);
+        return $this->redirectToRoute('app_admin_event');
     }
 
     #[Route('/{id}/cancel', name: 'app_admin_event_cancel', methods: ['POST'])]
@@ -750,6 +760,7 @@ final class EventController extends AbstractController implements AdminNavigatio
             'recurrence' => $this->buildRecurrenceContext($event),
             'venueForm' => $this->createForm(LocationType::class),
             'pendingVenueBallot' => $this->pendingVenueBallot($event),
+            'deletion' => $this->eventService->deletionOutlook($event),
         ]);
     }
 
