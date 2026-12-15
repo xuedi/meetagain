@@ -36,6 +36,11 @@ security:
                 check_path: app_login
                 enable_csrf: true
                 form_only: true
+            remember_me:
+                secret: '%kernel.secret%'
+                lifetime: 1209600
+                secure: auto
+                samesite: lax
             user_checker: App\Security\UserChecker
             login_throttling:
                 max_attempts: 20

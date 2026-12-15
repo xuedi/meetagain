@@ -40,7 +40,7 @@ final class EventsSectionTest extends SectionTestCase
         $source->setOnlineUrl('https://meet.example.org/go-night');
         $source->setSeries($this->withId(new EventSeries(), 3));
         $source->setUser($creator);
-        $source->addTranslation($this->translation('en', 'Go night', 'Bring a board', 'Every Monday'));
+        $source->addTranslation($this->translation('en', 'Go night', 'Bring a board', 'Every Monday')->setMetaDescription('Weekly Go games'));
         $exported = $this->section([$source])->export(new Scope(users: [5 => 'user'], eventIds: [1]), $this->images());
 
         $context = $this->context();
@@ -76,6 +76,7 @@ final class EventsSectionTest extends SectionTestCase
         static::assertSame('Go night', $translation->getTitle());
         static::assertSame('Bring a board', $translation->getDescription());
         static::assertSame('Every Monday', $translation->getTeaser());
+        static::assertSame('Weekly Go games', $translation->getMetaDescription());
         static::assertSame(1, $context->toSummary()->get('events', Outcome::Created));
     }
 
@@ -141,6 +142,18 @@ final class EventsSectionTest extends SectionTestCase
         // Assert
         static::assertNull($this->onlyPersisted(Event::class)->getSeries());
         static::assertSame([], array_filter($this->persisted, static fn(object $entity): bool => $entity instanceof EventSeries));
+    }
+
+    public function testAnArchiveWithoutMetaDescriptionsImportsNone(): void
+    {
+        // Arrange
+        $row = ['start' => '2030-01-01 10:00', 'titles' => ['en' => 'Go night'], 'teasers' => ['en' => 'Every Monday']];
+
+        // Act
+        $this->section()->import([$row], $this->context());
+
+        // Assert
+        static::assertNull($this->onlyPersisted(EventTranslation::class)->getMetaDescription());
     }
 
     public function testAnArchivedMeetingLinkThatIsNotHttpsIsDropped(): void

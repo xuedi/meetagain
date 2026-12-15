@@ -47,15 +47,16 @@ class EventTest extends TestCase
     }
 
     #[DataProvider('metaDescriptionProvider')]
-    public function testTheMetaDescriptionPrefersTeaserThenDescriptionThenTitle(?string $teaser, string $description, string $expected): void
+    public function testTheMetaDescriptionIsItsOwnFieldElseTheTitle(?string $metaDescription, string $expected): void
     {
         // Arrange
         $event = new Event()->addTranslation(
             new EventTranslation()
                 ->setLanguage('en')
                 ->setTitle('Go night')
-                ->setDescription($description)
-                ->setTeaser($teaser),
+                ->setDescription('<p>We play Go.</p>')
+                ->setTeaser('Bring a board')
+                ->setMetaDescription($metaDescription),
         );
 
         // Act
@@ -66,14 +67,38 @@ class EventTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{?string, string, string}>
+     * @return iterable<string, array{?string, string}>
      */
     public static function metaDescriptionProvider(): iterable
     {
-        yield 'the teaser wins' => ['Bring a board', '<p>We play Go.</p>', 'Bring a board'];
-        yield 'the description stands in without a teaser' => [null, '<p>We play Go.</p>', 'We play Go.'];
-        yield 'tags leave a space between words' => [null, '<h2>Go</h2><p>night &amp; day</p>', 'Go night & day'];
-        yield 'the title stands in without either' => [null, '', 'Go night'];
+        yield 'the meta description wins' => ['Weekly Go games for all levels', 'Weekly Go games for all levels'];
+        yield 'the title stands in without one' => [null, 'Go night'];
+        yield 'a blank meta description counts as none' => ['   ', 'Go night'];
+    }
+
+    public function testTheMetaDescriptionFallsBackToTheTitleForALocaleWithoutOne(): void
+    {
+        // Arrange
+        $event = new Event()
+            ->addTranslation(
+                new EventTranslation()
+                    ->setLanguage('en')
+                    ->setTitle('Go night')
+                    ->setDescription('')
+                    ->setMetaDescription('Weekly Go games'),
+            )
+            ->addTranslation(
+                new EventTranslation()
+                    ->setLanguage('de')
+                    ->setTitle('Go-Abend')
+                    ->setDescription(''),
+            );
+
+        // Act
+        $result = $event->getMetaDescription('de');
+
+        // Assert
+        static::assertSame('Go-Abend', $result);
     }
 
     public static function onlineUrlProvider(): iterable

@@ -49,6 +49,7 @@ security:
     meta_description_register: '创建账户后即可报名活动、加入小组、给其他成员发消息，并自己掌控个人资料和隐私设置。'
     headline_login: '登录你的账户'
     link_forgot_password: '忘记密码？'
+    label_remember_me: '在此设备上保持登录'
     login_error_reset_link: '重置密码'
     register_exists_login: '改为登录'
     register_exists_reset: '重置密码'

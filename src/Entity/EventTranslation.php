@@ -30,6 +30,9 @@ class EventTranslation
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $teaser = null;
 
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $metaDescription = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -91,6 +94,18 @@ class EventTranslation
     public function setTeaser(?string $teaser): static
     {
         $this->teaser = $teaser;
+
+        return $this;
+    }
+
+    public function getMetaDescription(): ?string
+    {
+        return $this->metaDescription;
+    }
+
+    public function setMetaDescription(?string $metaDescription): static
+    {
+        $this->metaDescription = $metaDescription;
 
         return $this;
     }

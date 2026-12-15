@@ -1,7 +1,7 @@
 /**
- * Snippet Meter -- Live Length of the Search Snippet a Teaser Becomes
+ * Snippet Meter -- Live Length of the Search Snippet a Meta Description Becomes
  *
- * The event teaser is the page's meta and link-preview description, followed by a
+ * The event meta description is the page's search and link-preview text, followed by a
  * " - meeting at <date>" suffix the field never shows. The meter counts both and colours the
  * total against the range search engines show uncut: green inside it, yellow when short,
  * red when long enough to be truncated.

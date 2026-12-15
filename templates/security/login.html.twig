@@ -42,6 +42,13 @@
                             <p class="help"><a href="{{ path('app_reset') }}">{{ 'security.link_forgot_password'|trans }}</a></p>
                         </div>
 
+                        <div class="field">
+                            <label class="checkbox" for="remember_me">
+                                <input type="checkbox" name="_remember_me" id="remember_me">
+                                {{ 'security.label_remember_me'|trans }}
+                            </label>
+                        </div>
+
                         {% if meta %}
                             {% include '_components/human_check.html.twig' with {'form': meta} only %}
                         {% endif %}

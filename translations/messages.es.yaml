@@ -49,6 +49,7 @@ security:
     meta_description_register: 'Crea tu cuenta para confirmar eventos, unirte a grupos y escribir a otros miembros, con tu privacidad bajo tu control.'
     headline_login: 'Inicia sesión en tu cuenta'
     link_forgot_password: '¿Olvidaste tu contraseña?'
+    label_remember_me: 'Mantener la sesión iniciada en este dispositivo'
     login_error_reset_link: 'Restablecer la contraseña'
     register_exists_login: 'Iniciar sesión'
     register_exists_reset: 'Restablecer la contraseña'

@@ -289,6 +289,7 @@ class RecurringServiceTest extends TestCase
         $translation->setLanguage('en');
         $translation->setTitle('Anchor Title');
         $translation->setTeaser('Anchor Teaser');
+        $translation->setMetaDescription('Anchor Snippet');
         $translation->setDescription('Anchor Description');
         $anchor->addTranslation($translation);
 
@@ -309,6 +310,7 @@ class RecurringServiceTest extends TestCase
         static::assertNotNull($childTranslation);
         static::assertSame('Anchor Title', $childTranslation->getTitle());
         static::assertSame('Anchor Teaser', $childTranslation->getTeaser());
+        static::assertSame('Anchor Snippet', $childTranslation->getMetaDescription());
         static::assertSame('Anchor Description', $childTranslation->getDescription());
     }
 
@@ -364,6 +366,39 @@ class RecurringServiceTest extends TestCase
         static::assertNotEmpty($created);
         foreach ($created as $event) {
             static::assertSame('https://meet.example.org/weekly', $event->getOnlineUrl());
+        }
+    }
+
+    public function testANewSeriesMemberCarriesTheMetaDescriptionOfItsTemplate(): void
+    {
+        // Arrange
+        $series = $this->makeSeries(9, EventInterval::Weekly);
+        $template = $this->makeEvent(1);
+        $template->setStart(new DateTimeImmutable('2026-06-08 19:00'));
+        $template->setSeries($series);
+        $template->addTranslation($this->makeTranslation('en', 'Go night', 'Teaser', 'Description')->setMetaDescription('Weekly Go games'));
+
+        $seriesRepo = $this->createStub(EventSeriesRepository::class);
+        $seriesRepo->method('findOpen')->willReturn([$series]);
+        $seriesRepo->method('find')->willReturn($series);
+        $repo = $this->createStub(EventRepository::class);
+        $repo->method('findNewestSeriesMember')->willReturn($template);
+
+        $created = [];
+        $em = $this->createStub(EntityManagerInterface::class);
+        $em->method('persist')->willReturnCallback(static function (object $entity) use (&$created): void {
+            $created[] = $entity;
+        });
+        $service = $this->createService($repo, $em, $seriesRepo);
+
+        // Act
+        $service->extentRecurringEvents();
+
+        // Assert
+        $translations = array_values(array_filter($created, static fn(object $entity): bool => $entity instanceof EventTranslation));
+        static::assertNotEmpty($translations);
+        foreach ($translations as $translation) {
+            static::assertSame('Weekly Go games', $translation->getMetaDescription());
         }
     }
 

@@ -334,6 +334,8 @@ final class EventController extends AbstractController implements AdminNavigatio
                 $translation->setLanguage($languageCode);
                 $translation->setTitle($form->get("title-{$languageCode}")->getData() ?? '');
                 $translation->setTeaser($form->get("teaser-{$languageCode}")->getData() ?? '');
+                $metaDescription = trim((string) $form->get("metaDescription-{$languageCode}")->getData());
+                $translation->setMetaDescription($metaDescription === '' ? null : $metaDescription);
                 $description = $form->get("description-{$languageCode}")->getData() ?? '';
                 $translation->setDescription($this->cmsContent->sanitize($description));
 

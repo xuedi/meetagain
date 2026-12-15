@@ -199,7 +199,16 @@ class EventType extends AbstractType
                     'data' => $translation?->getTeaser() ?? '',
                     'mapped' => false,
                     'required' => false,
-                    'help' => $this->translator->trans('admin_event.help_teaser_snippet', [
+                    'attr' => ['rows' => 2],
+                ]);
+                $builder->add("metaDescription-{$languageCode}", TextareaType::class, [
+                    'label' => $this->translator->trans('admin_event.form_label_search_snippet', [
+                        '%locale%' => $languageCode,
+                    ]),
+                    'data' => $translation?->getMetaDescription() ?? '',
+                    'mapped' => false,
+                    'required' => false,
+                    'help' => $this->translator->trans('admin_event.help_search_snippet', [
                         '%min%' => self::SNIPPET_MIN,
                         '%max%' => self::SNIPPET_MAX,
                     ]),
