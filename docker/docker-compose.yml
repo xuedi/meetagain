@@ -109,7 +109,7 @@ services:
   # Mail catcher for development (UI at localhost:8025)
   mailpit:
     container_name: "ma-mailpit"
-    image: axllent/mailpit:v1.34.0@sha256:23a2ef85bc50853ab3093645d1d64679afd8887e89da5e48a88940c172591a4e
+    image: axllent/mailpit:v1.35.0@sha256:e8e223dffcee725fc0e54371980e4c640a8994bcc38426a381f71988ef0749ec
     user: ${HOST_UID}:${HOST_GID}
     ports:
       - "127.0.0.1:1025:1025"
@@ -203,7 +203,7 @@ services:
 
   # Page speed analyzer (run via: just testPerformance)
   sitespeed:
-    image: sitespeedio/sitespeed.io:43.0.0@sha256:ab1bf5fec86b15a2781478345a9e2cb485777cb12f264a2707e0f27cc3cadede
+    image: sitespeedio/sitespeed.io:44.0.0@sha256:728d95482479c8e6a2660f092ac9bfe285ee08097d39b766be93542e07153e48
     container_name: "ma-sitespeed"
     network_mode: "host"
     environment:
