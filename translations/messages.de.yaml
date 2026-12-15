@@ -43,6 +43,8 @@ chrome:
     aria_main_navigation: 'Hauptnavigation'
     aria_menu: 'Menü'
     aria_close: 'Schließen'
+    confirm_title: 'Bitte bestätigen'
+    confirm_button: 'Bestätigen'
 security:
     page_title_login: 'Bei deinem Konto anmelden'
     meta_description_login: 'Melde dich an, um Terminen zuzusagen, Mitgliedern zu schreiben und dein Profil, deine Benachrichtigungen und Privatsphäre zu verwalten.'

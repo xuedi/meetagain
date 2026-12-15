@@ -2,6 +2,8 @@
 
 namespace App\Service\Event;
 
+use App\Activity\ActivityService;
+use App\Activity\Messages\AdminEventEdited;
 use App\Comment\CommentService;
 use App\Comment\EventTargetProvider;
 use App\Emails\Types\NotificationEventCanceledEmail;
@@ -15,6 +17,7 @@ use App\EntityActionDispatcher;
 use App\Enum\EntityAction;
 use App\Enum\EventRsvpFilter;
 use App\Enum\EventSortFilter;
+use App\Enum\EventStatus;
 use App\Enum\EventTileLocation;
 use App\Enum\EventTimeFilter;
 use App\Enum\EventType;
@@ -25,7 +28,6 @@ use App\Item\Ballot\Purpose;
 use App\Item\TypeRegistry;
 use App\Plugin;
 use App\Repository\EventRepository;
-use App\Repository\EventTranslationRepository;
 use App\Service\Config\PluginService;
 use App\ValueObject\RealignmentPlan;
 use App\ValueObject\RealignmentResult;
@@ -37,6 +39,8 @@ use Module\Ballot\Contract\BallotInterface;
 use Module\Ballot\Contract\BallotSubject;
 use Module\Proposal\Contract\Change\ChangeInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Symfony\Component\DependencyInjection\Attribute\Target;
+use Symfony\Component\HtmlSanitizer\HtmlSanitizerInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 readonly class EventService
@@ -56,11 +60,13 @@ readonly class EventService
         private iterable $plugins,
         #[AutowireIterator(ImageBoxProviderInterface::class)]
         private iterable $imageBoxProviders,
-        private EventTranslationRepository $translationRepo,
         private CommentService $commentService,
         private ChangeInterface $changeProposals,
         private BallotInterface $ballots,
         private EntityActionDispatcher $entityActionDispatcher,
+        private ActivityService $activityService,
+        #[Target('cmsContent')]
+        private HtmlSanitizerInterface $cmsContent,
     ) {}
 
     public function findEvent(int $id): ?Event
@@ -126,9 +132,56 @@ readonly class EventService
         return $this->repo->count([]) > 0;
     }
 
-    public function findTranslation(string $languageCode, ?int $eventId): ?EventTranslation
-    {
-        return $this->translationRepo->findOneBy(['language' => $languageCode, 'event' => $eventId]);
+    public function applyTranslation(
+        Event $event,
+        string $locale,
+        ?string $title = null,
+        ?string $teaser = null,
+        ?string $metaDescription = null,
+        ?string $description = null,
+    ): EventTranslation {
+        $translation = $event->findTranslation($locale);
+        if ($translation === null) {
+            $translation = new EventTranslation();
+            $translation->setLanguage($locale);
+            $translation->setTitle('');
+            $event->addTranslation($translation);
+        }
+
+        $this->writeTexts($translation, $title, $teaser, $metaDescription, $description);
+        $this->em->persist($translation);
+
+        return $translation;
+    }
+
+    public function updateTranslation(
+        Event $event,
+        User $editor,
+        string $locale,
+        ?string $title = null,
+        ?string $teaser = null,
+        ?string $metaDescription = null,
+        ?string $description = null,
+        bool $allFollowing = false,
+    ): int {
+        $this->applyTranslation($event, $locale, $title, $teaser, $metaDescription, $description);
+        $this->em->flush();
+
+        $eventId = (int) $event->getId();
+        $this->activityService->log(AdminEventEdited::TYPE, $editor, ['event_id' => $eventId]);
+        $this->entityActionDispatcher->dispatch(EntityAction::UpdateEvent, $eventId);
+
+        if (!$allFollowing) {
+            return 0;
+        }
+
+        return $this->recurringEventService->writeFollowerTranslations($event, $locale, fn(EventTranslation $translation) => $this->writeTexts(
+            $translation,
+            $title,
+            $teaser,
+            $metaDescription,
+            $description,
+        ));
     }
 
     /**
@@ -317,6 +370,89 @@ readonly class EventService
         $this->entityActionDispatcher->dispatch(EntityAction::DeleteEvent, $eventId);
     }
 
+    /** @return array{dates: int, notices: int} */
+    public function deleteWithNotices(Event $event, bool $allFollowing): array
+    {
+        $series = $event->getSeries();
+        $targets = [$event];
+        if ($allFollowing && $series !== null) {
+            $targets = [$event, ...$this->laterSeriesMembers($event)];
+            $series->setRule(null);
+            $series->setRuleSpec(null);
+            $this->em->flush();
+        }
+
+        $now = new DateTimeImmutable();
+        $notices = 0;
+        foreach ($targets as $target) {
+            foreach ($this->noticeRecipients($target, $now) as $user) {
+                $notices += $this->notificationEventCanceledEmail->send(['user' => $user, 'event' => $target]);
+            }
+            $this->delete($target);
+        }
+
+        return ['dates' => count($targets), 'notices' => $notices];
+    }
+
+    /** @return array{later: int, laterLocked: int, isFirst: bool, regenerates: bool, notices: int, followingNotices: int} */
+    public function deletionOutlook(Event $event): array
+    {
+        $now = new DateTimeImmutable();
+        $notices = count($this->noticeRecipients($event, $now));
+        $series = $event->getSeries();
+        if ($series === null) {
+            return ['later' => 0, 'laterLocked' => 0, 'isFirst' => true, 'regenerates' => false, 'notices' => $notices, 'followingNotices' => $notices];
+        }
+
+        $later = $this->laterSeriesMembers($event);
+        $laterLocked = 0;
+        $followingNotices = $notices;
+        foreach ($later as $member) {
+            if ($member->getStatus() === EventStatus::Locked) {
+                ++$laterLocked;
+            }
+            $followingNotices += count($this->noticeRecipients($member, $now));
+        }
+
+        $members = $this->repo->findSeriesMembers([(int) $series->getId()]);
+        $first = reset($members);
+        $isFirst = $first === false || $first->getId() === $event->getId();
+        $newest = $this->repo->findNewestSeriesMember((int) $series->getId());
+        $regenerates = $series->getRule() !== null && $event->getStart() > $now && $newest?->getId() === $event->getId();
+
+        return [
+            'later' => count($later),
+            'laterLocked' => $laterLocked,
+            'isFirst' => $isFirst,
+            'regenerates' => $regenerates,
+            'notices' => $notices,
+            'followingNotices' => $followingNotices,
+        ];
+    }
+
+    /** @return list<Event> */
+    private function laterSeriesMembers(Event $event): array
+    {
+        $series = $event->getSeries();
+        if ($series === null) {
+            return [];
+        }
+
+        $members = $this->repo->findFollowUpEvents(seriesId: (int) $series->getId(), greaterThan: $event->getStart());
+
+        return array_values(array_filter($members, static fn(Event $member): bool => $member->getId() !== $event->getId()));
+    }
+
+    /** @return list<User> */
+    private function noticeRecipients(Event $event, DateTimeImmutable $now): array
+    {
+        if ($event->isCanceled() || $event->getStart() <= $now) {
+            return [];
+        }
+
+        return array_values($event->getRsvp()->toArray());
+    }
+
     public function uncancelEvent(Event $event): void
     {
         $event->setCanceled(false);
@@ -427,5 +563,22 @@ readonly class EventService
         }
 
         return $structuredList;
+    }
+
+    private function writeTexts(EventTranslation $translation, ?string $title, ?string $teaser, ?string $metaDescription, ?string $description): void
+    {
+        if ($title !== null) {
+            $translation->setTitle($title);
+        }
+        if ($teaser !== null) {
+            $translation->setTeaser($teaser);
+        }
+        if ($metaDescription !== null) {
+            $trimmed = trim($metaDescription);
+            $translation->setMetaDescription($trimmed === '' ? null : $trimmed);
+        }
+        if ($description !== null) {
+            $translation->setDescription($this->cmsContent->sanitize($description));
+        }
     }
 }

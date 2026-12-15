@@ -238,36 +238,25 @@
                             </a>
                         {% endif %}
 
-                        <a class="button is-light is-fullwidth toggleTrigger" data-id="member-delete-warning">
+                        <button type="button" class="button is-light is-fullwidth" data-confirm-open="member-delete-confirm">
                             <span class="icon"><i class="fa fa-trash"></i></span>
                             <span>{{ 'admin_member.warning_delete_button'|trans }}</span>
-                        </a>
+                        </button>
                     </fieldset>
 
                 {% endif %}
             </div>
         </div>
 
-        {# Delete confirmation panel #}
         {% if is_granted('ROLE_ADMIN') and user.role.value != 'SYSTEM' and user.id != app.user.id %}
-            <article class="message is-danger is-hidden" id="member-delete-warning">
-                <div class="message-header">
-                    <p>{{ 'admin_member.warning_delete_title'|trans }}</p>
-                    <button class="delete toggleTrigger" data-id="member-delete-warning" aria-label="{{ 'shared.image_upload_aria_delete'|trans }}"></button>
-                </div>
-                <div class="message-body has-text-black has-background-white">
-                    <p>{{ 'admin_member.warning_delete_content'|trans }}</p>
-                    <div class="has-text-right mt-3">
-                        <a href="{{ path('app_admin_member_delete', {'id': user.id}) }}"
-                           class="button"
-                           data-post
-                           data-csrf-token="{{ csrf_token('delete' ~ user.id) }}">
-                            <span class="icon"><i class="fa fa-trash"></i></span>
-                            <span>{{ 'admin_member.warning_delete_button'|trans }}</span>
-                        </a>
-                    </div>
-                </div>
-            </article>
+            {% include '_components/confirm_modal.html.twig' with {
+                'id': 'member-delete-confirm',
+                'title': 'admin_member.warning_delete_title'|trans,
+                'text': 'admin_member.warning_delete_content'|trans,
+                'buttonLabel': 'admin_member.warning_delete_button'|trans,
+                'buttonUrl': path('app_admin_member_delete', {'id': user.id}),
+                'csrfToken': 'delete' ~ user.id,
+            } only %}
         {% endif %}
 
     </div>

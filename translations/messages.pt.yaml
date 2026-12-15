@@ -43,6 +43,8 @@ chrome:
     aria_main_navigation: 'Navegação principal'
     aria_menu: 'Menu'
     aria_close: 'Fechar'
+    confirm_title: 'Confirma, por favor'
+    confirm_button: 'Confirmar'
 security:
     page_title_login: 'Inicia sessão na tua conta'
     meta_description_login: 'Inicia sessão para te inscreveres em eventos, escreveres a outros membros e gerires o teu perfil, notificações e privacidade.'

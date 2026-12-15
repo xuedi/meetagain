@@ -4,20 +4,15 @@
  * Two toggle patterns used across public and admin pages:
  *   1. Card section toggle (.card-toggle) — collapses/expands the fourth child node
  *      of the card header's parent (Bulma card structure). Used on profile pages.
- *   2. Generic toggle (.toggleTrigger / data-id) — toggles .is-hidden on any element
- *      by ID. Used in warning boxes, CMS editor, admin event/location/host/member edit,
- *      and the cookie consent navbar component.
+ *   2. Generic toggle (.toggleTrigger / data-id) - toggles .is-hidden on any element
+ *      by ID. Used for the CMS add-page and new-block reveal panels and the admin topbar's
+ *      toggle buttons; a confirmation is never one of these, it is a confirm modal.
  *
  * Loaded in:  templates/base.html.twig (all pages)
- * Used by:    templates/_components/warning_box.html.twig,
- *             templates/profile/index.html.twig,
+ * Used by:    templates/profile/index.html.twig,
  *             templates/profile/_partials/social_list.html.twig,
- *             templates/admin/event/edit.html.twig,
- *             templates/admin/location/edit.html.twig,
- *             templates/admin/host/edit.html.twig,
- *             templates/admin/member/edit.html.twig,
+ *             templates/admin/_components/admin_top/_action_button.html.twig,
  *             templates/admin/cms/cms_list.html.twig,
- *             templates/admin/cms/cms_edit.html.twig,
  *             templates/admin/cms/newBlocks.html.twig
  */
 

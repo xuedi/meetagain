@@ -8,14 +8,15 @@
  *      the shared _components/toggle.html.twig component. After the server responds it
  *      dispatches a bubbling `ma:toggled` CustomEvent (detail = the JSON response) so
  *      page scripts can react to the new state.
- *   2. Ajax block form (.ajax-block-form) — intercepts form submission, prompts for
- *      confirmation on block actions, then reloads to reflect the new state.
+ *   2. Ajax block form (.ajax-block-form) - intercepts form submission and reloads to
+ *      reflect the new state. The block button's data-confirm asks first, in the shared
+ *      confirm modal, before this handler sees the submit.
  *
  * Loaded in:  templates/base.html.twig (all pages)
  * Used by:    templates/_components/toggle.html.twig,
  *             templates/profile/config/settings.html.twig,
  *             templates/profile/messages/_block_toggle.html.twig
- * Depends on: ma-fetch.js (maFetch)
+ * Depends on: ma-fetch.js (maFetch), confirm-modal.js (the data-confirm submit guard)
  */
 
 // Ajax yes/no toggle: update button styles without page reload
@@ -60,16 +61,7 @@ document.addEventListener('DOMContentLoaded', function () {
         form.addEventListener('submit', event => {
             event.preventDefault();
 
-            const url = form.getAttribute('action');
-            const isBlockAction = url.includes('/block/');
-
-            if (isBlockAction) {
-                if (!confirm('Block this user? They will not be able to see your profile or message you.')) {
-                    return;
-                }
-            }
-
-            maFetch(url, true, new FormData(form)).then(() => {
+            maFetch(form.getAttribute('action'), true, new FormData(form)).then(() => {
                 window.location.reload();
             });
         });

@@ -77,8 +77,7 @@
                 {% endif %}
             </div>
 
-            <form method="post" action="{{ path('app_admin_system_import_run') }}"
-                  onsubmit="return !this.clean_import || !this.clean_import.checked || confirm({{ 'admin_system_import.confirm_clean'|trans|json_encode|e('html_attr') }});">
+            <form method="post" action="{{ path('app_admin_system_import_run') }}">
                 <input type="hidden" name="_token" value="{{ csrf_token('admin_system_import_run') }}">
                 <div class="field">
                     <label class="checkbox">
@@ -159,7 +158,8 @@
                 {% if isAlreadyImported %}
                     <p class="has-text-warning-dark mb-3">{{ 'admin_system_import.already_imported'|trans }}</p>
                 {% endif %}
-                <button type="submit" class="button {{ isAlreadyImported ? 'is-warning' : 'is-primary' }}">
+                <button type="submit" class="button {{ isAlreadyImported ? 'is-warning' : 'is-primary' }}"
+                        data-confirm="{{ 'admin_system_import.confirm_clean'|trans }}" data-confirm-if="clean_import">
                     <span class="icon"><i class="fas fa-file-import"></i></span>
                     <span>{{ 'admin_system_import.button'|trans }}</span>
                 </button>

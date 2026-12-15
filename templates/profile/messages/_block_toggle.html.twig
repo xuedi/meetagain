@@ -8,7 +8,7 @@
 {% else %}
     <form data-action="messages-block-submit" action="{{ path('app_profile_block_user', {'id': conversationsId}) }}" method="post" class="is-inline ajax-block-form">
         <input type="hidden" name="_token" value="{{ csrf_token('app_profile_block_user' ~ conversationsId) }}">
-        <button type="submit" class="button is-light is-small">
+        <button type="submit" class="button is-light is-small" data-confirm="{{ 'member.button_block_confirm'|trans }}">
             <span class="icon"><i class="fa fa-ban"></i></span><span>{{ 'member.button_block'|trans }}</span>
         </button>
     </form>

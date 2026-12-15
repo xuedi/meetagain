@@ -2,25 +2,15 @@
 
 {% block content %}
 
-    {% set deleteFormHtml %}
-        <p>If you delete this page, all of its connected blocks and images and so on will be also removed. Also, all language variation! Please consider to set this Page just offline.</p>
-        <div class="has-text-right mt-3">
-            <form method="post" action="{{ path('app_admin_cms_delete') }}" class="is-inline">
-                <input type="hidden" name="id" value="{{ cms.id }}">
-                <input type="hidden" name="_token" value="{{ csrf_token('admin_cms_delete' ~ cms.id) }}">
-                <button type="submit" class="button">
-                    <span class="icon"><i class="fa fa-trash"></i></span>
-                    <span>Yes, Delete</span>
-                </button>
-            </form>
-        </div>
-    {% endset %}
-    {% include '_components/warning_box.html.twig' with {
-        'id': 'cms-delete-warning',
-        'title': 'Delete the Page',
-        'content': deleteFormHtml,
-        'type': 'danger'
-    } %}
+    {% include '_components/confirm_modal.html.twig' with {
+        'id': 'cms-delete-confirm',
+        'title': 'admin_cms.page_delete_title'|trans,
+        'text': 'admin_cms.page_delete_warning'|trans,
+        'buttonLabel': 'admin_cms.page_delete_button'|trans,
+        'formAction': path('app_admin_cms_delete'),
+        'fields': {'id': cms.id},
+        'csrfToken': 'admin_cms_delete' ~ cms.id,
+    } only %}
 
     <div class="container">
         {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
@@ -46,7 +36,7 @@
             <div class="column">
                 <div class="buttons is-right">
                     <button class="button">{{ 'global.button_save'|trans }}</button>
-                    <button type="button" class="button is-danger toggleTrigger" data-id="cms-delete-warning">
+                    <button type="button" class="button is-danger" data-confirm-open="cms-delete-confirm" aria-label="{{ 'admin_cms.page_delete_title'|trans }}">
                         <span class="icon"><i class="fa fa-trash"></i></span>
                     </button>
                 </div>

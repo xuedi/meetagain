@@ -8,13 +8,13 @@
 
     Used in:    admin/system/theme/gallery/index.html.twig
     Parameters: none
-    Depends on: _components/warning_box.html.twig, assets/js/toggles.js (.toggleTrigger)
+    Depends on: nothing (static markup of _components/confirm_modal.html.twig)
 #}
 <p class="is-size-7 has-text-grey">
     {{ 'admin_system_gallery.source_of_truth'|trans }}
     architecture/ux/ux-admin.md ("Form pages"),
     <code>templates/admin/host/edit.html.twig</code>,
-    <code>templates/_components/warning_box.html.twig</code>
+    <code>templates/_components/confirm_modal.html.twig</code>
 </p>
 
 <h3 class="title is-6 mt-4">{{ 'admin_system_gallery.danger_zone_form_title'|trans }}</h3>
@@ -35,18 +35,22 @@
 
 <h3 class="title is-6 mt-5">{{ 'admin_system_gallery.danger_zone_warning_title'|trans }}</h3>
 <p class="has-text-grey is-size-7">{{ 'admin_system_gallery.danger_zone_warning_caption'|trans }}</p>
-<article class="message is-danger mt-3">
-    <div class="message-header">
-        <p>{{ 'admin_system_gallery.confirm_destructive_title'|trans }}</p>
-        <button class="delete" aria-label="close" type="button"></button>
-    </div>
-    <div class="message-body has-text-black has-background-white">
-        <p>{{ 'admin_system_gallery.sample_warning_content'|trans }}</p>
-        <div class="has-text-right mt-3">
-            <a class="button" href="#">
-                <span class="icon"><i class="fa fa-trash"></i></span>
+<div class="modal is-active mt-3" style="position: relative; height: 260px;">
+    <div class="modal-background" style="position: absolute; background: rgba(10, 10, 10, 0.4);"></div>
+    <div class="modal-card" style="position: absolute; top: 1rem; left: 50%; transform: translateX(-50%);">
+        <header class="modal-card-head">
+            <p class="modal-card-title">{{ 'admin_system_gallery.confirm_destructive_title'|trans }}</p>
+            <button class="delete" type="button" aria-label="{{ 'chrome.aria_close'|trans }}"></button>
+        </header>
+        <section class="modal-card-body">
+            <p>{{ 'admin_system_gallery.sample_warning_content'|trans }}</p>
+        </section>
+        <footer class="modal-card-foot">
+            <a class="button is-danger" href="#">
+                <span class="icon"><i class="fa fa-trash" aria-hidden="true"></i></span>
                 <span>{{ 'admin_system_gallery.sample_warning_button'|trans }}</span>
             </a>
-        </div>
+            <button class="button ml-3" type="button">{{ 'admin_system_gallery.button_demo_cancel'|trans }}</button>
+        </footer>
     </div>
-</article>
+</div>

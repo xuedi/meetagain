@@ -71,6 +71,7 @@
         <script src="{{ get_app_bundle_url() }}" defer></script>
     {% else %}
         <script src="{{ asset('js/ma-fetch.js') }}" defer></script>
+        <script src="{{ asset('js/confirm-modal.js') }}" defer></script>
         <script src="{{ asset('js/notifications.js') }}" defer></script>
         <script src="{{ asset('js/navbar.js') }}" defer></script>
         <script src="{{ asset('js/toggles.js') }}" defer></script>
@@ -121,6 +122,12 @@
     <span hidden data-action="{{ action }}"></span>
 {% endfor %}
 {% include 'base_footer.html.twig' %}
+{% include '_components/confirm_modal.html.twig' with {
+    'id': 'confirm-modal-shared',
+    'title': 'chrome.confirm_title'|trans,
+    'buttonLabel': 'chrome.confirm_button'|trans,
+    'icon': '',
+} only %}
 <div id="globalImageModal" class="modal">    <div class="modal-background"></div>
     <div class="modal-content"><div class="box" id="globalImageModalContent"></div></div>
     <div class="modal-close is-large" aria-label="{{ 'chrome.aria_close'|trans }}"></div>

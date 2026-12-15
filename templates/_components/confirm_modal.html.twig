@@ -1,0 +1,78 @@
+{#
+    Confirm Modal - the overlay that asks before a consequential action
+
+    Every confirmation is one of these, opening over the page wherever it is scrolled. Cancel, the
+    close button, the background and Escape close it without sending anything. Any element with
+    data-confirm-open="{id}" opens it. The parameters decide what its confirm button does:
+      - buttonUrl:  an a[data-post] that POSTs to the URL, with csrfToken when given
+      - formAction: the .modal-card is a <form> posting to the URL with csrfToken, fields and the
+                    inputs of content; render it outside every other form, nested forms are invalid
+      - neither:    a plain button that resolves maConfirm(); only the shared modal in base.html.twig
+    With showButton false only Cancel is left, for a page that has to say why the action is refused.
+
+    Used in:    templates/base.html.twig (the shared modal),
+                templates/admin/event/edit.html.twig,
+                templates/admin/location/edit.html.twig,
+                templates/admin/member/edit.html.twig,
+                templates/admin/cms/cms_edit.html.twig,
+                templates/admin/cms/cms_block_edit.html.twig, and plugin templates
+    Parameters:
+        - id           (string, required) - DOM id, the value of data-confirm-open on its trigger
+        - title        (string, required) - modal heading, translated
+        - buttonLabel  (string, optional) - label of the confirm button, translated; required with it
+        - text         (string, optional) - body text, escaped
+        - content      (string, optional) - body HTML built by the caller; rendered raw, never user data
+        - type         (string, optional) - 'danger' (default) or 'warning', the confirm button colour
+        - icon         (string, optional) - Font Awesome name on the confirm button, default 'trash', '' for none
+        - buttonUrl    (string, optional) - POST target of a data-post confirm button
+        - formAction   (string, optional) - POST target of the modal's own form
+        - fields       (map, optional)    - hidden inputs of that form, name => value
+        - csrfToken    (string, optional) - token id, sent as _token by either kind of confirm button
+        - showButton   (bool, optional)   - false drops the confirm button, default true
+        - action_place (string, optional) - fixed word for the data-action-place of its tracked actions
+    Depends on: assets/js/confirm-modal.js, assets/js/post-link.js (a[data-post])
+#}
+{% set showButton = showButton ?? true %}
+{% set isPost = showButton and buttonUrl is defined and buttonUrl is not empty %}
+{% set isForm = formAction is defined and formAction is not empty %}
+{% set hasToken = csrfToken is defined and csrfToken is not null %}
+{% set isCallback = showButton and not isPost and not isForm %}
+{% set confirmClass = 'button is-' ~ type|default('danger') %}
+{% set confirmIcon = icon ?? 'trash' %}
+{% set confirmInner %}
+    {%- if confirmIcon is not empty %}<span class="icon"><i class="fa fa-{{ confirmIcon }}" aria-hidden="true"></i></span>{% endif -%}
+    <span>{{ buttonLabel|default('') }}</span>
+{%- endset %}
+{% set tracking %} data-action="confirm-destructive-click"{% if action_place is defined %} data-action-place="{{ action_place }}"{% endif %}{% endset %}
+<div class="modal" id="{{ id }}" data-confirm-modal role="dialog" aria-modal="true" aria-labelledby="{{ id }}-title">
+    <div class="modal-background" data-confirm-close></div>
+    {% if isForm %}<form class="modal-card" method="post" action="{{ formAction }}">{% else %}<div class="modal-card">{% endif %}
+        <header class="modal-card-head">
+            <p class="modal-card-title" id="{{ id }}-title">{{ title }}</p>
+            <button class="delete" type="button" aria-label="{{ 'chrome.aria_close'|trans }}" data-confirm-close></button>
+        </header>
+        <section class="modal-card-body">
+            {% if isForm %}
+                {% if hasToken %}<input type="hidden" name="_token" value="{{ csrf_token(csrfToken) }}">{% endif %}
+                {% for name, value in fields|default({}) %}
+                    <input type="hidden" name="{{ name }}" value="{{ value }}">
+                {% endfor %}
+            {% endif %}
+            {% if text is defined or isCallback %}<p data-confirm-text>{{ text|default('') }}</p>{% endif %}
+            {% if content is defined %}{{ content|raw }}{% endif %}
+        </section>
+        <footer class="modal-card-foot">
+            {% if isPost %}
+                <a{{ tracking }} class="{{ confirmClass }}" href="{{ buttonUrl }}" data-post data-confirm-accept
+                   {%- if hasToken %} data-csrf-token="{{ csrf_token(csrfToken) }}"{% endif %}>{{ confirmInner }}</a>
+            {% elseif isForm and showButton %}
+                <button{{ tracking }} class="{{ confirmClass }}" type="submit" data-confirm-accept>{{ confirmInner }}</button>
+            {% elseif isCallback %}
+                <button class="{{ confirmClass }}" type="button" data-confirm-accept>{{ confirmInner }}</button>
+            {% endif %}
+            <button class="button ml-3" type="button" data-confirm-close>
+                {{ 'global.button_cancel'|trans }}
+            </button>
+        </footer>
+    {% if isForm %}</form>{% else %}</div>{% endif %}
+</div>

@@ -6,36 +6,6 @@
 
         {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
 
-        {% include '_components/warning_box.html.twig' with {
-            'id': 'event-delete-warning',
-            'title': 'admin_event.warning_delete_title'|trans,
-            'content': 'admin_event.warning_delete_content'|trans,
-            'buttonLabel': 'admin_event.warning_delete_button'|trans,
-            'buttonUrl': path('app_admin_event_delete', {'id': event.id}),
-            'csrfToken': 'app_admin_event_delete' ~ event.id,
-            'type': 'danger'
-        } %}
-
-        {% include '_components/warning_box.html.twig' with {
-            'id': 'event-cancel-warning',
-            'title': 'admin_event.warning_cancel_title'|trans,
-            'content': 'admin_event.warning_cancel_content'|trans,
-            'buttonLabel': 'admin_event.warning_cancel_button'|trans,
-            'buttonUrl': path('app_admin_event_cancel', {'id': event.id}),
-            'csrfToken': 'app_admin_event_cancel' ~ event.id,
-            'type': 'warning'
-        } %}
-
-        {% include '_components/warning_box.html.twig' with {
-            'id': 'event-uncancel-warning',
-            'title': 'admin_event.warning_uncancel_title'|trans,
-            'content': 'admin_event.warning_uncancel_content'|trans,
-            'buttonLabel': 'admin_event.warning_uncancel_button'|trans,
-            'buttonUrl': path('app_admin_event_uncancel', {'id': event.id}),
-            'csrfToken': 'app_admin_event_uncancel' ~ event.id,
-            'type': 'warning'
-        } %}
-
         {{ form_start(form) }}
 
         <div class="columns">
@@ -167,23 +137,20 @@
                         </label>
                     </div>
                     {% if event.canceled %}
-                        <a class="button is-light is-fullwidth mb-2 toggleTrigger" data-id="event-uncancel-warning"
-                           href="{{ path('app_admin_event_uncancel', {'id': event.id}) }}">
+                        <button type="button" class="button is-light is-fullwidth mb-2" data-confirm-open="event-uncancel-confirm">
                             <span class="icon"><i class="fa fa-check"></i></span>
                             <span>{{ 'admin_event.danger_uncancel_event'|trans }}</span>
-                        </a>
+                        </button>
                     {% else %}
-                        <a class="button is-light is-fullwidth mb-2 toggleTrigger" data-id="event-cancel-warning"
-                           href="{{ path('app_admin_event_cancel', {'id': event.id}) }}">
+                        <button type="button" class="button is-light is-fullwidth mb-2" data-confirm-open="event-cancel-confirm">
                             <span class="icon"><i class="fa fa-ban"></i></span>
                             <span>{{ 'admin_event.danger_cancel_event'|trans }}</span>
-                        </a>
+                        </button>
                     {% endif %}
-                    <a class="button is-light is-fullwidth toggleTrigger" data-id="event-delete-warning"
-                       href="{{ path('app_admin_event_delete', {'id': event.id}) }}">
+                    <button type="button" class="button is-light is-fullwidth" id="event-delete-button" data-confirm-open="event-delete-confirm">
                         <span class="icon"><i class="fa fa-trash"></i></span>
                         <span>{{ 'admin_event.danger_delete_event'|trans }}</span>
-                    </a>
+                    </button>
                 </fieldset>
             </div>
         </div>
@@ -197,6 +164,83 @@
             </a>
         </div>
         {{ form_end(form) }}
+
+        {% set seriesName = event.series ? (event.series.name ?: event.title(app.locale)) : '' %}
+        {% set deleteContent %}
+            {% if event.series is null %}
+                <p>{{ 'admin_event.warning_delete_single'|trans }}</p>
+            {% elseif deletion.regenerates %}
+                <p class="has-text-danger">{{ 'admin_event.warning_delete_regenerates'|trans({'%series%': seriesName}) }}</p>
+            {% else %}
+                <p>{{ 'admin_event.warning_delete_series_date'|trans({'%series%': seriesName}) }}</p>
+            {% endif %}
+            {% if deletion.notices > 0 %}
+                <p class="mt-3">{{ 'admin_event.warning_delete_notices'|trans({'%count%': deletion.notices}) }}</p>
+            {% endif %}
+            {% if event.series is not null and (deletion.later > 0 or deletion.regenerates) %}
+                <p class="mt-3">{{ 'admin_event.warning_delete_following_hint'|trans }}</p>
+            {% endif %}
+            {% if not event.canceled %}
+                <p class="mt-3">{{ 'admin_event.warning_delete_cancel_hint'|trans }}</p>
+            {% endif %}
+        {% endset %}
+        {% include '_components/confirm_modal.html.twig' with {
+            'id': 'event-delete-confirm',
+            'title': 'admin_event.warning_delete_title'|trans,
+            'content': deleteContent,
+            'buttonLabel': 'admin_event.warning_delete_button'|trans,
+            'buttonUrl': path('app_admin_event_delete', {'id': event.id}),
+            'csrfToken': 'app_admin_event_delete' ~ event.id,
+        } only %}
+        {% if event.series is not null %}
+            {% set followingContent %}
+                {% if deletion.isFirst %}
+                    <p>{{ 'admin_event.warning_delete_following_whole'|trans({'%series%': seriesName, '%count%': deletion.later + 1}) }}</p>
+                {% elseif deletion.later > 0 %}
+                    <p>{{ 'admin_event.warning_delete_following_rest'|trans({'%series%': seriesName, '%count%': deletion.later}) }}</p>
+                {% else %}
+                    <p>{{ 'admin_event.warning_delete_following_last'|trans({'%series%': seriesName}) }}</p>
+                {% endif %}
+                {% if deletion.laterLocked > 0 %}
+                    <p class="mt-3">{{ 'admin_event.warning_delete_following_locked'|trans({'%count%': deletion.laterLocked}) }}</p>
+                {% endif %}
+                {% if deletion.followingNotices > 0 %}
+                    <p class="mt-3">{{ 'admin_event.warning_delete_notices'|trans({'%count%': deletion.followingNotices}) }}</p>
+                {% endif %}
+            {% endset %}
+            {% include '_components/confirm_modal.html.twig' with {
+                'id': 'event-delete-following-confirm',
+                'title': 'admin_event.warning_delete_following_title'|trans,
+                'content': followingContent,
+                'buttonLabel': 'admin_event.warning_delete_button'|trans,
+                'formAction': path('app_admin_event_delete', {'id': event.id}),
+                'fields': {'allFollowing': '1'},
+                'csrfToken': 'app_admin_event_delete' ~ event.id,
+            } only %}
+        {% endif %}
+        {% if event.canceled %}
+            {% include '_components/confirm_modal.html.twig' with {
+                'id': 'event-uncancel-confirm',
+                'title': 'admin_event.warning_uncancel_title'|trans,
+                'content': 'admin_event.warning_uncancel_content'|trans,
+                'buttonLabel': 'admin_event.warning_uncancel_button'|trans,
+                'buttonUrl': path('app_admin_event_uncancel', {'id': event.id}),
+                'csrfToken': 'app_admin_event_uncancel' ~ event.id,
+                'type': 'warning',
+                'icon': 'check',
+            } only %}
+        {% else %}
+            {% include '_components/confirm_modal.html.twig' with {
+                'id': 'event-cancel-confirm',
+                'title': 'admin_event.warning_cancel_title'|trans,
+                'content': 'admin_event.warning_cancel_content'|trans,
+                'buttonLabel': 'admin_event.warning_cancel_button'|trans,
+                'buttonUrl': path('app_admin_event_cancel', {'id': event.id}),
+                'csrfToken': 'app_admin_event_cancel' ~ event.id,
+                'type': 'warning',
+                'icon': 'ban',
+            } only %}
+        {% endif %}
 
         {% include 'admin/event/_recurrence_modal.html.twig' %}
         {% if is_granted('location.create') %}
@@ -215,6 +259,18 @@
     <script src="{{ asset('js/admin/snippet-meter.js') }}" defer></script>
 
     <script type="text/javascript">
+
+        {% if event.series is not null %}
+        document.addEventListener('DOMContentLoaded', function () {
+            let allFollowing = document.getElementById('{{ form.allFollowing.vars.id }}');
+            let deleteButton = document.getElementById('event-delete-button');
+            let pick = function () {
+                deleteButton.dataset.confirmOpen = allFollowing.checked ? 'event-delete-following-confirm' : 'event-delete-confirm';
+            };
+            pick();
+            allFollowing.addEventListener('change', pick);
+        });
+        {% endif %}
 
         {% if event.series is null %}
         document.addEventListener('DOMContentLoaded', function () {

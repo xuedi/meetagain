@@ -61,7 +61,7 @@ final class ThemeController extends AbstractSettingsController implements AdminN
         ['key' => 'notifications', 'partial' => 'notifications_flash', 'category' => 'feedback'],
         ['key' => 'modals', 'partial' => 'modals_confirmations', 'category' => 'feedback'],
         ['key' => 'empty_states', 'partial' => 'empty_states', 'category' => 'feedback'],
-        ['key' => 'warning_box', 'partial' => 'comp_warning_box', 'category' => 'feedback'],
+        ['key' => 'confirm_modal', 'partial' => 'comp_confirm_modal', 'category' => 'feedback'],
         ['key' => 'danger_zone', 'partial' => 'danger_zone', 'category' => 'feedback'],
         ['key' => 'comp_info_layout', 'partial' => 'comp_info_layout', 'category' => 'frontend'],
         ['key' => 'item_filter', 'partial' => 'comp_item_filter', 'category' => 'frontend'],

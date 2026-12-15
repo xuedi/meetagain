@@ -43,6 +43,8 @@ chrome:
     aria_main_navigation: 'Main navigation'
     aria_menu: 'Menu'
     aria_close: 'Close'
+    confirm_title: 'Please confirm'
+    confirm_button: 'Confirm'
 security:
     page_title_login: 'Log in to your account'
     meta_description_login: 'Log in to RSVP to events, write to other members and manage your profile, notifications and privacy settings.'

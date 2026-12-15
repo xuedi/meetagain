@@ -2,6 +2,7 @@
 
 namespace App\Service\Event;
 
+use App\Enum\EventInterval;
 use App\Enum\RecurrenceMode;
 use App\Enum\RecurrenceOrdinal;
 use App\Enum\Weekday;
@@ -17,7 +18,27 @@ final readonly class RecurrenceDescriber
 {
     public function __construct(
         private TranslatorInterface $translator,
+        private RecurrenceResolver $resolver,
     ) {}
+
+    public function label(?EventInterval $rule, ?string $ruleSpec, ?DateTimeInterface $anchor = null, ?string $locale = null): string
+    {
+        if (!$rule instanceof EventInterval) {
+            return '';
+        }
+
+        if (EventInterval::Custom !== $rule) {
+            return $this->translator->trans($rule->label(), [], null, $locale);
+        }
+
+        $pattern = $this->resolver->resolve($rule, $ruleSpec, $anchor ?? new DateTimeImmutable());
+
+        return (
+            $pattern instanceof RecurrencePattern
+                ? $this->describe($pattern, $locale)
+                : $this->translator->trans('admin_event.recurrence_summary_empty', [], null, $locale)
+        );
+    }
 
     public function describe(RecurrencePattern $pattern, ?string $locale = null): string
     {
