@@ -6,14 +6,16 @@
  * the rows currently in the DOM (never its own), so a row added or renamed in the browser is
  * assignable before the first save; a row still without an id gets a client token that the save
  * turns into a real id. Newly added collection rows are re-filtered via a MutationObserver. A row
- * whose tag is still assigned to items asks for confirmation before collection.js removes it - the
- * listener runs in the capture phase so cancelling stops that removal. With JavaScript disabled
- * every column stays visible, so every label remains editable.
+ * whose tag is still assigned to items asks in the shared confirm modal before it goes: the
+ * listener runs in the capture phase and always stops collection.js's removal, because the modal
+ * answers later, and removes the row itself on confirm. With JavaScript disabled every column
+ * stays visible, so every label remains editable.
  *
  * Loaded in: templates/item/tags.html.twig
  * Used by:   [data-item-tag-section], [data-item-tag-body], .item-tag-locale-button,
  *            [data-item-tag-locale-target], [data-item-tag-locale-cell], [data-item-tag-usage],
  *            [data-item-tag-rows], [data-item-tag-parent-select]
+ * Depends on: confirm-modal.js (maConfirm)
  */
 (function () {
     let tokenCounter = 0;
@@ -129,10 +131,11 @@
             return;
         }
 
-        if (!window.confirm(row.dataset.itemTagUsageMessage)) {
-            event.stopPropagation();
-            event.preventDefault();
-        }
+        event.stopPropagation();
+        event.preventDefault();
+        maConfirm(row.dataset.itemTagUsageMessage, button).then((accepted) => {
+            if (accepted) item.remove();
+        });
     }
 
     document.addEventListener('click', guardRemoval, true);

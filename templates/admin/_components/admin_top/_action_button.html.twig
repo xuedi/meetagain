@@ -4,7 +4,7 @@
    {%- if action.newTab %} target="_blank" rel="noopener"{% endif %}
    {%- if action.post %} data-post{% endif %}
    {%- if action.csrfTokenId %} data-csrf-token="{{ csrf_token(action.csrfTokenId) }}"{% endif %}
-   {%- if action.confirm %} onclick="return confirm({{ action.confirm|json_encode|e('html_attr') }});"{% endif %}>
+   {%- if action.confirm %} data-confirm="{{ action.confirm }}"{% endif %}>
     {% if action.icon %}
         <span class="icon is-small"><i class="fa fa-{{ action.icon }}"></i></span>
     {% endif %}

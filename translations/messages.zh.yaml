@@ -43,6 +43,8 @@ chrome:
     aria_main_navigation: '主导航'
     aria_menu: '菜单'
     aria_close: '关闭'
+    confirm_title: '请确认'
+    confirm_button: '确认'
 security:
     page_title_login: '登录你的账户'
     meta_description_login: '登录后即可报名活动、给其他成员发消息，并管理你的个人资料、通知和隐私设置。'

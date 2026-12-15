@@ -1,8 +1,10 @@
 # leak-guard reads this on every run; changing it needs no rebuild.
 #
-# The guard refuses to let two kinds of string leave this repository:
+# The guard refuses to let these kinds of string leave this repository:
 #
 #   PATTERNS  credentials - anything key-shaped, matched by regex (this file)
+#             native dialogs - a browser confirm, alert or prompt call; a confirmation is the
+#             confirm modal (templates/_components/confirm_modal.html.twig)
 #   WORDS     vocabulary  - substrings a repository has decided not to publish
 #
 # WORDS is deliberately absent here. A published word list states in plain text exactly what
@@ -21,6 +23,7 @@ PATTERNS=sendgrid-key=\bSG\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}
 PATTERNS=mailgun-key=\bkey-[a-f0-9]{32}\b
 PATTERNS=github-token=\bgh[pousr]_[A-Za-z0-9]{36,}
 PATTERNS=app-secret=\bAPP_SECRET(?:_BOX_KEY)?\s*=\s*["']?[A-Za-z0-9+/=_-]{16,}
+PATTERNS=native-dialog=(?m)(?:\bwindow\.|[!(=|&"']\s*|\breturn\s+|^\s*)(?:confirm|alert|prompt)\s*\(
 PATTERNS=dsn-inline-password=\b(?:mysql|mariadb|postgres|postgresql|redis|rediss|amqp|amqps|smtp|smtps|mongodb)://[^:/@\s${}]+:[^@\s${}]+@
 
 # Findings a pattern is meant to produce, in the form `path::pattern-name`. One entry
@@ -30,8 +33,9 @@ PATTERNS=dsn-inline-password=\b(?:mysql|mariadb|postgres|postgresql|redis|rediss
 # APP_SECRET assignment there is the file doing its job; `.env.test` does the same for the test
 # suite. The hosting guide, the CI workflow and the release Dockerfile's build-time stand-ins
 # spell out DSNs whose passwords are documentation and throwaway service credentials. The
-# Search Console client's tests sign with a key pair generated for them.
-ALLOW=.env.dist::app-secret,.env.test::app-secret,.env.test::dsn-inline-password,docs/src/hosting.md::dsn-inline-password,.github/workflows::dsn-inline-password,docker/release/Dockerfile::dsn-inline-password,bin/tools/gsc/tests/fixtures::private-key-pem
+# Search Console client's tests sign with a key pair generated for them. The test suite feeds
+# script payloads that call a native dialog into its escaping tests.
+ALLOW=tests::native-dialog,.env.dist::app-secret,.env.test::app-secret,.env.test::dsn-inline-password,docs/src/hosting.md::dsn-inline-password,.github/workflows::dsn-inline-password,docker/release/Dockerfile::dsn-inline-password,bin/tools/gsc/tests/fixtures::private-key-pem
 
 # Paths where the vocabulary rules do not apply but the credential patterns still do. The
 # private directories this covers exist precisely to name what the public tree may not; that is

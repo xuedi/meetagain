@@ -208,6 +208,9 @@ admin_cms:
     flash_block_validation_error: 'No se pudo guardar el bloque.'
     block_delete_title: 'Eliminar este bloque'
     block_delete_warning: 'Este bloque y cualquier imagen adjunta se eliminarán permanentemente. Esto no se puede deshacer.'
+    page_delete_title: 'Eliminar esta página'
+    page_delete_warning: 'Al eliminar esta página también se eliminan todos sus bloques, imágenes y versiones de idioma. Esto no se puede deshacer - considera desconectar la página en su lugar.'
+    page_delete_button: 'Sí, eliminar'
 admin_event:
     summary_total: 'eventos'
     summary_total_all: 'en total'

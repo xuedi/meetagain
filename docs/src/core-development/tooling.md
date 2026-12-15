@@ -37,7 +37,7 @@ caught. A full scan takes single-digit milliseconds; `code-drift` takes a fracti
 
 ### `leak-guard` (slot 01)
 
-Refuses to let two kinds of string leave the repository. It reads every text file in the tree,
+Refuses to let three kinds of string leave the repository. It reads every text file in the tree,
 whatever its name, and skips binary files and whatever `.gitignore` ignores.
 
 **Credentials.** Regexes for shapes this project issues or consumes: its own access tokens,
@@ -58,6 +58,10 @@ Test doubles sometimes have to be credential-shaped, because the client library 
 shape before it will instantiate. For those, add one `ALLOW=path::pattern-name` entry in
 `config/tools/leak-guard.dist` - it suppresses a single pattern at a single path, so every other
 pattern still applies to that file. Do not exclude the file.
+
+**Native dialogs.** The `native-dialog` pattern rejects a browser `confirm`, `alert` or `prompt` call in any file:
+a confirmation is the confirm modal (see the frontend guide). Test fixtures whose script payloads call one carry an
+`ALLOW` entry like a credential-shaped test double.
 
 **Vocabulary.** A substring list a deployment can decide not to publish. The core repository
 ships no such list; it comes from the private overlay described below.

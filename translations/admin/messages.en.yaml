@@ -208,6 +208,9 @@ admin_cms:
     flash_block_validation_error: 'Block could not be saved.'
     block_delete_title: 'Delete this block'
     block_delete_warning: 'This block and any image attached to it will be permanently removed. This cannot be undone.'
+    page_delete_title: 'Delete this page'
+    page_delete_warning: 'Deleting this page also removes all of its blocks, images and language versions. This cannot be undone - consider taking the page offline instead.'
+    page_delete_button: 'Yes, delete'
 admin_event:
     summary_total: 'events'
     summary_total_all: 'in total'

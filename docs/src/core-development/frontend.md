@@ -18,7 +18,7 @@ templates/
 │   ├── details.html.twig       ← Full page
 │   └── _event_card.html.twig   ← Fragment (underscore prefix = reusable partial)
 ├── _components/                ← Reusable snippets across multiple pages
-│   └── warning_box.html.twig
+│   └── confirm_modal.html.twig
 └── cms/
     └── blocks/                 ← CMS content-block renderers
 ```
@@ -219,23 +219,42 @@ Use light background variants to indicate row state:
 | `has-background-info-light` | Recurring / special |
 | `has-background-warning-light` | Featured / next |
 
-### Delete warning boxes
+### Confirmations
 
-Prefer the reusable warning box component over `onclick="confirm()"` dialogs:
+Every confirmation before a consequential action is the confirm modal, an overlay that opens wherever the page is
+scrolled. Native browser dialogs are refused by leak-guard's `native-dialog` pattern, and an inline panel revealed
+in place is not used for confirmations either.
+
+A one-sentence question needs no template work: `data-confirm` opens the shared modal from `base.html.twig`, on a
+`data-post` link, a plain link or a submit button.
 
 ```twig
-{% include '_components/warning_box.html.twig' with {
-    'id': 'entity-delete-warning',
-    'title': 'Delete Entity',
-    'text': 'This will permanently delete %name% and all related data.'|trans({'%name%': entity.name}),
-    'buttonLabel': 'Yes, Delete',
+<a href="{{ path('app_admin_entity_delete', {'id': entity.id}) }}" data-post
+   data-csrf-token="{{ csrf_token('app_admin_entity_delete' ~ entity.id) }}"
+   data-confirm="{{ 'admin_entity.confirm_delete'|trans }}">{{ 'global.button_delete'|trans }}</a>
+```
+
+A richer body declares its own modal and opens it from a button:
+
+```twig
+<button type="button" class="button is-light" data-confirm-open="entity-delete-confirm">
+    {{ 'global.button_delete'|trans }}
+</button>
+
+{% include '_components/confirm_modal.html.twig' with {
+    'id': 'entity-delete-confirm',
+    'title': 'admin_entity.delete_title'|trans,
+    'text': 'admin_entity.delete_text'|trans({'%name%': entity.name}),
+    'buttonLabel': 'admin_entity.delete_button'|trans,
     'buttonUrl': path('app_admin_entity_delete', {'id': entity.id}),
-    'type': 'danger'
-} %}
+    'csrfToken': 'app_admin_entity_delete' ~ entity.id,
+} only %}
 ```
 
 `text` is escaped, so it is safe for names and anything else a user typed. `content` is printed raw: use it only
-for markup the template builds itself, such as a delete form, and never put user data into it.
+for markup the template builds itself, such as the fields of a modal with its own form, and never put user data
+into it. The component's header lists the rest of its parameters. From a script, `maConfirm(text)` asks through the
+shared modal and resolves to `true` or `false`.
 
 ---
 

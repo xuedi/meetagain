@@ -208,6 +208,9 @@ admin_cms:
     flash_block_validation_error: 'Le bloc n''a pas pu être enregistré.'
     block_delete_title: 'Supprimer ce bloc'
     block_delete_warning: 'Ce bloc et toute image qui y est attachée seront définitivement supprimés. Cette action est irréversible.'
+    page_delete_title: 'Supprimer cette page'
+    page_delete_warning: 'Supprimer cette page supprime aussi tous ses blocs, images et versions linguistiques. Cette action est irréversible - envisagez plutôt de mettre la page hors ligne.'
+    page_delete_button: 'Oui, supprimer'
 admin_event:
     summary_total: 'événements'
     summary_total_all: 'au total'

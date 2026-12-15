@@ -10,15 +10,16 @@
  *   - data-csrf-token="..."      Optional. When present and non-empty, appended as a
  *                                hidden `_token` input on the synthesised form. Routes
  *                                that do not validate `_token` server-side may omit it.
- *   - data-confirm="text"        Optional. When present and non-empty, runs
- *                                window.confirm(text); cancel aborts the submission.
+ *   - data-confirm="text"        Optional. When present and non-empty, opens the shared
+ *                                confirm modal with the text; only confirming submits.
  *
  * Click behaviour: preventDefault is unconditional — including ctrl/cmd/middle-click.
  * Opening a POST mutation in a new tab makes no sense, so modifier clicks submit in
  * the same tab as a normal click would.
  *
  * Loaded in:  templates/base.html.twig (all pages)
- * Used by:    templates/member/view.html.twig
+ * Used by:    a[data-post]
+ * Depends on: confirm-modal.js (maConfirm)
  */
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -30,10 +31,17 @@ document.addEventListener('DOMContentLoaded', function () {
         event.preventDefault();
 
         const confirmText = link.getAttribute('data-confirm');
-        if (confirmText && !window.confirm(confirmText)) {
+        if (!confirmText) {
+            submit(link);
             return;
         }
 
+        maConfirm(confirmText, link).then((accepted) => {
+            if (accepted) submit(link);
+        });
+    });
+
+    function submit(link) {
         const form = document.createElement('form');
         form.method = 'POST';
         form.action = link.href;
@@ -49,5 +57,5 @@ document.addEventListener('DOMContentLoaded', function () {
 
         document.body.appendChild(form);
         form.submit();
-    });
+    }
 });

@@ -208,6 +208,9 @@ admin_cms:
     flash_block_validation_error: 'Block konnte nicht gespeichert werden.'
     block_delete_title: 'Diesen Block löschen'
     block_delete_warning: 'Dieser Block und ein eventuell angehängtes Bild werden dauerhaft entfernt. Dies kann nicht rückgängig gemacht werden.'
+    page_delete_title: 'Diese Seite löschen'
+    page_delete_warning: 'Mit dieser Seite werden auch alle ihre Blöcke, Bilder und Sprachfassungen gelöscht. Dies kann nicht rückgängig gemacht werden - nimm die Seite stattdessen besser offline.'
+    page_delete_button: 'Ja, löschen'
 admin_event:
     summary_total: 'Veranstaltungen'
     summary_total_all: 'insgesamt'

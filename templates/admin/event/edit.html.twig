@@ -6,36 +6,6 @@
 
         {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
 
-        {% include '_components/warning_box.html.twig' with {
-            'id': 'event-delete-warning',
-            'title': 'admin_event.warning_delete_title'|trans,
-            'content': 'admin_event.warning_delete_content'|trans,
-            'buttonLabel': 'admin_event.warning_delete_button'|trans,
-            'buttonUrl': path('app_admin_event_delete', {'id': event.id}),
-            'csrfToken': 'app_admin_event_delete' ~ event.id,
-            'type': 'danger'
-        } %}
-
-        {% include '_components/warning_box.html.twig' with {
-            'id': 'event-cancel-warning',
-            'title': 'admin_event.warning_cancel_title'|trans,
-            'content': 'admin_event.warning_cancel_content'|trans,
-            'buttonLabel': 'admin_event.warning_cancel_button'|trans,
-            'buttonUrl': path('app_admin_event_cancel', {'id': event.id}),
-            'csrfToken': 'app_admin_event_cancel' ~ event.id,
-            'type': 'warning'
-        } %}
-
-        {% include '_components/warning_box.html.twig' with {
-            'id': 'event-uncancel-warning',
-            'title': 'admin_event.warning_uncancel_title'|trans,
-            'content': 'admin_event.warning_uncancel_content'|trans,
-            'buttonLabel': 'admin_event.warning_uncancel_button'|trans,
-            'buttonUrl': path('app_admin_event_uncancel', {'id': event.id}),
-            'csrfToken': 'app_admin_event_uncancel' ~ event.id,
-            'type': 'warning'
-        } %}
-
         {{ form_start(form) }}
 
         <div class="columns">
@@ -167,23 +137,20 @@
                         </label>
                     </div>
                     {% if event.canceled %}
-                        <a class="button is-light is-fullwidth mb-2 toggleTrigger" data-id="event-uncancel-warning"
-                           href="{{ path('app_admin_event_uncancel', {'id': event.id}) }}">
+                        <button type="button" class="button is-light is-fullwidth mb-2" data-confirm-open="event-uncancel-confirm">
                             <span class="icon"><i class="fa fa-check"></i></span>
                             <span>{{ 'admin_event.danger_uncancel_event'|trans }}</span>
-                        </a>
+                        </button>
                     {% else %}
-                        <a class="button is-light is-fullwidth mb-2 toggleTrigger" data-id="event-cancel-warning"
-                           href="{{ path('app_admin_event_cancel', {'id': event.id}) }}">
+                        <button type="button" class="button is-light is-fullwidth mb-2" data-confirm-open="event-cancel-confirm">
                             <span class="icon"><i class="fa fa-ban"></i></span>
                             <span>{{ 'admin_event.danger_cancel_event'|trans }}</span>
-                        </a>
+                        </button>
                     {% endif %}
-                    <a class="button is-light is-fullwidth toggleTrigger" data-id="event-delete-warning"
-                       href="{{ path('app_admin_event_delete', {'id': event.id}) }}">
+                    <button type="button" class="button is-light is-fullwidth" data-confirm-open="event-delete-confirm">
                         <span class="icon"><i class="fa fa-trash"></i></span>
                         <span>{{ 'admin_event.danger_delete_event'|trans }}</span>
-                    </a>
+                    </button>
                 </fieldset>
             </div>
         </div>
@@ -197,6 +164,38 @@
             </a>
         </div>
         {{ form_end(form) }}
+
+        {% include '_components/confirm_modal.html.twig' with {
+            'id': 'event-delete-confirm',
+            'title': 'admin_event.warning_delete_title'|trans,
+            'content': 'admin_event.warning_delete_content'|trans,
+            'buttonLabel': 'admin_event.warning_delete_button'|trans,
+            'buttonUrl': path('app_admin_event_delete', {'id': event.id}),
+            'csrfToken': 'app_admin_event_delete' ~ event.id,
+        } only %}
+        {% if event.canceled %}
+            {% include '_components/confirm_modal.html.twig' with {
+                'id': 'event-uncancel-confirm',
+                'title': 'admin_event.warning_uncancel_title'|trans,
+                'content': 'admin_event.warning_uncancel_content'|trans,
+                'buttonLabel': 'admin_event.warning_uncancel_button'|trans,
+                'buttonUrl': path('app_admin_event_uncancel', {'id': event.id}),
+                'csrfToken': 'app_admin_event_uncancel' ~ event.id,
+                'type': 'warning',
+                'icon': 'check',
+            } only %}
+        {% else %}
+            {% include '_components/confirm_modal.html.twig' with {
+                'id': 'event-cancel-confirm',
+                'title': 'admin_event.warning_cancel_title'|trans,
+                'content': 'admin_event.warning_cancel_content'|trans,
+                'buttonLabel': 'admin_event.warning_cancel_button'|trans,
+                'buttonUrl': path('app_admin_event_cancel', {'id': event.id}),
+                'csrfToken': 'app_admin_event_cancel' ~ event.id,
+                'type': 'warning',
+                'icon': 'ban',
+            } only %}
+        {% endif %}
 
         {% include 'admin/event/_recurrence_modal.html.twig' %}
         {% if is_granted('location.create') %}

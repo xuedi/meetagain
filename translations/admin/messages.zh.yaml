@@ -208,6 +208,9 @@ admin_cms:
     flash_block_validation_error: '块无法保存。'
     block_delete_title: '删除此区块'
     block_delete_warning: '此区块及其附带的任何图片都将被永久删除。此操作无法撤销。'
+    page_delete_title: '删除此页面'
+    page_delete_warning: '删除此页面会同时删除其所有区块、图片和语言版本。此操作无法撤销 - 建议改为将页面下线。'
+    page_delete_button: '是的，删除'
 admin_event:
     summary_total: '个活动'
     summary_total_all: '总共'

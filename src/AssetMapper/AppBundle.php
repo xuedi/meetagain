@@ -13,6 +13,7 @@ final class AppBundle
      */
     public const array SOURCES = [
         'js/ma-fetch.js',
+        'js/confirm-modal.js',
         'js/notifications.js',
         'js/navbar.js',
         'js/toggles.js',
