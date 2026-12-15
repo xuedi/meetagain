@@ -1,7 +1,7 @@
 name: PR Body
 
 on:
-  pull_request_target:
+  pull_request:
     types: [ opened ]
 
 permissions:
@@ -11,7 +11,7 @@ permissions:
 jobs:
   fill:
     name: Fill empty body with commits
-    if: ${{ !github.event.pull_request.body }}
+    if: ${{ !github.event.pull_request.body && github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
     steps:
       - name: List commits as bullets
