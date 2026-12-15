@@ -51,7 +51,7 @@ RUN echo 'memory_limit=1G' > "$PHP_INI_DIR/conf.d/zz-build.ini"
 COPY --from=composer:2.11.3@sha256:5b2137f112f939a92788ceb5e55f54859d9dbf467a44037cf7760bdda949f365 /usr/bin/composer /usr/local/bin/composer
 
 # A version bump needs the new tarball's sha256 below, or the build fails.
-ARG DART_SASS_VERSION=1.86.3
+ARG DART_SASS_VERSION=1.109.0
 ARG DART_SASS_SHA256=ec1dc6db6c21b71013cc1783e54e05fd67b36c1a254482d694e97a8ba1d36571
 RUN set -eux; \
     curl -fsSL -o /tmp/dart-sass.tar.gz "https://github.com/sass/dart-sass/releases/download/${DART_SASS_VERSION}/dart-sass-${DART_SASS_VERSION}-linux-x64.tar.gz"; \
