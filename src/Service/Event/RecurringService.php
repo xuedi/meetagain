@@ -378,6 +378,7 @@ readonly class RecurringService implements TaskInterface
             $newEventTranslation->setLanguage($eventTranslation->getLanguage());
             $newEventTranslation->setTitle($eventTranslation->getTitle());
             $newEventTranslation->setTeaser($eventTranslation->getTeaser());
+            $newEventTranslation->setMetaDescription($eventTranslation->getMetaDescription());
             $newEventTranslation->setDescription($eventTranslation->getDescription());
 
             $this->em->persist($newEventTranslation);
@@ -398,6 +399,7 @@ readonly class RecurringService implements TaskInterface
         }
         $translation->setTitle($source->getTitle());
         $translation->setTeaser($source->getTeaser());
+        $translation->setMetaDescription($source->getMetaDescription());
         $translation->setDescription($source->getDescription());
 
         $this->em->persist($translation);

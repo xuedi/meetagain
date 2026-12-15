@@ -339,15 +339,12 @@ class Event
 
     public function getMetaDescription(string $language): string
     {
-        $teaser = $this->getTeaser($language);
-        if ($teaser !== '') {
-            return $teaser;
+        $metaDescription = trim($this->findTranslation($language)?->getMetaDescription() ?? '');
+        if ($metaDescription !== '') {
+            return $metaDescription;
         }
 
-        $text = html_entity_decode(strip_tags(str_replace('<', ' <', $this->getDescription($language))), ENT_QUOTES | ENT_HTML5);
-        $description = trim((string) preg_replace('/\s+/u', ' ', $text));
-
-        return $description !== '' ? $description : $this->getTitle($language);
+        return $this->getTitle($language);
     }
 
     /**

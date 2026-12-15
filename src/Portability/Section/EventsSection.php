@@ -58,6 +58,7 @@ readonly class EventsSection implements SectionInterface
             $titles = [];
             $descriptions = [];
             $teasers = [];
+            $metaDescriptions = [];
             foreach ($event->getTranslation() as $translation) {
                 $language = $translation->getLanguage();
                 $titles[$language] = $translation->getTitle();
@@ -65,10 +66,14 @@ readonly class EventsSection implements SectionInterface
                 if ($translation->getTeaser() !== null) {
                     $teasers[$language] = $translation->getTeaser();
                 }
+                if ($translation->getMetaDescription() !== null) {
+                    $metaDescriptions[$language] = $translation->getMetaDescription();
+                }
             }
             ksort($titles);
             ksort($descriptions);
             ksort($teasers);
+            ksort($metaDescriptions);
 
             $hostRefs = array_values(array_map(static fn(Host $host): int => (int) $host->getId(), $event->getHost()->toArray()));
             sort($hostRefs);
@@ -79,6 +84,7 @@ readonly class EventsSection implements SectionInterface
                 'titles' => $titles,
                 'descriptions' => $descriptions,
                 'teasers' => $teasers,
+                'meta_descriptions' => $metaDescriptions,
                 'start' => $event->getStart()->format(DateTimeInterface::ATOM),
                 'stop' => $event->getStop()?->format(DateTimeInterface::ATOM),
                 'status' => $event->getStatus()->value,
@@ -227,6 +233,7 @@ readonly class EventsSection implements SectionInterface
         $titles = is_array($row['titles'] ?? null) ? $row['titles'] : [];
         $descriptions = is_array($row['descriptions'] ?? null) ? $row['descriptions'] : [];
         $teasers = is_array($row['teasers'] ?? null) ? $row['teasers'] : [];
+        $metaDescriptions = is_array($row['meta_descriptions'] ?? null) ? $row['meta_descriptions'] : [];
 
         foreach ($titles as $language => $title) {
             $translation = new EventTranslation();
@@ -234,6 +241,7 @@ readonly class EventsSection implements SectionInterface
             $translation->setTitle((string) $title);
             $translation->setDescription((string) ($descriptions[$language] ?? ''));
             $translation->setTeaser(isset($teasers[$language]) ? (string) $teasers[$language] : null);
+            $translation->setMetaDescription(isset($metaDescriptions[$language]) ? (string) $metaDescriptions[$language] : null);
             $event->addTranslation($translation);
             $this->em->persist($translation);
         }

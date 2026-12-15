@@ -27,7 +27,7 @@ readonly class PublishedContentAnonymizer implements AnonymizerInterface
     {
         return [
             Claim::columns('event', rewritten: ['online_url']),
-            Claim::columns('event_translation', kept: ['language', 'title', 'description', 'teaser']),
+            Claim::columns('event_translation', kept: ['language', 'title', 'description', 'teaser', 'meta_description']),
             Claim::columns('event_series', kept: ['name', 'rule_spec']),
             Claim::columns('event_canonical_root', kept: ['locale']),
             Claim::columns('event_item_association', kept: ['item_type', 'section_label']),
