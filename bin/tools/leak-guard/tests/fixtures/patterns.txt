@@ -21,4 +21,5 @@ sendgrid-key|SG.<>ngeVfQFYQlKU0ufo8x5d1A.TwL2iGABf9DHoTf09kqeF8tAmbihYzrnopKc1s5
 mailgun-key|key-<>1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d|key-<>1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6
 github-token|ghp_<>16C7e42F292c6912E7710c838347Ae178B4a12345j|ghp_<>tooshort
 app-secret|APP_SECRET=<>1b23f99fb5e114fbd4705e8774111e6d|the APP_SECRET is read from the environment
+native-dialog|if (window.<>confirm('Delete?')) {|modal.<>confirm('Delete?');
 dsn-inline-password|DATABASE_URL=mys<>ql://app:s3cr3t@db:3306/app|DATABASE_URL="mysql://${MARIADB_USER}:${MARIADB_PASSWORD}@${MARIADB_HOST}:3306/db"
