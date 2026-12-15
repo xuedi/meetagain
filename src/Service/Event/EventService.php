@@ -2,6 +2,8 @@
 
 namespace App\Service\Event;
 
+use App\Activity\ActivityService;
+use App\Activity\Messages\AdminEventEdited;
 use App\Comment\CommentService;
 use App\Comment\EventTargetProvider;
 use App\Emails\Types\NotificationEventCanceledEmail;
@@ -26,7 +28,6 @@ use App\Item\Ballot\Purpose;
 use App\Item\TypeRegistry;
 use App\Plugin;
 use App\Repository\EventRepository;
-use App\Repository\EventTranslationRepository;
 use App\Service\Config\PluginService;
 use App\ValueObject\RealignmentPlan;
 use App\ValueObject\RealignmentResult;
@@ -38,6 +39,8 @@ use Module\Ballot\Contract\BallotInterface;
 use Module\Ballot\Contract\BallotSubject;
 use Module\Proposal\Contract\Change\ChangeInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Symfony\Component\DependencyInjection\Attribute\Target;
+use Symfony\Component\HtmlSanitizer\HtmlSanitizerInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 readonly class EventService
@@ -57,11 +60,13 @@ readonly class EventService
         private iterable $plugins,
         #[AutowireIterator(ImageBoxProviderInterface::class)]
         private iterable $imageBoxProviders,
-        private EventTranslationRepository $translationRepo,
         private CommentService $commentService,
         private ChangeInterface $changeProposals,
         private BallotInterface $ballots,
         private EntityActionDispatcher $entityActionDispatcher,
+        private ActivityService $activityService,
+        #[Target('cmsContent')]
+        private HtmlSanitizerInterface $cmsContent,
     ) {}
 
     public function findEvent(int $id): ?Event
@@ -127,9 +132,56 @@ readonly class EventService
         return $this->repo->count([]) > 0;
     }
 
-    public function findTranslation(string $languageCode, ?int $eventId): ?EventTranslation
-    {
-        return $this->translationRepo->findOneBy(['language' => $languageCode, 'event' => $eventId]);
+    public function applyTranslation(
+        Event $event,
+        string $locale,
+        ?string $title = null,
+        ?string $teaser = null,
+        ?string $metaDescription = null,
+        ?string $description = null,
+    ): EventTranslation {
+        $translation = $event->findTranslation($locale);
+        if ($translation === null) {
+            $translation = new EventTranslation();
+            $translation->setLanguage($locale);
+            $translation->setTitle('');
+            $event->addTranslation($translation);
+        }
+
+        $this->writeTexts($translation, $title, $teaser, $metaDescription, $description);
+        $this->em->persist($translation);
+
+        return $translation;
+    }
+
+    public function updateTranslation(
+        Event $event,
+        User $editor,
+        string $locale,
+        ?string $title = null,
+        ?string $teaser = null,
+        ?string $metaDescription = null,
+        ?string $description = null,
+        bool $allFollowing = false,
+    ): int {
+        $this->applyTranslation($event, $locale, $title, $teaser, $metaDescription, $description);
+        $this->em->flush();
+
+        $eventId = (int) $event->getId();
+        $this->activityService->log(AdminEventEdited::TYPE, $editor, ['event_id' => $eventId]);
+        $this->entityActionDispatcher->dispatch(EntityAction::UpdateEvent, $eventId);
+
+        if (!$allFollowing) {
+            return 0;
+        }
+
+        return $this->recurringEventService->writeFollowerTranslations($event, $locale, fn(EventTranslation $translation) => $this->writeTexts(
+            $translation,
+            $title,
+            $teaser,
+            $metaDescription,
+            $description,
+        ));
     }
 
     /**
@@ -511,5 +563,22 @@ readonly class EventService
         }
 
         return $structuredList;
+    }
+
+    private function writeTexts(EventTranslation $translation, ?string $title, ?string $teaser, ?string $metaDescription, ?string $description): void
+    {
+        if ($title !== null) {
+            $translation->setTitle($title);
+        }
+        if ($teaser !== null) {
+            $translation->setTeaser($teaser);
+        }
+        if ($metaDescription !== null) {
+            $trimmed = trim($metaDescription);
+            $translation->setMetaDescription($trimmed === '' ? null : $trimmed);
+        }
+        if ($description !== null) {
+            $translation->setDescription($this->cmsContent->sanitize($description));
+        }
     }
 }

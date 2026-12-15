@@ -2,11 +2,13 @@
 
 namespace Tests\Unit\Service;
 
+use App\Activity\ActivityService;
 use App\Comment\AttachmentService;
 use App\Comment\CommentService;
 use App\Comment\TargetRegistry;
 use App\Emails\Types\NotificationEventCanceledEmail;
 use App\Entity\EventItemAssociation;
+use App\Entity\EventTranslation;
 use App\EntityActionDispatcher;
 use App\EntityActionInterface;
 use App\Enum\EntityAction;
@@ -22,7 +24,6 @@ use App\Item\TypeProviderInterface;
 use App\Item\TypeRegistry;
 use App\Repository\CommentRepository;
 use App\Repository\EventRepository;
-use App\Repository\EventTranslationRepository;
 use App\Service\Config\PluginService;
 use App\Service\Event\EventService;
 use App\Service\Event\ImageBoxProviderInterface;
@@ -39,6 +40,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
+use Symfony\Component\HtmlSanitizer\HtmlSanitizerInterface;
 use Tests\Unit\Stubs\EventSeriesStub;
 use Tests\Unit\Stubs\EventStub;
 use Tests\Unit\Stubs\UserStub;
@@ -76,11 +78,12 @@ class EventServiceTest extends TestCase
             itemTypeRegistry: $this->createStub(TypeRegistry::class),
             plugins: [],
             imageBoxProviders: [],
-            translationRepo: $this->createStub(EventTranslationRepository::class),
             commentService: $this->commentService(),
             changeProposals: $this->createStub(ChangeInterface::class),
             ballots: $this->createStub(BallotInterface::class),
             entityActionDispatcher: new EntityActionDispatcher([]),
+            activityService: $this->createStub(ActivityService::class),
+            cmsContent: $this->createStub(HtmlSanitizerInterface::class),
         );
 
         // Act
@@ -116,11 +119,12 @@ class EventServiceTest extends TestCase
             itemTypeRegistry: $this->createStub(TypeRegistry::class),
             plugins: [],
             imageBoxProviders: [],
-            translationRepo: $this->createStub(EventTranslationRepository::class),
             commentService: $this->commentService(),
             changeProposals: $this->createStub(ChangeInterface::class),
             ballots: $this->createStub(BallotInterface::class),
             entityActionDispatcher: new EntityActionDispatcher([]),
+            activityService: $this->createStub(ActivityService::class),
+            cmsContent: $this->createStub(HtmlSanitizerInterface::class),
         );
 
         // Act
@@ -169,11 +173,12 @@ class EventServiceTest extends TestCase
             itemTypeRegistry: $this->createStub(TypeRegistry::class),
             plugins: [],
             imageBoxProviders: [],
-            translationRepo: $this->createStub(EventTranslationRepository::class),
             commentService: $this->commentService(),
             changeProposals: $this->createStub(ChangeInterface::class),
             ballots: $this->createStub(BallotInterface::class),
             entityActionDispatcher: new EntityActionDispatcher([]),
+            activityService: $this->createStub(ActivityService::class),
+            cmsContent: $this->createStub(HtmlSanitizerInterface::class),
         );
 
         // Act
@@ -254,11 +259,12 @@ class EventServiceTest extends TestCase
             itemTypeRegistry: $this->createStub(TypeRegistry::class),
             plugins: [],
             imageBoxProviders: [],
-            translationRepo: $this->createStub(EventTranslationRepository::class),
             commentService: $this->commentService(),
             changeProposals: $this->createStub(ChangeInterface::class),
             ballots: $this->createStub(BallotInterface::class),
             entityActionDispatcher: new EntityActionDispatcher([]),
+            activityService: $this->createStub(ActivityService::class),
+            cmsContent: $this->createStub(HtmlSanitizerInterface::class),
         );
 
         // Act
@@ -294,11 +300,12 @@ class EventServiceTest extends TestCase
             itemTypeRegistry: $this->createStub(TypeRegistry::class),
             plugins: [],
             imageBoxProviders: [],
-            translationRepo: $this->createStub(EventTranslationRepository::class),
             commentService: $this->commentService(),
             changeProposals: $this->createStub(ChangeInterface::class),
             ballots: $this->createStub(BallotInterface::class),
             entityActionDispatcher: new EntityActionDispatcher([]),
+            activityService: $this->createStub(ActivityService::class),
+            cmsContent: $this->createStub(HtmlSanitizerInterface::class),
         );
 
         // Act
@@ -328,11 +335,12 @@ class EventServiceTest extends TestCase
             itemTypeRegistry: $this->createStub(TypeRegistry::class),
             plugins: [],
             imageBoxProviders: [],
-            translationRepo: $this->createStub(EventTranslationRepository::class),
             commentService: $this->commentService(),
             changeProposals: $this->createStub(ChangeInterface::class),
             ballots: $this->createStub(BallotInterface::class),
             entityActionDispatcher: new EntityActionDispatcher([]),
+            activityService: $this->createStub(ActivityService::class),
+            cmsContent: $this->createStub(HtmlSanitizerInterface::class),
         );
 
         // Act
@@ -360,11 +368,12 @@ class EventServiceTest extends TestCase
             itemTypeRegistry: $this->createStub(TypeRegistry::class),
             plugins: [],
             imageBoxProviders: [],
-            translationRepo: $this->createStub(EventTranslationRepository::class),
             commentService: $this->commentService(),
             changeProposals: $this->createStub(ChangeInterface::class),
             ballots: $this->createStub(BallotInterface::class),
             entityActionDispatcher: new EntityActionDispatcher([]),
+            activityService: $this->createStub(ActivityService::class),
+            cmsContent: $this->createStub(HtmlSanitizerInterface::class),
         );
 
         // Act & Assert
@@ -396,11 +405,12 @@ class EventServiceTest extends TestCase
             itemTypeRegistry: $this->createStub(TypeRegistry::class),
             plugins: [],
             imageBoxProviders: [],
-            translationRepo: $this->createStub(EventTranslationRepository::class),
             commentService: $this->commentService(),
             changeProposals: $this->createStub(ChangeInterface::class),
             ballots: $this->createStub(BallotInterface::class),
             entityActionDispatcher: new EntityActionDispatcher([]),
+            activityService: $this->createStub(ActivityService::class),
+            cmsContent: $this->createStub(HtmlSanitizerInterface::class),
         );
 
         // Act & Assert
@@ -435,11 +445,12 @@ class EventServiceTest extends TestCase
             itemTypeRegistry: $this->createStub(TypeRegistry::class),
             plugins: [],
             imageBoxProviders: [],
-            translationRepo: $this->createStub(EventTranslationRepository::class),
             commentService: $this->commentService(),
             changeProposals: $this->createStub(ChangeInterface::class),
             ballots: $this->createStub(BallotInterface::class),
             entityActionDispatcher: new EntityActionDispatcher([]),
+            activityService: $this->createStub(ActivityService::class),
+            cmsContent: $this->createStub(HtmlSanitizerInterface::class),
         );
 
         // Act & Assert
@@ -472,11 +483,12 @@ class EventServiceTest extends TestCase
             itemTypeRegistry: $this->createStub(TypeRegistry::class),
             plugins: [],
             imageBoxProviders: [],
-            translationRepo: $this->createStub(EventTranslationRepository::class),
             commentService: $this->commentService(),
             changeProposals: $this->createStub(ChangeInterface::class),
             ballots: $this->createStub(BallotInterface::class),
             entityActionDispatcher: new EntityActionDispatcher([]),
+            activityService: $this->createStub(ActivityService::class),
+            cmsContent: $this->createStub(HtmlSanitizerInterface::class),
         );
 
         // Act & Assert
@@ -508,11 +520,12 @@ class EventServiceTest extends TestCase
             itemTypeRegistry: $this->createStub(TypeRegistry::class),
             plugins: [],
             imageBoxProviders: [],
-            translationRepo: $this->createStub(EventTranslationRepository::class),
             commentService: $this->commentService(),
             changeProposals: $this->createStub(ChangeInterface::class),
             ballots: $this->createStub(BallotInterface::class),
             entityActionDispatcher: new EntityActionDispatcher([]),
+            activityService: $this->createStub(ActivityService::class),
+            cmsContent: $this->createStub(HtmlSanitizerInterface::class),
         );
 
         // Act & Assert
@@ -570,11 +583,12 @@ class EventServiceTest extends TestCase
             itemTypeRegistry: $this->createStub(TypeRegistry::class),
             plugins: [],
             imageBoxProviders: $providers,
-            translationRepo: $this->createStub(EventTranslationRepository::class),
             commentService: $this->commentService(),
             changeProposals: $this->createStub(ChangeInterface::class),
             ballots: $this->createStub(BallotInterface::class),
             entityActionDispatcher: new EntityActionDispatcher([]),
+            activityService: $this->createStub(ActivityService::class),
+            cmsContent: $this->createStub(HtmlSanitizerInterface::class),
         );
     }
 
@@ -682,11 +696,12 @@ class EventServiceTest extends TestCase
             itemTypeRegistry: $registry,
             plugins: [],
             imageBoxProviders: [],
-            translationRepo: $this->createStub(EventTranslationRepository::class),
             commentService: $this->commentService(),
             changeProposals: $this->createStub(ChangeInterface::class),
             ballots: $this->createStub(BallotInterface::class),
             entityActionDispatcher: new EntityActionDispatcher([]),
+            activityService: $this->createStub(ActivityService::class),
+            cmsContent: $this->createStub(HtmlSanitizerInterface::class),
         );
     }
 
@@ -702,11 +717,12 @@ class EventServiceTest extends TestCase
             itemTypeRegistry: $this->createStub(TypeRegistry::class),
             plugins: [],
             imageBoxProviders: [],
-            translationRepo: $this->createStub(EventTranslationRepository::class),
             commentService: $this->commentService(),
             changeProposals: $this->createStub(ChangeInterface::class),
             ballots: $this->createStub(BallotInterface::class),
             entityActionDispatcher: new EntityActionDispatcher([]),
+            activityService: $this->createStub(ActivityService::class),
+            cmsContent: $this->createStub(HtmlSanitizerInterface::class),
         );
     }
 
@@ -739,11 +755,12 @@ class EventServiceTest extends TestCase
             itemTypeRegistry: $this->createStub(TypeRegistry::class),
             plugins: [],
             imageBoxProviders: [],
-            translationRepo: $this->createStub(EventTranslationRepository::class),
             commentService: $this->commentService(),
             changeProposals: $changeProposals,
             ballots: $ballots,
             entityActionDispatcher: new EntityActionDispatcher([$handler]),
+            activityService: $this->createStub(ActivityService::class),
+            cmsContent: $this->createStub(HtmlSanitizerInterface::class),
         );
 
         // Act
@@ -751,6 +768,146 @@ class EventServiceTest extends TestCase
 
         // Assert
         static::assertSame([[EntityAction::DeleteEvent, 5]], $handler->announced);
+    }
+
+    public function testApplyTranslationChangesOnlyTheFieldsGiven(): void
+    {
+        // Arrange
+        $event = new EventStub()->setId(7);
+        $event->addTranslation($this->translation('de', 'Titel', 'Anriss'));
+        $subject = $this->textSubject($this->createStub(RecurringService::class), $this->createStub(ActivityService::class));
+
+        // Act
+        $translation = $subject->applyTranslation($event, 'de', metaDescription: '  Spieleabend in Berlin  ');
+
+        // Assert
+        static::assertSame('Titel', $translation->getTitle());
+        static::assertSame('Anriss', $translation->getTeaser());
+        static::assertSame('Spieleabend in Berlin', $translation->getMetaDescription());
+    }
+
+    public function testApplyTranslationStoresAnEmptyMetaDescriptionAsNull(): void
+    {
+        // Arrange
+        $event = new EventStub()->setId(7);
+        $existing = $this->translation('en', 'Title', 'Teaser');
+        $existing->setMetaDescription('Old description');
+        $event->addTranslation($existing);
+        $subject = $this->textSubject($this->createStub(RecurringService::class), $this->createStub(ActivityService::class));
+
+        // Act
+        $translation = $subject->applyTranslation($event, 'en', metaDescription: '   ');
+
+        // Assert
+        static::assertNull($translation->getMetaDescription());
+        static::assertSame('Title', $event->getMetaDescription('en'));
+    }
+
+    public function testApplyTranslationSanitizesTheDescription(): void
+    {
+        // Arrange
+        $event = new EventStub()->setId(7);
+        $subject = $this->textSubject($this->createStub(RecurringService::class), $this->createStub(ActivityService::class));
+
+        // Act
+        $translation = $subject->applyTranslation($event, 'en', description: '<p>Hello</p><script>alert(1)</script>');
+
+        // Assert
+        static::assertSame('<p>Hello</p>', $translation->getDescription());
+    }
+
+    public function testApplyTranslationCreatesAMissingTranslation(): void
+    {
+        // Arrange
+        $event = new EventStub()->setId(7);
+        $subject = $this->textSubject($this->createStub(RecurringService::class), $this->createStub(ActivityService::class));
+
+        // Act
+        $subject->applyTranslation($event, 'fr', title: 'Soirée jeux');
+
+        // Assert
+        $created = $event->findTranslation('fr');
+        static::assertNotNull($created);
+        static::assertSame('Soirée jeux', $created->getTitle());
+        static::assertSame($event, $created->getEvent());
+    }
+
+    public function testUpdateTranslationLogsTheEditAndLeavesFollowersAlone(): void
+    {
+        // Arrange
+        $event = new EventStub()->setId(7);
+        $event->addTranslation($this->translation('en', 'Title', 'Teaser'));
+        $recurring = $this->createMock(RecurringService::class);
+        $recurring->expects($this->never())->method('writeFollowerTranslations');
+        $activity = $this->createMock(ActivityService::class);
+        $activity->expects($this->once())->method('log')->with('core.admin_event_edited', $this->isInstanceOf(UserStub::class), ['event_id' => 7]);
+        $subject = $this->textSubject($recurring, $activity);
+
+        // Act
+        $followers = $subject->updateTranslation($event, new UserStub(), 'en', metaDescription: 'Board games every Friday');
+
+        // Assert
+        static::assertSame(0, $followers);
+    }
+
+    public function testUpdateTranslationWritesOnlyTheGivenFieldsIntoFollowers(): void
+    {
+        // Arrange
+        $event = new EventStub()->setId(7);
+        $event->addTranslation($this->translation('en', 'Title', 'Teaser'));
+        $follower = $this->translation('en', 'Follower title', 'Follower teaser');
+        $recurring = $this->createMock(RecurringService::class);
+        $recurring
+            ->expects($this->once())
+            ->method('writeFollowerTranslations')
+            ->willReturnCallback(static function (EventStub $anchor, string $locale, callable $write) use ($event, $follower): int {
+                static::assertSame($event, $anchor);
+                static::assertSame('en', $locale);
+                $write($follower);
+
+                return 3;
+            });
+        $subject = $this->textSubject($recurring, $this->createStub(ActivityService::class));
+
+        // Act
+        $followers = $subject->updateTranslation($event, new UserStub(), 'en', metaDescription: 'Board games every Friday', allFollowing: true);
+
+        // Assert
+        static::assertSame(3, $followers);
+        static::assertSame('Board games every Friday', $follower->getMetaDescription());
+        static::assertSame('Follower title', $follower->getTitle());
+        static::assertSame('Follower teaser', $follower->getTeaser());
+    }
+
+    private function translation(string $locale, string $title, string $teaser): EventTranslation
+    {
+        $translation = new EventTranslation();
+        $translation->setLanguage($locale);
+        $translation->setTitle($title);
+        $translation->setTeaser($teaser);
+
+        return $translation;
+    }
+
+    private function textSubject(RecurringService $recurring, ActivityService $activity): EventService
+    {
+        return new EventService(
+            repo: $this->createStub(EventRepository::class),
+            em: $this->createStub(EntityManagerInterface::class),
+            notificationEventCanceledEmail: $this->createStub(NotificationEventCanceledEmail::class),
+            pluginService: $this->createStub(PluginService::class),
+            recurringEventService: $recurring,
+            itemAssociationService: $this->createStub(AssociationService::class),
+            itemTypeRegistry: $this->createStub(TypeRegistry::class),
+            plugins: [],
+            imageBoxProviders: [],
+            commentService: $this->commentService(),
+            changeProposals: $this->createStub(ChangeInterface::class),
+            ballots: $this->createStub(BallotInterface::class),
+            entityActionDispatcher: new EntityActionDispatcher([]),
+            activityService: $activity,
+            cmsContent: new HtmlSanitizer(new HtmlSanitizerConfig()->allowSafeElements()),
+        );
     }
 
     private function commentService(): CommentService

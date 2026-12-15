@@ -19,7 +19,6 @@ use App\Admin\Top\Infos\AdminTopInfoText;
 use App\Emails\Types\SeriesRescheduledEmail;
 use App\Entity\Event;
 use App\Entity\EventSeries;
-use App\Entity\EventTranslation;
 use App\Entity\Host;
 use App\Entity\Image;
 use App\Entity\User;
@@ -56,10 +55,8 @@ use Doctrine\ORM\EntityManagerInterface;
 use Module\Ballot\Contract\BallotView;
 use Module\Task\Contract\TriggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
-use Symfony\Component\HtmlSanitizer\HtmlSanitizerInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -97,8 +94,6 @@ final class EventController extends AbstractController implements AdminNavigatio
         private readonly ImageLocationService $imageLocationService,
         private readonly TranslatorInterface $translator,
         private readonly SeriesRescheduledEmail $seriesRescheduledEmail,
-        #[Target('cmsContent')]
-        private readonly HtmlSanitizerInterface $cmsContent,
         private readonly EventCanonicalRebuildService $canonicalRebuildService,
         private readonly RecurrencePreviewService $recurrencePreviewService,
         private readonly RecurrenceResolver $recurrenceResolver,
@@ -330,17 +325,14 @@ final class EventController extends AbstractController implements AdminNavigatio
             }
 
             foreach ($this->languageService->getAdminFilteredEnabledCodes() as $languageCode) {
-                $translation = $this->getTranslation($languageCode, $event->getId());
-                $translation->setEvent($event);
-                $translation->setLanguage($languageCode);
-                $translation->setTitle($form->get("title-{$languageCode}")->getData() ?? '');
-                $translation->setTeaser($form->get("teaser-{$languageCode}")->getData() ?? '');
-                $metaDescription = trim((string) $form->get("metaDescription-{$languageCode}")->getData());
-                $translation->setMetaDescription($metaDescription === '' ? null : $metaDescription);
-                $description = $form->get("description-{$languageCode}")->getData() ?? '';
-                $translation->setDescription($this->cmsContent->sanitize($description));
-
-                $this->entityManager->persist($translation);
+                $this->eventService->applyTranslation(
+                    $event,
+                    $languageCode,
+                    title: $form->get("title-{$languageCode}")->getData() ?? '',
+                    teaser: $form->get("teaser-{$languageCode}")->getData() ?? '',
+                    metaDescription: (string) $form->get("metaDescription-{$languageCode}")->getData(),
+                    description: $form->get("description-{$languageCode}")->getData() ?? '',
+                );
             }
 
             $this->entityManager->persist($event);
@@ -828,16 +820,6 @@ final class EventController extends AbstractController implements AdminNavigatio
         if (!$this->eventFilterService->isEventAccessible($event->getId())) {
             throw $this->createAccessDeniedException('This event is not accessible in the current context');
         }
-    }
-
-    private function getTranslation(string $languageCode, ?int $getId): EventTranslation
-    {
-        $translation = $this->eventService->findTranslation($languageCode, $getId);
-        if ($translation !== null) {
-            return $translation;
-        }
-
-        return new EventTranslation();
     }
 
     private function buildNewTop(): AdminTop
