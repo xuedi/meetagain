@@ -6,6 +6,7 @@
 /config/plugins.php
 /config/plugins_test.php
 /config/plugins-post-fixtures.sh
+/config/schema.json
 /.just/local.just
 /bin/commit-hooks/*.bash
 /UPDATE.md
