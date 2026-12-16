@@ -145,6 +145,7 @@ readonly class EventService
             $translation = new EventTranslation();
             $translation->setLanguage($locale);
             $translation->setTitle('');
+            $translation->setDescription('');
             $event->addTranslation($translation);
         }
 
