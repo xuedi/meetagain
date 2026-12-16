@@ -56,6 +56,8 @@ admin_email_templates:
     trigger_moderation_warning: 'la modération avertit l''auteur d''un membre, commentaire ou message signalé'
     trigger_account_deletion: 'un membre supprime son propre compte - confirmation au membre'
     trigger_topic_reply: 'quelqu''un répond dans un sujet du forum que le membre a lancé ou où il a écrit'
+    trigger_event_announcement: 'un organisateur envoie l''annonce unique d''un événement ponctuel publié'
+    trigger_event_comment_digest: 'des membres commentent un événement auquel le destinataire participe, après un court délai, s''il l''a activé'
 admin_email_sendlog:
     col_subject: 'Objet'
     page_title: 'Journal d''envoi des e-mails'

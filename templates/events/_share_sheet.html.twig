@@ -11,7 +11,8 @@
     Depends on: assets/js/event-share.js, assets/js/osm-map.js (when the map is shown)
 #}
 {% set inModal = inModal|default(false) %}
-{% set showMap = event.hasMap and show_osm() %}
+{% set detailsVisible = event_details_visible(event) %}
+{% set showMap = detailsVisible and event.hasMap and show_osm() %}
 
 <div class="event-share-sheet">
 
@@ -40,7 +41,7 @@
                 {% endif %}
             </p>
 
-            {% if event.location %}
+            {% if detailsVisible and event.location %}
                 <p class="heading">{{ 'events.share_where'|trans }}</p>
                 <p>
                     <strong>{{ event.location.name }}</strong><br>

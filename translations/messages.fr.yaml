@@ -236,6 +236,7 @@ events:
     button_upload_photo: 'Téléverser une photo'
     button_filter: 'Filtrer'
     image_report_caption: 'Tu peux <a href="%url%">signaler</a> une image si quelque chose ne va pas.'
+    details_members_only: 'Les détails de cet événement - le lieu, la description complète et les participants - sont réservés aux membres.'
     guest_login_prompt: 'Merci de %login_link% pour voir et publier des commentaires et des photos.'
     guest_login_link: 'te connecter'
     guest_register_prompt: 'Si tu n''es pas encore inscrit, merci de %register_link%.'
@@ -310,7 +311,7 @@ comment:
     flash_too_long: 'Ton commentaire est trop long.'
     action_report: 'Signaler le commentaire'
     event_send_button: 'Ajouter et envoyer en notification à tous les participants'
-    event_send_confirm: 'Ce commentaire part par e-mail à toutes les personnes inscrites (%count%). Un e-mail ne peut pas être repris.'
+    event_send_confirm: 'Ce commentaire part par e-mail à toutes les personnes inscrites (%count%). Un e-mail ne peut pas être repris. Les participants qui ont activé les e-mails de commentaires sont prévenus de chaque commentaire de toute façon ; cet envoi les atteint tous immédiatement.'
     event_sent_note: 'Les organisateurs peuvent aussi envoyer un commentaire par e-mail à tous les participants.'
     sent_at: 'Celui-ci a été envoyé le %date%.'
     send_modal_title: 'Envoyer par e-mail ?'
@@ -446,6 +447,8 @@ profile_config:
     toggle_event_reminder: 'Rappel le jour de l''événement'
     toggle_upcoming_events: 'Événements à venir chaque semaine'
     toggle_event_update: 'Mises à jour des événements auxquels je compte participer'
+    toggle_event_comments: 'Nouveaux commentaires sur les événements auxquels je compte participer'
+    toggle_event_announcements: 'Annonces de nouveaux événements'
     password_reset_hint: 'Si tu oublies un jour ton mot de passe, tu peux utiliser la fonction de %reset_link% du mot de passe.'
     password_reset_link_label: 'réinitialisation'
     blocked_empty: 'Tu n''as bloqué aucun utilisateur.'
@@ -567,6 +570,8 @@ profile_social:
     activity_admin_event_edited_deleted: 'Modifié (événement supprimé)'
     activity_admin_event_cancelled: 'Événement annulé : %event%'
     activity_admin_event_cancelled_deleted: 'Annulé (événement supprimé)'
+    activity_admin_event_announced: 'Événement annoncé : %event% (%count% destinataires)'
+    activity_admin_event_announced_deleted: 'Événement annoncé (événement supprimé, %count% destinataires)'
     activity_admin_event_deleted: 'Événement supprimé : %event%'
     activity_admin_clean_import: 'Import propre de %archive%'
     activity_admin_member_approved: 'Membre approuvé : %user%'
@@ -897,6 +902,8 @@ global:
 email_upcoming_events:
     button_more_info: 'En savoir plus'
     button_rsvp: 'Je veux y aller'
+    tag_online: 'En ligne'
+email_event_announcement:
     tag_online: 'En ligne'
 email_event_reminder:
     place_venue: 'Lieu : %venue%'

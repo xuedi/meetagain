@@ -32,7 +32,7 @@
                 <span class="icon is-small has-text-grey-light"><i class="far fa-clock"></i></span>
                 <span>{{ event.start|display_time }}</span>
             </span>
-            {% if event.location %}
+            {% if event.location and event_details_visible(event) %}
                 <span class="icon-text">
                     <span class="icon is-small has-text-grey-light"><i class="fas fa-location-dot"></i></span>
                     <span>{{ event.location.name }}</span>

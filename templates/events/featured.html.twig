@@ -25,7 +25,7 @@
                             </div>
                             <div class="card-content">
                                 <p class="title is-5">{{ event.title(app.locale) }}</p>
-                                <p class="subtitle is-6">{% if event.location %}{{ event.location.name }} - {% endif %}{{ event.start | time_diff }}</p>
+                                <p class="subtitle is-6">{% if event.location and event_details_visible(event) %}{{ event.location.name }} - {% endif %}{{ event.start | time_diff }}</p>
                             </div>
                         </div>
                     </a>
@@ -47,7 +47,7 @@
                             </div>
                             <div class="card-content">
                                 <p class="title is-5">{{ event.title(app.locale) }}</p>
-                                <p class="subtitle is-6">{% if event.location %}{{ event.location.name }} - {% endif %}{{ event.start | time_diff }}</p>
+                                <p class="subtitle is-6">{% if event.location and event_details_visible(event) %}{{ event.location.name }} - {% endif %}{{ event.start | time_diff }}</p>
                             </div>
                         </div>
                     </a>

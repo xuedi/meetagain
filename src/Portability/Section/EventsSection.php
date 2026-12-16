@@ -95,6 +95,7 @@ readonly class EventsSection implements SectionInterface
                 'online_url' => $event->getOnlineUrl(),
                 'host_refs' => $hostRefs,
                 'external_rsvp' => $event->getExternalRsvp(),
+                'announcement_sent_at' => $event->getAnnouncementSentAt()?->format(DateTimeInterface::ATOM),
                 'creator_email' => $scope->creditEmail($event->getUser()),
                 'image_file' => $event->getPreviewImage() instanceof Image ? $images->addImage($event->getPreviewImage()) : null,
             ];
@@ -131,6 +132,10 @@ readonly class EventsSection implements SectionInterface
             $event->setLocation($this->resolveLocation($row, $context));
             $event->setOnlineUrl($this->onlineUrl($row));
             $event->setStatus(EventStatus::tryFrom((string) ($row['status'] ?? '')) ?? EventStatus::Published);
+
+            if (isset($row['announcement_sent_at']) && $row['announcement_sent_at'] !== '') {
+                $event->setAnnouncementSentAt(new DateTimeImmutable((string) $row['announcement_sent_at']));
+            }
 
             if (isset($row['stop']) && $row['stop'] !== '') {
                 $event->setStop(new DateTimeImmutable((string) $row['stop']));

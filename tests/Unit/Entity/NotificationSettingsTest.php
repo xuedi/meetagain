@@ -26,6 +26,31 @@ class NotificationSettingsTest extends TestCase
         static::assertTrue($settings->receivedMessage);
         static::assertTrue($settings->eventReminder);
         static::assertTrue($settings->upcomingEvents);
+        static::assertTrue($settings->eventAnnouncements);
+    }
+
+    public function testCommentsOnAttendedEventsAreOptIn(): void
+    {
+        // Arrange + Act
+        $settings = new NotificationSettings([]);
+
+        // Assert
+        static::assertFalse($settings->attendedEventComments);
+        static::assertFalse($settings->isActive('attendedEventComments'));
+    }
+
+    public function testTheNewKeysSurviveAJsonRoundTrip(): void
+    {
+        // Arrange
+        $settings = new NotificationSettings([]);
+        $settings->set('attendedEventComments', true)->set('eventAnnouncements', false);
+
+        // Act
+        $restored = NotificationSettings::fromJson($settings->jsonSerialize());
+
+        // Assert
+        static::assertTrue($restored->attendedEventComments);
+        static::assertFalse($restored->eventAnnouncements);
     }
 
     public function testFromJsonNullProducesFollowingUpdatesFalse(): void

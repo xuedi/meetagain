@@ -143,13 +143,15 @@
                             {% if event.online %}
                                 {% include 'events/_partials/online_tag.html.twig' with {sizeClass: ''} only %}
                             {% endif %}
+                            {% set detailsVisible = event_details_visible(event) %}
                             <p class="mt-3">
                                 {% if event.teaser(app.locale) is not null and event.teaser(app.locale) is not empty %}
                                     {{ event.teaser(app.locale) }}
-                                {% else %}
+                                {% elseif detailsVisible %}
                                     {{ event.description(app.locale)|striptags|slice(0, 240) }} ...
                                 {% endif %}
                             </p>
+                            {% if detailsVisible %}
                             <div class="mt-3 is-flex is-justify-content-space-between is-align-items-flex-start">
                                 <div class="tags">
                                     <span class="tag is-warning">RSVP</span>
@@ -162,6 +164,7 @@
                                           title="{{ 'events.rsvp_external_title'|trans }}">{{ 'events.rsvp_external_badge'|trans({'%count%': event.externalRsvp}) }}</span>
                                 {% endif %}
                             </div>
+                            {% endif %}
                         </div>
                         <div class="column is-3">
                             <figure class="image is-3by2">

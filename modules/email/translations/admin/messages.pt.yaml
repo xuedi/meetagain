@@ -56,6 +56,8 @@ admin_email_templates:
     trigger_moderation_warning: 'um moderador avisa o autor de um membro, comentário ou mensagem denunciado'
     trigger_account_deletion: 'um membro apaga a própria conta - confirmação para o membro'
     trigger_topic_reply: 'alguém responde num tópico do fórum que o membro iniciou ou onde publicou'
+    trigger_event_announcement: 'um organizador envia o anúncio único de um evento pontual publicado'
+    trigger_event_comment_digest: 'membros comentam um evento em que o destinatário confirmou presença, após uma curta espera, se o tiver ativado'
 admin_email_sendlog:
     col_subject: 'Assunto'
     page_title: 'Registo de envios de email'

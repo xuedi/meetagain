@@ -236,6 +236,7 @@ events:
     button_upload_photo: 'Carregar foto'
     button_filter: 'Filtrar'
     image_report_caption: 'Podes <a href="%url%">denunciar</a> uma imagem se houver algo de errado.'
+    details_members_only: 'Os detalhes deste evento - onde decorre, a descrição completa e quem vai - só são visíveis para membros.'
     guest_login_prompt: 'Por favor, %login_link% para ver e publicar comentários e fotos.'
     guest_login_link: 'inicia sessão'
     guest_register_prompt: 'Se ainda não te registaste, %register_link%.'
@@ -310,7 +311,7 @@ comment:
     flash_too_long: 'O teu comentário é demasiado longo.'
     action_report: 'Denunciar comentário'
     event_send_button: 'Adicionar e enviar como notificação a todos os participantes'
-    event_send_confirm: 'Este comentário vai por e-mail para todas as pessoas que confirmaram presença (%count%). Um e-mail não pode ser anulado.'
+    event_send_confirm: 'Este comentário vai por e-mail para todas as pessoas que confirmaram presença (%count%). Um e-mail não pode ser anulado. Quem ativou os e-mails de comentários fica a saber de cada comentário de qualquer forma; este envio chega a todos de imediato.'
     event_sent_note: 'Os organizadores também podem enviar um comentário por e-mail a todos os participantes.'
     sent_at: 'Este foi enviado em %date%.'
     send_modal_title: 'Enviar por e-mail?'
@@ -446,6 +447,8 @@ profile_config:
     toggle_event_reminder: 'Lembrete no dia do evento'
     toggle_upcoming_events: 'Próximos eventos da semana'
     toggle_event_update: 'Alterações a eventos em que vou participar'
+    toggle_event_comments: 'Novos comentários em eventos em que vou participar'
+    toggle_event_announcements: 'Anúncios de novos eventos'
     password_reset_hint: 'Se alguma vez te esqueceres da palavra-passe, podes usar a função de %reset_link% da palavra-passe.'
     password_reset_link_label: 'reposição'
     blocked_empty: 'Não bloqueaste nenhum utilizador.'
@@ -567,6 +570,8 @@ profile_social:
     activity_admin_event_edited_deleted: 'Editou (evento eliminado)'
     activity_admin_event_cancelled: 'Cancelou o evento: %event%'
     activity_admin_event_cancelled_deleted: 'Cancelou (evento eliminado)'
+    activity_admin_event_announced: 'Evento anunciado: %event% (%count% destinatários)'
+    activity_admin_event_announced_deleted: 'Evento anunciado (evento eliminado, %count% destinatários)'
     activity_admin_event_deleted: 'Eliminou o evento: %event%'
     activity_admin_clean_import: 'Importação limpa de %archive%'
     activity_admin_member_approved: 'Aprovou o membro: %user%'
@@ -897,6 +902,8 @@ global:
 email_upcoming_events:
     button_more_info: 'Mais informações'
     button_rsvp: 'Quero ir'
+    tag_online: 'Online'
+email_event_announcement:
     tag_online: 'Online'
 email_event_reminder:
     place_venue: 'Local: %venue%'

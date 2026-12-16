@@ -4,6 +4,8 @@ namespace Tests\Unit\Emails\Types;
 
 use App\Emails\EmailAbstract;
 use App\Emails\MockSampleFactory;
+use App\Emails\Types\EventAnnouncementEmail;
+use App\Emails\Types\EventCommentDigestEmail;
 use App\Emails\Types\EventCommentEmail;
 use App\Emails\Types\EventReminderEmail;
 use App\Emails\Types\NotificationEventCanceledEmail;
@@ -40,6 +42,8 @@ class GetOriginTest extends TestCase
         yield 'event canceled' => [NotificationEventCanceledEmail::class, 'event'];
         yield 'event comment sent' => [EventCommentEmail::class, 'event'];
         yield 'series rescheduled' => [SeriesRescheduledEmail::class, 'event'];
+        yield 'event announcement' => [EventAnnouncementEmail::class, 'event'];
+        yield 'event comment digest' => [EventCommentDigestEmail::class, 'event'];
     }
 
     #[DataProvider('eventOriginTypes')]

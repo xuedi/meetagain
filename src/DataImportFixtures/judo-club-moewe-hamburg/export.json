@@ -511,6 +511,7 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Sarah.Page@example.org",
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
@@ -542,6 +543,7 @@
                 22
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Scott.Clayton@example.org",
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
@@ -573,6 +575,7 @@
                 24
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Herbert.Fowler@example.org",
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
@@ -605,6 +608,7 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Franklin.Mays@example.org",
             "image_file": "images/2cc39e5b8e564f5008f7bc21adf65e4d27974cd4.jpg"
         },
@@ -636,6 +640,7 @@
                 22
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Scott.Clayton@example.org",
             "image_file": "images/f95d5c8f6a90e65d073527893022e752e9ab80b8.jpg"
         },
@@ -667,6 +672,7 @@
                 24
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Herbert.Fowler@example.org",
             "image_file": "images/f24117622cccc54bffd4e87d6ef731317d6024e0.jpg"
         },
@@ -698,11 +704,205 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Sarah.Page@example.org",
             "image_file": "images/3ee70b0c4caaab79004f176d2b19e1e5752de676.jpg"
         },
         {
             "ref": 132,
+            "initial": true,
+            "titles": {
+                "de": "Offene Matte",
+                "en": "Open Mat"
+            },
+            "descriptions": {
+                "de": "Die Matte ist drei Stunden lang offen für alle Gürtelfarben. Übt, was ihr im Training nicht schafft, sucht euch Partner für Randori oder lasst euch eine Technik noch einmal zeigen. Kommen und gehen, wann ihr wollt.",
+                "en": "The mat is open for three hours to every belt colour. Practise what you never get to in training, find partners for randori, or have a technique shown once more. Come and go as you like."
+            },
+            "teasers": {
+                "de": "Ein Samstagvormittag ohne Trainingsplan: freies Üben, Randori und Fragen an die Trainer.",
+                "en": "A Saturday morning without a training plan: free practice, randori and questions to the coaches."
+            },
+            "meta_descriptions": [],
+            "start": "2026-12-12T10:00:00+01:00",
+            "stop": "2026-12-12T13:00:00+01:00",
+            "status": "published",
+            "type": "Regular",
+            "series_ref": null,
+            "featured": false,
+            "location_ref": 22,
+            "online_url": null,
+            "host_refs": [
+                22
+            ],
+            "external_rsvp": 0,
+            "announcement_sent_at": "2026-11-21T08:15:00+01:00",
+            "creator_email": "Scott.Clayton@example.org",
+            "image_file": "images/967a1722f16cf6b346500dd4f666deb174d63f1b.jpg"
+        },
+        {
+            "ref": 133,
+            "initial": true,
+            "titles": {
+                "de": "Kyu-Prüfung",
+                "en": "Kyu Grading"
+            },
+            "descriptions": {
+                "de": "Bitte bringt euren Judopass und die Prüfungsgebühr passend mit. Eltern und Freunde dürfen von der Tribüne zuschauen. Wer unsicher ist, ob er schon so weit ist, fragt Scott oder Sarah beim Training.",
+                "en": "Please bring your judo passport and the exact grading fee. Parents and friends are welcome to watch from the stand. If you are unsure whether you are ready, ask Scott or Sarah at training."
+            },
+            "teasers": {
+                "de": "Gürtelprüfung bis zum Grüngurt - für alle, die ihre Trainer dafür vorgeschlagen haben.",
+                "en": "Belt grading up to green belt - for everyone their coaches have put forward."
+            },
+            "meta_descriptions": [],
+            "start": "2026-12-18T17:30:00+01:00",
+            "stop": "2026-12-18T19:30:00+01:00",
+            "status": "published",
+            "type": "Regular",
+            "series_ref": null,
+            "featured": false,
+            "location_ref": 22,
+            "online_url": null,
+            "host_refs": [
+                22,
+                23
+            ],
+            "external_rsvp": 0,
+            "announcement_sent_at": "2026-11-23T07:45:00+01:00",
+            "creator_email": "Scott.Clayton@example.org",
+            "image_file": "images/7c806a8c3620d7a7d8b692c5506dc49f1f74c883.jpg"
+        },
+        {
+            "ref": 134,
+            "initial": true,
+            "titles": {
+                "de": "Workshop Fallschule",
+                "en": "Breakfall Workshop"
+            },
+            "descriptions": {
+                "de": "Herbert zeigt Schritt für Schritt, wie man sicher fällt - vom Sitzen bis zur freien Rolle. Ideal für Wiedereinsteiger und alle, die beim Randori lieber gelassener landen wollen. Keine Vorkenntnisse nötig.",
+                "en": "Herbert shows step by step how to fall safely - from sitting to the free roll. Ideal for returners and anyone who would like to land more calmly in randori. No experience needed."
+            },
+            "teasers": {
+                "de": "Ein Sonntagvormittag nur für Ukemi: sicher fallen, rückwärts, seitwärts und über die Schulter.",
+                "en": "A Sunday morning just for ukemi: falling safely backwards, sideways and over the shoulder."
+            },
+            "meta_descriptions": [],
+            "start": "2026-12-27T10:00:00+01:00",
+            "stop": "2026-12-27T13:00:00+01:00",
+            "status": "published",
+            "type": "Regular",
+            "series_ref": null,
+            "featured": false,
+            "location_ref": 22,
+            "online_url": null,
+            "host_refs": [
+                24
+            ],
+            "external_rsvp": 0,
+            "announcement_sent_at": "2026-11-26T20:10:00+01:00",
+            "creator_email": "Herbert.Fowler@example.org",
+            "image_file": "images/27f4f47485cfe3b2cf57f6854b8cd192bd0a93ba.jpg"
+        },
+        {
+            "ref": 135,
+            "initial": true,
+            "titles": {
+                "de": "Eltern-Kind-Training",
+                "en": "Parent and Child Training"
+            },
+            "descriptions": {
+                "de": "Die Kinder zeigen ihren Eltern, was sie gelernt haben, und probieren gemeinsam Spiele und erste Würfe aus. Bitte saubere Socken oder barfuß, keine Straßenschuhe auf der Matte.",
+                "en": "The children show their parents what they have learnt, and they try games and first throws together. Clean socks or bare feet, please, and no street shoes on the mat."
+            },
+            "teasers": {
+                "de": "Eine Stunde, in der die Eltern mit auf die Matte kommen - ohne Judoanzug, in Sportkleidung.",
+                "en": "An hour in which the parents join their children on the mat - no judo suit needed, sportswear is fine."
+            },
+            "meta_descriptions": [],
+            "start": "2026-12-30T17:00:00+01:00",
+            "stop": "2026-12-30T18:00:00+01:00",
+            "status": "published",
+            "type": "Regular",
+            "series_ref": null,
+            "featured": false,
+            "location_ref": 22,
+            "online_url": null,
+            "host_refs": [
+                23
+            ],
+            "external_rsvp": 0,
+            "announcement_sent_at": "2026-11-29T09:05:00+01:00",
+            "creator_email": "Sarah.Page@example.org",
+            "image_file": "images/868f6dd1080a029bc6670c92b8bd39acd99fe730.jpg"
+        },
+        {
+            "ref": 136,
+            "initial": true,
+            "titles": {
+                "de": "Kampfrichter-Lehrgang",
+                "en": "Referee Clinic"
+            },
+            "descriptions": {
+                "de": "Vormittags Theorie, nachmittags Praxis an echten Kämpfen auf der Wettkampfmatte. Geeignet ab dem Orangegurt und für Eltern, die bei Turnieren mithelfen wollen. Mittagessen bitte selbst mitbringen.",
+                "en": "Theory in the morning, practice on real bouts on the competition mat in the afternoon. Suitable from orange belt up and for parents who want to help at tournaments. Please bring your own lunch."
+            },
+            "teasers": {
+                "de": "Ein Tag mit den Regeln: Wertungen, Strafen und Handzeichen - die Grundlage für die Kampfrichterlizenz.",
+                "en": "A day with the rules: scores, penalties and hand signals - the basis for the referee licence."
+            },
+            "meta_descriptions": [],
+            "start": "2027-01-09T09:30:00+01:00",
+            "stop": "2027-01-09T16:00:00+01:00",
+            "status": "published",
+            "type": "Regular",
+            "series_ref": null,
+            "featured": false,
+            "location_ref": 23,
+            "online_url": null,
+            "host_refs": [
+                22
+            ],
+            "external_rsvp": 0,
+            "announcement_sent_at": null,
+            "creator_email": "Scott.Clayton@example.org",
+            "image_file": "images/78710ff30eb2cae4e00db61b2421bc8b88c7baac.jpg"
+        },
+        {
+            "ref": 137,
+            "initial": true,
+            "titles": {
+                "de": "Vereinsabend",
+                "en": "Club Evening"
+            },
+            "descriptions": {
+                "de": "Wir zeigen Fotos und Videos der Turniere, ehren die Prüflinge der letzten Monate und planen gemeinsam das nächste Jahr. Familien sind herzlich willkommen. Bitte tragt euch für das Buffet in die Liste am Schwarzen Brett ein.",
+                "en": "We show photos and videos from the tournaments, honour the graduates of the past months and plan the next year together. Families are very welcome. Please put your name on the buffet list on the notice board."
+            },
+            "teasers": {
+                "de": "Ein Abend ohne Matte: Rückblick auf die Saison, Ehrungen und ein Buffet, zu dem alle etwas mitbringen.",
+                "en": "An evening off the mat: a look back at the season, honours and a buffet everyone brings something to."
+            },
+            "meta_descriptions": [],
+            "start": "2027-01-15T19:00:00+01:00",
+            "stop": "2027-01-15T22:00:00+01:00",
+            "status": "published",
+            "type": "Regular",
+            "series_ref": null,
+            "featured": false,
+            "location_ref": 22,
+            "online_url": null,
+            "host_refs": [
+                22
+            ],
+            "external_rsvp": 0,
+            "announcement_sent_at": null,
+            "creator_email": "Franklin.Mays@example.org",
+            "image_file": null
+        },
+        {
+            "ref": 138,
             "initial": true,
             "titles": {
                 "de": "Jahreshauptversammlung 2026",
@@ -727,11 +927,12 @@
             "online_url": null,
             "host_refs": [],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Franklin.Mays@example.org",
             "image_file": null
         },
         {
-            "ref": 133,
+            "ref": 139,
             "initial": true,
             "titles": {
                 "de": "Außerordentliche Mitgliederversammlung",
@@ -756,11 +957,12 @@
             "online_url": null,
             "host_refs": [],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Franklin.Mays@example.org",
             "image_file": null
         },
         {
-            "ref": 134,
+            "ref": 140,
             "initial": true,
             "titles": {
                 "de": "Mitgliederversammlung zur Deutschen Meisterschaft",
@@ -785,11 +987,12 @@
             "online_url": null,
             "host_refs": [],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Franklin.Mays@example.org",
             "image_file": null
         },
         {
-            "ref": 135,
+            "ref": 141,
             "initial": true,
             "titles": {
                 "de": "Sommerfest 2025",
@@ -814,11 +1017,12 @@
             "online_url": null,
             "host_refs": [],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Franklin.Mays@example.org",
             "image_file": null
         },
         {
-            "ref": 136,
+            "ref": 142,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -845,11 +1049,12 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Sarah.Page@example.org",
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 137,
+            "ref": 143,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -876,11 +1081,12 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Sarah.Page@example.org",
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 138,
+            "ref": 144,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -907,11 +1113,12 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Sarah.Page@example.org",
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 139,
+            "ref": 145,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -938,11 +1145,12 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Sarah.Page@example.org",
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 140,
+            "ref": 146,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -969,11 +1177,12 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Sarah.Page@example.org",
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 141,
+            "ref": 147,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1000,11 +1209,12 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Sarah.Page@example.org",
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 142,
+            "ref": 148,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1031,11 +1241,12 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Sarah.Page@example.org",
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 143,
+            "ref": 149,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1062,11 +1273,12 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Sarah.Page@example.org",
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 144,
+            "ref": 150,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1093,11 +1305,12 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Sarah.Page@example.org",
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 145,
+            "ref": 151,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1124,11 +1337,12 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Sarah.Page@example.org",
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 146,
+            "ref": 152,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1155,11 +1369,12 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Sarah.Page@example.org",
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 147,
+            "ref": 153,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1186,11 +1401,12 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Sarah.Page@example.org",
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 148,
+            "ref": 154,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1217,11 +1433,12 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Sarah.Page@example.org",
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 149,
+            "ref": 155,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1248,11 +1465,12 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Sarah.Page@example.org",
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 150,
+            "ref": 156,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1279,11 +1497,12 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Sarah.Page@example.org",
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 151,
+            "ref": 157,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1310,11 +1529,12 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Sarah.Page@example.org",
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 152,
+            "ref": 158,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1341,11 +1561,12 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Sarah.Page@example.org",
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 153,
+            "ref": 159,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1372,11 +1593,12 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Sarah.Page@example.org",
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 154,
+            "ref": 160,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1403,11 +1625,12 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Sarah.Page@example.org",
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 155,
+            "ref": 161,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1434,11 +1657,12 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Sarah.Page@example.org",
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 156,
+            "ref": 162,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1465,11 +1689,12 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Sarah.Page@example.org",
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 157,
+            "ref": 163,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1496,11 +1721,12 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Sarah.Page@example.org",
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 158,
+            "ref": 164,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1527,11 +1753,12 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Sarah.Page@example.org",
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 159,
+            "ref": 165,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1558,11 +1785,12 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Sarah.Page@example.org",
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 160,
+            "ref": 166,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1589,11 +1817,12 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Sarah.Page@example.org",
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 161,
+            "ref": 167,
             "initial": false,
             "titles": {
                 "de": "Judo für Anfänger",
@@ -1620,11 +1849,12 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Sarah.Page@example.org",
             "image_file": "images/13135bad32b0cff2f2e6f8fb5061af910ad017b2.jpg"
         },
         {
-            "ref": 162,
+            "ref": 168,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1651,11 +1881,12 @@
                 22
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Scott.Clayton@example.org",
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 163,
+            "ref": 169,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1682,11 +1913,12 @@
                 22
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Scott.Clayton@example.org",
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 164,
+            "ref": 170,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1713,11 +1945,12 @@
                 22
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Scott.Clayton@example.org",
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 165,
+            "ref": 171,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1744,11 +1977,12 @@
                 22
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Scott.Clayton@example.org",
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 166,
+            "ref": 172,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1775,11 +2009,12 @@
                 22
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Scott.Clayton@example.org",
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 167,
+            "ref": 173,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1806,11 +2041,12 @@
                 22
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Scott.Clayton@example.org",
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 168,
+            "ref": 174,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1837,11 +2073,12 @@
                 22
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Scott.Clayton@example.org",
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 169,
+            "ref": 175,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1868,11 +2105,12 @@
                 22
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Scott.Clayton@example.org",
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 170,
+            "ref": 176,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1899,11 +2137,12 @@
                 22
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Scott.Clayton@example.org",
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 171,
+            "ref": 177,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1930,11 +2169,12 @@
                 22
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Scott.Clayton@example.org",
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 172,
+            "ref": 178,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1961,11 +2201,12 @@
                 22
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Scott.Clayton@example.org",
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 173,
+            "ref": 179,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -1992,11 +2233,12 @@
                 22
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Scott.Clayton@example.org",
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 174,
+            "ref": 180,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -2023,11 +2265,12 @@
                 22
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Scott.Clayton@example.org",
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 175,
+            "ref": 181,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -2054,11 +2297,12 @@
                 22
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Scott.Clayton@example.org",
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 176,
+            "ref": 182,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -2085,11 +2329,12 @@
                 22
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Scott.Clayton@example.org",
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 177,
+            "ref": 183,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -2116,11 +2361,12 @@
                 22
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Scott.Clayton@example.org",
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 178,
+            "ref": 184,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -2147,11 +2393,12 @@
                 22
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Scott.Clayton@example.org",
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 179,
+            "ref": 185,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -2178,11 +2425,12 @@
                 22
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Scott.Clayton@example.org",
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 180,
+            "ref": 186,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -2209,11 +2457,12 @@
                 22
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Scott.Clayton@example.org",
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 181,
+            "ref": 187,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -2240,11 +2489,12 @@
                 22
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Scott.Clayton@example.org",
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 182,
+            "ref": 188,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -2271,11 +2521,12 @@
                 22
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Scott.Clayton@example.org",
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 183,
+            "ref": 189,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -2302,11 +2553,12 @@
                 22
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Scott.Clayton@example.org",
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 184,
+            "ref": 190,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -2333,11 +2585,12 @@
                 22
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Scott.Clayton@example.org",
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 185,
+            "ref": 191,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -2364,11 +2617,12 @@
                 22
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Scott.Clayton@example.org",
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 186,
+            "ref": 192,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -2395,11 +2649,12 @@
                 22
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Scott.Clayton@example.org",
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 187,
+            "ref": 193,
             "initial": false,
             "titles": {
                 "de": "Fortgeschrittene und Wettkampf",
@@ -2426,11 +2681,12 @@
                 22
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Scott.Clayton@example.org",
             "image_file": "images/8847a1708d859fa8a31d0564e1118d1272f06731.jpg"
         },
         {
-            "ref": 188,
+            "ref": 194,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2457,11 +2713,12 @@
                 24
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Herbert.Fowler@example.org",
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 189,
+            "ref": 195,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2488,11 +2745,12 @@
                 24
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Herbert.Fowler@example.org",
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 190,
+            "ref": 196,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2519,11 +2777,12 @@
                 24
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Herbert.Fowler@example.org",
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 191,
+            "ref": 197,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2550,11 +2809,12 @@
                 24
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Herbert.Fowler@example.org",
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 192,
+            "ref": 198,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2581,11 +2841,12 @@
                 24
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Herbert.Fowler@example.org",
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 193,
+            "ref": 199,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2612,11 +2873,12 @@
                 24
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Herbert.Fowler@example.org",
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 194,
+            "ref": 200,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2643,11 +2905,12 @@
                 24
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Herbert.Fowler@example.org",
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 195,
+            "ref": 201,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2674,11 +2937,12 @@
                 24
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Herbert.Fowler@example.org",
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 196,
+            "ref": 202,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2705,11 +2969,12 @@
                 24
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Herbert.Fowler@example.org",
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 197,
+            "ref": 203,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2736,11 +3001,12 @@
                 24
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Herbert.Fowler@example.org",
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 198,
+            "ref": 204,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2767,11 +3033,12 @@
                 24
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Herbert.Fowler@example.org",
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 199,
+            "ref": 205,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2798,11 +3065,12 @@
                 24
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Herbert.Fowler@example.org",
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 200,
+            "ref": 206,
             "initial": false,
             "titles": {
                 "de": "Judo 40+",
@@ -2829,11 +3097,12 @@
                 24
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Herbert.Fowler@example.org",
             "image_file": "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg"
         },
         {
-            "ref": 201,
+            "ref": 207,
             "initial": false,
             "titles": {
                 "de": "Möwen-Pokal",
@@ -2861,11 +3130,12 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Franklin.Mays@example.org",
             "image_file": "images/2cc39e5b8e564f5008f7bc21adf65e4d27974cd4.jpg"
         },
         {
-            "ref": 202,
+            "ref": 208,
             "initial": false,
             "titles": {
                 "de": "Möwen-Pokal",
@@ -2893,11 +3163,12 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Franklin.Mays@example.org",
             "image_file": "images/2cc39e5b8e564f5008f7bc21adf65e4d27974cd4.jpg"
         },
         {
-            "ref": 203,
+            "ref": 209,
             "initial": false,
             "titles": {
                 "de": "Möwen-Pokal",
@@ -2925,11 +3196,12 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Franklin.Mays@example.org",
             "image_file": "images/2cc39e5b8e564f5008f7bc21adf65e4d27974cd4.jpg"
         },
         {
-            "ref": 204,
+            "ref": 210,
             "initial": false,
             "titles": {
                 "de": "Möwen-Pokal",
@@ -2957,11 +3229,12 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Franklin.Mays@example.org",
             "image_file": "images/2cc39e5b8e564f5008f7bc21adf65e4d27974cd4.jpg"
         },
         {
-            "ref": 205,
+            "ref": 211,
             "initial": false,
             "titles": {
                 "de": "Möwen-Pokal",
@@ -2989,11 +3262,12 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Franklin.Mays@example.org",
             "image_file": "images/2cc39e5b8e564f5008f7bc21adf65e4d27974cd4.jpg"
         },
         {
-            "ref": 206,
+            "ref": 212,
             "initial": false,
             "titles": {
                 "de": "Hanse-Mannschaftsturnier",
@@ -3020,11 +3294,12 @@
                 22
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Scott.Clayton@example.org",
             "image_file": "images/f95d5c8f6a90e65d073527893022e752e9ab80b8.jpg"
         },
         {
-            "ref": 207,
+            "ref": 213,
             "initial": false,
             "titles": {
                 "de": "Hanse-Mannschaftsturnier",
@@ -3051,11 +3326,12 @@
                 22
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Scott.Clayton@example.org",
             "image_file": "images/f95d5c8f6a90e65d073527893022e752e9ab80b8.jpg"
         },
         {
-            "ref": 208,
+            "ref": 214,
             "initial": false,
             "titles": {
                 "de": "Hanse-Mannschaftsturnier",
@@ -3082,11 +3358,12 @@
                 22
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Scott.Clayton@example.org",
             "image_file": "images/f95d5c8f6a90e65d073527893022e752e9ab80b8.jpg"
         },
         {
-            "ref": 209,
+            "ref": 215,
             "initial": false,
             "titles": {
                 "de": "Hanse-Mannschaftsturnier",
@@ -3113,11 +3390,12 @@
                 22
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Scott.Clayton@example.org",
             "image_file": "images/f95d5c8f6a90e65d073527893022e752e9ab80b8.jpg"
         },
         {
-            "ref": 210,
+            "ref": 216,
             "initial": false,
             "titles": {
                 "de": "Hanse-Mannschaftsturnier",
@@ -3144,11 +3422,12 @@
                 22
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Scott.Clayton@example.org",
             "image_file": "images/f95d5c8f6a90e65d073527893022e752e9ab80b8.jpg"
         },
         {
-            "ref": 211,
+            "ref": 217,
             "initial": false,
             "titles": {
                 "de": "Kata-Tag",
@@ -3175,11 +3454,12 @@
                 24
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Herbert.Fowler@example.org",
             "image_file": "images/f24117622cccc54bffd4e87d6ef731317d6024e0.jpg"
         },
         {
-            "ref": 212,
+            "ref": 218,
             "initial": false,
             "titles": {
                 "de": "Kata-Tag",
@@ -3206,11 +3486,12 @@
                 24
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Herbert.Fowler@example.org",
             "image_file": "images/f24117622cccc54bffd4e87d6ef731317d6024e0.jpg"
         },
         {
-            "ref": 213,
+            "ref": 219,
             "initial": false,
             "titles": {
                 "de": "Kata-Tag",
@@ -3237,11 +3518,12 @@
                 24
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Herbert.Fowler@example.org",
             "image_file": "images/f24117622cccc54bffd4e87d6ef731317d6024e0.jpg"
         },
         {
-            "ref": 214,
+            "ref": 220,
             "initial": false,
             "titles": {
                 "de": "Kata-Tag",
@@ -3268,11 +3550,12 @@
                 24
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Herbert.Fowler@example.org",
             "image_file": "images/f24117622cccc54bffd4e87d6ef731317d6024e0.jpg"
         },
         {
-            "ref": 215,
+            "ref": 221,
             "initial": false,
             "titles": {
                 "de": "Kata-Tag",
@@ -3299,11 +3582,12 @@
                 24
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Herbert.Fowler@example.org",
             "image_file": "images/f24117622cccc54bffd4e87d6ef731317d6024e0.jpg"
         },
         {
-            "ref": 216,
+            "ref": 222,
             "initial": false,
             "titles": {
                 "de": "Nikolausturnier",
@@ -3330,11 +3614,12 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Sarah.Page@example.org",
             "image_file": "images/3ee70b0c4caaab79004f176d2b19e1e5752de676.jpg"
         },
         {
-            "ref": 217,
+            "ref": 223,
             "initial": false,
             "titles": {
                 "de": "Nikolausturnier",
@@ -3361,11 +3646,12 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Sarah.Page@example.org",
             "image_file": "images/3ee70b0c4caaab79004f176d2b19e1e5752de676.jpg"
         },
         {
-            "ref": 218,
+            "ref": 224,
             "initial": false,
             "titles": {
                 "de": "Nikolausturnier",
@@ -3392,11 +3678,12 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Sarah.Page@example.org",
             "image_file": "images/3ee70b0c4caaab79004f176d2b19e1e5752de676.jpg"
         },
         {
-            "ref": 219,
+            "ref": 225,
             "initial": false,
             "titles": {
                 "de": "Nikolausturnier",
@@ -3423,11 +3710,12 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Sarah.Page@example.org",
             "image_file": "images/3ee70b0c4caaab79004f176d2b19e1e5752de676.jpg"
         },
         {
-            "ref": 220,
+            "ref": 226,
             "initial": false,
             "titles": {
                 "de": "Nikolausturnier",
@@ -3454,6 +3742,7 @@
                 23
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Sarah.Page@example.org",
             "image_file": "images/3ee70b0c4caaab79004f176d2b19e1e5752de676.jpg"
         }
@@ -3785,107 +4074,217 @@
             "guests": 0
         },
         {
-            "event_ref": 136,
-            "email": "Caitlyn.King@example.org",
-            "guests": 0
-        },
-        {
-            "event_ref": 136,
-            "email": "Joshua.Wilson@example.org",
-            "guests": 0
-        },
-        {
-            "event_ref": 136,
-            "email": "Kelly.Williams@example.org",
-            "guests": 0
-        },
-        {
-            "event_ref": 136,
-            "email": "Liam.Hood@example.org",
-            "guests": 0
-        },
-        {
-            "event_ref": 136,
-            "email": "Lucy.Bond@example.org",
-            "guests": 0
-        },
-        {
-            "event_ref": 136,
-            "email": "Sarah.Page@example.org",
-            "guests": 0
-        },
-        {
-            "event_ref": 162,
+            "event_ref": 132,
             "email": "Anita.Cruz@example.org",
             "guests": 0
         },
         {
-            "event_ref": 162,
-            "email": "Franklin.Mays@example.org",
+            "event_ref": 132,
+            "email": "Jackson.Reed@example.org",
             "guests": 0
         },
         {
-            "event_ref": 162,
+            "event_ref": 132,
             "email": "Mikey.Lawrence@example.org",
             "guests": 0
         },
         {
-            "event_ref": 162,
+            "event_ref": 132,
             "email": "Rhianna.Shepard@example.org",
             "guests": 0
         },
         {
-            "event_ref": 162,
+            "event_ref": 132,
             "email": "Scott.Clayton@example.org",
             "guests": 0
         },
         {
-            "event_ref": 188,
-            "email": "Benedict.Doherty@example.org",
+            "event_ref": 133,
+            "email": "Caitlyn.King@example.org",
             "guests": 0
         },
         {
-            "event_ref": 188,
-            "email": "Clifford.Jennings@example.org",
-            "guests": 0
-        },
-        {
-            "event_ref": 188,
-            "email": "Frank.Whitaker@example.org",
-            "guests": 0
-        },
-        {
-            "event_ref": 188,
-            "email": "Herbert.Fowler@example.org",
-            "guests": 0
-        },
-        {
-            "event_ref": 216,
-            "email": "Franklin.Mays@example.org",
-            "guests": 0
-        },
-        {
-            "event_ref": 216,
-            "email": "Jordan.Burgess@example.org",
-            "guests": 0
-        },
-        {
-            "event_ref": 216,
+            "event_ref": 133,
             "email": "Joshua.Wilson@example.org",
             "guests": 0
         },
         {
-            "event_ref": 216,
+            "event_ref": 133,
+            "email": "Kelly.Williams@example.org",
+            "guests": 0
+        },
+        {
+            "event_ref": 133,
+            "email": "Liam.Hood@example.org",
+            "guests": 0
+        },
+        {
+            "event_ref": 133,
             "email": "Lucy.Bond@example.org",
             "guests": 0
         },
         {
-            "event_ref": 216,
+            "event_ref": 133,
+            "email": "Sarah.Page@example.org",
+            "guests": 0
+        },
+        {
+            "event_ref": 133,
+            "email": "Scott.Clayton@example.org",
+            "guests": 0
+        },
+        {
+            "event_ref": 134,
+            "email": "Benedict.Doherty@example.org",
+            "guests": 0
+        },
+        {
+            "event_ref": 134,
+            "email": "Frank.Whitaker@example.org",
+            "guests": 0
+        },
+        {
+            "event_ref": 134,
+            "email": "Herbert.Fowler@example.org",
+            "guests": 0
+        },
+        {
+            "event_ref": 134,
+            "email": "Sally.Mason@example.org",
+            "guests": 0
+        },
+        {
+            "event_ref": 135,
+            "email": "Eva.Bond@example.org",
+            "guests": 0
+        },
+        {
+            "event_ref": 135,
+            "email": "Lucy.Bond@example.org",
+            "guests": 0
+        },
+        {
+            "event_ref": 135,
+            "email": "Sarah.Page@example.org",
+            "guests": 0
+        },
+        {
+            "event_ref": 136,
+            "email": "Anita.Cruz@example.org",
+            "guests": 0
+        },
+        {
+            "event_ref": 136,
+            "email": "Scott.Clayton@example.org",
+            "guests": 0
+        },
+        {
+            "event_ref": 137,
+            "email": "Franklin.Mays@example.org",
+            "guests": 0
+        },
+        {
+            "event_ref": 142,
+            "email": "Caitlyn.King@example.org",
+            "guests": 0
+        },
+        {
+            "event_ref": 142,
+            "email": "Joshua.Wilson@example.org",
+            "guests": 0
+        },
+        {
+            "event_ref": 142,
+            "email": "Kelly.Williams@example.org",
+            "guests": 0
+        },
+        {
+            "event_ref": 142,
+            "email": "Liam.Hood@example.org",
+            "guests": 0
+        },
+        {
+            "event_ref": 142,
+            "email": "Lucy.Bond@example.org",
+            "guests": 0
+        },
+        {
+            "event_ref": 142,
+            "email": "Sarah.Page@example.org",
+            "guests": 0
+        },
+        {
+            "event_ref": 168,
+            "email": "Anita.Cruz@example.org",
+            "guests": 0
+        },
+        {
+            "event_ref": 168,
+            "email": "Franklin.Mays@example.org",
+            "guests": 0
+        },
+        {
+            "event_ref": 168,
+            "email": "Mikey.Lawrence@example.org",
+            "guests": 0
+        },
+        {
+            "event_ref": 168,
+            "email": "Rhianna.Shepard@example.org",
+            "guests": 0
+        },
+        {
+            "event_ref": 168,
+            "email": "Scott.Clayton@example.org",
+            "guests": 0
+        },
+        {
+            "event_ref": 194,
+            "email": "Benedict.Doherty@example.org",
+            "guests": 0
+        },
+        {
+            "event_ref": 194,
+            "email": "Clifford.Jennings@example.org",
+            "guests": 0
+        },
+        {
+            "event_ref": 194,
+            "email": "Frank.Whitaker@example.org",
+            "guests": 0
+        },
+        {
+            "event_ref": 194,
+            "email": "Herbert.Fowler@example.org",
+            "guests": 0
+        },
+        {
+            "event_ref": 222,
+            "email": "Franklin.Mays@example.org",
+            "guests": 0
+        },
+        {
+            "event_ref": 222,
+            "email": "Jordan.Burgess@example.org",
+            "guests": 0
+        },
+        {
+            "event_ref": 222,
+            "email": "Joshua.Wilson@example.org",
+            "guests": 0
+        },
+        {
+            "event_ref": 222,
+            "email": "Lucy.Bond@example.org",
+            "guests": 0
+        },
+        {
+            "event_ref": 222,
             "email": "Rhea.Levine@example.org",
             "guests": 0
         },
         {
-            "event_ref": 216,
+            "event_ref": 222,
             "email": "Sarah.Page@example.org",
             "guests": 0
         }
@@ -3917,7 +4316,7 @@
                         "buttonText": "Trainingszeiten",
                         "color": "#1F3A5F"
                     },
-                    "image_file": "images/967a1722f16cf6b346500dd4f666deb174d63f1b.jpg"
+                    "image_file": "images/09784e053f745cd2960c804bc7aca9b3a9053d6b.jpg"
                 },
                 {
                     "language": "en",
@@ -3931,7 +4330,7 @@
                         "buttonText": "Training times",
                         "color": "#1F3A5F"
                     },
-                    "image_file": "images/27f4f47485cfe3b2cf57f6854b8cd192bd0a93ba.jpg"
+                    "image_file": "images/921726d340397d3c68fbe8f1cf8ff778ba8cae02.jpg"
                 },
                 {
                     "language": "de",
@@ -4015,7 +4414,7 @@
                         "headline": "Turniere im Jahr",
                         "text": "Kata-Tag im März, Möwen-Pokal im Juni, Hanse-Mannschaftsturnier im Oktober und das Nikolausturnier im Dezember.\nZuschauer sind immer willkommen."
                     },
-                    "image_file": "images/78710ff30eb2cae4e00db61b2421bc8b88c7baac.jpg"
+                    "image_file": "images/0ed112b5f7856ea958c672425a427d0d0eac5034.jpg"
                 },
                 {
                     "language": "en",
@@ -4025,7 +4424,7 @@
                         "headline": "Tournaments through the year",
                         "text": "Kata Day in March, the Möwen Cup in June, the Hanse team tournament in October and the St Nicholas tournament in December.\nSpectators are always welcome."
                     },
-                    "image_file": "images/0ed112b5f7856ea958c672425a427d0d0eac5034.jpg"
+                    "image_file": "images/e650850494d8b7204cfbf815f9bce37465c6eb07.jpg"
                 },
                 {
                     "language": "de",
@@ -4091,7 +4490,7 @@
                         "title": "Unsere Geschichte",
                         "content": "<p>Angefangen hat alles im Frühjahr 1963 im Hinterzimmer einer Barmbeker Eckkneipe. Hinrich „Hein“ Lüders, Schauermann im Hafen, hatte Judo während seiner Zeit bei der Marine kennengelernt und wollte nicht mehr darauf verzichten. Mit sechs Kollegen und Nachbarn gründete er am 2. April 1963 den Judo-Club Möwe - benannt nach den Möwen, die über den Kränen am Kai kreisten.</p>\n<p>Trainiert wurde zuerst auf geliehenen Turnmatten in der Halle der Schule am Osterbek. Die Matten rutschten bei jedem Wurf auseinander, also hielt eine alte Persenning aus dem Hafen sie zusammen. Als Judo 1964 in Tokio olympisch wurde, standen plötzlich Schlangen vor der Hallentür: Ende 1965 hatte der Verein über hundert Mitglieder.</p>\n<p>1968 bestanden die ersten Möwen ihre Prüfung zum 1. Dan. In den Achtzigern stellte der Verein seine erste Frauenmannschaft auf, angeführt von Gisela Hartmann, und 1989 konnte er mit Spenden, einer Tombola und vielen Arbeitsstunden endlich eigene Tatami kaufen. Sie liegen bis heute in der Halle, die Ecken inzwischen mehrfach geflickt.</p>\n<p>Zum 50. Geburtstag 2013 kamen ehemalige Mitglieder aus ganz Deutschland zur Jubiläumsgala in die Turnhalle. Hein Lüders stand mit achtzig Jahren noch einmal auf der Matte und verbeugte sich vor seinen Urenkeln. Er ist 2024 gestorben. Seine Familie trainiert in der dritten und vierten Generation bei uns.</p>\n<p>Heute hat der Verein rund 120 Mitglieder zwischen sechs und über achtzig Jahren. Die Jüngsten sammeln in der Judo-Safari des Deutschen Judo-Bundes Tiere statt Gürtel, die Wettkampfgruppe fährt zu Turnieren in ganz Norddeutschland, und die Gruppe 40+ hat sich der Kata und dem lockeren Randori verschrieben.</p>\n"
                     },
-                    "image_file": "images/e650850494d8b7204cfbf815f9bce37465c6eb07.jpg"
+                    "image_file": "images/df9143b8eb885ec899d06a8320159bc2d6c78a49.jpg"
                 },
                 {
                     "language": "en",
@@ -4101,7 +4500,7 @@
                         "title": "Our story",
                         "content": "<p>It all began in the spring of 1963 in the back room of a corner pub in Barmbek. Hinrich \"Hein\" Lüders, a dock worker in the port, had learned judo during his years in the navy and was not willing to give it up. With six colleagues and neighbours he founded the Judo-Club Möwe on 2 April 1963, named after the seagulls - Möwen - that circled above the cranes on the quay.</p>\n<p>The first sessions took place on borrowed gymnastics mats in the hall of the Osterbek school. The mats slid apart with every throw, so an old tarpaulin from the harbour held them together. When judo became an Olympic sport in Tokyo in 1964, there were suddenly queues at the gym door: by the end of 1965 the club had more than a hundred members.</p>\n<p>In 1968 the first members passed their 1st Dan grading. In the eighties the club fielded its first women's team, led by Gisela Hartmann, and in 1989 donations, a raffle and a great many volunteer hours finally paid for tatami of its own. They are still in the hall today, their corners patched more than once.</p>\n<p>For the 50th anniversary in 2013, former members came from all over Germany to the gala in the gym. At eighty, Hein Lüders stepped onto the mat one more time and bowed to his great-grandchildren. He died in 2024. His family trains with us in the third and fourth generation.</p>\n<p>Today the club has about 120 members aged six to over eighty. The youngest collect animals instead of belts in the German Judo Federation's Judo-Safari, the competition group travels to tournaments all over northern Germany, and the 40+ group has given itself to kata and easy-going randori.</p>\n"
                     },
-                    "image_file": "images/df9143b8eb885ec899d06a8320159bc2d6c78a49.jpg"
+                    "image_file": "images/9c7a22c3d18e535300ab23a99542ec680e58d79f.jpg"
                 },
                 {
                     "language": "de",
@@ -4169,7 +4568,7 @@
                         "title": "Unsere Gruppen",
                         "content": "<ul>\n<li><strong>Anfänger</strong> - Montag und Donnerstag, 17:00 bis 18:15 Uhr. Für Kinder ab sechs Jahren und alle, die neu anfangen. Wir üben Fallschule, die ersten Würfe und Haltegriffe, und die Jüngsten sammeln in der Judo-Safari Tiere statt Gürtel.</li>\n<li><strong>Fortgeschrittene und Wettkampf</strong> - Dienstag und Freitag, 18:30 bis 20:30 Uhr. Ab dem gelben Gürtel. Technik, Kombinationen, Randori und Vorbereitung auf Turniere und Prüfungen.</li>\n<li><strong>Judo 40+</strong> - Mittwoch, 19:00 bis 20:30 Uhr. Kata, Bodenarbeit und lockeres Randori in eigenem Tempo. Der Einstieg ist jederzeit möglich, auch ganz ohne Vorkenntnisse oder nach zwanzig Jahren Pause.</li>\n</ul>\n"
                     },
-                    "image_file": "images/09784e053f745cd2960c804bc7aca9b3a9053d6b.jpg"
+                    "image_file": "images/13e72d179526eb080e4500c8e5d6f3900e5c5a6c.jpg"
                 },
                 {
                     "language": "en",
@@ -4179,7 +4578,7 @@
                         "title": "Our groups",
                         "content": "<ul>\n<li><strong>Beginners</strong> - Monday and Thursday, 17:00 to 18:15. For children from six and anyone starting out. We practise breakfalls, the first throws and hold-downs, and the youngest collect animals instead of belts in the Judo-Safari.</li>\n<li><strong>Advanced and competition</strong> - Tuesday and Friday, 18:30 to 20:30. From the yellow belt up. Technique, combinations, randori, and preparation for tournaments and gradings.</li>\n<li><strong>Judo 40+</strong> - Wednesday, 19:00 to 20:30. Kata, groundwork and easy-going randori at your own pace. You can join at any time, with no experience at all or after a twenty-year break.</li>\n</ul>\n"
                     },
-                    "image_file": "images/921726d340397d3c68fbe8f1cf8ff778ba8cae02.jpg"
+                    "image_file": "images/cd2a35ecff9073340b8789af98e9d1681d33fda3.jpg"
                 },
                 {
                     "language": "de",
@@ -4189,7 +4588,7 @@
                         "title": "Gürtel und Prüfungen",
                         "content": "<p>Zweimal im Jahr, im Juni und im Dezember, legen unsere Mitglieder ihre Kyu-Prüfungen ab. Geprüft wird nach der Prüfungsordnung des Deutschen Judo-Bundes, mit Wartezeiten zwischen den Graden und einem gültigen Judo-Pass.</p>\n<p>Die Gürtelfarben der Schülergrade: weiß, weiß-gelb (8. Kyu), gelb (7. Kyu), gelb-orange (6. Kyu), orange (5. Kyu), orange-grün (4. Kyu), grün (3. Kyu), blau (2. Kyu) und braun (1. Kyu). Danach folgt der schwarze Gürtel mit den Dan-Graden. Bei uns tragen ihn zurzeit vierzehn Mitglieder.</p>\n"
                     },
-                    "image_file": "images/7c806a8c3620d7a7d8b692c5506dc49f1f74c883.jpg"
+                    "image_file": "images/d80eeb1ffa2906d008bfaa1ab6fc929898b86597.jpg"
                 },
                 {
                     "language": "en",
@@ -4199,7 +4598,7 @@
                         "title": "Belts and gradings",
                         "content": "<p>Twice a year, in June and in December, our members take their kyu gradings. They follow the German Judo Federation's grading rules, with waiting times between grades and a valid judo passport.</p>\n<p>The belt colours of the student grades: white, white-yellow (8th kyu), yellow (7th kyu), yellow-orange (6th kyu), orange (5th kyu), orange-green (4th kyu), green (3rd kyu), blue (2nd kyu) and brown (1st kyu). After that comes the black belt with the dan grades. Fourteen of our members wear it today.</p>\n"
                     },
-                    "image_file": "images/868f6dd1080a029bc6670c92b8bd39acd99fe730.jpg"
+                    "image_file": "images/c9e4269080b8e83b111c28b10da1fd8187541f15.jpg"
                 },
                 {
                     "language": "de",
@@ -8671,7 +9070,7 @@
         "assemblies": [
             {
                 "ref": 1,
-                "event_ref": 132,
+                "event_ref": 138,
                 "title": "Jahreshauptversammlung 2026",
                 "body": "members",
                 "form": "in_person",
@@ -8861,7 +9260,7 @@
             },
             {
                 "ref": 3,
-                "event_ref": 134,
+                "event_ref": 140,
                 "title": "Mitgliederversammlung zur Deutschen Meisterschaft",
                 "body": "members",
                 "form": "hybrid",
@@ -8922,7 +9321,7 @@
             },
             {
                 "ref": 2,
-                "event_ref": 133,
+                "event_ref": 139,
                 "title": "Außerordentliche Mitgliederversammlung",
                 "body": "members",
                 "form": "in_person",
@@ -19644,7 +20043,7 @@
                 "kind": "cash",
                 "name": "Kasse Sommerfest 2025",
                 "iban": null,
-                "event_ref": 135,
+                "event_ref": 141,
                 "export_account": null,
                 "opening_balance": 0,
                 "opening_on": "2025-07-05",
@@ -21116,6 +21515,10 @@
             "attribution": "Matthäus Gehägeberg, CC BY-SA 4.0, via Wikimedia Commons",
             "attribution_not_required": false
         },
+        "images/13e72d179526eb080e4500c8e5d6f3900e5c5a6c.jpg": {
+            "attribution": "Norkiña, CC BY-SA 4.0, via Wikimedia Commons",
+            "attribution_not_required": false
+        },
         "images/27f4f47485cfe3b2cf57f6854b8cd192bd0a93ba.jpg": {
             "attribution": "Norkiña, CC BY-SA 4.0, via Wikimedia Commons",
             "attribution_not_required": false
@@ -21154,6 +21557,22 @@
         },
         "images/98f04a55b26e43ac576a0b3b4ef2d700ed51eb1b.jpg": {
             "attribution": "Norkiña, CC BY-SA 4.0, via Wikimedia Commons",
+            "attribution_not_required": false
+        },
+        "images/9c7a22c3d18e535300ab23a99542ec680e58d79f.jpg": {
+            "attribution": "IPPA photographer, CC BY 4.0, via Wikimedia Commons",
+            "attribution_not_required": false
+        },
+        "images/c9e4269080b8e83b111c28b10da1fd8187541f15.jpg": {
+            "attribution": "Matthäus Gehägeberg, CC BY-SA 4.0, via Wikimedia Commons",
+            "attribution_not_required": false
+        },
+        "images/cd2a35ecff9073340b8789af98e9d1681d33fda3.jpg": {
+            "attribution": "Norkiña, CC BY-SA 4.0, via Wikimedia Commons",
+            "attribution_not_required": false
+        },
+        "images/d80eeb1ffa2906d008bfaa1ab6fc929898b86597.jpg": {
+            "attribution": "Matthäus Gehägeberg, CC BY-SA 4.0, via Wikimedia Commons",
             "attribution_not_required": false
         },
         "images/df9143b8eb885ec899d06a8320159bc2d6c78a49.jpg": {

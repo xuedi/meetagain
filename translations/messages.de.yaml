@@ -236,6 +236,7 @@ events:
     button_upload_photo: 'Foto hochladen'
     button_filter: 'Filter'
     image_report_caption: 'Du kannst ein Bild <a href="%url%">melden</a>, falls etwas nicht stimmt.'
+    details_members_only: 'Die Details dieses Events - wo es stattfindet, die ganze Beschreibung und wer kommt - sind nur für Mitglieder sichtbar.'
     guest_login_prompt: 'Bitte %login_link%, um Kommentare und Bilder zu sehen und zu posten.'
     guest_login_link: 'einloggen'
     guest_register_prompt: 'Wenn du noch nicht registriert bist, bitte %register_link%.'
@@ -310,7 +311,7 @@ comment:
     flash_too_long: 'Dein Kommentar ist zu lang.'
     action_report: 'Kommentar melden'
     event_send_button: 'Hinzufügen & als Benachrichtigung an alle Zusagenden senden'
-    event_send_confirm: 'Dieser Kommentar geht per E-Mail an alle, die zugesagt haben (%count%). Eine E-Mail lässt sich nicht zurückholen.'
+    event_send_confirm: 'Dieser Kommentar geht per E-Mail an alle, die zugesagt haben (%count%). Eine E-Mail lässt sich nicht zurückholen. Wer Kommentar-Mails eingeschaltet hat, erfährt ohnehin von jedem Kommentar; dieser Versand erreicht sofort alle.'
     event_sent_note: 'Organisatoren können einen Kommentar auch per E-Mail an alle Teilnehmenden schicken.'
     sent_at: 'Dieser wurde am %date% verschickt.'
     send_modal_title: 'Per E-Mail senden?'
@@ -446,6 +447,8 @@ profile_config:
     toggle_event_reminder: 'Erinnerung am Veranstaltungstag'
     toggle_upcoming_events: 'Wöchentliche Vorschau anstehender Events'
     toggle_event_update: 'Änderungen an Events, an denen ich teilnehmen möchte'
+    toggle_event_comments: 'Neue Kommentare zu Events, an denen ich teilnehmen möchte'
+    toggle_event_announcements: 'Ankündigungen neuer Events'
     password_reset_hint: 'Falls du dein Passwort vergisst, kannst du es über die Passwort-%reset_link%-Funktion zurücksetzen.'
     password_reset_link_label: 'Zurücksetzen'
     blocked_empty: 'Du hast keine Nutzer blockiert.'
@@ -567,6 +570,8 @@ profile_social:
     activity_admin_event_edited_deleted: 'Gelöschten Event bearbeitet'
     activity_admin_event_cancelled: 'Event abgesagt: %event%'
     activity_admin_event_cancelled_deleted: 'Gelöschten Event abgesagt'
+    activity_admin_event_announced: 'Event angekündigt: %event% (%count% Empfänger)'
+    activity_admin_event_announced_deleted: 'Event angekündigt (gelöschtes Event, %count% Empfänger)'
     activity_admin_event_deleted: 'Event gelöscht: %event%'
     activity_admin_clean_import: 'Sauberer Import von %archive%'
     activity_admin_member_approved: 'Mitglied genehmigt: %user%'
@@ -887,6 +892,8 @@ global:
 email_upcoming_events:
     button_more_info: 'Mehr erfahren'
     button_rsvp: 'Ich bin dabei'
+    tag_online: 'Online'
+email_event_announcement:
     tag_online: 'Online'
 email_event_reminder:
     place_venue: 'Ort: %venue%'

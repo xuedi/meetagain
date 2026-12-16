@@ -5,6 +5,7 @@ namespace App\Service\Event;
 use App\Calendar\Entry;
 use App\Calendar\Writer;
 use App\Entity\Event;
+use App\Filter\Event\DetailVisibility;
 use App\Filter\Event\EventFilterService;
 use App\Repository\EventRepository;
 use App\Service\Config\ConfigService;
@@ -28,6 +29,7 @@ final readonly class CalendarFeedService
     public function __construct(
         private EventRepository $eventRepository,
         private EventFilterService $eventFilterService,
+        private DetailVisibility $detailVisibility,
         private Writer $writer,
         private UrlGeneratorInterface $urlGenerator,
         private UrlOwnerService $urlOwner,
@@ -53,9 +55,9 @@ final readonly class CalendarFeedService
         return $this->writer->write($entries, $this->calendarName($host, $locale), $this->hourBoundary());
     }
 
-    public function renderEvent(Event $event, string $host, string $locale): ?string
+    public function renderEvent(Event $event, string $host, string $locale, bool $detailsVisible): ?string
     {
-        $entry = $this->buildEntry($event, $locale);
+        $entry = $this->buildEntry($event, $locale, $detailsVisible);
         if (!$entry instanceof Entry) {
             return null;
         }
@@ -71,7 +73,7 @@ final readonly class CalendarFeedService
     {
         $entries = [];
         foreach ($this->eventRepository->findForCalendarFeed($this->windowStart(), $this->windowEnd(), self::MAX_ENTRIES, $allowedEventIds) as $event) {
-            $entry = $this->buildEntry($event, $locale);
+            $entry = $this->buildEntry($event, $locale, $this->detailVisibility->isVisibleToGuests($event));
             if (!$entry instanceof Entry) {
                 continue;
             }
@@ -82,7 +84,7 @@ final readonly class CalendarFeedService
         return $entries;
     }
 
-    private function buildEntry(Event $event, string $locale): ?Entry
+    private function buildEntry(Event $event, string $locale, bool $detailsVisible): ?Entry
     {
         $id = $event->getId();
         if ($id === null || $event->findTranslation($locale) === null) {
@@ -100,11 +102,11 @@ final readonly class CalendarFeedService
         return new Entry(
             uid: sprintf('event-%d@%s', $id, $this->uidDomain()),
             summary: $this->buildSummary($event, $locale),
-            description: $this->buildDescription($event, $locale, $url),
+            description: $this->buildDescription($event, $locale, $url, $detailsVisible),
             url: $url,
             start: $start,
             end: $end,
-            location: $this->buildLocation($event),
+            location: $detailsVisible ? $this->buildLocation($event) : null,
             cancelled: $event->isCanceled(),
         );
     }
@@ -119,10 +121,11 @@ final readonly class CalendarFeedService
         return $this->translator->trans('events.calendar_canceled_prefix', [], null, $locale) . ' ' . $title;
     }
 
-    private function buildDescription(Event $event, string $locale, string $url): string
+    private function buildDescription(Event $event, string $locale, string $url, bool $detailsVisible): string
     {
         $teaser = $this->normalize($event->getTeaser($locale));
-        $body = $teaser === '' ? $this->normalize($event->getDescription($locale)) : $teaser;
+        $useDescription = $teaser === '' && $detailsVisible;
+        $body = $useDescription ? $this->normalize($event->getDescription($locale)) : $teaser;
 
         if (mb_strlen($body) > self::DESCRIPTION_LIMIT) {
             $body = mb_substr($body, 0, self::DESCRIPTION_LIMIT) . '...';

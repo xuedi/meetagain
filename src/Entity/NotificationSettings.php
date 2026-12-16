@@ -17,6 +17,8 @@ class NotificationSettings implements JsonSerializable
         'eventReminder',
         'upcomingEvents',
         'attendedEventUpdate',
+        'attendedEventComments',
+        'eventAnnouncements',
         'forumReplies',
     ];
 
@@ -43,6 +45,10 @@ class NotificationSettings implements JsonSerializable
 
     public bool $attendedEventUpdate;
 
+    public bool $attendedEventComments;
+
+    public bool $eventAnnouncements;
+
     public bool $forumReplies;
 
     /** @var array<string, bool> */
@@ -66,6 +72,8 @@ class NotificationSettings implements JsonSerializable
         $this->eventReminder = $data['eventReminder'] ?? true;
         $this->upcomingEvents = $data['upcomingEvents'] ?? true;
         $this->attendedEventUpdate = $data['attendedEventUpdate'] ?? true;
+        $this->attendedEventComments = $data['attendedEventComments'] ?? false;
+        $this->eventAnnouncements = $data['eventAnnouncements'] ?? true;
         $this->forumReplies = $data['forumReplies'] ?? true;
 
         $push = is_array($data['push'] ?? null) ? $data['push'] : [];
@@ -100,6 +108,8 @@ class NotificationSettings implements JsonSerializable
             'eventReminder' => $this->eventReminder,
             'upcomingEvents' => $this->upcomingEvents,
             'attendedEventUpdate' => $this->attendedEventUpdate,
+            'attendedEventComments' => $this->attendedEventComments,
+            'eventAnnouncements' => $this->eventAnnouncements,
             'forumReplies' => $this->forumReplies,
             'push' => $this->push,
             'quietHours' => [
@@ -146,6 +156,16 @@ class NotificationSettings implements JsonSerializable
                 'label' => 'profile_config.toggle_event_update',
             ],
             [
+                'key' => 'attendedEventComments',
+                'value' => $this->attendedEventComments,
+                'label' => 'profile_config.toggle_event_comments',
+            ],
+            [
+                'key' => 'eventAnnouncements',
+                'value' => $this->eventAnnouncements,
+                'label' => 'profile_config.toggle_event_announcements',
+            ],
+            [
                 'key' => 'forumReplies',
                 'value' => $this->forumReplies,
                 'label' => 'profile_config.toggle_forum_replies',
@@ -177,6 +197,8 @@ class NotificationSettings implements JsonSerializable
             'eventReminder' => $this->eventReminder = $value,
             'upcomingEvents' => $this->upcomingEvents = $value,
             'attendedEventUpdate' => $this->attendedEventUpdate = $value,
+            'attendedEventComments' => $this->attendedEventComments = $value,
+            'eventAnnouncements' => $this->eventAnnouncements = $value,
             'forumReplies' => $this->forumReplies = $value,
             default => throw new InvalidArgumentException(sprintf("Invalid type: '%s'", $type)),
         };
@@ -282,6 +304,8 @@ class NotificationSettings implements JsonSerializable
             'eventReminder' => $this->eventReminder,
             'upcomingEvents' => $this->upcomingEvents,
             'attendedEventUpdate' => $this->attendedEventUpdate,
+            'attendedEventComments' => $this->attendedEventComments,
+            'eventAnnouncements' => $this->eventAnnouncements,
             'forumReplies' => $this->forumReplies,
             default => throw new InvalidArgumentException(sprintf("Invalid type: '%s'", $type)),
         };

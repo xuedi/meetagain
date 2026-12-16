@@ -229,6 +229,7 @@
                 20
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Marco.Gross@example.org",
             "image_file": "images/0a7a1cb23a28ff28fa4bd223b12f1f0f80e7dd2a.jpg"
         },
@@ -260,6 +261,7 @@
                 21
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Sienna.Hewitt@example.org",
             "image_file": "images/3bd0d31bf6fbb08e9901372b6cf63438dfc4c763.jpg"
         },
@@ -291,6 +293,7 @@
                 20
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Marco.Gross@example.org",
             "image_file": "images/116e07607e0ecddd13fab20513ab49f4b8ec0588.jpg"
         }

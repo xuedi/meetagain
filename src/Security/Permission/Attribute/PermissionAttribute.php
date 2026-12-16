@@ -18,6 +18,7 @@ final class PermissionAttribute
     public const string EVENT_CREATE = 'event.create';
     public const string EVENT_UPDATE = 'event.update';
     public const string EVENT_CANCEL = 'event.cancel';
+    public const string EVENT_ANNOUNCE = 'event.announce';
     public const string EVENT_DELETE = 'event.delete';
 
     public const string HOST_CREATE = 'host.create';
