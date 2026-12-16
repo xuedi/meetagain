@@ -21,7 +21,6 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Module\Proposal\Contract\Change\ChangeInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -214,13 +213,9 @@ final class LocationController extends AbstractController implements AdminNaviga
     {
         $errors = [];
         foreach ($form->all() as $name => $child) {
-            foreach ($child->getErrors(true) as $error) {
-                if (!$error instanceof FormError) {
-                    continue;
-                }
-
-                $errors[$name] = $error->getMessage();
-                break;
+            $childErrors = $child->getErrors(true);
+            if (count($childErrors) > 0) {
+                $errors[$name] = $childErrors[0]->getMessage();
             }
         }
 
@@ -234,10 +229,6 @@ final class LocationController extends AbstractController implements AdminNaviga
     {
         $errors = [];
         foreach ($form->getErrors() as $error) {
-            if (!$error instanceof FormError) {
-                continue;
-            }
-
             $errors[] = $error->getMessage();
         }
 

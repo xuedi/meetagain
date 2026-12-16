@@ -236,6 +236,7 @@ events:
     button_upload_photo: '上传照片'
     button_filter: '筛选'
     image_report_caption: '如果有问题，你可以 <a href="%url%">举报</a> 图片。'
+    details_members_only: '此活动的详细信息（地点、完整介绍和参加者）仅对成员可见。'
     guest_login_prompt: '请 %login_link% 以查看和发布评论与图片。'
     guest_login_link: '登录'
     guest_register_prompt: '如果你还未注册，请 %register_link%。'
@@ -310,7 +311,7 @@ comment:
     flash_too_long: '您的评论太长了。'
     action_report: '举报评论'
     event_send_button: '添加并作为通知发送给所有报名参加的成员'
-    event_send_confirm: '此评论将通过邮件发送给所有报名参加的人（%count%）。邮件发出后无法撤回。'
+    event_send_confirm: '此评论将通过邮件发送给所有报名参加的人（%count%）。邮件发出后无法撤回。开启了评论邮件的参加者本来就会收到每条评论的通知；此次发送会立即送达所有人。'
     event_sent_note: '组织者也可以将评论通过邮件发送给所有参加者。'
     sent_at: '此评论已于 %date% 发送。'
     send_modal_title: '通过邮件发送？'
@@ -446,6 +447,8 @@ profile_config:
     toggle_event_reminder: '活动当天提醒'
     toggle_upcoming_events: '每周即将举行的活动预告'
     toggle_event_update: '我计划参加的活动有变更时'
+    toggle_event_comments: '我计划参加的活动有新评论时'
+    toggle_event_announcements: '新活动的公告'
     password_reset_hint: '如果忘记密码，可以使用密码%reset_link%功能重新设置。'
     password_reset_link_label: '重置'
     blocked_empty: '你没有屏蔽任何用户。'
@@ -567,6 +570,8 @@ profile_social:
     activity_admin_event_edited_deleted: '编辑了（已删除的活动）'
     activity_admin_event_cancelled: '取消了活动：%event%'
     activity_admin_event_cancelled_deleted: '取消了（已删除的活动）'
+    activity_admin_event_announced: '已发布活动公告：%event%（%count% 位收件人）'
+    activity_admin_event_announced_deleted: '已发布活动公告（活动已删除，%count% 位收件人）'
     activity_admin_event_deleted: '删除了活动：%event%'
     activity_admin_clean_import: '干净导入了 %archive%'
     activity_admin_member_approved: '批准了成员：%user%'
@@ -887,6 +892,8 @@ global:
 email_upcoming_events:
     button_more_info: '了解更多'
     button_rsvp: '我要参加'
+    tag_online: '线上'
+email_event_announcement:
     tag_online: '线上'
 email_event_reminder:
     place_venue: '地点：%venue%'

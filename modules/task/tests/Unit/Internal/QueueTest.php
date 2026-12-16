@@ -6,7 +6,7 @@ use Module\Task\Internal\Heartbeat;
 use Module\Task\Internal\Queue;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Messenger\MessageBusInterface;
-use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
+use Symfony\Component\Messenger\Transport\TransportInterface;
 
 final class QueueTest extends TestCase
 {
@@ -21,7 +21,12 @@ final class QueueTest extends TestCase
                 $this->process(['async']),
                 $this->process([Queue::SCHEDULER_TRANSPORT]),
             ]);
-        $queue = new Queue($heartbeat, $this->createStub(MessageBusInterface::class), new InMemoryTransport(), new InMemoryTransport());
+        $queue = new Queue(
+            $heartbeat,
+            $this->createStub(MessageBusInterface::class),
+            $this->createStub(TransportInterface::class),
+            $this->createStub(TransportInterface::class),
+        );
 
         // Act
         $health = $queue->health();

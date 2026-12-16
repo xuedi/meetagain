@@ -56,6 +56,8 @@ admin_email_templates:
     trigger_moderation_warning: 'a moderator warns the author of a reported member, comment or message'
     trigger_account_deletion: 'a member deletes their own account - confirmation to the member'
     trigger_topic_reply: 'someone replies in a forum topic the member started or posted in'
+    trigger_event_announcement: 'an organizer sends the one-time announcement of a published one-off event'
+    trigger_event_comment_digest: 'members comment on an event the recipient said yes to, after a short wait, if they opted in'
 admin_email_sendlog:
     col_subject: 'Subject'
     page_title: 'Email Send Log'

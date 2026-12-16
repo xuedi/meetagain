@@ -100,6 +100,9 @@ class Event
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?DateTimeImmutable $eventReminderSentAt = null;
 
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?DateTimeImmutable $announcementSentAt = null;
+
     #[ORM\Column(options: ['default' => 0])]
     #[Assert\PositiveOrZero]
     private int $externalRsvp = 0;
@@ -458,6 +461,18 @@ class Event
     public function setCanceledNoticeSentAt(?DateTimeImmutable $canceledNoticeSentAt): static
     {
         $this->canceledNoticeSentAt = $canceledNoticeSentAt;
+
+        return $this;
+    }
+
+    public function getAnnouncementSentAt(): ?DateTimeImmutable
+    {
+        return $this->announcementSentAt;
+    }
+
+    public function setAnnouncementSentAt(?DateTimeImmutable $announcementSentAt): static
+    {
+        $this->announcementSentAt = $announcementSentAt;
 
         return $this;
     }

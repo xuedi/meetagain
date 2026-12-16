@@ -167,6 +167,28 @@ class EventRepository extends ServiceEntityRepository implements ResetInterface
         return $qb->orderBy('e.start', SortDirection::Ascending)->getQuery()->getResult();
     }
 
+    public function claimAnnouncement(Event $event, DateTimeImmutable $now): bool
+    {
+        $claimed = $this
+            ->createQueryBuilder('e')
+            ->update()
+            ->set('e.announcementSentAt', ':now')
+            ->where('e.id = :id')
+            ->andWhere('e.announcementSentAt IS NULL')
+            ->setParameter('now', $now)
+            ->setParameter('id', $event->getId())
+            ->getQuery()
+            ->execute();
+
+        if ($claimed !== 1) {
+            return false;
+        }
+
+        $event->setAnnouncementSentAt($now);
+
+        return true;
+    }
+
     /**
      * @return array<Event>
      */

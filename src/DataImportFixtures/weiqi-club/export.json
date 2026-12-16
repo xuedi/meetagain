@@ -416,6 +416,7 @@
                 6
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Adem.Lane@example.org",
             "image_file": "images/55ce29235c837ebdc7e5034dacb9930f5285be00.jpg"
         },
@@ -457,6 +458,7 @@
                 4
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "admin@example.org",
             "image_file": "images/1f72e741566f5b97a6bc8e542602cf20b02a5d44.jpg"
         },
@@ -498,6 +500,7 @@
                 3
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Crystal.Liu@example.org",
             "image_file": "images/7ce3e52d5bdbf8eecb4f7184d5def7e28de5a343.jpg"
         },
@@ -538,6 +541,7 @@
                 1
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "admin@example.org",
             "image_file": "images/b709ce563ed73503025e32c9a41e8c0764acc24c.jpg"
         },
@@ -580,6 +584,7 @@
                 5
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "admin@example.org",
             "image_file": "images/f66b0f93cb26ffd89968cae0b589ba18fdad55aa.jpg"
         },
@@ -623,6 +628,7 @@
                 6
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Adem.Lane@example.org",
             "image_file": "images/55ce29235c837ebdc7e5034dacb9930f5285be00.jpg"
         },
@@ -666,6 +672,7 @@
                 6
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Adem.Lane@example.org",
             "image_file": "images/55ce29235c837ebdc7e5034dacb9930f5285be00.jpg"
         },
@@ -709,6 +716,7 @@
                 6
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Adem.Lane@example.org",
             "image_file": "images/55ce29235c837ebdc7e5034dacb9930f5285be00.jpg"
         },
@@ -752,6 +760,7 @@
                 6
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Adem.Lane@example.org",
             "image_file": "images/55ce29235c837ebdc7e5034dacb9930f5285be00.jpg"
         },
@@ -795,6 +804,7 @@
                 6
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Adem.Lane@example.org",
             "image_file": "images/55ce29235c837ebdc7e5034dacb9930f5285be00.jpg"
         },
@@ -838,6 +848,7 @@
                 6
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Adem.Lane@example.org",
             "image_file": "images/55ce29235c837ebdc7e5034dacb9930f5285be00.jpg"
         },
@@ -881,6 +892,7 @@
                 6
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Adem.Lane@example.org",
             "image_file": "images/55ce29235c837ebdc7e5034dacb9930f5285be00.jpg"
         },
@@ -924,6 +936,7 @@
                 6
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Adem.Lane@example.org",
             "image_file": "images/55ce29235c837ebdc7e5034dacb9930f5285be00.jpg"
         },
@@ -967,6 +980,7 @@
                 6
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Adem.Lane@example.org",
             "image_file": "images/55ce29235c837ebdc7e5034dacb9930f5285be00.jpg"
         },
@@ -1010,6 +1024,7 @@
                 6
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Adem.Lane@example.org",
             "image_file": "images/55ce29235c837ebdc7e5034dacb9930f5285be00.jpg"
         },
@@ -1053,6 +1068,7 @@
                 6
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Adem.Lane@example.org",
             "image_file": "images/55ce29235c837ebdc7e5034dacb9930f5285be00.jpg"
         },
@@ -1096,6 +1112,7 @@
                 6
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Adem.Lane@example.org",
             "image_file": "images/55ce29235c837ebdc7e5034dacb9930f5285be00.jpg"
         },
@@ -1139,6 +1156,7 @@
                 6
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Adem.Lane@example.org",
             "image_file": "images/55ce29235c837ebdc7e5034dacb9930f5285be00.jpg"
         },
@@ -1180,6 +1198,7 @@
                 3
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Crystal.Liu@example.org",
             "image_file": "images/7ce3e52d5bdbf8eecb4f7184d5def7e28de5a343.jpg"
         },
@@ -1221,6 +1240,7 @@
                 3
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Crystal.Liu@example.org",
             "image_file": "images/7ce3e52d5bdbf8eecb4f7184d5def7e28de5a343.jpg"
         },
@@ -1262,6 +1282,7 @@
                 3
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Crystal.Liu@example.org",
             "image_file": "images/7ce3e52d5bdbf8eecb4f7184d5def7e28de5a343.jpg"
         },
@@ -1303,6 +1324,7 @@
                 3
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Crystal.Liu@example.org",
             "image_file": "images/7ce3e52d5bdbf8eecb4f7184d5def7e28de5a343.jpg"
         }

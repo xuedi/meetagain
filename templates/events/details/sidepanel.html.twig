@@ -12,11 +12,13 @@
         {% endif %}
     </div>
 {% endif %}
-{% for tile in pluginTiles %}
-    <div class="box mt-5">
-        {{ tile|raw }}
-    </div>
-{% endfor %}
+{% if detailsVisible %}
+    {% for tile in pluginTiles %}
+        <div class="box mt-5">
+            {{ tile|raw }}
+        </div>
+    {% endfor %}
+{% endif %}
 <div class="box mt-5">
     <strong>{{ event.start|display_date }}</strong>
     <p>
@@ -35,10 +37,10 @@
         {% endfor %}
     </div>
 </div>
-{% if event.online %}
+{% if detailsVisible and event.online %}
     {% include 'events/details/online.html.twig' %}
 {% endif %}
-{% if event.location or not event.online %}
+{% if detailsVisible and (event.location or not event.online) %}
 <div class="box mt-5">
     <h2 class="title is-4">{{ 'events.label_location'|trans }}</h2>
     {% if event.location %}
@@ -75,6 +77,8 @@
         </ul>
     </div>
 {% endif %}
-{% for tile in pluginBottomSidebarTiles %}
-    {{ tile|raw }}
-{% endfor %}
+{% if detailsVisible %}
+    {% for tile in pluginBottomSidebarTiles %}
+        {{ tile|raw }}
+    {% endfor %}
+{% endif %}

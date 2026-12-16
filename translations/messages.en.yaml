@@ -236,6 +236,7 @@ events:
     button_upload_photo: 'Upload photo'
     button_filter: 'Filter'
     image_report_caption: 'You can <a href="%url%">report</a> an image if there is something wrong.'
+    details_members_only: 'The details of this event - where it takes place, the full description and who is coming - are shown to members only.'
     guest_login_prompt: 'Please %login_link% to see and post comments and pictures.'
     guest_login_link: 'log in'
     guest_register_prompt: 'If you have not registered yet, please %register_link%.'
@@ -310,7 +311,7 @@ comment:
     flash_too_long: 'Your comment is too long.'
     action_report: 'Report comment'
     event_send_button: 'Add & send as notification to all attending members'
-    event_send_confirm: 'This comment goes by email to everyone who said yes (%count%). An email cannot be taken back.'
+    event_send_confirm: 'This comment goes by email to everyone who said yes (%count%). An email cannot be taken back. Attendees who switched on comment mails hear about every comment anyway; this send reaches all of them right away.'
     event_sent_note: 'Organizers can also send a comment by email to everyone attending.'
     sent_at: 'This one was sent on %date%.'
     send_modal_title: 'Send by email?'
@@ -446,6 +447,8 @@ profile_config:
     toggle_event_reminder: 'Event day reminder'
     toggle_upcoming_events: 'Weekly upcoming events'
     toggle_event_update: 'Updates to events I plan to attend'
+    toggle_event_comments: 'New comments on events I plan to attend'
+    toggle_event_announcements: 'Announcements of new events'
     password_reset_hint: 'If you ever forget your password, you can reset it by using the password %reset_link% function.'
     password_reset_link_label: 'reset'
     blocked_empty: 'You have not blocked any users.'
@@ -567,6 +570,8 @@ profile_social:
     activity_admin_event_edited_deleted: 'Edited (deleted event)'
     activity_admin_event_cancelled: 'Cancelled event: %event%'
     activity_admin_event_cancelled_deleted: 'Cancelled (deleted event)'
+    activity_admin_event_announced: 'Announced event: %event% (%count% recipients)'
+    activity_admin_event_announced_deleted: 'Announced an event (deleted event, %count% recipients)'
     activity_admin_event_deleted: 'Deleted event: %event%'
     activity_admin_clean_import: 'Clean import of %archive%'
     activity_admin_member_approved: 'Approved member: %user%'
@@ -897,6 +902,8 @@ global:
 email_upcoming_events:
     button_more_info: 'More info'
     button_rsvp: 'I want to go'
+    tag_online: 'Online'
+email_event_announcement:
     tag_online: 'Online'
 email_event_reminder:
     place_venue: 'Venue: %venue%'

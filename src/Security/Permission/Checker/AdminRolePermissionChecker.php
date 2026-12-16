@@ -14,6 +14,7 @@ final readonly class AdminRolePermissionChecker implements CheckerInterface
         Attr::EVENT_CREATE,
         Attr::EVENT_UPDATE,
         Attr::EVENT_CANCEL,
+        Attr::EVENT_ANNOUNCE,
         Attr::EVENT_DELETE,
         Attr::HOST_CREATE,
         Attr::HOST_UPDATE,

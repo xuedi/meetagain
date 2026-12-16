@@ -117,6 +117,32 @@ class CommentRepository extends ServiceEntityRepository
     }
 
     /**
+     * @return list<Comment>
+     */
+    public function findNewForTargetType(string $targetType, int $afterId, DateTimeImmutable $createdUntil, int $limit): array
+    {
+        return $this
+            ->createQueryBuilder('c')
+            ->leftJoin('c.user', 'u')
+            ->addSelect('u')
+            ->where('c.targetType = :targetType')
+            ->andWhere('c.id > :afterId')
+            ->andWhere('c.createdAt <= :createdUntil')
+            ->setParameter('targetType', $targetType)
+            ->setParameter('afterId', $afterId)
+            ->setParameter('createdUntil', $createdUntil)
+            ->orderBy('c.id', SortDirection::Ascending)
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function findHighestId(): int
+    {
+        return (int) $this->createQueryBuilder('c')->select('MAX(c.id)')->getQuery()->getSingleScalarResult();
+    }
+
+    /**
      * @param array<int>|null $restrictToTargetIds null = no restriction
      * @return array<Comment>
      */

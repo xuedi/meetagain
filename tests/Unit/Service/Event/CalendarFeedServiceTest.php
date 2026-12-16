@@ -6,6 +6,9 @@ use App\Calendar\Writer;
 use App\Entity\Event;
 use App\Entity\EventTranslation;
 use App\Entity\Location;
+use App\Entity\User;
+use App\Filter\Event\DetailVisibility;
+use App\Filter\Event\EventDetailVisibilityFilterInterface;
 use App\Filter\Event\EventFilterResult;
 use App\Filter\Event\EventFilterService;
 use App\Publisher\UrlOwner\UrlOwnerProviderInterface;
@@ -17,6 +20,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
 use PHPUnit\Framework\TestCase;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -166,6 +170,33 @@ class CalendarFeedServiceTest extends TestCase
         self::assertStringContainsString('LOCATION:Studio\, Main Street 1\, 10115 Berlin', str_replace("\r\n ", '', $document));
     }
 
+    public function testTheFeedLeavesOutTheVenueAndDescriptionOfAnEventGuestsMayNotSeeInDetail(): void
+    {
+        // Arrange
+        $service = $this->service([$this->event(7, teaser: '', location: $this->location())], hidesDetails: true);
+
+        // Act
+        $document = str_replace("\r\n ", '', $service->renderFeed('example.org', 'en'));
+
+        // Assert
+        self::assertStringNotContainsString('LOCATION:', $document);
+        self::assertStringNotContainsString('A long description', $document);
+        self::assertStringContainsString('SUMMARY:Salsa night', $document);
+    }
+
+    public function testASingleEventWithoutVisibleDetailsKeepsOnlyItsTeaser(): void
+    {
+        // Arrange
+        $service = $this->service([]);
+
+        // Act
+        $document = str_replace("\r\n ", '', (string) $service->renderEvent($this->event(7, location: $this->location()), 'example.org', 'en', false));
+
+        // Assert
+        self::assertStringNotContainsString('LOCATION:', $document);
+        self::assertStringContainsString('DESCRIPTION:Come dance with us', $document);
+    }
+
     public function testOutputIsByteIdenticalWithinTheSameHour(): void
     {
         // Arrange
@@ -200,7 +231,7 @@ class CalendarFeedServiceTest extends TestCase
         $service = $this->service([]);
 
         // Act
-        $document = $service->renderEvent($this->event(7, language: 'de'), 'example.org', 'en');
+        $document = $service->renderEvent($this->event(7, language: 'de'), 'example.org', 'en', true);
 
         // Assert
         self::assertNull($document);
@@ -211,12 +242,17 @@ class CalendarFeedServiceTest extends TestCase
      * @param list<int>|null $accessibleIds
      * @param list<UrlOwnerProviderInterface> $owners
      */
-    private function service(array $events, ?array $accessibleIds = null, ?MockClock $clock = null, array $owners = []): CalendarFeedService
-    {
+    private function service(
+        array $events,
+        ?array $accessibleIds = null,
+        ?MockClock $clock = null,
+        array $owners = [],
+        bool $hidesDetails = false,
+    ): CalendarFeedService {
         $filter = $this->createStub(EventFilterService::class);
         $filter->method('getEventIdFilter')->willReturn($accessibleIds === null ? EventFilterResult::noFilter() : new EventFilterResult($accessibleIds, true));
 
-        return $this->serviceWith($events, $filter, $clock, owners: $owners);
+        return $this->serviceWith($events, $filter, $clock, owners: $owners, hidesDetails: $hidesDetails);
     }
 
     /**
@@ -229,6 +265,7 @@ class CalendarFeedServiceTest extends TestCase
         ?MockClock $clock = null,
         ?ArrayAdapter $cache = null,
         array $owners = [],
+        bool $hidesDetails = false,
     ): CalendarFeedService {
         $repository = $this->createStub(EventRepository::class);
         $repository->method('findForCalendarFeed')->willReturnCallback(static fn(
@@ -251,9 +288,21 @@ class CalendarFeedServiceTest extends TestCase
         $translator = $this->createStub(TranslatorInterface::class);
         $translator->method('trans')->willReturnCallback(static fn(string $id): string => $id);
 
+        $detailFilter = new class($hidesDetails) implements EventDetailVisibilityFilterInterface {
+            public function __construct(
+                private readonly bool $hides,
+            ) {}
+
+            public function isDetailVisible(Event $event, ?User $viewer): bool
+            {
+                return !$this->hides;
+            }
+        };
+
         return new CalendarFeedService(
             $repository,
             $filter,
+            new DetailVisibility($this->createStub(Security::class), [$detailFilter]),
             new Writer(),
             $urlGenerator,
             new UrlOwnerService($config, $owners),

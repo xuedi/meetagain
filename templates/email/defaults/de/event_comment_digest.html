@@ -1,0 +1,20 @@
+<h1>Hallo {{username}}!</h1>
+
+<p>
+    Es gibt neue Kommentare zu <strong>{{eventTitle}}</strong>, einem Event, für das du zugesagt hast:
+</p>
+
+{{commentsHtml}}
+
+<p>
+    Du kannst sie auf der
+    <a href="{{host}}/{{lang}}/event/{{eventId}}">Event-Seite</a> lesen und beantworten.
+</p>
+<p>
+    Wenn du nicht mehr über neue Kommentare informiert werden möchtest, kannst du das in deinen
+    <a href="{{host}}/{{lang}}/profile/config/">Benachrichtigungseinstellungen</a> ausschalten.
+</p>
+<p>
+    Viele Grüße,<br>
+    {{greeting}}
+</p>

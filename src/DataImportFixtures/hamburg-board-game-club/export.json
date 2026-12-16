@@ -208,6 +208,7 @@
                 18
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Aston.Hood@example.org",
             "image_file": "images/3c14ddd4abfdc29a4e021f5d9813c35f8899ae47.jpg"
         },
@@ -239,6 +240,7 @@
                 19
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Erica.Wyatt@example.org",
             "image_file": "images/bf7ad7f2723a5b92cccf75b270dbeac0ab843709.jpg"
         },
@@ -270,6 +272,7 @@
                 18
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Aston.Hood@example.org",
             "image_file": "images/3c14ddd4abfdc29a4e021f5d9813c35f8899ae47.jpg"
         },
@@ -301,6 +304,7 @@
                 18
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Aston.Hood@example.org",
             "image_file": "images/3c14ddd4abfdc29a4e021f5d9813c35f8899ae47.jpg"
         },
@@ -332,6 +336,7 @@
                 18
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Aston.Hood@example.org",
             "image_file": "images/3c14ddd4abfdc29a4e021f5d9813c35f8899ae47.jpg"
         },
@@ -363,6 +368,7 @@
                 18
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Aston.Hood@example.org",
             "image_file": "images/3c14ddd4abfdc29a4e021f5d9813c35f8899ae47.jpg"
         },
@@ -394,6 +400,7 @@
                 18
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Aston.Hood@example.org",
             "image_file": "images/3c14ddd4abfdc29a4e021f5d9813c35f8899ae47.jpg"
         },
@@ -425,6 +432,7 @@
                 18
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Aston.Hood@example.org",
             "image_file": "images/3c14ddd4abfdc29a4e021f5d9813c35f8899ae47.jpg"
         },
@@ -456,6 +464,7 @@
                 18
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Aston.Hood@example.org",
             "image_file": "images/3c14ddd4abfdc29a4e021f5d9813c35f8899ae47.jpg"
         },
@@ -487,6 +496,7 @@
                 19
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Erica.Wyatt@example.org",
             "image_file": "images/bf7ad7f2723a5b92cccf75b270dbeac0ab843709.jpg"
         },
@@ -518,6 +528,7 @@
                 19
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Erica.Wyatt@example.org",
             "image_file": "images/bf7ad7f2723a5b92cccf75b270dbeac0ab843709.jpg"
         },
@@ -549,6 +560,7 @@
                 19
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Erica.Wyatt@example.org",
             "image_file": "images/bf7ad7f2723a5b92cccf75b270dbeac0ab843709.jpg"
         },
@@ -580,6 +592,7 @@
                 19
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Erica.Wyatt@example.org",
             "image_file": "images/bf7ad7f2723a5b92cccf75b270dbeac0ab843709.jpg"
         },
@@ -611,6 +624,7 @@
                 19
             ],
             "external_rsvp": 0,
+            "announcement_sent_at": null,
             "creator_email": "Erica.Wyatt@example.org",
             "image_file": "images/bf7ad7f2723a5b92cccf75b270dbeac0ab843709.jpg"
         }

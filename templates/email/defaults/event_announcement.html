@@ -1,0 +1,25 @@
+<h1>Hello {{username}}!</h1>
+
+<p>
+    A new event is up: <strong>{{eventTitle}}</strong>
+</p>
+<p>{{eventTeaser}}</p>
+<p>
+    When: <strong>{{eventDate}}</strong> at <strong>{{eventTime}}</strong><br>
+    Where: {{eventLocation}}
+</p>
+<p>
+    <a class="button" href="{{host}}/{{lang}}/event/{{eventId}}#rsvp">I want to go</a>
+</p>
+<p>
+    You can view the event details
+    <a href="{{host}}/{{lang}}/event/{{eventId}}">here</a>.
+</p>
+<p>
+    If you no longer wish to receive announcements of new events, you can turn them off in your
+    <a href="{{host}}/{{lang}}/profile/config/">notification settings</a>.
+</p>
+<p>
+    Cheers,<br>
+    {{greeting}}
+</p>

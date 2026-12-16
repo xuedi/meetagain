@@ -21,6 +21,7 @@ use App\Event\ListIndexing;
 use App\Exception\Event\RsvpRefusedException;
 use App\FeaturedEventProviderInterface;
 use App\Filter\Admin\Event\AdminEventListFilterService;
+use App\Filter\Event\DetailVisibility;
 use App\Filter\Event\DirectEditFilterInterface;
 use App\Filter\Event\EventFilterService;
 use App\Form\EventFilterType;
@@ -126,7 +127,7 @@ final class EventController extends AbstractController
     }
 
     #[Route('/event/{id}', name: 'app_event_details', requirements: ['id' => '\d+'])]
-    public function details(Request $request, int $id): Response
+    public function details(Request $request, int $id, DetailVisibility $detailVisibility): Response
     {
         if (!$this->eventFilterService->isEventAccessible($id)) {
             throw $this->createNotFoundException();
@@ -145,13 +146,15 @@ final class EventController extends AbstractController
         $canonicalUrl = $this->canonicalUrlService->getCanonicalUrl($request);
         $locale = $request->getLocale();
         $upcomingSiblings = $this->eventSchemaService->findUpcomingSiblings($event, $locale);
+        $detailsVisible = $detailVisibility->isVisible($event);
 
-        $attachControl = $this->isGranted('ROLE_ORGANIZER') ? $this->itemAttachControlBuilder->build($id) : null;
+        $attachControl = $detailsVisible && $this->isGranted('ROLE_ORGANIZER') ? $this->itemAttachControlBuilder->build($id) : null;
 
         return $this->render(
             'events/details.html.twig',
             [
-                'itemCells' => $this->eventService->getRenderedItemCells($id),
+                'detailsVisible' => $detailsVisible,
+                'itemCells' => $detailsVisible ? $this->eventService->getRenderedItemCells($id) : [],
                 'itemHeadingKey' => $this->eventService->getItemHeadingKey($id, $attachControl),
                 'attachControl' => $attachControl,
                 'pluginTiles' => $id ? $this->eventService->getPluginEventTiles($id, EventTileLocation::Sidebar) : [],
@@ -159,9 +162,9 @@ final class EventController extends AbstractController
                 'pluginBottomSidebarTiles' => $id ? $this->eventService->getPluginEventTiles($id, EventTileLocation::BottomSidebar) : [],
                 'pluginImageBox' => $this->eventService->getPluginImageBox($id),
                 'event' => $event,
-                'onlineUrl' => $this->isGranted('ROLE_USER') ? $event->getOnlineUrl() : null,
+                'onlineUrl' => $detailsVisible && $this->isGranted('ROLE_USER') ? $event->getOnlineUrl() : null,
                 'json_ld' => $this->eventSchemaService->buildSchema($event, $canonicalUrl, $locale),
-                'json_ld_siblings' => $this->eventSchemaService->buildSiblingSchemas($upcomingSiblings, $locale),
+                'json_ld_siblings' => $detailsVisible ? $this->eventSchemaService->buildSiblingSchemas($upcomingSiblings, $locale) : [],
                 'upcomingSiblings' => $upcomingSiblings,
                 'breadcrumbs' => $this->breadcrumbBuilder->build(self::ROUTE_EVENT, 'chrome.menu_events', $event->getTitle($locale)),
                 'canEditExternalRsvp' => $this->isGranted(PermissionAttribute::EVENT_UPDATE, $event),
@@ -189,7 +192,7 @@ final class EventController extends AbstractController
     }
 
     #[Route('/event/{id}.ics', name: self::ROUTE_CALENDAR_EVENT, requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function calendarEvent(Request $request, int $id): Response
+    public function calendarEvent(Request $request, int $id, DetailVisibility $detailVisibility): Response
     {
         if (!$this->eventFilterService->isEventAccessible($id)) {
             throw $this->createNotFoundException();
@@ -200,7 +203,7 @@ final class EventController extends AbstractController
             throw $this->createNotFoundException();
         }
 
-        $body = $this->calendarFeedService->renderEvent($event, $request->getHost(), $request->getLocale());
+        $body = $this->calendarFeedService->renderEvent($event, $request->getHost(), $request->getLocale(), $detailVisibility->isVisible($event));
         if ($body === null) {
             throw $this->createNotFoundException();
         }

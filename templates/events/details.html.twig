@@ -3,17 +3,17 @@
 {% block title %}{{ event.title(app.locale) }}{% endblock %}
 {% block title_detail %}{{ event.start|display_date }}{% endblock %}
 {% block og_title %}{{ event.title(app.locale) }} - {{ event.start|display_datetime }}{% endblock %}
-{% block meta_description %}{{ event.metaDescription(app.locale) }}{% endblock %}
+{% block meta_description %}{{ detailsVisible ? event.metaDescription(app.locale) : event.teaser(app.locale) }}{% endblock %}
 {% block meta_description_suffix %}{{ 'events.meta_description_meeting_at'|trans }} {{ event.start|display_datetime }}{% endblock %}
 {% block og_type %}event{% endblock %}
 {% block og_image %}{% if event.previewImage %}<meta property="og:image" content="{{ json_ld.image[0]|default('') }}"/><meta property="og:image:alt" content="{{ event.title(app.locale) }}"/>{% endif %}{% endblock %}
 {% block twitter_image %}{% if event.previewImage %}<meta name="twitter:image" content="{{ json_ld.image[0]|default('') }}"/>{% endif %}{% endblock %}
-{% block json_ld %}{% for sibling_ld in json_ld_siblings %}<script type="application/ld+json">{{ ld_json(sibling_ld) }}</script>{% endfor %}<script type="application/ld+json">{{ ld_json(json_ld) }}</script>{% endblock %}
+{% block json_ld %}{% if detailsVisible %}{% for sibling_ld in json_ld_siblings %}<script type="application/ld+json">{{ ld_json(sibling_ld) }}</script>{% endfor %}<script type="application/ld+json">{{ ld_json(json_ld) }}</script>{% endif %}{% endblock %}
 {% block calendar_link %}<link rel="alternate" type="text/calendar" title="{{ 'events.calendar_feed_title'|trans }}" href="{{ url('app_event_calendar_feed') }}" />{% endblock %}
 
 
 {% block javascripts %}
-    {% if event.hasMap and show_osm() %}
+    {% if detailsVisible and event.hasMap and show_osm() %}
         <script src="{{ asset('js/vendor/leaflet.js') }}" ></script>
         <script src="{{ asset('js/osm-map.js') }}" defer></script>
     {% endif %}
@@ -54,6 +54,22 @@
                             <strong>{{ "events.notification_event_canceled"|trans }}</strong>
                         </div>
                     {% endif %}
+                    {% if not detailsVisible %}
+                        <div class="content event-description">
+                            <p>{{ event.teaser(app.locale) }}</p>
+                        </div>
+                        <div class="notification has-text-centered mt-6 is-warning">
+                            <p>{{ 'events.details_members_only'|trans }}</p>
+                            {% if not is_granted('ROLE_USER') %}
+                                <p class="mt-2">
+                                    {{ 'events.guest_login_prompt'|trans({'%login_link%': '<a class="is-bold" href="' ~ path('app_login') ~ '">' ~ ('events.guest_login_link'|trans) ~ '</a>'})|raw }}
+                                </p>
+                                <p class="mt-2">
+                                    {{ 'events.guest_register_prompt'|trans({'%register_link%': '<a href="' ~ path('app_register') ~ '">' ~ ('events.guest_register_link'|trans) ~ '</a>'})|raw }}
+                                </p>
+                            {% endif %}
+                        </div>
+                    {% else %}
                     <div class="content event-description">
                         {{ event.description(app.locale)|replace({"\n": "<br>"})|sanitize_html('cms.content') }}
                     </div>
@@ -96,6 +112,7 @@
                                 {{ 'events.guest_register_prompt'|trans({'%register_link%': '<a href="' ~ path('app_register') ~ '">' ~ ('events.guest_register_link'|trans) ~ '</a>'})|raw }}
                             </p>
                         </div>
+                    {% endif %}
                     {% endif %}
                 </div>
                 <div class="column is-3">

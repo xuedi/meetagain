@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\DateFormat\Kind;
 use App\DateFormat\Preference;
+use App\Filter\Event\DetailVisibility;
 use App\Filter\Event\EventFilterService;
 use App\Form\EventGeoFilterContributor;
 use App\Service\Event\EventService;
@@ -28,6 +29,7 @@ final class MapController extends AbstractController
         private readonly EventService $events,
         private readonly DirectoryInterface $directory,
         private readonly Preference $datePreference,
+        private readonly DetailVisibility $detailVisibility,
     ) {}
 
     #[Route('', name: 'app_map', methods: ['GET'])]
@@ -104,7 +106,7 @@ final class MapController extends AbstractController
         $features = [];
         foreach ($found as ['event' => $event, 'rsvpCount' => $rsvpCount]) {
             $location = $event->getLocation();
-            if ($location === null) {
+            if ($location === null || !$this->detailVisibility->isVisible($event)) {
                 continue;
             }
             $cityId = $location->getCityId();

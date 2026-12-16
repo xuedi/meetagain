@@ -24,6 +24,7 @@ use App\Entity\Image;
 use App\Entity\User;
 use App\EntityActionDispatcher;
 use App\Enum\EntityAction;
+use App\Enum\EventAnnouncementState;
 use App\Enum\EventInterval;
 use App\Enum\EventType as EventTypeEnum;
 use App\Enum\ImageType;
@@ -39,6 +40,7 @@ use App\Form\EventType;
 use App\Form\LocationType;
 use App\Security\Permission\Attribute\PermissionAttribute;
 use App\Service\Config\LanguageService;
+use App\Service\Event\Announcer;
 use App\Service\Event\EventService;
 use App\Service\Event\RecurrenceBuilderStateResolver;
 use App\Service\Event\RecurrenceDescriber;
@@ -101,6 +103,7 @@ final class EventController extends AbstractController implements AdminNavigatio
         private readonly RecurrenceBuilderStateResolver $recurrenceBuilderStateResolver,
         private readonly LocationChoiceService $locationChoices,
         private readonly TriggerInterface $tasks,
+        private readonly Announcer $announcer,
     ) {}
 
     public function getAdminNavigation(): ?AdminNavigationConfig
@@ -438,6 +441,22 @@ final class EventController extends AbstractController implements AdminNavigatio
         return $this->redirectToRoute('app_admin_event_edit', ['id' => $event->getId()]);
     }
 
+    #[Route('/{id}/announce', name: 'app_admin_event_announce', methods: ['POST'])]
+    public function announce(Request $request, Event $event): Response
+    {
+        $this->denyAccessUnlessGranted(PermissionAttribute::EVENT_ANNOUNCE, $event);
+        $this->assertEventActionAllowed($request, 'app_admin_event_announce', $event);
+
+        $recipients = $this->announcer->announce($event, $this->getAuthedUser(), new DateTimeImmutable());
+        if ($recipients === null) {
+            $this->addFlash('warning', 'admin_event.flash_announcement_unavailable');
+        } else {
+            $this->addFlash('success', $this->translator->trans('admin_event.flash_announced', ['%count%' => $recipients]));
+        }
+
+        return $this->redirectToRoute('app_admin_event_edit', ['id' => $event->getId()]);
+    }
+
     #[Route('/{id}/uncancel', name: 'app_admin_event_uncancel', methods: ['POST'])]
     public function uncancel(Request $request, Event $event): Response
     {
@@ -753,7 +772,20 @@ final class EventController extends AbstractController implements AdminNavigatio
             'venueForm' => $this->createForm(LocationType::class),
             'pendingVenueBallot' => $this->pendingVenueBallot($event),
             'deletion' => $this->eventService->deletionOutlook($event),
+            'announcement' => $this->announcementOutlook($event),
         ]);
+    }
+
+    /** @return array{state: EventAnnouncementState, recipients: int} */
+    private function announcementOutlook(Event $event): array
+    {
+        $state = $this->announcer->state($event, new DateTimeImmutable());
+        $mayAnnounce = $state === EventAnnouncementState::Open && $this->isGranted(PermissionAttribute::EVENT_ANNOUNCE, $event);
+
+        return [
+            'state' => $state,
+            'recipients' => $mayAnnounce ? $this->announcer->countRecipients($event, $this->getAuthedUser()) : 0,
+        ];
     }
 
     /**

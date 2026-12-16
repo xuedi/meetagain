@@ -15,7 +15,6 @@ use App\Service\Admin\PluginSettingsService;
 use App\Service\Config\PluginService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\ClickableInterface;
-use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -128,9 +127,7 @@ final class PluginSettingsController extends AbstractController implements Admin
     {
         $messages = [];
         foreach ($form->getErrors(true) as $error) {
-            if ($error instanceof FormError) {
-                $messages[$error->getMessage()] = true;
-            }
+            $messages[$error->getMessage()] = true;
         }
         foreach (array_keys($messages) as $message) {
             $this->addFlash('error', $message);

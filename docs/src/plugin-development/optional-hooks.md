@@ -60,6 +60,8 @@ Plugins implement additional interfaces only for the capabilities they need. Eac
 | `ConfigPrivacyToggleProviderInterface`                       | Add a privacy toggle, with an optional info line      | `getToggle()`                                          |
 | `Module\Email\Contract\SendingIdentityProviderInterface`     | Decide the name, logo and links a mail is sent under  | `resolve()`                                            |
 | `AudienceFilterInterface`                                    | Narrow who receives installation-wide mail            | `filterInstallationWideAudience()`                     |
+| `EventAnnouncementAudienceFilterInterface`                   | Narrow who receives an event announcement             | `filterEventAnnouncementAudience()`                    |
+| `EventDetailVisibilityFilterInterface`                       | Hide an event's details from some viewers             | `isDetailVisible()`                                    |
 | `Module\Email\Contract\PushDispatcherInterface`              | Notice a queued message and deliver it another way    | `dispatch()`                                           |
 
 ---
@@ -1464,6 +1466,28 @@ public function filterInstallationWideAudience(array $recipients): array
 
 With no implementation registered the list passes through untouched, which is the correct answer when
 there is only one site to belong to.
+
+### Who receives an event announcement
+
+An organizer can send the announcement of a published one-off event once. `EventAnnouncementAudienceFilterInterface`
+narrows its recipients - active members who have not switched the announcement off and have not said yes yet - for
+that one event. It is the same kind of filter chain: every implementation runs, results intersect, and an
+implementation may only remove recipients. Narrow to the people the event belongs to, and return an empty list for
+an event that should never be announced.
+
+### Who sees an event's details
+
+`EventDetailVisibilityFilterInterface` decides per event and viewer whether the description, the venue, the online
+link, the attached items, who said yes and the comments are shown. The viewer is `null` for a guest. Any
+implementation answering `false` hides them; the title, date, teaser, preview image and hosts stay. Every page, feed
+and API payload that shows an event detail asks the chain, and an administrator always sees everything.
+
+```php
+public function isDetailVisible(Event $event, ?User $viewer): bool
+{
+    return !$this->isMembersOnly($event) || ($viewer !== null && $this->isMember($viewer, $event));
+}
+```
 
 ---
 

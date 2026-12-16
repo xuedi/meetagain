@@ -1,0 +1,25 @@
+<h1>Bonjour {{username}} !</h1>
+
+<p>
+    Un nouvel événement est en ligne : <strong>{{eventTitle}}</strong>
+</p>
+<p>{{eventTeaser}}</p>
+<p>
+    Quand : <strong>{{eventDate}}</strong> à <strong>{{eventTime}}</strong><br>
+    Où : {{eventLocation}}
+</p>
+<p>
+    <a class="button" href="{{host}}/{{lang}}/event/{{eventId}}#rsvp">Je veux y aller</a>
+</p>
+<p>
+    Tu peux consulter les détails de l'événement
+    <a href="{{host}}/{{lang}}/event/{{eventId}}">ici</a>.
+</p>
+<p>
+    Si tu ne souhaites plus recevoir d'annonces de nouveaux événements, tu peux les désactiver dans tes
+    <a href="{{host}}/{{lang}}/profile/config/">paramètres de notification</a>.
+</p>
+<p>
+    À bientôt,<br>
+    {{greeting}}
+</p>

@@ -1,0 +1,24 @@
+<h1>您好 {{username}}！</h1>
+
+<p>
+    有新活动发布：<strong>{{eventTitle}}</strong>
+</p>
+<p>{{eventTeaser}}</p>
+<p>
+    时间：<strong>{{eventDate}}</strong> <strong>{{eventTime}}</strong><br>
+    地点：{{eventLocation}}
+</p>
+<p>
+    <a class="button" href="{{host}}/{{lang}}/event/{{eventId}}#rsvp">我想参加</a>
+</p>
+<p>
+    您可以<a href="{{host}}/{{lang}}/event/{{eventId}}">点击这里</a>查看活动详情。
+</p>
+<p>
+    如果您不想再收到新活动的公告，可以在
+    <a href="{{host}}/{{lang}}/profile/config/">通知设置</a>中关闭。
+</p>
+<p>
+    祝好，<br>
+    {{greeting}}
+</p>

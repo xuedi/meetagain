@@ -83,6 +83,7 @@ final class CoreTemplateProviderTest extends TestCase
                 EmailType::EventReminder->value => ['placeHtml'],
                 EmailType::UpcomingEvents->value => ['eventsHtml'],
                 EmailType::SeriesRescheduled->value => ['removedDatesHtml'],
+                EmailType::EventCommentDigest->value => ['commentsHtml'],
             ],
             $raw,
         );

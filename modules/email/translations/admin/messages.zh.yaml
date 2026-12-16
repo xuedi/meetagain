@@ -56,6 +56,8 @@ admin_email_templates:
     trigger_moderation_warning: '管理员警告被举报成员、评论或私信的作者时'
     trigger_account_deletion: '成员删除自己的账户时 - 向该成员发送确认'
     trigger_topic_reply: '有人在成员发起或参与过的论坛话题中回复'
+    trigger_event_announcement: '组织者为已发布的单次活动发送一次性公告'
+    trigger_event_comment_digest: '成员评论了收件人报名参加的活动，稍作等待后发送（需收件人开启）'
 admin_email_sendlog:
     col_subject: '主题'
     page_title: '邮件发送日志'

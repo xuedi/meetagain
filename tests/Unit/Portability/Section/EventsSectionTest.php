@@ -38,6 +38,7 @@ final class EventsSectionTest extends SectionTestCase
         $source->setFeatured(true);
         $source->setLocation($this->withId(new Location(), 7));
         $source->setOnlineUrl('https://meet.example.org/go-night');
+        $source->setAnnouncementSentAt(new DateTimeImmutable('2029-12-20 09:30'));
         $source->setSeries($this->withId(new EventSeries(), 3));
         $source->setUser($creator);
         $source->addTranslation($this->translation('en', 'Go night', 'Bring a board', 'Every Monday')->setMetaDescription('Weekly Go games'));
@@ -69,6 +70,7 @@ final class EventsSectionTest extends SectionTestCase
         static::assertSame($host, $event->getUser());
         static::assertFalse($event->isInitial());
         static::assertSame(3, $event->getExternalRsvp());
+        static::assertSame('2029-12-20 09:30', $event->getAnnouncementSentAt()?->format('Y-m-d H:i'));
         static::assertSame([$eventHost], $event->getHost()->toArray());
         static::assertSame($event, $context->resolveRef(Event::class, 1));
 

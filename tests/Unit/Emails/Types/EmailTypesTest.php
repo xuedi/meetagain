@@ -4,6 +4,8 @@ namespace Tests\Unit\Emails\Types;
 
 use App\Emails\Types\AdminNotificationEmail;
 use App\Emails\Types\AnnouncementEmail;
+use App\Emails\Types\EventAnnouncementEmail;
+use App\Emails\Types\EventCommentDigestEmail;
 use App\Emails\Types\EventCommentEmail;
 use App\Emails\Types\EventReminderEmail;
 use App\Emails\Types\NotificationEventCanceledEmail;
@@ -16,6 +18,7 @@ use App\Emails\Types\VerificationRequestEmail;
 use App\Emails\Types\WelcomeEmail;
 use App\Enum\EmailType;
 use App\Filter\Email\AudienceFilterService;
+use App\Repository\CommentRepository;
 use App\Repository\EventRepository;
 use App\Repository\MessageRepository;
 use App\Repository\UserRepository;
@@ -86,6 +89,22 @@ class EmailTypesTest extends TestCase
                 $this->createStub(MailerInterface::class),
                 $this->config,
                 $this->host,
+            ),
+            'EventAnnouncement' => new EventAnnouncementEmail(
+                $this->blocklist,
+                $this->mockSampleFactory(),
+                $this->createStub(MailerInterface::class),
+                $this->config,
+                $this->createStub(TranslatorInterface::class),
+            ),
+            'EventCommentDigest' => new EventCommentDigestEmail(
+                $this->blocklist,
+                $this->mockSampleFactory(),
+                $this->createStub(MailerInterface::class),
+                $this->config,
+                $this->createStub(CommentRepository::class),
+                $eventRepo,
+                $this->createStub(AppStateService::class),
             ),
             'NotificationEventCanceled' => new NotificationEventCanceledEmail(
                 $this->blocklist,
@@ -158,6 +177,8 @@ class EmailTypesTest extends TestCase
         yield 'Announcement' => ['Announcement'];
         yield 'EventReminder' => ['EventReminder'];
         yield 'EventComment' => ['EventComment'];
+        yield 'EventAnnouncement' => ['EventAnnouncement'];
+        yield 'EventCommentDigest' => ['EventCommentDigest'];
         yield 'NotificationEventCanceled' => ['NotificationEventCanceled'];
         yield 'NotificationMessage' => ['NotificationMessage'];
         yield 'PasswordReset' => ['PasswordReset'];
