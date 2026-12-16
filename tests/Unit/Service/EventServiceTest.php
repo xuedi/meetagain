@@ -829,6 +829,7 @@ class EventServiceTest extends TestCase
         $created = $event->findTranslation('fr');
         static::assertNotNull($created);
         static::assertSame('Soirée jeux', $created->getTitle());
+        static::assertSame('', $created->getDescription());
         static::assertSame($event, $created->getEvent());
     }
 
