@@ -83,7 +83,7 @@ And `meetagain.env` beside it:
 ```bash
 APP_SECRET=<random 32-character string>
 APP_SECRET_BOX_KEY=<base64-encoded 32-byte key>
-DATABASE_URL=mysql://meetagain:change-me@mariadb:3306/meetagain?serverVersion=13.0.2-MariaDB&charset=utf8mb4
+DATABASE_URL=mysql://meetagain:change-me@mariadb:3306/meetagain?serverVersion=13.1.2-MariaDB&charset=utf8mb4
 REDIS_URL=redis://valkey:6379
 MAILER_DSN=smtp://user:password@smtp.example.com:587
 ```

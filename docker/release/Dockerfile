@@ -48,7 +48,7 @@ FROM runtime AS builder
 
 RUN echo 'memory_limit=1G' > "$PHP_INI_DIR/conf.d/zz-build.ini"
 
-COPY --from=composer:2.11.3@sha256:5b2137f112f939a92788ceb5e55f54859d9dbf467a44037cf7760bdda949f365 /usr/bin/composer /usr/local/bin/composer
+COPY --from=composer:2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f /usr/bin/composer /usr/local/bin/composer
 
 # A version bump needs the new tarball's sha256 below, or the build fails.
 ARG DART_SASS_VERSION=1.109.0
@@ -70,7 +70,7 @@ RUN composer install --no-dev --no-scripts --no-autoloader --no-progress --prefe
 COPY --link source/ ./
 
 # Only build-time stand-ins: nothing here connects, and none of it is written into the image.
-ARG DATABASE_URL="mysql://build:build@127.0.0.1:3306/build?serverVersion=13.0.2-MariaDB&charset=utf8mb4" \
+ARG DATABASE_URL="mysql://build:build@127.0.0.1:3306/build?serverVersion=13.1.2-MariaDB&charset=utf8mb4" \
     REDIS_URL="redis://127.0.0.1:6379" \
     MAILER_DSN="null://null" \
     APP_SECRET="build-only" \
