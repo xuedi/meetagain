@@ -30,37 +30,37 @@ class EventFilterType extends AbstractType
             'label' => false,
             'attr' => ['aria-label' => $this->translator->trans('events.aria_filter_time')],
             'choices' => [
-                $this->translator->trans('events.filter_time_all') => EventTimeFilter::All,
-                $this->translator->trans('events.filter_time_past') => EventTimeFilter::Past,
-                $this->translator->trans('events.filter_time_future') => EventTimeFilter::Future,
+                'events.filter_time_all' => EventTimeFilter::All,
+                'events.filter_time_past' => EventTimeFilter::Past,
+                'events.filter_time_future' => EventTimeFilter::Future,
             ],
         ])->add('sort', ChoiceType::class, [
             'data' => EventSortFilter::OldToNew,
             'label' => false,
             'attr' => ['aria-label' => $this->translator->trans('events.aria_filter_sort')],
             'choices' => [
-                $this->translator->trans('events.filter_sort_past') => EventSortFilter::OldToNew,
-                $this->translator->trans('events.filter_sort_future') => EventSortFilter::NewToOld,
+                'events.filter_sort_past' => EventSortFilter::OldToNew,
+                'events.filter_sort_future' => EventSortFilter::NewToOld,
             ],
         ])->add('type', ChoiceType::class, [
             'data' => EventType::All,
             'label' => false,
             'attr' => ['aria-label' => $this->translator->trans('events.aria_filter_type')],
             'choices' => [
-                $this->translator->trans('events.filter_type_all') => EventType::All,
-                $this->translator->trans('events.filter_type_regular') => EventType::Regular,
-                $this->translator->trans('events.filter_type_outdoor') => EventType::Outdoor,
-                $this->translator->trans('events.filter_type_dinner') => EventType::Dinner,
-                $this->translator->trans('events.filter_type_online') => EventType::Online,
+                'events.filter_type_all' => EventType::All,
+                'events.filter_type_regular' => EventType::Regular,
+                'events.filter_type_outdoor' => EventType::Outdoor,
+                'events.filter_type_dinner' => EventType::Dinner,
+                'events.filter_type_online' => EventType::Online,
             ],
         ])->add('rsvp', ChoiceType::class, [
             'data' => EventRsvpFilter::All,
             'label' => false,
             'attr' => ['aria-label' => $this->translator->trans('events.aria_filter_rsvp')],
             'choices' => [
-                $this->translator->trans('events.filter_who_all') => EventRsvpFilter::All,
-                $this->translator->trans('events.filter_who_my') => EventRsvpFilter::My,
-                $this->translator->trans('events.filter_who_my_friends') => EventRsvpFilter::Friends,
+                'events.filter_who_all' => EventRsvpFilter::All,
+                'events.filter_who_my' => EventRsvpFilter::My,
+                'events.filter_who_my_friends' => EventRsvpFilter::Friends,
             ],
         ]);
 

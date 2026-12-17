@@ -2,8 +2,6 @@
 
 namespace App\Enum;
 
-use Symfony\Contracts\Translation\TranslatorInterface;
-
 enum UserStatus: int
 {
     case Registered = 0;
@@ -35,15 +33,16 @@ enum UserStatus: int
         };
     }
 
-    public static function getChoices(TranslatorInterface $translator): array
+    /** @return array<string, self> */
+    public static function getChoices(): array
     {
         return [
-            $translator->trans('admin_member.status_registered') => self::Registered,
-            $translator->trans('admin_member.status_email_verified') => self::EmailVerified,
-            $translator->trans('admin_member.status_active') => self::Active,
-            $translator->trans('admin_member.status_blocked') => self::Blocked,
-            $translator->trans('admin_member.status_deleted') => self::Deleted,
-            $translator->trans('admin_member.status_denied') => self::Denied,
+            'admin_member.status_registered' => self::Registered,
+            'admin_member.status_email_verified' => self::EmailVerified,
+            'admin_member.status_active' => self::Active,
+            'admin_member.status_blocked' => self::Blocked,
+            'admin_member.status_deleted' => self::Deleted,
+            'admin_member.status_denied' => self::Denied,
         ];
     }
 }

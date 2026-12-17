@@ -4,7 +4,7 @@
         {% if tile.icon %}<i class="fa fa-{{ tile.icon }} mr-3" aria-hidden="true"></i>{% endif %}
         <span>{{ tile.value }}</span>
     </p>
-    <p class="is-size-7 has-text-grey">{% if tile.sublabel %}{{ tile.sublabel|trans }}{% else %}&nbsp;{% endif %}</p>
+    <p class="is-size-7 has-text-grey">{% if tile.sublabel %}{{ tile.sublabel }}{% else %}&nbsp;{% endif %}</p>
     {% if tile.link %}
         <p class="mt-2">
             <a href="{{ tile.link }}" class="is-size-7">{{ 'admin_shell.dashboard_view_link'|trans }}</a>

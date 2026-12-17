@@ -27,6 +27,7 @@ class AnnouncementType extends AbstractType
             'class' => Cms::class,
             'label' => false,
             'choice_label' => fn(Cms $cms) => $cms->getSlug() . ($cms->isPublished() ? '' : ' (' . $this->translator->trans('admin_cms.unpublished') . ')'),
+            'choice_translation_domain' => false,
             'query_builder' => fn() => $this->cmsRepository->createQueryBuilder('c')->orderBy('c.slug', SortDirection::Ascending),
         ]);
     }

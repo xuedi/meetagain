@@ -146,6 +146,7 @@ final class DuesController extends AbstractFinanceController implements AdminNav
             ->add('period', ChoiceType::class, [
                 'label' => 'association_admin_dues.field_period',
                 'choices' => $choices,
+                'choice_translation_domain' => false,
                 'placeholder' => '',
                 'constraints' => [new NotBlank()],
             ])
@@ -380,6 +381,7 @@ final class DuesController extends AbstractFinanceController implements AdminNav
                 'label' => 'association_admin_dues.field_resolution',
                 'help' => 'association_admin_dues.help_resolution',
                 'class' => Resolution::class,
+                'choice_translation_domain' => false,
                 'choices' => $organization->getId() === null ? [] : $this->minutes->register($organization, null, null, null),
                 'choice_label' => static fn(Resolution $resolution): string => sprintf(
                     '%s - %s',

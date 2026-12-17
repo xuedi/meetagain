@@ -37,6 +37,7 @@ class DishAddType extends AbstractType
             ->add('language', ChoiceType::class, [
                 'label' => 'dishes_dish.field_language',
                 'choices' => $choices,
+                'choice_translation_domain' => false,
                 'data' => $options['current_locale'],
                 'required' => true,
             ])

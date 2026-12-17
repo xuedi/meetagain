@@ -119,6 +119,7 @@ final class DonationController extends AbstractFinanceController implements Admi
             ->add('member', EntityType::class, [
                 'label' => 'association_admin_donations.field_member',
                 'class' => Member::class,
+                'choice_translation_domain' => false,
                 'choices' => $this->donations->memberChoices($organization),
                 'choice_label' => static fn(Member $member): string => sprintf('%d - %s', $member->getMemberNumber(), $member->getDisplayName()),
                 'required' => false,
@@ -128,6 +129,7 @@ final class DonationController extends AbstractFinanceController implements Admi
                 'label' => 'association_admin_donations.field_donor',
                 'help' => 'association_admin_donations.help_donor',
                 'class' => Contact::class,
+                'choice_translation_domain' => false,
                 'choices' => $this->donations->donors($organization),
                 'choice_label' => static fn(Contact $donor): string => $donor->getName(),
                 'required' => false,

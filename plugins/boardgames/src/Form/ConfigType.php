@@ -11,24 +11,19 @@ use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 class ConfigType extends AbstractType
 {
-    public function __construct(
-        private readonly TranslatorInterface $translator,
-    ) {}
-
     #[Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add('adapter', EnumType::class, [
             'class' => ExternalSource::class,
             'label' => 'boardgames_config.adapter_label',
-            'placeholder' => $this->translator->trans('boardgames_config.adapter_none'),
+            'placeholder' => 'boardgames_config.adapter_none',
             'required' => false,
             'expanded' => true,
-            'choice_label' => fn(ExternalSource $source) => $this->translator->trans('boardgames_config.adapter_' . $source->value),
+            'choice_label' => static fn(ExternalSource $source) => 'boardgames_config.adapter_' . $source->value,
         ])->add('bggToken', PasswordType::class, [
             'label' => 'boardgames_config.bgg_token_label',
             'help' => 'boardgames_config.bgg_token_help',
@@ -36,7 +31,7 @@ class ConfigType extends AbstractType
             'required' => false,
             'always_empty' => true,
             'attr' => [
-                'placeholder' => $options['bgg_token_set'] ? $this->translator->trans('boardgames_config.token_already_set') : '',
+                'placeholder' => $options['bgg_token_set'] ? 'boardgames_config.token_already_set' : '',
                 'autocomplete' => 'off',
             ],
         ])->add('clearBggToken', CheckboxType::class, [

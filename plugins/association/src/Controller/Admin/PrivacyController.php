@@ -213,6 +213,7 @@ final class PrivacyController extends AbstractTabController implements AdminNavi
                 'label' => 'association_admin_privacy.field_locale',
                 'help' => 'association_admin_privacy.help_locale',
                 'choices' => array_combine($locales, $locales),
+                'choice_translation_domain' => false,
                 'constraints' => [new NotBlank()],
             ])
             ->add('addendum', TextareaType::class, [

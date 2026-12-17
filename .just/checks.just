@@ -2,7 +2,7 @@
 
 # Run all tests and checks
 [group('checks')]
-check: checkMago checkMagoFormat checkMagoAnalyze checkMagoGuard checkPluginIsolation checkAudit
+check: checkMago checkMagoFormat checkMagoAnalyze checkMagoGuard checkPluginIsolation checkContainerDeprecations checkAudit
     {{PHP}} composer validate --strict
     {{PHP}} php bin/check-get-routes.php
     {{PHP}} php bin/check-new-parentheses.php
@@ -44,6 +44,11 @@ checkMagoAll: checkMago checkMagoFormat checkMagoAnalyze checkMagoGuard
 checkA11y url='http://meetagain.local/':
     {{DOCKER}} build pa11y -q
     {{DOCKER}} run --rm pa11y {{url}} --reporter cli --standard WCAG2AA
+
+# Fail when compiling the dev container logs a deprecation
+[group('checks')]
+checkContainerDeprecations:
+    {{PHP}} php bin/check-container-deprecations.php
 
 # Compile the production container once per installed plugin, each time with one plugin removed
 [group('checks')]

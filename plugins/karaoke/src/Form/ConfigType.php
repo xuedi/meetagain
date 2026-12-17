@@ -9,14 +9,9 @@ use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 class ConfigType extends AbstractType
 {
-    public function __construct(
-        private readonly TranslatorInterface $translator,
-    ) {}
-
     #[Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
@@ -36,7 +31,7 @@ class ConfigType extends AbstractType
             'required' => false,
             'always_empty' => true,
             'attr' => [
-                'placeholder' => $options['youtube_api_key_set'] ? $this->translator->trans('karaoke_config.key_already_set') : '',
+                'placeholder' => $options['youtube_api_key_set'] ? 'karaoke_config.key_already_set' : '',
                 'autocomplete' => 'off',
             ],
         ])->add('clearYoutubeApiKey', CheckboxType::class, [

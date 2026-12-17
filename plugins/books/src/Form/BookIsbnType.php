@@ -11,12 +11,10 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Constraints\Regex;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 class BookIsbnType extends AbstractType
 {
     public function __construct(
-        private readonly TranslatorInterface $translator,
         private readonly AssignmentFormHelper $assignmentFormHelper,
     ) {}
 
@@ -26,7 +24,7 @@ class BookIsbnType extends AbstractType
         $builder->add('isbn', TextType::class, [
             'label' => 'books_book.field_isbn',
             'attr' => [
-                'placeholder' => $this->translator->trans('books_book.field_isbn_placeholder'),
+                'placeholder' => 'books_book.field_isbn_placeholder',
             ],
             'constraints' => [
                 new NotBlank(),

@@ -74,7 +74,7 @@ final class TemplatesController extends AbstractEmailController implements Admin
                 'section' => new AdminCollapsibleSection(
                     id: 'email-section-' . $identifier,
                     left: [
-                        new AdminSectionTextItem($this->translator->trans($identifier)),
+                        new AdminSectionTextItem($identifier),
                         new AdminSectionTextItem($this->translator->trans($emailType->getTriggerLabel()), 'has-text-grey is-size-7 ml-3'),
                     ],
                     right: $right,

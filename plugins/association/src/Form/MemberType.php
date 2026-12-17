@@ -77,6 +77,7 @@ final class MemberType extends AbstractType
             ->add('membershipType', EntityType::class, [
                 'label' => 'association_admin_register.field_membership_type',
                 'class' => MembershipType::class,
+                'choice_translation_domain' => false,
                 'choices' => $options['types'],
                 'choice_label' => static fn(MembershipType $type): string => $type->getName(),
                 'required' => false,
@@ -130,6 +131,7 @@ final class MemberType extends AbstractType
                 'label' => 'association_admin_register.field_payer',
                 'help' => 'association_admin_register.help_payer',
                 'class' => Member::class,
+                'choice_translation_domain' => false,
                 'choices' => $options['payers'],
                 'choice_label' => static fn(Member $payer): string => sprintf('%d - %s', $payer->getMemberNumber(), $payer->getDisplayName()),
                 'required' => false,

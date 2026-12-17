@@ -21,6 +21,7 @@ final class DuesRateType extends AbstractType
         $builder->add('type', EntityType::class, [
             'label' => 'association_admin_dues.field_rate_type',
             'class' => MembershipType::class,
+            'choice_translation_domain' => false,
             'choices' => $options['types'],
             'choice_label' => static fn(MembershipType $type): string => $type->getName(),
             'required' => false,

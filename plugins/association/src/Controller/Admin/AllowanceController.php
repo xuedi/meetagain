@@ -110,6 +110,7 @@ final class AllowanceController extends AbstractFinanceController implements Adm
             ->add('member', EntityType::class, [
                 'label' => 'association_admin_allowances.field_member',
                 'class' => Member::class,
+                'choice_translation_domain' => false,
                 'choices' => $this->donations->memberChoices($organization),
                 'choice_label' => static fn(Member $member): string => sprintf('%d - %s', $member->getMemberNumber(), $member->getDisplayName()),
                 'required' => false,
@@ -119,6 +120,7 @@ final class AllowanceController extends AbstractFinanceController implements Adm
                 'label' => 'association_admin_allowances.field_contact',
                 'help' => 'association_admin_allowances.help_contact',
                 'class' => Contact::class,
+                'choice_translation_domain' => false,
                 'choices' => $this->allowances->contacts($organization),
                 'choice_label' => static fn(Contact $contact): string => $contact->getName(),
                 'required' => false,
@@ -138,6 +140,7 @@ final class AllowanceController extends AbstractFinanceController implements Adm
             ->add('account', EntityType::class, [
                 'label' => 'association_admin_allowances.field_account',
                 'class' => MoneyAccount::class,
+                'choice_translation_domain' => false,
                 'choices' => $this->chart->openAccounts($organization),
                 'choice_label' => static fn(MoneyAccount $account): string => $account->getName(),
                 'constraints' => [new NotNull()],

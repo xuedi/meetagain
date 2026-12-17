@@ -7,7 +7,6 @@ doctrine:
                         dir: "%kernel.project_dir%/modules/email/src/Internal/Entity"
                         is_bundle: false
                         prefix: Module\Email\Internal\Entity
-                        alias: Email
 
 doctrine_migrations:
     migrations_paths:

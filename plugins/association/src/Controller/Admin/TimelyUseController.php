@@ -78,7 +78,7 @@ final class TimelyUseController extends AbstractFinanceController implements Adm
         $reserve = $this->timelyUse->draftReserve($organization);
         $kinds = [];
         foreach ($this->timelyUse->rules($organization)?->reserveKinds ?? [] as $kind) {
-            $kinds[$this->translator->trans('association_admin_timely_use.reserve_kind_' . $kind)] = $kind;
+            $kinds['association_admin_timely_use.reserve_kind_' . $kind] = $kind;
         }
         $form = $this
             ->createFormBuilder($reserve, ['data_class' => Reserve::class])

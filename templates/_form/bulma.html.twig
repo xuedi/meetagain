@@ -178,7 +178,11 @@
         {%- set picker = date_picker_formats() -%}
         <div class="field has-addons flatpickr-field" data-enable-time="true" data-alt-format="{{ picker.datetime }}" data-time24hr="{{ picker.time24hr ? 'true' : 'false' }}" data-locale="{{ app.request.locale|default('en') }}">
             <div class="control is-expanded">
-                {%- set attr = attr|merge({'data-input': '', placeholder: attr.placeholder|default(picker.placeholderDatetime)}) -%}
+                {%- if attr.placeholder|default('') is empty -%}
+                    {%- set attr = attr|merge({placeholder: picker.placeholderDatetime}) -%}
+                    {%- set translation_domain = false -%}
+                {%- endif -%}
+                {%- set attr = attr|merge({'data-input': ''}) -%}
                 {{- block('form_widget_simple') -}}
             </div>
             <div class="control">
@@ -201,7 +205,11 @@
         {%- set picker = date_picker_formats() -%}
         <div class="field has-addons flatpickr-field" data-enable-time="false" data-date-format="Y-m-d" data-alt-format="{{ picker.date }}" data-locale="{{ app.request.locale|default('en') }}">
             <div class="control is-expanded">
-                {%- set attr = attr|merge({'data-input': '', placeholder: attr.placeholder|default(picker.placeholderDate)}) -%}
+                {%- if attr.placeholder|default('') is empty -%}
+                    {%- set attr = attr|merge({placeholder: picker.placeholderDate}) -%}
+                    {%- set translation_domain = false -%}
+                {%- endif -%}
+                {%- set attr = attr|merge({'data-input': ''}) -%}
                 {{- block('form_widget_simple') -}}
             </div>
             <div class="control">
@@ -221,7 +229,11 @@
         {%- set picker = date_picker_formats() -%}
         <div class="field has-addons flatpickr-field" data-no-calendar="true" data-date-format="H:i" data-alt-format="{{ picker.time }}" data-time24hr="{{ picker.time24hr ? 'true' : 'false' }}" data-locale="{{ app.request.locale|default('en') }}">
             <div class="control is-expanded">
-                {%- set attr = attr|merge({'data-input': '', placeholder: attr.placeholder|default(picker.placeholderTime)}) -%}
+                {%- if attr.placeholder|default('') is empty -%}
+                    {%- set attr = attr|merge({placeholder: picker.placeholderTime}) -%}
+                    {%- set translation_domain = false -%}
+                {%- endif -%}
+                {%- set attr = attr|merge({'data-input': ''}) -%}
                 {{- block('form_widget_simple') -}}
             </div>
             <div class="control">

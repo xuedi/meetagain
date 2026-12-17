@@ -53,6 +53,7 @@ readonly class EventGeoFilterContributor implements EventFilterFormContributorIn
             'attr' => ['aria-label' => $this->translator->trans('events.aria_filter_country')],
             'required' => false,
             'choices' => $countries,
+            'choice_translation_domain' => false,
         ]);
 
         $selected = $this->selectedCountry();
@@ -73,6 +74,7 @@ readonly class EventGeoFilterContributor implements EventFilterFormContributorIn
             'attr' => ['aria-label' => $this->translator->trans('events.aria_filter_city')],
             'required' => false,
             'choices' => $cities,
+            'choice_translation_domain' => false,
         ]);
     }
 

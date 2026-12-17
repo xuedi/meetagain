@@ -18,13 +18,11 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\Callback;
 use Symfony\Component\Validator\Constraints\Image;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 class ProfileType extends AbstractType
 {
     public function __construct(
         private readonly LanguageService $languageService,
-        private readonly TranslatorInterface $translator,
         private readonly ProfileService $profileService,
         private readonly DirectoryInterface $directory,
     ) {}
@@ -37,7 +35,7 @@ class ProfileType extends AbstractType
 
         $languageList = [];
         foreach ($this->languageService->getEnabledCodes() as $locale) {
-            $languageList[$this->translator->trans('language_' . $locale)] = $locale;
+            $languageList['language_' . $locale] = $locale;
         }
 
         $builder->add('image', FileType::class, [
@@ -65,8 +63,8 @@ class ProfileType extends AbstractType
             'mapped' => false,
             'label' => 'profile.form_label_public_profile',
             'choices' => [
-                $this->translator->trans('profile.form_choice_yes') => true,
-                $this->translator->trans('profile.form_choice_no') => false,
+                'profile.form_choice_yes' => true,
+                'profile.form_choice_no' => false,
             ],
         ])->add('languages', ChoiceType::class, [
             'data' => $user->getLocale(),

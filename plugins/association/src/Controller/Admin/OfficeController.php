@@ -127,6 +127,7 @@ final class OfficeController extends AbstractTabController implements AdminNavig
                 'label' => 'association_admin_offices.field_member',
                 'help' => 'association_admin_offices.help_member',
                 'class' => Member::class,
+                'choice_translation_domain' => false,
                 'choices' => $this->offices->holderChoices($office->getOrganization()),
                 'choice_label' => static fn(Member $member): string => sprintf('%d - %s', $member->getMemberNumber(), $member->getDisplayName()),
                 'placeholder' => '',
@@ -153,6 +154,7 @@ final class OfficeController extends AbstractTabController implements AdminNavig
                 'label' => 'association_admin_offices.field_succeeds',
                 'help' => 'association_admin_offices.help_succeeds',
                 'class' => Term::class,
+                'choice_translation_domain' => false,
                 'choices' => $this->offices->successionChoices($office),
                 'choice_label' => static fn(Term $term): string => sprintf(
                     '%d - %s (%s)',

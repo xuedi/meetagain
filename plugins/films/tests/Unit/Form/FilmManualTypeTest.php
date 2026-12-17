@@ -10,7 +10,6 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\Forms;
 use Symfony\Component\Form\PreloadedExtension;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 class FilmManualTypeTest extends TestCase
 {
@@ -43,10 +42,7 @@ class FilmManualTypeTest extends TestCase
         $tagService->method('getDepths')->willReturn([]);
         $tagService->method('getParents')->willReturn([]);
 
-        $translator = $this->createStub(TranslatorInterface::class);
-        $translator->method('trans')->willReturnArgument(0);
-
-        $type = new FilmManualType($translator, new AssignmentFormHelper($tagService, new RequestStack()));
+        $type = new FilmManualType(new AssignmentFormHelper($tagService, new RequestStack()));
 
         return Forms::createFormFactoryBuilder()
             ->addExtension(new PreloadedExtension([$type], []))

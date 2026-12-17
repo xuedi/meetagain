@@ -501,6 +501,7 @@ final class BooksController extends AbstractFinanceController implements AdminNa
             $builder->add('category', EntityType::class, [
                 'label' => 'association_admin_books.field_category',
                 'class' => Category::class,
+                'choice_translation_domain' => false,
                 'choices' => $this->chart->activeCategories($organization),
                 'choice_label' => fn(Category $category): string => sprintf(
                     '%s (%s)',
@@ -541,7 +542,7 @@ final class BooksController extends AbstractFinanceController implements AdminNa
     {
         $choices = [];
         foreach ($this->chart->spheres($organization) as $sphere) {
-            $choices[$this->translator->trans('association_admin_books.sphere_' . $sphere)] = $sphere;
+            $choices['association_admin_books.sphere_' . $sphere] = $sphere;
         }
 
         return $choices;
@@ -558,6 +559,7 @@ final class BooksController extends AbstractFinanceController implements AdminNa
             'class' => MoneyAccount::class,
             'choices' => $accounts,
             'choice_label' => static fn(MoneyAccount $account): string => $account->getName(),
+            'choice_translation_domain' => false,
             'constraints' => [new NotNull()],
         ];
     }

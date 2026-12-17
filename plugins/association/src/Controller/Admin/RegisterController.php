@@ -469,6 +469,7 @@ final class RegisterController extends AbstractTabController implements AdminNav
                 'label' => 'association_admin_register.field_export_requester',
                 'help' => 'association_admin_register.help_export_requester',
                 'class' => Member::class,
+                'choice_translation_domain' => false,
                 'choices' => $this->register->current($organization),
                 'choice_label' => static fn(Member $member): string => sprintf('%d - %s', $member->getMemberNumber(), $member->getDisplayName()),
                 'required' => false,

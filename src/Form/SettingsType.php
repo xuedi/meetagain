@@ -29,19 +29,23 @@ class SettingsType extends AbstractType
     {
         $mailer = $this->configService->getMailerAddress();
         $builder->add('url', TextType::class, [
-            'label' => 'admin_system_config.field_url',
+            'label' => $this->translator->trans('admin_system_config.field_url'),
+            'translation_domain' => false,
             'attr' => ['placeholder' => $this->configService->getUrl()],
             'data' => $this->configService->getUrl(),
         ])->add('host', TextType::class, [
-            'label' => 'admin_system_config.field_host',
+            'label' => $this->translator->trans('admin_system_config.field_host'),
+            'translation_domain' => false,
             'attr' => ['placeholder' => $this->configService->getHost()],
             'data' => $this->configService->getHost(),
         ])->add('senderName', TextType::class, [
-            'label' => 'admin_system_config.field_sender_name',
+            'label' => $this->translator->trans('admin_system_config.field_sender_name'),
+            'translation_domain' => false,
             'attr' => ['placeholder' => $mailer->getName()],
             'data' => $mailer->getName(),
         ])->add('senderEmail', EmailType::class, [
-            'label' => 'admin_system_config.field_sender_email',
+            'label' => $this->translator->trans('admin_system_config.field_sender_email'),
+            'translation_domain' => false,
             'attr' => ['placeholder' => $mailer->getAddress()],
             'data' => $mailer->getAddress(),
             'constraints' => [
@@ -52,12 +56,14 @@ class SettingsType extends AbstractType
             'label' => 'admin_system_config.field_system_user',
             'data' => $this->configService->getSystemUserId(),
             'choices' => $this->userRepo->getAllUserChoice(),
+            'choice_translation_domain' => false,
         ]);
 
         foreach ($this->languageService->getEnabledCodes() as $locale) {
             foreach (ConfigService::FOOTER_COLUMN_DEFAULTS as $column => $defaultKey) {
                 $builder->add($this->configService->footerTitleKey($column, $locale), TextType::class, [
                     'label' => false,
+                    'translation_domain' => false,
                     'required' => false,
                     'data' => $this->configService->getFooterColumnTitle($column, $locale),
                     'attr' => ['placeholder' => $this->translator->trans($defaultKey, [], null, $locale)],

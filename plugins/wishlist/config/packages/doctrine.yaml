@@ -7,7 +7,6 @@ doctrine:
                         dir: "%kernel.project_dir%/plugins/wishlist/src/Entity"
                         is_bundle: false
                         prefix: Plugin\Wishlist\Entity
-                        alias: Wishlist
 
 doctrine_migrations:
     migrations_paths:

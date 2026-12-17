@@ -29,11 +29,8 @@ class ImageReportReasonTest extends TestCase
 
     public function testGetChoicesReturnsAllCasesKeyedByTranslationKey(): void
     {
-        // Arrange
-        $translator = new IdentityTranslator();
-
         // Act
-        $choices = ImageReportReason::getChoices($translator);
+        $choices = ImageReportReason::getChoices();
 
         // Assert
         static::assertSame(ImageReportReason::Privacy, $choices['report.reason_privacy']);

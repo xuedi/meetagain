@@ -12,10 +12,12 @@ use App\Admin\Top\Infos\AdminTopInfoHtml;
 use App\Service\Config\LanguageService;
 use App\Service\Seo\SitemapOverviewService;
 use App\ValueObject\SitemapRow;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Translation\TranslatorBagInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/admin/seo')]
@@ -26,6 +28,8 @@ final class SitemapController extends AbstractSeoController implements AdminNavi
         TranslatorInterface $translator,
         private readonly SitemapOverviewService $overviewService,
         private readonly LanguageService $languageService,
+        #[Autowire(service: 'translator')]
+        private readonly TranslatorBagInterface $catalogues,
     ) {
         parent::__construct($translator, 'sitemap');
     }
@@ -134,12 +138,11 @@ final class SitemapController extends AbstractSeoController implements AdminNavi
     private function labelForSection(string $section): string
     {
         $key = 'admin_seo_sitemap.section_' . $section;
-        $translated = $this->translator->trans($key);
-        if ($translated !== $key) {
-            return $translated;
+        if (!$this->catalogues->getCatalogue()->has($key)) {
+            return ucfirst($section);
         }
 
-        return ucfirst($section);
+        return $this->translator->trans($key);
     }
 
     /**

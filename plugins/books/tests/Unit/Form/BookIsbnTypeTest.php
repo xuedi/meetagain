@@ -12,7 +12,6 @@ use Symfony\Component\Form\Forms;
 use Symfony\Component\Form\PreloadedExtension;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Validator\Validation;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 class BookIsbnTypeTest extends TestCase
 {
@@ -44,10 +43,7 @@ class BookIsbnTypeTest extends TestCase
         $tagService->method('getDepths')->willReturn([]);
         $tagService->method('getParents')->willReturn([]);
 
-        $translator = $this->createStub(TranslatorInterface::class);
-        $translator->method('trans')->willReturnArgument(0);
-
-        $type = new BookIsbnType($translator, new AssignmentFormHelper($tagService, new RequestStack()));
+        $type = new BookIsbnType(new AssignmentFormHelper($tagService, new RequestStack()));
 
         return Forms::createFormFactoryBuilder()
             ->addExtension(new ValidatorExtension(Validation::createValidator()))
