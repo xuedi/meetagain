@@ -80,6 +80,7 @@ readonly class AttachmentService
         private LoggerInterface $logger,
         #[AutowireIterator(KeyProviderInterface::class)]
         private iterable $keyProviders,
+        #[Target('comment_upload')]
         private RateLimiterFactoryInterface $commentUploadLimiter,
     ) {}
 

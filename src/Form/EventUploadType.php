@@ -23,7 +23,7 @@ class EventUploadType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add('files', FileType::class, [
-            'label' => $this->translator->trans('shared.form_label_image_upload'),
+            'label' => 'shared.form_label_image_upload',
             'mapped' => false,
             'required' => false,
             'multiple' => true,

@@ -35,6 +35,7 @@ class HostType extends AbstractType
         ])->add('user', EntityType::class, [
             'label' => 'admin_host.form_label_user',
             'class' => User::class,
+            'choice_translation_domain' => false,
             'choice_label' => 'name',
             'required' => false,
             'query_builder' => fn(EntityRepository $repository): QueryBuilder => $this->userChoices($repository, $builder->getData()?->getUser()?->getId()),

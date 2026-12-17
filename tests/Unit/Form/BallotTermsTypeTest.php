@@ -7,7 +7,6 @@ use Module\Ballot\Contract\TallyMode;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\Forms;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class BallotTermsTypeTest extends TestCase
 {
@@ -88,9 +87,6 @@ final class BallotTermsTypeTest extends TestCase
 
     private function ballotTerms(): BallotTermsType
     {
-        $translator = $this->createStub(TranslatorInterface::class);
-        $translator->method('trans')->willReturnArgument(0);
-
-        return new BallotTermsType($translator);
+        return new BallotTermsType();
     }
 }

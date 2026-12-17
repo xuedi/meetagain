@@ -97,6 +97,7 @@ final class MandateController extends AbstractFinanceController implements Admin
                 'label' => 'association_admin_mandates.field_payer',
                 'help' => 'association_admin_mandates.help_payer',
                 'class' => Member::class,
+                'choice_translation_domain' => false,
                 'choices' => $payers,
                 'choice_label' => static fn(Member $member): string => sprintf('%d - %s', $member->getMemberNumber(), $member->getDisplayName()),
                 'placeholder' => '',

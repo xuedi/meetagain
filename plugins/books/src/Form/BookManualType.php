@@ -13,12 +13,10 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Constraints\Regex;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 class BookManualType extends AbstractType
 {
     public function __construct(
-        private readonly TranslatorInterface $translator,
         private readonly AssignmentFormHelper $assignmentFormHelper,
     ) {}
 
@@ -64,7 +62,7 @@ class BookManualType extends AbstractType
         $this->assignmentFormHelper->addAssignmentFields($builder, BookService::ITEM_TYPE, null);
 
         $builder->add('submit', SubmitType::class, [
-            'label' => $this->translator->trans('books_book.button_submit'),
+            'label' => 'books_book.button_submit',
             'attr' => ['class' => 'button'],
         ]);
     }

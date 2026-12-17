@@ -8,7 +8,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\Forms;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class CmsTypeTest extends TestCase
 {
@@ -54,9 +53,6 @@ final class CmsTypeTest extends TestCase
 
     private function factory(): FormFactoryInterface
     {
-        $translator = $this->createStub(TranslatorInterface::class);
-        $translator->method('trans')->willReturnArgument(0);
-
-        return Forms::createFormFactoryBuilder()->addType(new CmsType($translator))->getFormFactory();
+        return Forms::createFormFactoryBuilder()->addType(new CmsType())->getFormFactory();
     }
 }

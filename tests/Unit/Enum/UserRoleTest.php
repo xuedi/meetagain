@@ -4,17 +4,13 @@ namespace Tests\Unit\Enum;
 
 use App\Enum\UserRole;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Translation\IdentityTranslator;
 
 class UserRoleTest extends TestCase
 {
     public function testGetChoicesReturnsTranslationKeys(): void
     {
-        // Arrange
-        $translator = new IdentityTranslator();
-
         // Act
-        $choices = UserRole::getChoices($translator);
+        $choices = UserRole::getChoices();
 
         // Assert
         static::assertSame(UserRole::Admin, $choices['admin_member.role_admin']);

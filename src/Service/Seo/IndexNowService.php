@@ -36,6 +36,13 @@ readonly class IndexNowService
         private MemberFilterService $memberFilterService,
     ) {}
 
+    public function hasKey(): bool
+    {
+        $key = $this->appStateService->get(self::STATE_KEY);
+
+        return $key !== null && $key !== '';
+    }
+
     public function getOrCreateKey(): string
     {
         $key = $this->appStateService->get(self::STATE_KEY);

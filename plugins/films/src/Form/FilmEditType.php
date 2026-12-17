@@ -30,42 +30,42 @@ class FilmEditType extends AbstractType
     {
         $builder
             ->add('title', TextType::class, [
-                'label' => $this->translator->trans('films_film.label_title'),
+                'label' => 'films_film.label_title',
                 'required' => true,
                 'attr' => ['class' => 'input'],
             ])
             ->add('originalTitle', TextType::class, [
-                'label' => $this->translator->trans('films_film.label_original_title'),
+                'label' => 'films_film.label_original_title',
                 'required' => false,
                 'attr' => ['class' => 'input'],
             ])
             ->add('year', IntegerType::class, [
-                'label' => $this->translator->trans('films_film.label_year'),
+                'label' => 'films_film.label_year',
                 'required' => false,
                 'attr' => ['class' => 'input'],
             ])
             ->add('runtime', IntegerType::class, [
-                'label' => $this->translator->trans('films_film.label_runtime'),
+                'label' => 'films_film.label_runtime',
                 'required' => false,
                 'attr' => ['class' => 'input'],
             ])
             ->add('description', TextareaType::class, [
-                'label' => $this->translator->trans('films_film.label_description'),
+                'label' => 'films_film.label_description',
                 'required' => false,
                 'attr' => ['class' => 'textarea', 'rows' => 6],
             ])
             ->add('genresCsv', TextType::class, [
-                'label' => $this->translator->trans('films_film.label_genres'),
+                'label' => 'films_film.label_genres',
                 'required' => false,
                 'mapped' => false,
                 'attr' => [
                     'class' => 'input',
-                    'placeholder' => $this->translator->trans('films_film.placeholder_genres'),
+                    'placeholder' => 'films_film.placeholder_genres',
                 ],
-                'help' => $this->translator->trans('films_film.help_genres'),
+                'help' => 'films_film.help_genres',
             ])
             ->add('posterFile', FileType::class, [
-                'label' => $this->translator->trans('films_film.label_poster'),
+                'label' => 'films_film.label_poster',
                 'required' => false,
                 'mapped' => false,
                 'constraints' => [
@@ -81,7 +81,7 @@ class FilmEditType extends AbstractType
         $this->assignmentFormHelper->addAssignmentFields($builder, FilmService::ITEM_TYPE, $film instanceof Film ? $film->getId() : null);
 
         $builder->add('submit', SubmitType::class, [
-            'label' => $this->translator->trans('films_film.button_save'),
+            'label' => 'films_film.button_save',
             'attr' => ['class' => 'button is-primary'],
         ]);
     }

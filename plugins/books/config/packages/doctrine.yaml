@@ -7,7 +7,6 @@ doctrine:
                         dir: "%kernel.project_dir%/plugins/books/src/Entity"
                         is_bundle: false
                         prefix: Plugin\Books\Entity
-                        alias: Books
 
 doctrine_migrations:
     migrations_paths:

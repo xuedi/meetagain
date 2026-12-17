@@ -2,8 +2,6 @@
 
 namespace App\Enum;
 
-use Symfony\Contracts\Translation\TranslatorInterface;
-
 enum EventStatus: string
 {
     case Draft = 'draft';
@@ -18,12 +16,13 @@ enum EventStatus: string
         return array_map(static fn(self $status): string => $status->value, self::VISIBLE);
     }
 
-    public static function getChoices(TranslatorInterface $translator): array
+    /** @return array<string, self> */
+    public static function getChoices(): array
     {
         return [
-            $translator->trans('events.status_published') => self::Published,
-            $translator->trans('events.status_locked') => self::Locked,
-            $translator->trans('events.status_draft') => self::Draft,
+            'events.status_published' => self::Published,
+            'events.status_locked' => self::Locked,
+            'events.status_draft' => self::Draft,
         ];
     }
 }

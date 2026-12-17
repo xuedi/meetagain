@@ -5,7 +5,6 @@ namespace Tests\Unit\Enum;
 use App\Enum\UserStatus;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Translation\IdentityTranslator;
 
 class UserStatusTest extends TestCase
 {
@@ -51,11 +50,8 @@ class UserStatusTest extends TestCase
 
     public function testGetChoicesReturnsAllCasesKeyedByTranslationKey(): void
     {
-        // Arrange
-        $translator = new IdentityTranslator();
-
         // Act
-        $choices = UserStatus::getChoices($translator);
+        $choices = UserStatus::getChoices();
 
         // Assert
         static::assertSame(UserStatus::Registered, $choices['admin_member.status_registered']);

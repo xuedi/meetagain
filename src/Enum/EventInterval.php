@@ -2,8 +2,6 @@
 
 namespace App\Enum;
 
-use Symfony\Contracts\Translation\TranslatorInterface;
-
 enum EventInterval: int
 {
     case Daily = 1;
@@ -25,11 +23,12 @@ enum EventInterval: int
         };
     }
 
-    public static function getChoices(TranslatorInterface $translator): array
+    /** @return array<string, self> */
+    public static function getChoices(): array
     {
         $choices = [];
         foreach (self::cases() as $case) {
-            $choices[$translator->trans($case->label())] = $case;
+            $choices[$case->label()] = $case;
         }
 
         return $choices;

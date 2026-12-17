@@ -88,6 +88,7 @@ class SongType extends AbstractType
                 'label' => 'karaoke.field_translation_language',
                 'mapped' => false,
                 'choices' => array_combine($options['translation_languages'], $options['translation_languages']),
+                'choice_translation_domain' => false,
                 'choice_label' => static fn(string $code): string => 'language_' . $code,
                 'data' => $options['translation_language'],
             ]);

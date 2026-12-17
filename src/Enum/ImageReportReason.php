@@ -16,11 +16,12 @@ enum ImageReportReason: int
         return 'report.reason_' . strtolower($this->name);
     }
 
-    public static function getChoices(TranslatorInterface $translator): array
+    /** @return array<string, self> */
+    public static function getChoices(): array
     {
         $choices = [];
         foreach (self::cases() as $case) {
-            $choices[$translator->trans('report.reason_' . strtolower($case->name))] = $case;
+            $choices['report.reason_' . strtolower($case->name)] = $case;
         }
 
         return $choices;

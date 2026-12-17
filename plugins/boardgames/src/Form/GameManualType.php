@@ -13,12 +13,10 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Constraints\Positive;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 class GameManualType extends AbstractType
 {
     public function __construct(
-        private readonly TranslatorInterface $translator,
         private readonly AssignmentFormHelper $assignmentFormHelper,
     ) {}
 
@@ -68,7 +66,7 @@ class GameManualType extends AbstractType
         $this->assignmentFormHelper->addAssignmentFields($builder, GameService::ITEM_TYPE, null);
 
         $builder->add('submit', SubmitType::class, [
-            'label' => $this->translator->trans('boardgames_game.button_submit'),
+            'label' => 'boardgames_game.button_submit',
             'attr' => ['class' => 'button'],
         ]);
     }

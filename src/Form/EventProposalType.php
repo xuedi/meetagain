@@ -15,14 +15,12 @@ use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 class EventProposalType extends AbstractType
 {
     public function __construct(
         private readonly LocationRepository $locationRepository,
         private readonly AdminLocationListFilterService $locationFilterService,
-        private readonly TranslatorInterface $translator,
     ) {}
 
     #[Override]
@@ -30,41 +28,41 @@ class EventProposalType extends AbstractType
     {
         $builder
             ->add('title', TextType::class, [
-                'label' => $this->translator->trans('event_proposal.form_label_title'),
+                'label' => 'event_proposal.form_label_title',
             ])
             ->add('start', DateTimeType::class, [
-                'label' => $this->translator->trans('event_proposal.form_label_start'),
+                'label' => 'event_proposal.form_label_start',
                 'widget' => 'single_text',
                 'input' => 'datetime_immutable',
             ])
             ->add('stop', DateTimeType::class, [
-                'label' => $this->translator->trans('event_proposal.form_label_stop'),
+                'label' => 'event_proposal.form_label_stop',
                 'widget' => 'single_text',
                 'input' => 'datetime_immutable',
                 'required' => false,
             ])
             ->add('type', EnumType::class, [
                 'class' => EventTypeEnum::class,
-                'label' => $this->translator->trans('event_proposal.form_label_type'),
+                'label' => 'event_proposal.form_label_type',
                 'choices' => [EventTypeEnum::Regular, EventTypeEnum::Outdoor, EventTypeEnum::Dinner, EventTypeEnum::Online],
-                'choice_label' => fn(EventTypeEnum $type): string => $this->translator->trans('event_proposal.type_' . strtolower($type->name)),
-                'placeholder' => $this->translator->trans('event_proposal.form_placeholder_type'),
+                'choice_label' => static fn(EventTypeEnum $type): string => 'event_proposal.type_' . strtolower($type->name),
+                'placeholder' => 'event_proposal.form_placeholder_type',
                 'required' => false,
             ])
             ->add('location', ChoiceType::class, [
-                'label' => $this->translator->trans('event_proposal.form_label_location'),
+                'label' => 'event_proposal.form_label_location',
                 'choices' => $this->locationChoices(),
                 'choice_translation_domain' => false,
-                'placeholder' => $this->translator->trans('event_proposal.form_placeholder_location'),
+                'placeholder' => 'event_proposal.form_placeholder_location',
                 'required' => false,
             ])
             ->add('teaser', TextType::class, [
-                'label' => $this->translator->trans('event_proposal.form_label_teaser'),
+                'label' => 'event_proposal.form_label_teaser',
                 'required' => false,
                 'empty_data' => '',
             ])
             ->add('description', TextareaType::class, [
-                'label' => $this->translator->trans('event_proposal.form_label_description'),
+                'label' => 'event_proposal.form_label_description',
                 'empty_data' => '',
             ]);
     }

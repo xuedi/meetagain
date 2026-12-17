@@ -13,6 +13,7 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 class DateStylesType extends AbstractType
@@ -71,10 +72,10 @@ class DateStylesType extends AbstractType
         $resolver->setAllowedTypes('default_label', 'string');
     }
 
-    private function defaultLabel(string $labelKey, Styles $inherited, Kind $kind, string $locale): string
+    private function defaultLabel(string $labelKey, Styles $inherited, Kind $kind, string $locale): TranslatableMessage
     {
         $example = $inherited->format(new DateTimeImmutable(self::SAMPLE), $kind, $locale);
 
-        return $this->translator->trans($labelKey, ['%example%' => $example]);
+        return new TranslatableMessage($labelKey, ['%example%' => $example]);
     }
 }

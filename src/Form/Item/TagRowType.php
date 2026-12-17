@@ -29,6 +29,7 @@ class TagRowType extends AbstractType
             'required' => false,
             'placeholder' => 'item.tag_parent_none',
             'choices' => $options['parent_choices'],
+            'choice_translation_domain' => false,
             'attr' => ['data-item-tag-parent-select' => ''],
         ]);
 

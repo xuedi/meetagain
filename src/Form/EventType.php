@@ -60,36 +60,38 @@ class EventType extends AbstractType
             ])
             ->add('status', EnumType::class, [
                 'class' => EventStatus::class,
-                'label' => $this->translator->trans('admin_event.form_label_status'),
-                'choices' => EventStatus::getChoices($this->translator),
+                'label' => 'admin_event.form_label_status',
+                'choices' => EventStatus::getChoices(),
             ])
             ->add('featured', ChoiceType::class, [
-                'label' => $this->translator->trans('admin_event.form_label_featured'),
+                'label' => 'admin_event.form_label_featured',
                 'choices' => [
-                    $this->translator->trans('shared.toggle_yes') => true,
-                    $this->translator->trans('shared.toggle_no') => false,
+                    'shared.toggle_yes' => true,
+                    'shared.toggle_no' => false,
                 ],
             ])
             ->add('externalRsvp', IntegerType::class, [
-                'label' => $this->translator->trans('admin_event.form_label_external_rsvp'),
-                'help' => $this->translator->trans('admin_event.form_help_external_rsvp'),
+                'label' => 'admin_event.form_label_external_rsvp',
+                'help' => 'admin_event.form_help_external_rsvp',
                 'required' => false,
                 'empty_data' => '0',
                 'attr' => ['min' => 0],
             ])
             ->add('start', DateTimeType::class, [
+                'label' => 'admin_event.form_label_start',
                 'widget' => 'single_text',
                 'input' => 'datetime_immutable',
             ])
             ->add('stop', DateTimeType::class, [
+                'label' => 'admin_event.form_label_stop',
                 'widget' => 'single_text',
                 'input' => 'datetime_immutable',
             ])
             ->add('seriesRule', EnumType::class, [
                 'class' => EventInterval::class,
-                'label' => $this->translator->trans('admin_event.form_label_recurring'),
-                'choices' => EventInterval::getChoices($this->translator),
-                'placeholder' => $this->translator->trans('admin_event.form_placeholder_non_recurring'),
+                'label' => 'admin_event.form_label_recurring',
+                'choices' => EventInterval::getChoices(),
+                'placeholder' => 'admin_event.form_placeholder_non_recurring',
                 'required' => false,
                 'expanded' => false,
                 'multiple' => false,
@@ -103,38 +105,39 @@ class EventType extends AbstractType
                 'data' => $event?->getSeries()?->getRuleSpec(),
             ])
             ->add('seriesName', TextType::class, [
-                'label' => $this->translator->trans('admin_event.form_label_series_name'),
+                'label' => 'admin_event.form_label_series_name',
                 'required' => false,
                 'mapped' => false,
                 'data' => $event?->getSeries()?->getName(),
-                'attr' => ['placeholder' => $this->translator->trans('admin_event.form_placeholder_series_name')],
+                'attr' => ['placeholder' => 'admin_event.form_placeholder_series_name'],
             ])
             ->add('type', EnumType::class, [
                 'class' => EventTypeEnum::class,
-                'label' => $this->translator->trans('admin_event.form_label_type'),
-                'placeholder' => $this->translator->trans('admin_event.form_placeholder_types'),
+                'label' => 'admin_event.form_label_type',
+                'choice_label' => static fn(EventTypeEnum $type): string => 'admin_event.filter_type_' . strtolower($type->name),
+                'placeholder' => 'admin_event.form_placeholder_types',
                 'attr' => ['class' => 'is-fullwidth'],
                 'required' => false,
                 'expanded' => false,
                 'multiple' => false,
             ])
             ->add('location', ChoiceType::class, [
-                'label' => $this->translator->trans('admin_event.form_label_location'),
+                'label' => 'admin_event.form_label_location',
                 'required' => false,
                 'mapped' => false,
                 'choices' => $this->locationChoices($event),
                 'choice_translation_domain' => false,
-                'placeholder' => $this->translator->trans('admin_event.form_placeholder_online'),
+                'placeholder' => 'admin_event.form_placeholder_online',
                 'attr' => ['class' => 'is-fullwidth'],
             ])
             ->add('onlineUrl', UrlType::class, [
-                'label' => $this->translator->trans('admin_event.form_label_online_url'),
-                'help' => $this->translator->trans('admin_event.form_help_online_url'),
+                'label' => 'admin_event.form_label_online_url',
+                'help' => 'admin_event.form_help_online_url',
                 'required' => false,
                 'default_protocol' => 'https',
                 'attr' => [
                     'maxlength' => Event::ONLINE_URL_MAX_LENGTH,
-                    'placeholder' => 'https://',
+                    'placeholder' => 'admin_event.form_placeholder_online_url',
                 ],
             ])
             ->add('ballotTerms', BallotTermsType::class, [
@@ -143,7 +146,8 @@ class EventType extends AbstractType
             ->add('host', EntityType::class, [
                 'class' => Host::class,
                 'choice_label' => 'name',
-                'label' => $this->translator->trans('admin_event.form_label_hosts'),
+                'choice_translation_domain' => false,
+                'label' => 'admin_event.form_label_hosts',
                 'expanded' => true,
                 'multiple' => true,
                 'mapped' => false,
@@ -156,7 +160,7 @@ class EventType extends AbstractType
             ->add('image', FileType::class, [
                 'mapped' => false,
                 'required' => false,
-                'label' => $this->translator->trans('admin_event.form_label_preview_image'),
+                'label' => 'admin_event.form_label_preview_image',
                 'constraints' => [
                     new Image(
                         maxSize: '5000k',
@@ -180,38 +184,39 @@ class EventType extends AbstractType
             foreach ($this->languageService->getAdminFilteredEnabledCodes() as $languageCode) {
                 $translation = $this->eventTransRepo->findOneBy(['event' => $eventId, 'language' => $languageCode]);
                 $builder->add("title-{$languageCode}", TextType::class, [
-                    'label' => $this->translator->trans('admin_event.form_label_title', ['%locale%' => $languageCode]),
+                    'label' => 'admin_event.form_label_title',
+                    'label_translation_parameters' => ['%locale%' => $languageCode],
                     'data' => $translation?->getTitle() ?? '',
                     'mapped' => false,
                     'required' => false,
                 ]);
                 $builder->add("description-{$languageCode}", TextareaType::class, [
-                    'label' => $this->translator->trans('admin_event.form_label_description', [
-                        '%locale%' => $languageCode,
-                    ]),
+                    'label' => 'admin_event.form_label_description',
+                    'label_translation_parameters' => ['%locale%' => $languageCode],
                     'data' => $translation?->getDescription() ?? '',
                     'mapped' => false,
                     'required' => false,
                     'attr' => ['rows' => 15, 'data-rich' => 'true'],
                 ]);
                 $builder->add("teaser-{$languageCode}", TextareaType::class, [
-                    'label' => $this->translator->trans('admin_event.form_label_teaser', ['%locale%' => $languageCode]),
+                    'label' => 'admin_event.form_label_teaser',
+                    'label_translation_parameters' => ['%locale%' => $languageCode],
                     'data' => $translation?->getTeaser() ?? '',
                     'mapped' => false,
                     'required' => false,
                     'attr' => ['rows' => 2],
                 ]);
                 $builder->add("metaDescription-{$languageCode}", TextareaType::class, [
-                    'label' => $this->translator->trans('admin_event.form_label_search_snippet', [
-                        '%locale%' => $languageCode,
-                    ]),
+                    'label' => 'admin_event.form_label_search_snippet',
+                    'label_translation_parameters' => ['%locale%' => $languageCode],
                     'data' => $translation?->getMetaDescription() ?? '',
                     'mapped' => false,
                     'required' => false,
-                    'help' => $this->translator->trans('admin_event.help_search_snippet', [
+                    'help' => 'admin_event.help_search_snippet',
+                    'help_translation_parameters' => [
                         '%min%' => self::SNIPPET_MIN,
                         '%max%' => self::SNIPPET_MAX,
-                    ]),
+                    ],
                     'attr' => [
                         'rows' => 2,
                         'data-snippet-meter' => $this->translator->trans('admin_event.snippet_meter'),

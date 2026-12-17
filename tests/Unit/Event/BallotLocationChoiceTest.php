@@ -59,7 +59,7 @@ class BallotLocationChoiceTest extends TestCase
             $filter,
             $this->createStub(Security::class),
             $this->createStub(TranslatorInterface::class),
-            new BallotTermsType($this->createStub(TranslatorInterface::class)),
+            new BallotTermsType(),
         );
     }
 }

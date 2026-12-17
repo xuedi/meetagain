@@ -2,8 +2,6 @@
 
 namespace App\Enum;
 
-use Symfony\Contracts\Translation\TranslatorInterface;
-
 enum UserRole: string
 {
     case Admin = 'ADMIN';
@@ -14,11 +12,12 @@ enum UserRole: string
     public const ROLE_USER = 'ROLE_USER';
     public const ROLE_SYSTEM = 'ROLE_SYSTEM';
 
-    public static function getChoices(TranslatorInterface $translator): array
+    /** @return array<string, self> */
+    public static function getChoices(): array
     {
         return [
-            $translator->trans('admin_member.role_admin') => self::Admin,
-            $translator->trans('admin_member.role_user') => self::User,
+            'admin_member.role_admin' => self::Admin,
+            'admin_member.role_user' => self::User,
         ];
     }
 

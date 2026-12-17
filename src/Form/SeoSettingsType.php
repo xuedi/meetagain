@@ -8,13 +8,11 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 class SeoSettingsType extends AbstractType
 {
     public function __construct(
         private readonly ConfigService $configService,
-        private readonly TranslatorInterface $translator,
     ) {}
 
     #[Override]
@@ -27,7 +25,7 @@ class SeoSettingsType extends AbstractType
             'attr' => [
                 'rows' => 3,
                 'maxlength' => 160,
-                'placeholder' => $this->translator->trans('admin_seo_meta.placeholder_default'),
+                'placeholder' => 'admin_seo_meta.placeholder_default',
             ],
         ])->add('seoDescriptionEvents', TextareaType::class, [
             'label' => 'admin_seo_meta.field_events',
@@ -36,7 +34,7 @@ class SeoSettingsType extends AbstractType
             'attr' => [
                 'rows' => 3,
                 'maxlength' => 160,
-                'placeholder' => $this->translator->trans('admin_seo_meta.placeholder_events'),
+                'placeholder' => 'admin_seo_meta.placeholder_events',
             ],
         ])->add('seoDescriptionMembers', TextareaType::class, [
             'label' => 'admin_seo_meta.field_members',
@@ -45,7 +43,7 @@ class SeoSettingsType extends AbstractType
             'attr' => [
                 'rows' => 3,
                 'maxlength' => 160,
-                'placeholder' => $this->translator->trans('admin_seo_meta.placeholder_members'),
+                'placeholder' => 'admin_seo_meta.placeholder_members',
             ],
         ]);
     }

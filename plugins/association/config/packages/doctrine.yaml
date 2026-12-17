@@ -7,7 +7,6 @@ doctrine:
                         dir: "%kernel.project_dir%/plugins/association/src/Entity"
                         is_bundle: false
                         prefix: Plugin\Association\Entity
-                        alias: Association
 
 doctrine_migrations:
     migrations_paths:

@@ -16,14 +16,9 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 class CmsType extends AbstractType
 {
-    public function __construct(
-        public readonly TranslatorInterface $translator,
-    ) {}
-
     #[Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
@@ -32,8 +27,8 @@ class CmsType extends AbstractType
         ])->add('published', ChoiceType::class, [
             'label' => false,
             'choices' => [
-                $this->translator->trans('admin_cms.status_published') => 1,
-                $this->translator->trans('admin_cms.status_draft') => 0,
+                'admin_cms.status_published' => 1,
+                'admin_cms.status_draft' => 0,
             ],
         ]);
 
@@ -41,32 +36,32 @@ class CmsType extends AbstractType
             $builder->add('locked', ChoiceType::class, [
                 'label' => false,
                 'choices' => [
-                    $this->translator->trans('admin_cms.status_locked') => 1,
-                    $this->translator->trans('admin_cms.status_normal') => 0,
+                    'admin_cms.status_locked' => 1,
+                    'admin_cms.status_normal' => 0,
                 ],
-                'help' => $this->translator->trans('admin_cms.status_locked_help'),
+                'help' => 'admin_cms.status_locked_help',
             ])->add('emailFooter', CheckboxType::class, [
-                'label' => $this->translator->trans('admin_cms.email_footer'),
+                'label' => 'admin_cms.email_footer',
                 'required' => false,
-                'help' => $this->translator->trans('admin_cms.email_footer_help'),
+                'help' => 'admin_cms.email_footer_help',
             ]);
         }
 
         $builder->add('pageTitle', TextType::class, [
-            'label' => $this->translator->trans('admin_cms.field_page_title'),
+            'label' => 'admin_cms.field_page_title',
             'required' => false,
             'mapped' => false,
-            'help' => $this->translator->trans('admin_cms.field_page_title_help'),
+            'help' => 'admin_cms.field_page_title_help',
         ])->add('linkName', TextType::class, [
-            'label' => $this->translator->trans('admin_cms.field_link_name'),
+            'label' => 'admin_cms.field_link_name',
             'required' => false,
             'mapped' => false,
-            'help' => $this->translator->trans('admin_cms.field_link_name_help'),
+            'help' => 'admin_cms.field_link_name_help',
         ]);
 
         $builder->add('menuLocations', ChoiceType::class, [
-            'label' => $this->translator->trans('admin_cms.field_menu_locations'),
-            'choices' => MenuLocation::getChoices($this->translator),
+            'label' => 'admin_cms.field_menu_locations',
+            'choices' => MenuLocation::getChoices(),
             'multiple' => true,
             'expanded' => true,
             'required' => false,

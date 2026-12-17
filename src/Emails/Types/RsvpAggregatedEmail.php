@@ -32,6 +32,8 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 
 readonly class RsvpAggregatedEmail extends EmailAbstract implements ScheduledEmailInterface
 {
+    public const string WINDOW = 'PT48H';
+
     public function __construct(
         BlocklistInterface $blocklist,
         MockSampleFactory $samples,
@@ -143,7 +145,7 @@ readonly class RsvpAggregatedEmail extends EmailAbstract implements ScheduledEma
 
     public function getDueContexts(DateTimeImmutable $now): array
     {
-        $events = $this->eventRepo->findUpcomingEventsNeedingRsvpNotification($now, $now->add(new DateInterval('PT48H')));
+        $events = $this->eventRepo->findUpcomingEventsNeedingRsvpNotification($now, $now->add(new DateInterval(self::WINDOW)));
 
         $contexts = [];
         foreach ($events as $event) {
@@ -191,7 +193,7 @@ readonly class RsvpAggregatedEmail extends EmailAbstract implements ScheduledEma
                 }
             }
 
-            $expectedTime = max($from, $event->getStart()->sub(new DateInterval('PT48H')));
+            $expectedTime = max($from, $event->getStart()->sub(new DateInterval(self::WINDOW)));
 
             $items[] = new ScheduledMailItem(
                 mailType: EmailType::NotificationRsvpAggregated->value,

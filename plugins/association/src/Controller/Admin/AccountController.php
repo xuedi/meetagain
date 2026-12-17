@@ -154,12 +154,14 @@ final class AccountController extends AbstractFinanceController implements Admin
             ->add('event', ChoiceType::class, [
                 'label' => 'association_admin_books.field_event',
                 'choices' => $this->cash->eventChoices($request->getLocale()),
+                'choice_translation_domain' => false,
                 'constraints' => [new NotNull()],
             ])
             ->add('name', TextType::class, ['label' => 'association_admin_books.field_box_name', 'constraints' => [new NotBlank(), new Length(max: 191)]])
             ->add('source', EntityType::class, [
                 'label' => 'association_admin_books.field_float_source',
                 'class' => MoneyAccount::class,
+                'choice_translation_domain' => false,
                 'choices' => $this->chart->openAccounts($organization),
                 'choice_label' => static fn(MoneyAccount $account): string => $account->getName(),
                 'required' => false,
@@ -226,6 +228,7 @@ final class AccountController extends AbstractFinanceController implements Admin
             $builder->add('target', EntityType::class, [
                 'label' => 'association_admin_books.field_takings_target',
                 'class' => MoneyAccount::class,
+                'choice_translation_domain' => false,
                 'choices' => array_values(array_filter($this->chart->openAccounts($organization), static fn(MoneyAccount $other): bool => $other !== $account)),
                 'choice_label' => static fn(MoneyAccount $other): string => $other->getName(),
                 'constraints' => [new NotNull()],
@@ -337,7 +340,7 @@ final class AccountController extends AbstractFinanceController implements Admin
         $inUse = $this->chart->isCategoryInUse($category);
         $spheres = [];
         foreach ($this->chart->spheres($organization) as $sphere) {
-            $spheres[$this->translator->trans('association_admin_books.sphere_' . $sphere)] = $sphere;
+            $spheres['association_admin_books.sphere_' . $sphere] = $sphere;
         }
         $form = $this
             ->createFormBuilder($category, ['data_class' => Category::class, 'disabled' => !$this->mayManageFinances($request)])
