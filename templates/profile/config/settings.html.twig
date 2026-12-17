@@ -2,6 +2,25 @@
 
 {% set privacyToggles = get_profile_config_privacy_toggles(user) %}
 {% set infoKey = 'profile_config.info_settings' %}
+{% set helpBoxes = [{id: 'notification', label: 'profile_config.toggle_email_notification', prefix: 'profile_config.help_email_notification'}] %}
+{% if user.isNotification %}
+    {% for notification in user.notificationSettings.list %}
+        {% set helpBoxes = helpBoxes|merge([{id: notification.key, label: notification.label, prefix: notification.label|replace({'.toggle_': '.help_'})}]) %}
+    {% endfor %}
+{% endif %}
+{% set helpBoxes = helpBoxes|merge([
+    {id: 'public', label: 'profile_config.toggle_public_profile', items: ['profile_config.info_privacy_public']},
+    {id: 'tagging', label: 'profile_config.toggle_tagging', items: ['profile_config.info_privacy_tagging']},
+    {id: 'osm', label: 'profile_config.toggle_osm', items: ['profile_config.info_privacy_osm']},
+]) %}
+
+{% macro help_button(id, label) %}
+    <div class="control is-hidden-touch">
+        <button type="button" class="button is-small is-ghost has-text-grey is-hidden" data-info-panel-reveal aria-controls="setting-help-{{ id }}" aria-expanded="false" aria-label="{{ 'profile_config.button_setting_help'|trans({'%setting%': label|trans}) }}">
+            <span class="icon"><i class="fas fa-circle-info" aria-hidden="true"></i></span>
+        </button>
+    </div>
+{% endmacro %}
 
 {% block title %}{{ 'profile_config.menu_settings'|trans }}{% endblock %}
 
@@ -22,6 +41,7 @@
                     'noAjax': true
                 } %}
             </div>
+            {{ _self.help_button('notification', 'profile_config.toggle_email_notification') }}
         </div>
         {% if user.isNotification %}
             {% for notification in user.notificationSettings.list %}
@@ -36,6 +56,7 @@
                             'csrfTokenId': 'app_profile_config_toggle_notification' ~ notification.key,
                         } %}
                     </div>
+                    {{ _self.help_button(notification.key, notification.label) }}
                 </div>
             {% endfor %}
         {% endif %}
@@ -65,6 +86,7 @@
                     'csrfTokenId': 'app_profile_config_togglepublic',
                 } %}
             </div>
+            {{ _self.help_button('public', 'profile_config.toggle_public_profile') }}
         </div>
         <div class="field is-grouped">
             <div class="control is-expanded">{{ 'profile_config.toggle_tagging'|trans }}</div>
@@ -77,6 +99,7 @@
                     'csrfTokenId': 'app_profile_config_toggletagging',
                 } %}
             </div>
+            {{ _self.help_button('tagging', 'profile_config.toggle_tagging') }}
         </div>
         <div class="field is-grouped">
             <div class="control is-expanded">{{ 'profile_config.toggle_osm'|trans }}</div>
@@ -89,6 +112,7 @@
                     'csrfTokenId': 'app_profile_config_toggleosm',
                 } %}
             </div>
+            {{ _self.help_button('osm', 'profile_config.toggle_osm') }}
         </div>
         {% for toggle in privacyToggles %}
             <div class="field">
@@ -126,6 +150,19 @@
 {% endblock %}
 
 {% block config_info %}
+    {% for help in helpBoxes %}
+        {% set items = help.items ?? (info_panel_boxes(help.prefix)|first).items %}
+        <div class="box has-background-info-light is-hidden" id="setting-help-{{ help.id }}" data-info-panel-detail>
+            <h2 class="title is-5">{{ help.label|trans }}</h2>
+            <div class="content">
+                <ul>
+                    {% for item in items %}
+                        <li>{{ item|trans(helpParameters) }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    {% endfor %}
     <div class="box has-background-info-light">
         <h2 class="title is-5">{{ 'profile_config.info_privacy_heading'|trans }}</h2>
         <div class="content">

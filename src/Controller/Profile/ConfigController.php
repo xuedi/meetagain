@@ -6,6 +6,10 @@ use App\Controller\AbstractController;
 use App\DateFormat\Config as DateFormatConfig;
 use App\DateFormat\Preference;
 use App\Emails\Types\AccountDeletionEmail;
+use App\Emails\Types\EventCommentDigestEmail;
+use App\Emails\Types\EventReminderEmail;
+use App\Emails\Types\NotificationMessageEmail;
+use App\Emails\Types\RsvpAggregatedEmail;
 use App\Entity\NotificationSettings;
 use App\Entity\User;
 use App\Form\AccountDeletionType;
@@ -21,6 +25,7 @@ use App\Service\Member\Erasure;
 use App\Service\Member\PasswordResetService;
 use App\Service\Member\UserService;
 use App\Service\Notification\SettingsService;
+use DateInterval;
 use Doctrine\ORM\EntityManagerInterface;
 use Exception;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -66,6 +71,7 @@ final class ConfigController extends AbstractController
         return $this->render('profile/config/settings.html.twig', [
             'user' => $this->getAuthedUser(),
             'dateFormatForm' => $this->createDateFormatForm(),
+            'helpParameters' => $this->helpParameters(),
         ]);
     }
 
@@ -326,6 +332,17 @@ final class ConfigController extends AbstractController
         }
 
         return false;
+    }
+
+    /** @return array<string, int> */
+    private function helpParameters(): array
+    {
+        return [
+            '%message_hours%' => new DateInterval(NotificationMessageEmail::DELAY)->h,
+            '%reminder_hours%' => new DateInterval(EventReminderEmail::WINDOW)->h,
+            '%follower_hours%' => new DateInterval(RsvpAggregatedEmail::WINDOW)->h,
+            '%comment_minutes%' => new DateInterval(EventCommentDigestEmail::DELAY)->i,
+        ];
     }
 
     private function createDateFormatForm(): FormInterface
