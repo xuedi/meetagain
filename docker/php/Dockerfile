@@ -1,4 +1,4 @@
-FROM dunglas/frankenphp:1.13.5-php8.5.12-bookworm@sha256:681db339fc7751be886ac69b6daab1ac32c0a78ed8fa255abdacc75391a00480
+FROM dunglas/frankenphp:1.14.1-php8.5.13-bookworm@sha256:6de8aba6522e0847b195b2501607a4f886d7a4b38cc1594f69330505b5990a4a
 
 WORKDIR /var/www/html
 
