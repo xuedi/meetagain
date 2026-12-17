@@ -17,6 +17,10 @@ services:
       - ./certs:/certs:ro
       - ma-caddy_data:/data
       - ma-caddy_config:/config
+    tmpfs:
+      - /var/www/html/var/cache/test:size=2g,mode=1777
+      - /var/www/html/var/cache/test_modules:size=1g,mode=1777
+      - /var/www/html/var/test-storage:size=12g,mode=1777
     environment:
       - UID=${HOST_UID}
       - GID=${HOST_GID}

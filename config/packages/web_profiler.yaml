@@ -13,4 +13,4 @@ when@test:
         intercept_redirects: false
 
     framework:
-        profiler: { collect: true }
+        profiler: { collect: false }

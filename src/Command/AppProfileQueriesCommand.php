@@ -125,6 +125,7 @@ class AppProfileQueriesCommand extends Command
             $client->loginUser($admin);
         }
 
+        $client->enableProfiler();
         $client->request('GET', $url);
         $status = $client->getResponse()->getStatusCode();
         $profile = $client->getProfile();
@@ -192,6 +193,7 @@ class AppProfileQueriesCommand extends Command
 
         $rows = [];
         foreach ($urls as $url) {
+            $client->enableProfiler();
             $client->request('GET', $url);
             $status = $client->getResponse()->getStatusCode();
             $profile = $client->getProfile();
