@@ -9,10 +9,10 @@
 SCAN_ROOTS=.
 
 # Git-ignored paths that still change a test result: the installed hooks, the recipes plugins
-# contribute, the enabled-plugin lists and the local environment files. Walked without ignore
-# rules. Keep out anything a test run writes, or the tree never holds still long enough to be
-# stamped.
-INCLUDE_IGNORED=bin/commit-hooks,.just/local.just,.env.local,.env.test.local
+# contribute, the enabled-plugin lists, the local environment files and the installed packages.
+# Walked without ignore rules. Keep out anything a test run writes, or the tree never holds still
+# long enough to be stamped.
+INCLUDE_IGNORED=bin/commit-hooks,.just/local.just,.env.local,.env.test.local,vendor/composer/installed.json
 
 # Path prefixes whose edits cannot change the result of a skipped hook. A wrong entry here is a
 # false "fresh", so only list what is checked solely by an ALWAYS_RUN hook.
@@ -25,3 +25,11 @@ ALWAYS_RUN=01-leak-guard,04-docs-guard,05-mermaid-guard,06-comment-guard
 
 # The stamp, relative to the repo root. Gitignored.
 STAMP_FILE=testPassing.lock
+
+# `test-stamp record` (the post-commit hook) keeps one record per committed set of trees that passed,
+# named after the git tree id of every SCAN_ROOTS entry; `test-stamp passed <checkout>` looks one up.
+# RECORD_HASHES are ignored files whose hash a record carries and `passed` compares in the checkout,
+# because the tree ids cannot see them. Relative to the repo root; gitignored.
+RECORDS_DIR=var/tests-passed
+RECORDS_KEEP=50
+RECORD_HASHES=vendor/composer/installed.json
