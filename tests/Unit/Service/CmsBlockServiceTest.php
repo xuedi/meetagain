@@ -7,6 +7,7 @@ use App\Entity\CmsBlock;
 use App\EntityActionDispatcher;
 use App\Enum\CmsBlock\CmsBlockType;
 use App\Enum\EntityAction;
+use App\Exception\BlockValidationException;
 use App\Repository\CmsBlockRepository;
 use App\Service\Cms\BlockHydrator;
 use App\Service\Cms\CmsBlockService;
@@ -220,5 +221,45 @@ class CmsBlockServiceTest extends TestCase
         $payload['imageRight'] = '1';
         $subject->updateBlock($block, CmsBlockType::Hero, $payload);
         static::assertTrue($block->getJson()['imageRight']);
+    }
+
+    public function testATextBlockAnchorAlreadyUsedOnThePageIsRefused(): void
+    {
+        // Arrange
+        $emMock = $this->createMock(EntityManagerInterface::class);
+        $emMock->expects($this->never())->method('persist');
+        $blockRepoStub = $this->createStub(CmsBlockRepository::class);
+        $existing = new CmsBlock();
+        $existing->setType(CmsBlockType::Text);
+        $existing->setJson(['title' => 'Withdrawal', 'content' => 'x', 'anchor' => 'withdrawal']);
+        $blockRepoStub->method('getBlocks')->willReturn([$existing]);
+
+        $subject = new CmsBlockService($emMock, $blockRepoStub, $this->makeHydrator(), $this->createStub(EntityActionDispatcher::class));
+
+        $this->expectException(BlockValidationException::class);
+
+        // Act
+        $subject->createBlock($this->makePage(1), 'en', CmsBlockType::Text, ['content' => 'y', 'anchor' => 'withdrawal']);
+    }
+
+    public function testATextBlockKeepsItsOwnAnchorOnUpdate(): void
+    {
+        // Arrange
+        $emStub = $this->createStub(EntityManagerInterface::class);
+        $blockRepoStub = $this->createStub(CmsBlockRepository::class);
+        $block = new CmsBlock();
+        $block->setType(CmsBlockType::Text);
+        $block->setLanguage('en');
+        $block->setJson(['title' => 'Withdrawal', 'content' => 'x', 'anchor' => 'withdrawal']);
+        $block->setPage($this->makePage(5));
+        $blockRepoStub->method('getBlocks')->willReturn([$block]);
+
+        $subject = new CmsBlockService($emStub, $blockRepoStub, $this->makeHydrator(), $this->createStub(EntityActionDispatcher::class));
+
+        // Act
+        $result = $subject->updateBlock($block, CmsBlockType::Text, ['content' => 'changed', 'anchor' => 'withdrawal']);
+
+        // Assert
+        static::assertSame('withdrawal', $result->getJson()['anchor']);
     }
 }

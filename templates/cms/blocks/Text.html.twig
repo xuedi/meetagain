@@ -1,3 +1,7 @@
+{% set anchor = anchor ?? null %}
+{% set heading %}
+    {%- if block.title %}<h2 class="title is-4"{% if anchor %} id="{{ anchor }}"{% endif %}>{{ block.title }}</h2>{% elseif anchor %}<span id="{{ anchor }}"></span>{% endif -%}
+{% endset %}
 {% if block.image %}
     <div class="columns is-vcentered">
         {% if not block.imageRight %}
@@ -6,7 +10,7 @@
             </div>
         {% endif %}
         <div class="column">
-            {% if block.title %}<h2 class="title is-4">{{ block.title }}</h2>{% endif %}
+            {{ heading }}
             <div class="content">{{ block.content|sanitize_html('cms.content') }}</div>
         </div>
         {% if block.imageRight %}
@@ -16,6 +20,6 @@
         {% endif %}
     </div>
 {% else %}
-    {% if block.title %}<h2 class="title is-4">{{ block.title }}</h2>{% endif %}
+    {{ heading }}
     <div class="content">{{ block.content|sanitize_html('cms.content') }}</div>
 {% endif %}

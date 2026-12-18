@@ -211,6 +211,10 @@ admin_cms:
     page_delete_title: 'Delete this page'
     page_delete_warning: 'Deleting this page also removes all of its blocks, images and language versions. This cannot be undone - consider taking the page offline instead.'
     page_delete_button: 'Yes, delete'
+    block_anchor_label: 'Anchor (optional)'
+    block_anchor_help: 'Lowercase letters, digits and dashes. A link ending in #anchor lands on this block; without one, the title is used.'
+    block_anchor_link: 'Link to this block:'
+    block_anchor_copy: 'Copy link'
 admin_event:
     summary_total: 'events'
     summary_total_all: 'in total'

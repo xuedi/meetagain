@@ -211,6 +211,10 @@ admin_cms:
     page_delete_title: 'Supprimer cette page'
     page_delete_warning: 'Supprimer cette page supprime aussi tous ses blocs, images et versions linguistiques. Cette action est irréversible - envisagez plutôt de mettre la page hors ligne.'
     page_delete_button: 'Oui, supprimer'
+    block_anchor_label: 'Ancre (facultative)'
+    block_anchor_help: 'Lettres minuscules, chiffres et tirets. Un lien se terminant par #ancre mène à ce bloc ; sans ancre, le titre est utilisé.'
+    block_anchor_link: 'Lien vers ce bloc :'
+    block_anchor_copy: 'Copier le lien'
 admin_event:
     summary_total: 'événements'
     summary_total_all: 'au total'

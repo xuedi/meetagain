@@ -194,7 +194,7 @@ class CmsServiceTest extends TestCase
             ->method('render')
             ->willReturnCallback(static function (string $name, array $context) use ($blocks, $pageTitle, $renderedBody, $expectedContent): string {
                 if ($name === 'cms/_blocks.html.twig') {
-                    static::assertSame(['blocks' => $blocks, 'images' => []], $context);
+                    static::assertSame(['blocks' => $blocks, 'anchors' => [], 'images' => []], $context);
                     return $renderedBody;
                 }
                 static::assertSame('cms/index.html.twig', $name);
@@ -610,7 +610,7 @@ class CmsServiceTest extends TestCase
         $subject->handle('en', 'gallery', new Response());
 
         // Assert
-        static::assertSame(['blocks' => $blocks, 'images' => $images], $capturedContext);
+        static::assertSame(['blocks' => $blocks, 'anchors' => [], 'images' => $images], $capturedContext);
     }
 
     public function testInvalidatePageInvalidatesPageTag(): void

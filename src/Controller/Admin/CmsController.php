@@ -177,12 +177,18 @@ final class CmsController extends AbstractController implements AdminNavigationI
         ];
 
         $linkedAnnouncement = $this->announcementService->findByCmsPage($cms->getId());
+        $blocks = $this->blockService->getBlocks($cms->getId(), $locale);
+        $blockObjects = [];
+        foreach ($blocks as $block) {
+            $blockObjects[] = $block->getBlockObject();
+        }
 
         return $this->render('admin/cms/cms_edit.html.twig', [
             'active' => 'cms',
             'newBlocks' => $newBlocks,
             'editLocale' => $locale,
-            'blocks' => $this->blockService->getBlocks($cms->getId(), $locale),
+            'blocks' => $blocks,
+            'anchors' => Text::anchorsFor($blockObjects),
             'form' => $form,
             'cms' => $cms,
             'linkedAnnouncement' => $linkedAnnouncement,

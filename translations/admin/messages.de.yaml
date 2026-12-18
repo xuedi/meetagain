@@ -211,6 +211,10 @@ admin_cms:
     page_delete_title: 'Diese Seite löschen'
     page_delete_warning: 'Mit dieser Seite werden auch alle ihre Blöcke, Bilder und Sprachfassungen gelöscht. Dies kann nicht rückgängig gemacht werden - nimm die Seite stattdessen besser offline.'
     page_delete_button: 'Ja, löschen'
+    block_anchor_label: 'Anker (optional)'
+    block_anchor_help: 'Kleinbuchstaben, Ziffern und Bindestriche. Ein Link mit #anker springt zu diesem Block; ohne Anker gilt der Titel.'
+    block_anchor_link: 'Link zu diesem Block:'
+    block_anchor_copy: 'Link kopieren'
 admin_event:
     summary_total: 'Veranstaltungen'
     summary_total_all: 'insgesamt'

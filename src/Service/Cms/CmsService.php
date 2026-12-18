@@ -190,6 +190,7 @@ readonly class CmsService
 
         return $this->twig->render('cms/_blocks.html.twig', [
             'blocks' => $blocks,
+            'anchors' => Text::anchorsFor($blocks),
             'images' => $this->imageRepo->findByIdsIndexed($listedImageIds),
         ]);
     }

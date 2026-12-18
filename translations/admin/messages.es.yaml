@@ -211,6 +211,10 @@ admin_cms:
     page_delete_title: 'Eliminar esta página'
     page_delete_warning: 'Al eliminar esta página también se eliminan todos sus bloques, imágenes y versiones de idioma. Esto no se puede deshacer - considera desconectar la página en su lugar.'
     page_delete_button: 'Sí, eliminar'
+    block_anchor_label: 'Ancla (opcional)'
+    block_anchor_help: 'Minúsculas, dígitos y guiones. Un enlace que termina en #ancla lleva a este bloque; sin ancla se usa el título.'
+    block_anchor_link: 'Enlace a este bloque:'
+    block_anchor_copy: 'Copiar enlace'
 admin_event:
     summary_total: 'eventos'
     summary_total_all: 'en total'

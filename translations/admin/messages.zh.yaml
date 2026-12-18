@@ -211,6 +211,10 @@ admin_cms:
     page_delete_title: '删除此页面'
     page_delete_warning: '删除此页面会同时删除其所有区块、图片和语言版本。此操作无法撤销 - 建议改为将页面下线。'
     page_delete_button: '是的，删除'
+    block_anchor_label: '锚点（可选）'
+    block_anchor_help: '小写字母、数字和连字符。以 #锚点 结尾的链接会跳转到此区块；未设置时使用标题。'
+    block_anchor_link: '此区块的链接：'
+    block_anchor_copy: '复制链接'
 admin_event:
     summary_total: '个活动'
     summary_total_all: '总共'
