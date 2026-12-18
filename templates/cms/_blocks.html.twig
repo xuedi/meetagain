@@ -4,9 +4,9 @@
 
 <section class="section">
     <div class="container is-flex is-flex-direction-column is-gap-6">
-        {% for block in blocks|filter(b => b.type.value != 8) %}
+        {% for key, block in blocks|filter(b => b.type.value != 8) %}
             <div class="cms-block">
-                {% include 'cms/blocks/' ~ block.type.name ~ '.html.twig' with {'block': block, 'images': images} only %}
+                {% include 'cms/blocks/' ~ block.type.name ~ '.html.twig' with {'block': block, 'images': images, 'anchor': anchors[key] ?? null} only %}
             </div>
         {% endfor %}
     </div>

@@ -2,11 +2,14 @@
 
 namespace App\Service\Cms;
 
+use App\Entity\BlockType\BlockType;
+use App\Entity\BlockType\Text;
 use App\Entity\Cms;
 use App\Entity\CmsBlock;
 use App\EntityActionDispatcher;
 use App\Enum\CmsBlock\CmsBlockType;
 use App\Enum\EntityAction;
+use App\Exception\BlockValidationException;
 use App\Repository\CmsBlockRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use RuntimeException;
@@ -44,6 +47,7 @@ readonly class CmsBlockService
     public function createBlock(Cms $page, string $locale, CmsBlockType $type, array $payload): CmsBlock
     {
         $blockObject = $this->hydrator->hydrate($type, $payload);
+        $this->assertAnchorFree($blockObject, (int) $page->getId(), $locale, null);
 
         $block = new CmsBlock();
         $block->setLanguage($locale);
@@ -65,7 +69,10 @@ readonly class CmsBlockService
     {
         $pageId = $this->pageIdOf($block);
 
-        $block->setJson($this->hydrator->hydrate($type, $payload, $block->getImage())->toArray());
+        $blockObject = $this->hydrator->hydrate($type, $payload, $block->getImage());
+        $this->assertAnchorFree($blockObject, $pageId, (string) $block->getLanguage(), $block);
+
+        $block->setJson($blockObject->toArray());
         $this->em->persist($block);
         $this->em->flush();
 
@@ -104,6 +111,22 @@ readonly class CmsBlockService
 
         $this->reorderBlocks($pageId, (string) $block->getLanguage());
         $this->entityActionDispatcher->dispatch(EntityAction::UpdateCmsBlock, $pageId);
+    }
+
+    private function assertAnchorFree(BlockType $blockObject, int $pageId, string $locale, ?CmsBlock $own): void
+    {
+        if (!$blockObject instanceof Text || $blockObject->anchor === '') {
+            return;
+        }
+
+        foreach ($this->blockRepo->getBlocks($pageId, $locale) as $other) {
+            if ($other === $own || $other->getType() !== CmsBlockType::Text) {
+                continue;
+            }
+            if (($other->getJson()['anchor'] ?? '') === $blockObject->anchor) {
+                throw new BlockValidationException([sprintf('The anchor "%s" is already used on this page', $blockObject->anchor)]);
+            }
+        }
     }
 
     private function pageIdOf(CmsBlock $block): int
