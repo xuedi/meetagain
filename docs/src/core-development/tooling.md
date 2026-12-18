@@ -134,7 +134,7 @@ Leak guard ...................................... OK
   does. `.git/` is never read, so a partial commit leaves the stamp valid for the next one.
 - **Which files count** is set in `config/tools/test-stamp.dist`. `SCAN_ROOTS` are walked with
   their repository's git ignore rules, `INCLUDE_IGNORED` pulls back ignored files that still
-  change a result (the installed hooks, `.env.local`, the enabled-plugin lists, the installed packages), `EXCLUDE` drops
+  change a result (the installed hooks, `.env.local`, the enabled-plugin lists), `EXCLUDE` drops
   prefixes only an always-running guard checks. `test-stamp files` prints the full list.
 - **The guards always run.** `docs-guard` and `mermaid-guard` look at staged markdown only, which a
   green `just test` says nothing about. `ALWAYS_RUN` names the hooks that run on a fresh stamp.
@@ -157,8 +157,9 @@ The stamp describes a working tree, which keeps changing. The post-commit hook (
 writes a record into `RECORDS_DIR`, named after the git tree id of each root. A partial commit, or green files left
 uncommitted, records nothing. A tree id hashes content only, so a merge that leaves the files as they were has the
 same one, and `test-stamp passed <checkout>` finds the record from any checkout of that content - a build that wants
-to skip a test run asks it. The record also carries the hashes of `RECORD_HASHES`, ignored files a tree id cannot
-see (the installed packages), and `passed` compares them in the checkout. `RECORDS_KEEP` bounds the folder.
+to skip a test run asks it. `RECORDS_KEEP` bounds the folder. A tree id cannot see ignored files such as
+`vendor/`, so `just test` also fails when `composer install --dry-run` would change anything: a green run is a run
+on exactly the packages `composer.lock` names.
 
 ---
 

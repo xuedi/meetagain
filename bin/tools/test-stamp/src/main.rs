@@ -50,7 +50,6 @@ struct Rules {
     stamp_file: String,
     records_dir: Option<String>,
     records_keep: usize,
-    record_hashes: Vec<String>,
 }
 
 impl Rules {
@@ -64,7 +63,6 @@ impl Rules {
             stamp_file: config.require("STAMP_FILE"),
             records_dir: config.scalar("RECORDS_DIR").filter(|dir| !dir.is_empty()),
             records_keep: config.number("RECORDS_KEEP", DEFAULT_RECORDS_KEEP)?,
-            record_hashes: config.list("RECORD_HASHES"),
         })
     }
 
@@ -321,7 +319,6 @@ fn write(base: &Path, rules: &Rules, expected: &str) -> Result<bool, String> {
 struct Record {
     digest: String,
     written: u64,
-    hashes: BTreeMap<String, String>,
 }
 
 fn git(dir: &Path, args: &[&str]) -> Result<String, String> {
@@ -361,16 +358,7 @@ fn dirty_root<'a>(checkout: &Path, rules: &'a Rules) -> Result<Option<&'a str>, 
     Ok(None)
 }
 
-fn record_hashes(checkout: &Path, rules: &Rules) -> Result<BTreeMap<String, String>, String> {
-    let mut hashes = BTreeMap::new();
-    for path in &rules.record_hashes {
-        let value = hash_entry(checkout, path)?.unwrap_or_else(|| "missing -".to_string());
-        hashes.insert(path.clone(), value);
-    }
-    Ok(hashes)
-}
-
-fn render_record(rules: &Rules, trees: &[String], digest: &str, hashes: &BTreeMap<String, String>) -> String {
+fn render_record(rules: &Rules, trees: &[String], digest: &str) -> String {
     let written = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_secs())
@@ -383,9 +371,6 @@ fn render_record(rules: &Rules, trees: &[String], digest: &str, hashes: &BTreeMa
     for (root, tree) in rules.roots.iter().zip(trees) {
         out.push_str(&format!("tree {} {}\n", tree, root));
     }
-    for (path, value) in hashes {
-        out.push_str(&format!("hash {} {}\n", value, path));
-    }
     out
 }
 
@@ -396,19 +381,14 @@ fn parse_record(text: &str) -> Option<Record> {
     }
     let mut digest = None;
     let mut written = 0;
-    let mut hashes = BTreeMap::new();
     for line in lines {
         if let Some(value) = line.strip_prefix("digest=") {
             digest = Some(value.to_string());
         } else if let Some(value) = line.strip_prefix("written=") {
             written = value.parse().ok()?;
-        } else if let Some(rest) = line.strip_prefix("hash ") {
-            let (hash, rest) = rest.split_once(' ')?;
-            let (mode, path) = rest.split_once(' ')?;
-            hashes.insert(path.to_string(), format!("{} {}", hash, mode));
         }
     }
-    Some(Record { digest: digest?, written, hashes })
+    Some(Record { digest: digest?, written })
 }
 
 fn prune_records(dir: &Path, keep: usize) -> Result<(), String> {
@@ -441,12 +421,11 @@ fn record(base: &Path, rules: &Rules) -> Result<bool, String> {
         return Ok(false);
     }
     let trees = trees(base, rules)?;
-    let hashes = record_hashes(base, rules)?;
     let dir = base.join(dir);
     fs::create_dir_all(&dir).map_err(|e| format!("cannot create {}: {}", dir.display(), e))?;
     let name = trees.join("-");
     let temporary = dir.join(format!(".{}.tmp", name));
-    fs::write(&temporary, render_record(rules, &trees, &digest, &hashes))
+    fs::write(&temporary, render_record(rules, &trees, &digest))
         .and_then(|_| fs::rename(&temporary, dir.join(&name)))
         .map_err(|e| format!("cannot write the record {}: {}", name, e))?;
     prune_records(&dir, rules.records_keep)?;
@@ -463,18 +442,6 @@ fn passed(base: &Path, rules: &Rules, checkout: &Path) -> Result<bool, String> {
         eprintln!("test-stamp: no record for the trees {}", name);
         return Ok(false);
     };
-    let current = record_hashes(checkout, rules)?;
-    let differing: Vec<&String> = rules
-        .record_hashes
-        .iter()
-        .filter(|path| record.hashes.get(*path) != current.get(*path))
-        .collect();
-    if !differing.is_empty() {
-        for path in differing {
-            eprintln!("test-stamp: {} differs from the record of {}", path, name);
-        }
-        return Ok(false);
-    }
     println!("trees {} passed: stamp {}, written {}", name, record.digest, record.written);
     Ok(true)
 }
@@ -598,7 +565,6 @@ mod tests {
             stamp_file: "testPassing.lock".to_string(),
             records_dir: Some("var/tests-passed".to_string()),
             records_keep: 2,
-            record_hashes: vec!["vendor/installed.json".to_string()],
         }
     }
 
@@ -750,8 +716,7 @@ mod tests {
             let _ = fs::remove_dir_all(&dir);
             fs::create_dir_all(&dir).unwrap();
             let repo = Repo(dir);
-            repo.put(".gitignore", "/var/\n/vendor/\n/testPassing.lock\n");
-            repo.put("vendor/installed.json", "packages");
+            repo.put(".gitignore", "/var/\n/testPassing.lock\n");
             repo.put("src/a.php", "a");
             repo.git(&["init", "-q"]);
             repo.commit();
@@ -822,20 +787,15 @@ mod tests {
     }
 
     #[test]
-    fn a_record_does_not_cover_another_vendor_or_another_tree() {
+    fn a_record_does_not_cover_another_tree() {
         let repo = Repo::new("passed");
         repo.stamp();
         record(&repo.0, &rules()).unwrap();
 
-        repo.put("vendor/installed.json", "other packages");
-        let other_vendor = passed(&repo.0, &rules(), &repo.0).unwrap();
-        repo.put("vendor/installed.json", "packages");
         repo.put("src/a.php", "changed");
         repo.commit();
-        let other_tree = passed(&repo.0, &rules(), &repo.0).unwrap();
 
-        assert!(!other_vendor);
-        assert!(!other_tree);
+        assert!(!passed(&repo.0, &rules(), &repo.0).unwrap());
     }
 
     #[test]

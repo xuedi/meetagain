@@ -131,6 +131,10 @@
             "commands": ["PHP composer validate --strict --quiet"]
         },
         {
+            "label": "Vendor matches composer.lock",
+            "commands": ["PHP composer install --dry-run *"]
+        },
+        {
             "label": "Preflight",
             "commands": ["bin/commit-hooks/00-preflight.bash"]
         },

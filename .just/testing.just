@@ -4,6 +4,7 @@
 [group('testing')]
 test:
     @{{PHP}} composer validate --strict --quiet
+    @{{PHP}} composer install --dry-run --no-interaction 2>&1 | grep -q 'Nothing to install, update or remove' || { echo "vendor/ does not match composer.lock - run: composer install" >&2; exit 1; }
     @bin/commit-hooks.sh
     @echo "All tests and checks passed successfully"
 
