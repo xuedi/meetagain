@@ -1,0 +1,8 @@
+#!/bin/sh
+#
+# post-commit: when the commit is exactly what the last green `just test` covered, remember its
+# tree ids as passed (test-stamp record), so a later build of the same content can reuse the proof.
+# A commit is never affected: the hook only reports.
+
+[ -x bin/tools/bin/test-stamp ] || exit 0
+bin/tools/bin/test-stamp record || true
