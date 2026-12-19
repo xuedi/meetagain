@@ -95,4 +95,54 @@ class CmsTest extends TestCase
         // Assert
         static::assertCount(0, $locations);
     }
+
+    public function testSetPageTitleAddsUpdatesAndRemovesPerLocale(): void
+    {
+        // Arrange
+        $cms = new Cms();
+
+        // Act
+        $cms->setPageTitle('en', 'Terms');
+        $cms->setPageTitle('de', 'AGB');
+        $cms->setPageTitle('en', 'Terms of use');
+        $cms->setPageTitle('de', null);
+
+        // Assert
+        static::assertSame('Terms of use', $cms->getPageTitle('en'));
+        static::assertNull($cms->getPageTitle('de'));
+        static::assertCount(1, $cms->getTitles());
+    }
+
+    public function testSetLinkNameTreatsAnEmptyStringAsRemoval(): void
+    {
+        // Arrange
+        $cms = new Cms();
+        $cms->setLinkName('en', 'Terms');
+
+        // Act
+        $cms->setLinkName('en', '');
+
+        // Assert
+        static::assertNull($cms->getLinkName('en'));
+        static::assertCount(0, $cms->getLinkNames());
+    }
+
+    public function testSetMenuLocationsKeepsSharedEntriesAndReplacesTheRest(): void
+    {
+        // Arrange
+        $cms = new Cms();
+        $cms->setMenuLocations([MenuLocation::TopBar, MenuLocation::BottomCol1]);
+        $kept = $cms->getMenuLocations()->first();
+
+        // Act
+        $cms->setMenuLocations([MenuLocation::TopBar, MenuLocation::BottomCol3, MenuLocation::BottomCol3]);
+
+        // Assert
+        $locations = [];
+        foreach ($cms->getMenuLocations() as $menuLocation) {
+            $locations[] = $menuLocation->getLocation();
+        }
+        static::assertSame([MenuLocation::TopBar, MenuLocation::BottomCol3], array_values($locations));
+        static::assertTrue($cms->getMenuLocations()->contains($kept));
+    }
 }

@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use App\Entity\BlockType\Text as TextType;
 use App\Enum\CmsBlock\CmsBlockType;
+use App\Enum\MenuLocation;
 use App\Validator\Constraints\ReservedSlug;
 use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -260,9 +261,81 @@ class Cms
         return $this->titles->findFirst(static fn(int $k, CmsTitle $t) => $t->getLanguage() === $language)?->getTitle();
     }
 
+    public function setPageTitle(string $language, ?string $title): static
+    {
+        $existing = $this->titles->findFirst(static fn(int $k, CmsTitle $t) => $t->getLanguage() === $language);
+        if ($title === null || $title === '') {
+            if ($existing !== null) {
+                $this->removeTitle($existing);
+            }
+
+            return $this;
+        }
+
+        if ($existing === null) {
+            $existing = new CmsTitle();
+            $existing->setLanguage($language);
+            $this->addTitle($existing);
+        }
+        $existing->setTitle($title);
+
+        return $this;
+    }
+
     public function getLinkName(string $language): ?string
     {
         return $this->linkNames->findFirst(static fn(int $k, CmsLinkName $l) => $l->getLanguage() === $language)?->getName();
+    }
+
+    public function setLinkName(string $language, ?string $name): static
+    {
+        $existing = $this->linkNames->findFirst(static fn(int $k, CmsLinkName $l) => $l->getLanguage() === $language);
+        if ($name === null || $name === '') {
+            if ($existing !== null) {
+                $this->removeLinkName($existing);
+            }
+
+            return $this;
+        }
+
+        if ($existing === null) {
+            $existing = new CmsLinkName();
+            $existing->setLanguage($language);
+            $this->addLinkName($existing);
+        }
+        $existing->setName($name);
+
+        return $this;
+    }
+
+    /**
+     * @param list<MenuLocation> $locations
+     */
+    public function setMenuLocations(array $locations): static
+    {
+        $kept = [];
+        foreach ($this->menuLocations->toArray() as $menuLocation) {
+            $location = $menuLocation->getLocation();
+            if ($location === null || !in_array($location, $locations, true)) {
+                $this->removeMenuLocation($menuLocation);
+                continue;
+            }
+
+            $kept[] = $location;
+        }
+
+        foreach ($locations as $location) {
+            if (in_array($location, $kept, true)) {
+                continue;
+            }
+
+            $menuLocation = new CmsMenuLocation();
+            $menuLocation->setLocation($location);
+            $this->addMenuLocation($menuLocation);
+            $kept[] = $location;
+        }
+
+        return $this;
     }
 
     public function getPageContent(string $language): ?string

@@ -3,9 +3,6 @@
 namespace App\Form;
 
 use App\Entity\Cms;
-use App\Entity\CmsLinkName;
-use App\Entity\CmsMenuLocation;
-use App\Entity\CmsTitle;
 use App\Enum\MenuLocation;
 use Override;
 use Symfony\Component\Form\AbstractType;
@@ -83,23 +80,8 @@ class CmsType extends AbstractType
             }
             $form->get('menuLocations')->setData($values);
 
-            foreach ($cms->getTitles() as $title) {
-                if ($title->getLanguage() !== $locale) {
-                    continue;
-                }
-
-                $form->get('pageTitle')->setData($title->getTitle());
-                break;
-            }
-
-            foreach ($cms->getLinkNames() as $linkName) {
-                if ($linkName->getLanguage() !== $locale) {
-                    continue;
-                }
-
-                $form->get('linkName')->setData($linkName->getName());
-                break;
-            }
+            $form->get('pageTitle')->setData($cms->getPageTitle($locale));
+            $form->get('linkName')->setData($cms->getLinkName($locale));
         });
 
         $builder->addEventListener(FormEvents::POST_SUBMIT, static function (FormEvent $event) use ($options): void {
@@ -112,81 +94,15 @@ class CmsType extends AbstractType
             $locale = $options['edit_locale'];
 
             if ($form->get('menuLocations')->isSubmitted()) {
-                $values = $form->get('menuLocations')->getData() ?? [];
-
-                $existingValues = [];
-                foreach ($cms->getMenuLocations() as $ml) {
-                    $existingValues[$ml->getLocation()?->value] = $ml;
+                $locations = [];
+                foreach ($form->get('menuLocations')->getData() ?? [] as $value) {
+                    $locations[] = MenuLocation::from($value);
                 }
-
-                foreach ($existingValues as $value => $ml) {
-                    if (in_array($value, $values, strict: true)) {
-                        continue;
-                    }
-
-                    $cms->removeMenuLocation($ml);
-                }
-
-                foreach ($values as $value) {
-                    if (isset($existingValues[$value])) {
-                        continue;
-                    }
-
-                    $location = MenuLocation::from($value);
-                    $menuLocation = new CmsMenuLocation();
-                    $menuLocation->setCms($cms);
-                    $menuLocation->setLocation($location);
-                    $cms->addMenuLocation($menuLocation);
-                }
+                $cms->setMenuLocations($locations);
             }
 
-            $titleText = $form->get('pageTitle')->getData();
-            $existingTitle = null;
-            foreach ($cms->getTitles() as $title) {
-                if ($title->getLanguage() !== $locale) {
-                    continue;
-                }
-
-                $existingTitle = $title;
-                break;
-            }
-
-            if ($titleText !== null && $titleText !== '') {
-                if ($existingTitle === null) {
-                    $existingTitle = new CmsTitle();
-                    $existingTitle->setCms($cms);
-                    $existingTitle->setLanguage($locale);
-                    $cms->addTitle($existingTitle);
-                }
-                $existingTitle->setTitle($titleText);
-            }
-            if (($titleText === null || $titleText === '') && $existingTitle !== null) {
-                $cms->removeTitle($existingTitle);
-            }
-
-            $linkNameText = $form->get('linkName')->getData();
-            $existingLinkName = null;
-            foreach ($cms->getLinkNames() as $linkName) {
-                if ($linkName->getLanguage() !== $locale) {
-                    continue;
-                }
-
-                $existingLinkName = $linkName;
-                break;
-            }
-
-            if ($linkNameText !== null && $linkNameText !== '') {
-                if ($existingLinkName === null) {
-                    $existingLinkName = new CmsLinkName();
-                    $existingLinkName->setCms($cms);
-                    $existingLinkName->setLanguage($locale);
-                    $cms->addLinkName($existingLinkName);
-                }
-                $existingLinkName->setName($linkNameText);
-            }
-            if (($linkNameText === null || $linkNameText === '') && $existingLinkName !== null) {
-                $cms->removeLinkName($existingLinkName);
-            }
+            $cms->setPageTitle($locale, $form->get('pageTitle')->getData());
+            $cms->setLinkName($locale, $form->get('linkName')->getData());
         });
 
         $builder->addEventListener(FormEvents::PRE_SUBMIT, function (FormEvent $event): void {
