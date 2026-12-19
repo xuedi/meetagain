@@ -243,12 +243,12 @@ readonly class UserService
         $this->markDeleted($user);
     }
 
-    public function findDeletionBlocker(User $user): ?string
+    public function findDeletionBlocker(User $user): ?DeletionBlock
     {
         foreach ($this->deletionBlockers as $blocker) {
-            $reason = $blocker->blockReason($user);
-            if ($reason !== null) {
-                return $reason;
+            $block = $blocker->blockReason($user);
+            if ($block instanceof DeletionBlock) {
+                return $block;
             }
         }
 
@@ -285,9 +285,9 @@ readonly class UserService
             throw ActionException::noOp();
         }
 
-        $reason = $this->findDeletionBlocker($target);
-        if ($reason !== null) {
-            throw ActionException::deletionBlocked($reason);
+        $block = $this->findDeletionBlocker($target);
+        if ($block instanceof DeletionBlock) {
+            throw ActionException::deletionBlocked($block);
         }
 
         $target->setStatus(UserStatus::Deleted);

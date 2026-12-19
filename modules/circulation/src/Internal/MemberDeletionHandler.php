@@ -5,6 +5,7 @@ namespace Module\Circulation\Internal;
 use App\Entity\User;
 use App\EntityActionInterface;
 use App\Enum\EntityAction;
+use App\Service\Member\DeletionBlock;
 use App\Service\Member\DeletionBlockerInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Module\Circulation\Internal\Entity\Request;
@@ -22,10 +23,10 @@ final readonly class MemberDeletionHandler implements EntityActionInterface, Del
     ) {}
 
     #[Override]
-    public function blockReason(User $user): ?string
+    public function blockReason(User $user): ?DeletionBlock
     {
         if ($this->copies->findHeldBy((int) $user->getId()) !== [] || $this->handovers->findOpenForUser($user) !== []) {
-            return 'circulation.deletion_blocked_holds_copy';
+            return new DeletionBlock('circulation.deletion_blocked_holds_copy');
         }
 
         return null;

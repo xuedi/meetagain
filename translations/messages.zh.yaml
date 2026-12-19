@@ -485,6 +485,7 @@ profile_config:
     flash_password_invalid: '密码不正确。'
     flash_delete_failed: '无法删除你的账户。'
     flash_deleted: '你的账户已删除。我们已通过电子邮件向你发送确认。'
+    delete_resolve: '解决'
     delete_info_heading: '删除账户后会发生什么'
     delete_info_closed: '你的账户会立即关闭，你也会被登出。我们会通过电子邮件向你发送确认。'
     delete_info_window: '%days% 天内还不会丢失任何内容。如果你改变主意，请%contact_link%，团队会恢复你的账户。'

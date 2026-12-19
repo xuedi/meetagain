@@ -9,7 +9,12 @@
     <div class="box">
         <h1 class="title is-5 has-text-danger">{{ 'profile_config.section_delete'|trans }}</h1>
         {% if deletionBlocker %}
-            <div class="notification is-warning">{{ deletionBlocker|trans }}</div>
+            <div class="notification is-warning">
+                <p>{{ deletionBlocker.reason|trans }}</p>
+                {% if deletionBlocker.resolveRoute %}
+                    <a href="{{ path(deletionBlocker.resolveRoute) }}" class="button is-link mt-3">{{ (deletionBlocker.resolveLabel ?? 'profile_config.delete_resolve')|trans }}</a>
+                {% endif %}
+            </div>
         {% else %}
             {{ form_start(form, {attr: {'data-action': 'profile-delete-submit'}}) }}
             {{ form_errors(form) }}
