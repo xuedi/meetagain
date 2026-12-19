@@ -21,6 +21,7 @@ use App\Enum\UserStatus;
 use App\Repository\UserRepository;
 use App\Service\Member\ActionException;
 use App\Service\Member\ActionFailure;
+use App\Service\Member\DeletionBlock;
 use App\Service\Member\DeletionBlockerInterface;
 use App\Service\Member\UserService;
 use DateTimeImmutable;
@@ -469,7 +470,7 @@ class UserServiceTest extends TestCase
         $user = $this->makeUser(self::TARGET_ID, UserRole::User, UserStatus::Active);
         $user->expects($this->never())->method('setStatus');
         $blocker = $this->createStub(DeletionBlockerInterface::class);
-        $blocker->method('blockReason')->willReturn('some.reason');
+        $blocker->method('blockReason')->willReturn(new DeletionBlock('some.reason', 'some_route'));
 
         $subject = $this->makeService(deletionBlockers: [$blocker]);
 

@@ -58,9 +58,9 @@ final class ActionException extends RuntimeException
         return new self(ActionFailure::NoOp);
     }
 
-    public static function deletionBlocked(string $reasonKey): self
+    public static function deletionBlocked(DeletionBlock $block): self
     {
-        return new self(ActionFailure::DeletionBlocked, $reasonKey);
+        return new self(ActionFailure::DeletionBlocked, $block->reason);
     }
 
     public static function erased(): self

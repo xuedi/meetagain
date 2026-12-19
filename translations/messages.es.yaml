@@ -485,6 +485,7 @@ profile_config:
     flash_password_invalid: 'La contraseña no es correcta.'
     flash_delete_failed: 'No se pudo eliminar tu cuenta.'
     flash_deleted: 'Tu cuenta está eliminada. Te enviamos una confirmación por correo.'
+    delete_resolve: 'Resolver'
     delete_info_heading: 'Qué pasa cuando eliminas tu cuenta'
     delete_info_closed: 'Tu cuenta se cierra de inmediato y se cierra tu sesión. Te enviamos una confirmación por correo.'
     delete_info_window: 'Durante %days% días todavía no se pierde nada. Si cambias de opinión, %contact_link% y el equipo restaurará tu cuenta.'

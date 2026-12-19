@@ -9,7 +9,8 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 interface DeletionBlockerInterface
 {
     /**
-     * A translation key naming why the account cannot be deleted yet, or null when this blocker has no objection.
+     * Why the account cannot be deleted yet, optionally with a page that removes the objection, or null when this
+     * blocker has no objection.
      */
-    public function blockReason(User $user): ?string;
+    public function blockReason(User $user): ?DeletionBlock;
 }

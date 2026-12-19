@@ -485,6 +485,7 @@ profile_config:
     flash_password_invalid: 'Le mot de passe est incorrect.'
     flash_delete_failed: 'Votre compte n''a pas pu être supprimé.'
     flash_deleted: 'Votre compte est supprimé. Nous vous avons envoyé une confirmation par e-mail.'
+    delete_resolve: 'Résoudre'
     delete_info_heading: 'Ce qui se passe quand vous supprimez votre compte'
     delete_info_closed: 'Votre compte est fermé immédiatement et vous êtes déconnecté. Nous vous envoyons une confirmation par e-mail.'
     delete_info_window: 'Pendant %days% jours, rien n''est encore perdu. Si vous changez d''avis, %contact_link% et l''équipe restaurera votre compte.'
