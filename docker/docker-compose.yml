@@ -207,7 +207,7 @@ services:
 
   # Page speed analyzer (run via: just testPerformance)
   sitespeed:
-    image: sitespeedio/sitespeed.io:44.2.0@sha256:c73c329bf8d834d5d0e6aa12710a8faa125272667baf44f1d6b5290473e6b7b3
+    image: sitespeedio/sitespeed.io:44.3.0@sha256:7d8f52d03d40680d7622f0ec3ec5c48942767ca56e6e63766053f8ad9ff49d43
     container_name: "ma-sitespeed"
     network_mode: "host"
     environment:
