@@ -3,6 +3,7 @@
 # Start containers and prepare logs
 [group('docker')]
 dockerStart:
+	mkdir -p var/cache/test var/cache/test_modules var/test-storage
 	{{DOCKER}} up -d
 	{{JUST}} storageInit
 	{{PHP}} mkdir -p var/log
