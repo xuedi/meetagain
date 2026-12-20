@@ -28,36 +28,51 @@ class SettingsType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $mailer = $this->configService->getMailerAddress();
-        $builder->add('url', TextType::class, [
-            'label' => $this->translator->trans('admin_system_config.field_url'),
-            'translation_domain' => false,
-            'attr' => ['placeholder' => $this->configService->getUrl()],
-            'data' => $this->configService->getUrl(),
-        ])->add('host', TextType::class, [
-            'label' => $this->translator->trans('admin_system_config.field_host'),
-            'translation_domain' => false,
-            'attr' => ['placeholder' => $this->configService->getHost()],
-            'data' => $this->configService->getHost(),
-        ])->add('senderName', TextType::class, [
-            'label' => $this->translator->trans('admin_system_config.field_sender_name'),
-            'translation_domain' => false,
-            'attr' => ['placeholder' => $mailer->getName()],
-            'data' => $mailer->getName(),
-        ])->add('senderEmail', EmailType::class, [
-            'label' => $this->translator->trans('admin_system_config.field_sender_email'),
-            'translation_domain' => false,
-            'attr' => ['placeholder' => $mailer->getAddress()],
-            'data' => $mailer->getAddress(),
-            'constraints' => [
-                new Email(message: 'admin_system_config.validator_sender_email_format'),
-            ],
-        ])->add('systemUser', ChoiceType::class, [
-            'attr' => ['class' => 'is-fullwidth'],
-            'label' => 'admin_system_config.field_system_user',
-            'data' => $this->configService->getSystemUserId(),
-            'choices' => $this->userRepo->getAllUserChoice(),
-            'choice_translation_domain' => false,
-        ]);
+        $builder
+            ->add('url', TextType::class, [
+                'label' => $this->translator->trans('admin_system_config.field_url'),
+                'translation_domain' => false,
+                'attr' => ['placeholder' => $this->configService->getUrl()],
+                'data' => $this->configService->getUrl(),
+            ])
+            ->add('host', TextType::class, [
+                'label' => $this->translator->trans('admin_system_config.field_host'),
+                'translation_domain' => false,
+                'attr' => ['placeholder' => $this->configService->getHost()],
+                'data' => $this->configService->getHost(),
+            ])
+            ->add('senderName', TextType::class, [
+                'label' => $this->translator->trans('admin_system_config.field_sender_name'),
+                'translation_domain' => false,
+                'attr' => ['placeholder' => $mailer->getName()],
+                'data' => $mailer->getName(),
+            ])
+            ->add('senderEmail', EmailType::class, [
+                'label' => $this->translator->trans('admin_system_config.field_sender_email'),
+                'translation_domain' => false,
+                'attr' => ['placeholder' => $mailer->getAddress()],
+                'data' => $mailer->getAddress(),
+                'constraints' => [
+                    new Email(message: 'admin_system_config.validator_sender_email_format'),
+                ],
+            ])
+            ->add('replyEmail', EmailType::class, [
+                'label' => $this->translator->trans('admin_system_config.field_reply_email'),
+                'translation_domain' => false,
+                'required' => false,
+                'data' => $this->configService->getReplyAddress()?->getAddress() ?? '',
+                'help' => $this->translator->trans('admin_system_config.help_reply_email'),
+                'constraints' => [
+                    new Email(message: 'admin_system_config.validator_sender_email_format'),
+                ],
+            ])
+            ->add('systemUser', ChoiceType::class, [
+                'attr' => ['class' => 'is-fullwidth'],
+                'label' => 'admin_system_config.field_system_user',
+                'data' => $this->configService->getSystemUserId(),
+                'choices' => $this->userRepo->getAllUserChoice(),
+                'choice_translation_domain' => false,
+            ]);
 
         foreach ($this->languageService->getEnabledCodes() as $locale) {
             foreach (ConfigService::FOOTER_COLUMN_DEFAULTS as $column => $defaultKey) {

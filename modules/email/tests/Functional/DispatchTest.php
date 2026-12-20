@@ -15,6 +15,7 @@ use Module\Email\Tests\Stub\IdentityProvider;
 use Module\Email\Tests\Stub\Origin;
 use Module\Email\Tests\Stub\TriggeredEmail;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 
 final class DispatchTest extends KernelTestCase
@@ -50,6 +51,35 @@ final class DispatchTest extends KernelTestCase
         self::assertInstanceOf(Email::class, $message);
         self::assertStringContainsString('<!DOCTYPE html>', (string) $message->getHtmlBody());
         self::assertStringContainsString(IdentityProvider::SITE_NAME, (string) $message->getHtmlBody());
+    }
+
+    public function testTheReplyAddressOfTheComposedMailIsKeptOnTheRowAndSent(): void
+    {
+        // Arrange
+        $this->type->replyTo = 'support@module-test.example';
+        $this->queue();
+
+        // Act
+        $this->runQueueTask();
+
+        // Assert
+        $message = self::getMailerMessage();
+        self::assertInstanceOf(Email::class, $message);
+        self::assertSame(['support@module-test.example'], array_map(static fn(Address $address): string => $address->getAddress(), $message->getReplyTo()));
+    }
+
+    public function testAMailComposedWithoutAReplyAddressIsSentWithoutOne(): void
+    {
+        // Arrange
+        $this->queue();
+
+        // Act
+        $this->runQueueTask();
+
+        // Assert
+        $message = self::getMailerMessage();
+        self::assertInstanceOf(Email::class, $message);
+        self::assertSame([], $message->getReplyTo());
     }
 
     public function testARowPastItsCutoffIsMarkedLateAndNotSent(): void

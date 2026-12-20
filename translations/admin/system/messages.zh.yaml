@@ -195,6 +195,8 @@ admin_system_config:
     field_host: '服务器主机'
     field_sender_name: '发件人名称'
     field_sender_email: '发件人邮箱'
+    field_reply_email: '回复邮箱'
+    help_reply_email: '部分邮件的回复会发送到此地址。留空则不设置回复地址。'
     field_system_user: '系统用户'
     heading_date_format: '日期格式'
     help_date_format: '日期和时间在所有页面和所有邮件中的显示方式。成员可以在自己的设置中选择自己的格式。'

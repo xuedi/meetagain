@@ -132,6 +132,13 @@ readonly class ConfigService
         return new Address($this->getString('email_sender_mail', 'sender@email.com'), $this->getString('email_sender_name', 'email sender'));
     }
 
+    public function getReplyAddress(): ?Address
+    {
+        $address = $this->getString('email_reply_to', '');
+
+        return $address === '' ? null : new Address($address);
+    }
+
     public function isShowTownHall(): bool
     {
         return $this->getBoolean('show_town_hall', false);
@@ -213,6 +220,7 @@ readonly class ConfigService
         $this->setString('website_host', $formData['host']);
         $this->setString('email_sender_name', $formData['senderName']);
         $this->setString('email_sender_mail', $formData['senderEmail']);
+        $this->setString('email_reply_to', trim((string) ($formData['replyEmail'] ?? '')));
         $this->setInt('system_user_id', $formData['systemUser']);
         foreach ($formData as $field => $value) {
             if (preg_match(self::FOOTER_TITLE_KEY_PATTERN, (string) $field) === 1) {
