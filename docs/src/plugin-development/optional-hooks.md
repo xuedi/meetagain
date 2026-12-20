@@ -1752,16 +1752,14 @@ written by you, never by a user.
 A descriptor that also implements `TopActionsInterface` adds buttons to the topbar of the global settings page, ahead
 of Back - an action that is not a field, such as one that undoes what the plugin sent elsewhere before it is switched
 off. Return `AdminTopActionForm` instances for anything that changes state, so the action is a POST with a CSRF token,
-and keep the descriptor's own dependencies light: descriptors are built while settings resolve. See
-`plugins/fediverse/src/Publisher/PluginSettings/ConfigDescriptor.php`.
+and keep the descriptor's own dependencies light: descriptors are built while settings resolve.
 
 A descriptor that also implements `FormAsideInterface` renders a template of its own in the info column, below the
 intro, on the global page and on a host plugin's per-scope page. The template receives the form view as `form` and the
 form element's id as `formId`; a button it renders with `form="{{ formId }}"` submits the whole form, so a decision
 that deserves its own spot - with a warning beside it - still saves through the page's normal path and its access
 checks. Add the buttons as `SubmitType` fields, mark them rendered in the template, and read `isClicked()` in
-`applyForm()`. See
-`plugins/fediverse/templates/admin/federation_switch.html.twig`.
+`applyForm()`.
 
 The descriptor does not persist anything itself: `GenericStore` saves your data object to a shared JSON table
 automatically. Provide your own `StoreInterface`
@@ -1783,7 +1781,7 @@ needs no rotation code. To list the secret on `/admin/system/secretbox`, add a `
 `count()` returns `Secrets::count('my_plugin')` and whose `reencrypt()` returns zero counts; see
 `plugins/boardgames/src/Security/TokenConsumer.php`. A secret kept outside your settings - in your own table - is
 re-encrypted by that consumer's `reencrypt()` instead: a value `SecretBox::reencrypt()` returns null for is already
-current, and with `$write` false nothing is stored. See `plugins/fediverse/src/Security/PrivateKeyConsumer.php`.
+current, and with `$write` false nothing is stored. See `plugins/association/src/Security/FinanceConsumer.php`.
 
 A key a developer keeps in the gitignored `.env.local` makes a good runtime fallback: the films and board games plugins
 read `TMDB_API_KEY`, `OMDB_API_KEY` and `BGG_API_TOKEN` whenever their settings store no key, so a local key survives
@@ -1810,7 +1808,6 @@ behalf of a known scope id, wrap it in `Resolver::runInScope($scopeId, $work)`: 
 its own context for the duration, so the resolver, the active plugin list and anything else that reads the request's
 scope see that scope. A provider that does not know the id runs the work unchanged; compare
 `Resolver::resolveScopeId()` inside the callback with the id you passed when you need to know the scope still exists.
-See `plugins/fediverse/src/Service/AccountService.php` (`isFederating()`).
 
 ### Data kept under a scope
 
