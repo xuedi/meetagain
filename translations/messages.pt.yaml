@@ -812,6 +812,14 @@ report:
     subject_reason_inappropriate: 'Conteúdo inadequado'
     subject_reason_impersonation: 'Faz-se passar por outra pessoa'
     subject_reason_other: 'Outra coisa'
+moderation_mail:
+    measure_removed: 'Removemos o conteúdo denunciado.'
+    measure_suspended: 'A tua conta está suspensa até %until%.'
+    measure_blocked: 'A tua conta está bloqueada.'
+    measure_item_removed: 'Removemos a tua entrada «%item%».'
+    facts_item_removed: 'Alguém denunciou a entrada, e as pessoas que a gerem analisaram a denúncia e removeram-na.'
+    decision_actioned: 'Após análise, a moderação tomou medidas contra o conteúdo ou o membro denunciado.'
+    decision_dismissed: 'Após análise, a moderação não encontrou nenhuma violação das regras e não tomou nenhuma medida.'
 item_report:
     link_report: 'Denunciar'
     page_title: 'Denunciar conteúdo'

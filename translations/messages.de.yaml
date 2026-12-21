@@ -812,6 +812,14 @@ report:
     subject_reason_inappropriate: 'Unangemessener Inhalt'
     subject_reason_impersonation: 'Gibt sich als jemand anderes aus'
     subject_reason_other: 'Etwas anderes'
+moderation_mail:
+    measure_removed: 'Wir haben den gemeldeten Inhalt entfernt.'
+    measure_suspended: 'Dein Konto ist bis %until% gesperrt.'
+    measure_blocked: 'Dein Konto ist gesperrt.'
+    measure_item_removed: 'Wir haben deinen Eintrag „%item%“ entfernt.'
+    facts_item_removed: 'Jemand hat den Eintrag gemeldet; die Personen, die ihn verwalten, haben die Meldung geprüft und ihn entfernt.'
+    decision_actioned: 'Nach der Prüfung hat die Moderation gegen den gemeldeten Inhalt oder das gemeldete Mitglied etwas unternommen.'
+    decision_dismissed: 'Nach der Prüfung hat die Moderation keinen Regelverstoß festgestellt und nichts unternommen.'
 item_report:
     link_report: 'Melden'
     page_title: 'Inhalt melden'

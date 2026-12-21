@@ -31,7 +31,7 @@ readonly class ConsentService
             return;
         }
 
-        $consent = Consent::getBySession($session);
+        $consent = $this->current($session);
         $consent->setOsm($granted ? ConsentType::Granted : ConsentType::Denied);
         $consent->save($session);
 
@@ -61,7 +61,7 @@ readonly class ConsentService
             return;
         }
 
-        $consent = Consent::getBySession($session);
+        $consent = $this->current($session);
         $consent->setExternalMedia($granted ? ConsentType::Granted : ConsentType::Denied);
         $consent->save($session);
 
@@ -72,5 +72,16 @@ readonly class ConsentService
         foreach ($consent->getHtmlCookies() as $cookie) {
             $response->headers->setCookie($cookie);
         }
+    }
+
+    private function current(SessionInterface $session): Consent
+    {
+        $consent = Consent::getBySession($session);
+        $request = $this->requestStack->getCurrentRequest();
+        if ($request !== null) {
+            $consent->fillUnknownFrom(Consent::createByCookies($request->cookies));
+        }
+
+        return $consent;
     }
 }

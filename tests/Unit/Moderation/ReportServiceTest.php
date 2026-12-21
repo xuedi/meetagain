@@ -4,6 +4,8 @@ namespace Tests\Unit\Moderation;
 
 use App\Activity\ActivityService;
 use App\Activity\Messages\ReportedSubject;
+use App\Emails\Types\ModerationActionEmail;
+use App\Emails\Types\ModerationDecisionEmail;
 use App\Emails\Types\ModerationWarningEmail;
 use App\Entity\ModerationReport;
 use App\Enum\ModerationReportReason;
@@ -107,7 +109,7 @@ class ReportServiceTest extends TestCase
         $service = $this->makeService(repository: $repository, providers: [$provider]);
 
         // Act
-        $service->removeSubject($report, $this->makeUser(9));
+        $service->removeSubject($report, $this->makeUser(9), 'Advertising.');
 
         // Assert
         static::assertSame(ModerationReportStatus::Actioned, $report->getStatus());
@@ -124,7 +126,7 @@ class ReportServiceTest extends TestCase
         $service = $this->makeService(providers: [$provider]);
 
         // Act
-        $service->removeSubject($report, $this->makeUser(9));
+        $service->removeSubject($report, $this->makeUser(9), 'Advertising.');
 
         // Assert
         static::assertTrue($report->isOpen());
@@ -143,7 +145,7 @@ class ReportServiceTest extends TestCase
         $service = $this->makeService(repository: $repository, userService: $userService);
 
         // Act
-        $service->blockAuthor($report, $admin);
+        $service->blockAuthor($report, $admin, 'Repeated spam.');
 
         // Assert
         static::assertSame(ModerationReportStatus::Actioned, $report->getStatus());
@@ -159,7 +161,7 @@ class ReportServiceTest extends TestCase
         $service = $this->makeService(userService: $userService);
 
         // Act
-        $service->blockAuthor($report, new UserStub()->setId(9));
+        $service->blockAuthor($report, new UserStub()->setId(9), 'Repeated spam.');
 
         // Assert
         static::assertTrue($report->isOpen());
@@ -236,7 +238,7 @@ class ReportServiceTest extends TestCase
         $service = $this->makeService(userService: $userService);
 
         // Act
-        $suspended = $service->suspendAuthor($report, $this->makeUser(9), $days);
+        $suspended = $service->suspendAuthor($report, $this->makeUser(9), $days, 'First offence');
 
         // Assert
         static::assertFalse($suspended);
@@ -283,6 +285,88 @@ class ReportServiceTest extends TestCase
         // Assert
         static::assertFalse($warned);
         static::assertTrue($report->isOpen());
+    }
+
+    #[DataProvider('provideSanctions')]
+    public function testEverySanctionNeedsANote(string $sanction): void
+    {
+        // Arrange
+        $report = $this->makeReport()->setAuthor($this->makeUser(2));
+        $provider = $this->createStub(SubjectProviderInterface::class);
+        $provider->method('getTypeKey')->willReturn('comment');
+        $provider->method('getRemoveLabelKey')->willReturn('admin_support_moderation.button_remove_comment');
+        $actionEmail = $this->createMock(ModerationActionEmail::class);
+        $actionEmail->expects(self::never())->method('send');
+        $service = $this->makeService(providers: [$provider], actionEmail: $actionEmail);
+        $admin = $this->makeUser(9);
+
+        // Act
+        $done = match ($sanction) {
+            'remove' => $service->removeSubject($report, $admin, '  '),
+            'suspend' => $service->suspendAuthor($report, $admin, 7, '  '),
+            default => $service->blockAuthor($report, $admin, '  '),
+        };
+
+        // Assert
+        static::assertFalse($done);
+        static::assertTrue($report->isOpen());
+    }
+
+    public static function provideSanctions(): iterable
+    {
+        yield 'remove' => ['remove'];
+        yield 'suspend' => ['suspend'];
+        yield 'block' => ['block'];
+    }
+
+    public function testASuspensionMailsTheAuthorItsReasonsAndEnd(): void
+    {
+        // Arrange
+        $author = $this->makeUser(2);
+        $report = $this->makeReport()->setAuthor($author);
+        $actionEmail = $this->createMock(ModerationActionEmail::class);
+        $actionEmail
+            ->expects(self::once())
+            ->method('send')
+            ->with(self::callback(
+                static fn(array $context): bool => (
+                    $context['recipient'] === $author
+                    && $context['measure'] === ModerationActionEmail::MEASURE_SUSPENDED
+                    && $context['note'] === 'First offence'
+                    && $context['reasons'] === [ModerationReportReason::Spam->label()]
+                    && $context['until']->format('Y-m-d H:i') === '2026-10-16 12:00'
+                ),
+            ));
+        $service = $this->makeService(actionEmail: $actionEmail);
+
+        // Act
+        $service->suspendAuthor($report, $this->makeUser(9), 7, 'First offence');
+    }
+
+    public function testEveryReporterOnTheSubjectIsToldTheDecision(): void
+    {
+        // Arrange
+        $first = $this->makeReport()->setReporter($this->makeUser(1));
+        $second = $this->makeReport()->setReporter($this->makeUser(3));
+        $repository = $this->createStub(ModerationReportRepository::class);
+        $repository->method('findOpenForSubject')->willReturn([$first, $second]);
+        $sent = [];
+        $decisionEmail = $this->createMock(ModerationDecisionEmail::class);
+        $decisionEmail
+            ->expects(self::exactly(2))
+            ->method('send')
+            ->willReturnCallback(static function (array $context) use (&$sent): int {
+                $sent[] = $context['report'];
+
+                return 1;
+            });
+        $service = $this->makeService(repository: $repository, decisionEmail: $decisionEmail);
+
+        // Act
+        $service->dismiss($first, $this->makeUser(9));
+
+        // Assert
+        static::assertSame([$first, $second], $sent);
     }
 
     public function testABlockedAuthorCanStillBeWarnedButNotBlockedAgain(): void
@@ -332,6 +416,8 @@ class ReportServiceTest extends TestCase
         ?UserService $userService = null,
         array $providers = [],
         ?ModerationWarningEmail $warningEmail = null,
+        ?ModerationActionEmail $actionEmail = null,
+        ?ModerationDecisionEmail $decisionEmail = null,
     ): ReportService {
         $config = new HtmlSanitizerConfig()->allowSafeElements();
 
@@ -343,6 +429,8 @@ class ReportServiceTest extends TestCase
             $activity ?? $this->createStub(ActivityService::class),
             $userService ?? $this->createStub(UserService::class),
             $warningEmail ?? $this->createStub(ModerationWarningEmail::class),
+            $actionEmail ?? $this->createStub(ModerationActionEmail::class),
+            $decisionEmail ?? $this->createStub(ModerationDecisionEmail::class),
             new MockClock('2026-10-09 12:00:00'),
         );
     }

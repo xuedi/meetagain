@@ -46,6 +46,21 @@ final class LayoutRendererTest extends TestCase
         static::assertStringContainsString('https://example.org/en/imprint', $html);
     }
 
+    public function testTheNoReplyLineShowsOnlyOnAMailWithoutAReplyAddress(): void
+    {
+        // Arrange
+        $noReply = $this->queued('<p>body</p>');
+        $replyable = $this->queued('<p>body</p>')->setReplyTo('contact@example.org');
+
+        // Act
+        $noReplyHtml = $this->renderer()->wrap($noReply);
+        $replyableHtml = $this->renderer()->wrap($replyable);
+
+        // Assert
+        static::assertStringContainsString('email_layout.footer_no_reply', $noReplyHtml);
+        static::assertStringNotContainsString('email_layout.footer_no_reply', $replyableHtml);
+    }
+
     public function testTheHeaderCarriesNoMimePartOnlyTheSitesOwnLogoEndpoint(): void
     {
         // Arrange

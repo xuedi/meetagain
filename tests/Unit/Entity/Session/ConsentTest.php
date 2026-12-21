@@ -57,4 +57,45 @@ class ConsentTest extends TestCase
         static::assertSame('denied', $byName[Consent::TYPE_EXTERNAL_MEDIA]->getValue());
         static::assertSame(ConsentType::Granted, $restored->getExternalMedia());
     }
+
+    public function testAnUnansweredChoiceIsNeverWrittenAsACookie(): void
+    {
+        // Arrange
+        $consent = new Consent();
+        $consent->setOsm(ConsentType::Denied);
+
+        // Act
+        $cookies = $consent->getHtmlCookies();
+
+        // Assert
+        static::assertSame([Consent::TYPE_OSM], array_map(static fn(Cookie $cookie): string => $cookie->getName(), $cookies));
+    }
+
+    public function testAnUnreadableCookieReadsAsUnknown(): void
+    {
+        // Arrange
+        $cookies = new InputBag([Consent::TYPE_COOKIES => 'yes-please']);
+
+        // Act
+        $consent = Consent::createByCookies($cookies);
+
+        // Assert
+        static::assertSame(ConsentType::Unknown, $consent->getCookies());
+    }
+
+    public function testFillingKeepsWhatTheSessionAlreadyKnows(): void
+    {
+        // Arrange
+        $session = new Consent();
+        $session->setOsm(ConsentType::Granted);
+        $stored = new Consent(ConsentType::Denied, ConsentType::Denied, ConsentType::Granted);
+
+        // Act
+        $session->fillUnknownFrom($stored);
+
+        // Assert
+        static::assertSame(ConsentType::Denied, $session->getCookies());
+        static::assertSame(ConsentType::Granted, $session->getOsm());
+        static::assertSame(ConsentType::Granted, $session->getExternalMedia());
+    }
 }

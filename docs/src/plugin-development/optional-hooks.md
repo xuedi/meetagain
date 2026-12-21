@@ -41,7 +41,7 @@ Plugins implement additional interfaces only for the capabilities they need. Eac
 | `DescriptorInterface`                                        | Add a settings section to your plugin's settings page | `getFormType()`, `createDefault()`, `applyForm()`      |
 | `ScopedDataInterface`                                        | Delete the rows you keep under a settings scope       | `purgeScope()`                                         |
 | `TaggableTypeProviderInterface`                              | Give an item type a tag vocabulary                    | `getPluginKey()`, `getTypeKey()`, `getLabelKey()`      |
-| `ReportableTypeProviderInterface`                            | Let any visitor report an item of your type           | `getItemLabel()`, `getItemPath()`                      |
+| `ReportableTypeProviderInterface`                            | Let any visitor report an item of your type           | `getItemLabel()`, `getItemPath()`, `getItemAuthorId()` |
 | `Tag\CreationHandlerInterface`                               | Claim a tag row the moment it is created              | `onTagCreated()`                                       |
 | `Tag\DeletionHandlerInterface`                               | Release what you attached before a tag row is removed | `onTagDeleted()`                                       |
 | `Event\ImageBoxProviderInterface`                            | Replace the event page's image box with your own      | `getPluginKey()`, `renderImageBox()`                   |
@@ -1939,6 +1939,7 @@ Implement `App\Item\Report\ReportableTypeProviderInterface`:
 - `getPluginKey()` and `getTypeKey()` - the same keys your tag or list provider uses.
 - `getItemLabel(int $itemId)` - the item's display name, or `null` when it does not exist.
 - `getItemPath(int $itemId)` - the path of the item's public page.
+- `getItemAuthorId(int $itemId)` - the id of the member who added the item, or `null` when you do not track it.
 
 Then show the link on the item page:
 
@@ -1948,7 +1949,7 @@ Then show the link on the item page:
 
 Core checks visibility through the item filter chain before the form opens, so a visitor can only report what they
 can see. Removing a reported item is your plugin's ordinary delete: as long as it dispatches `ItemAction::Deleted`,
-every open report on the item is resolved and each notifier is told. See `plugins/karaoke/src/Item/SongReportableTypeProvider.php`.
+every open report on the item is resolved, each notifier is told, and the member who added it gets the reasons. See `plugins/karaoke/src/Item/SongReportableTypeProvider.php`.
 
 ## Export and import
 

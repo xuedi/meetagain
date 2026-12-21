@@ -807,12 +807,12 @@ admin_support_moderation:
     label_blocked_until: 'until %date%'
     title_decision: 'Decision'
     label_note: 'Note'
-    help_note: 'Why you decided this. Stored on the report; a warning sends it to the author.'
+    help_note: 'Why you decided this. Stored on the report; a warning, a removal, a suspension and a block send it to the author.'
     button_warn_author: 'Warn author'
     button_suspend_author: 'Suspend author'
     label_days: 'Suspension length'
     option_days: '%count% day(s)'
-    flash_warn_needs_note: 'A warning needs a note - it is the text the author receives.'
+    flash_note_required: 'This decision needs a note - it is the text the author receives.'
 
 admin_support_deletion_feedback:
     summary_total: 'entries'

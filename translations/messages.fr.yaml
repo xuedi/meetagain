@@ -812,6 +812,14 @@ report:
     subject_reason_inappropriate: 'Contenu inapproprié'
     subject_reason_impersonation: 'Se fait passer pour quelqu''un d''autre'
     subject_reason_other: 'Autre chose'
+moderation_mail:
+    measure_removed: 'Nous avons supprimé le contenu signalé.'
+    measure_suspended: 'Ton compte est suspendu jusqu''au %until%.'
+    measure_blocked: 'Ton compte est bloqué.'
+    measure_item_removed: 'Nous avons supprimé ton entrée « %item% ».'
+    facts_item_removed: 'Quelqu''un a signalé l''entrée ; les personnes qui la gèrent ont examiné le signalement et l''ont supprimée.'
+    decision_actioned: 'Après examen, la modération a pris des mesures contre le contenu ou le membre signalé.'
+    decision_dismissed: 'Après examen, la modération n''a constaté aucune infraction aux règles et n''a rien entrepris.'
 item_report:
     link_report: 'Signaler'
     page_title: 'Signaler un contenu'

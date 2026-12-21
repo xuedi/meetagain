@@ -156,7 +156,7 @@ class LoginSubscriberTest extends TestCase
         // Assert
         static::assertSame(ConsentType::Granted, Consent::getBySession($session)->getOsm());
         static::assertSame('granted', $this->osmCookieValue($response));
-        static::assertContains(Consent::TYPE_COOKIES, $this->cookieNames($response));
+        static::assertNotContains(Consent::TYPE_COOKIES, $this->cookieNames($response));
     }
 
     public function testOnLoginSuccessRevokesOsmConsentWhenUserHasNone(): void

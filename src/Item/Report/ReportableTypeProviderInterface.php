@@ -22,4 +22,7 @@ interface ReportableTypeProviderInterface
 
     /** Absolute path of the item's public page. */
     public function getItemPath(int $itemId): string;
+
+    /** User id of the member who added the item, told the reasons when a report gets it removed; null when unknown. */
+    public function getItemAuthorId(int $itemId): ?int;
 }

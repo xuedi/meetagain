@@ -66,6 +66,7 @@ readonly class LayoutRenderer
                 'locale' => $mail->getLang() ?? 'en',
                 'subject' => $mail->getSubject() ?? '',
                 'body' => $mail->getRenderedBody() ?? '',
+                'replyable' => $mail->getReplyTo() !== null,
             ]);
         } catch (Throwable $e) {
             $this->logger->error('Email layout rendering failed, sending the bare body', [

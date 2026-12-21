@@ -812,6 +812,14 @@ report:
     subject_reason_inappropriate: 'Inappropriate content'
     subject_reason_impersonation: 'Pretending to be someone else'
     subject_reason_other: 'Something else'
+moderation_mail:
+    measure_removed: 'We removed the reported content.'
+    measure_suspended: 'Your account is suspended until %until%.'
+    measure_blocked: 'Your account is blocked.'
+    measure_item_removed: 'We removed your entry "%item%".'
+    facts_item_removed: 'Someone reported the entry, and the people who manage it reviewed the report and removed it.'
+    decision_actioned: 'After review, the moderators took action against the reported content or member.'
+    decision_dismissed: 'After review, the moderators found no breach of the rules and took no action.'
 item_report:
     link_report: 'Report'
     page_title: 'Report content'

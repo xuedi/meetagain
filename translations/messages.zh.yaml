@@ -812,6 +812,14 @@ report:
     subject_reason_inappropriate: '不当内容'
     subject_reason_impersonation: '冒充他人'
     subject_reason_other: '其他'
+moderation_mail:
+    measure_removed: '我们已删除被举报的内容。'
+    measure_suspended: '你的账户已被暂停，直至 %until%。'
+    measure_blocked: '你的账户已被封禁。'
+    measure_item_removed: '我们已删除你的条目“%item%”。'
+    facts_item_removed: '有人举报了该条目，负责管理它的人员审核了举报并将其删除。'
+    decision_actioned: '经审核，管理团队已对被举报的内容或成员采取了措施。'
+    decision_dismissed: '经审核，管理团队未发现违规行为，未采取任何措施。'
 item_report:
     link_report: '举报'
     page_title: '举报内容'

@@ -807,12 +807,12 @@ admin_support_moderation:
     label_blocked_until: '直至 %date%'
     title_decision: '处理决定'
     label_note: '备注'
-    help_note: '说明您做出此决定的原因。备注保存在举报中；发出警告时会发送给作者。'
+    help_note: '说明您做出此决定的原因。备注保存在举报中；警告、删除、暂停和封禁都会将其发送给作者。'
     button_warn_author: '警告作者'
     button_suspend_author: '暂停作者账号'
     label_days: '暂停时长'
     option_days: '%count% 天'
-    flash_warn_needs_note: '警告需要填写备注，作者收到的就是这段文字。'
+    flash_note_required: '此决定需要填写备注，作者收到的就是这段文字。'
 
 admin_support_deletion_feedback:
     summary_total: '条记录'

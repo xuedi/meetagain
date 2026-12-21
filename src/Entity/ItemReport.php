@@ -47,6 +47,10 @@ class ItemReport
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?User $reporter = null;
 
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?User $itemAuthor = null;
+
     #[ORM\Column]
     private bool $goodFaith = false;
 
@@ -180,6 +184,18 @@ class ItemReport
     public function setReporter(?User $reporter): static
     {
         $this->reporter = $reporter;
+
+        return $this;
+    }
+
+    public function getItemAuthor(): ?User
+    {
+        return $this->itemAuthor;
+    }
+
+    public function setItemAuthor(?User $itemAuthor): static
+    {
+        $this->itemAuthor = $itemAuthor;
 
         return $this;
     }

@@ -4,6 +4,7 @@ namespace Tests\Unit\Item\Report;
 
 use App\Emails\Types\ItemReportDecisionEmail;
 use App\Emails\Types\ItemReportReceiptEmail;
+use App\Emails\Types\ModerationActionEmail;
 use App\Entity\ItemReport;
 use App\Entity\User;
 use App\Enum\ItemReportReason;
@@ -18,6 +19,7 @@ use App\Service\Config\PluginService;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tests\Unit\Stubs\UserStub;
 
 class ReportServiceTest extends TestCase
 {
@@ -94,6 +96,70 @@ class ReportServiceTest extends TestCase
         );
     }
 
+    public function testCreatingAReportRemembersWhoAddedTheItem(): void
+    {
+        // Arrange
+        $author = new UserStub()->setId(7);
+        $em = $this->createStub(EntityManagerInterface::class);
+        $em->method('find')->willReturnCallback(static fn(string $class, int $id): ?UserStub => $id === 7 ? $author : null);
+        $service = $this->service(em: $em);
+
+        // Act
+        $report = $service->create(
+            'song',
+            5,
+            '茉莉花',
+            ItemReportReason::Copyright,
+            ItemReportRelationship::Rightsholder,
+            'Mine.',
+            'Ada',
+            'ada@example.org',
+            null,
+            'en',
+        );
+
+        // Assert
+        static::assertSame($author, $report->getItemAuthor());
+    }
+
+    public function testDeletingAReportedItemMailsItsAuthorTheReasonsOnce(): void
+    {
+        // Arrange
+        $author = new UserStub()->setId(7);
+        $reports = [
+            $this->report()->setItemAuthor($author),
+            $this->report()->setItemAuthor($author)->setReason(ItemReportReason::Privacy),
+        ];
+        $action = $this->createMock(ModerationActionEmail::class);
+        $action
+            ->expects($this->once())
+            ->method('send')
+            ->with(static::callback(
+                static fn(array $context): bool => (
+                    $context['recipient'] === $author
+                    && $context['measure'] === ModerationActionEmail::MEASURE_ITEM_REMOVED
+                    && $context['measureParams'] === ['%item%' => '茉莉花']
+                    && $context['reasons'] === [ItemReportReason::Copyright->label(), ItemReportReason::Privacy->label()]
+                ),
+            ));
+        $service = $this->service(openForItem: $reports, action: $action);
+
+        // Act
+        $service->resolveRemovedItem('song', 5, new UserStub()->setId(9));
+    }
+
+    public function testAnAuthorWhoDeletesTheirOwnItemGetsNoMail(): void
+    {
+        // Arrange
+        $author = new UserStub()->setId(7);
+        $action = $this->createMock(ModerationActionEmail::class);
+        $action->expects($this->never())->method('send');
+        $service = $this->service(openForItem: [$this->report()->setItemAuthor($author)], action: $action);
+
+        // Act
+        $service->resolveRemovedItem('song', 5, $author);
+    }
+
     public function testKeepingResolvesTheReportAsKept(): void
     {
         // Arrange
@@ -138,12 +204,15 @@ class ReportServiceTest extends TestCase
         array $openForItem = [],
         ?ItemReportReceiptEmail $receipt = null,
         ?ItemReportDecisionEmail $decision = null,
+        ?ModerationActionEmail $action = null,
+        ?EntityManagerInterface $em = null,
     ): ReportService {
         $provider = $this->createStub(ReportableTypeProviderInterface::class);
         $provider->method('getPluginKey')->willReturn('karaoke');
         $provider->method('getTypeKey')->willReturn('song');
         $provider->method('getItemLabel')->willReturn('茉莉花');
         $provider->method('getItemPath')->willReturnCallback(static fn(int $id): string => '/en/karaoke/' . $id);
+        $provider->method('getItemAuthorId')->willReturn(7);
 
         $plugins = $this->createStub(PluginService::class);
         $plugins->method('getActiveList')->willReturn($activePlugins);
@@ -161,9 +230,10 @@ class ReportServiceTest extends TestCase
             $frontend,
             $admin,
             $repo,
-            $this->createStub(EntityManagerInterface::class),
+            $em ?? $this->createStub(EntityManagerInterface::class),
             $receipt ?? $this->createStub(ItemReportReceiptEmail::class),
             $decision ?? $this->createStub(ItemReportDecisionEmail::class),
+            $action ?? $this->createStub(ModerationActionEmail::class),
         );
     }
 
