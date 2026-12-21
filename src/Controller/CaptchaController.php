@@ -13,8 +13,6 @@ use Symfony\Component\Routing\Exception\ExceptionInterface as RoutingException;
 
 final class CaptchaController extends AbstractController
 {
-    private const array REFRESHABLE_FORMS = ['app_register', 'app_reset', 'app_contact', 'app_login', 'app_report_item'];
-
     public function __construct(
         private readonly CaptchaService $captchaService,
     ) {}
@@ -22,10 +20,6 @@ final class CaptchaController extends AbstractController
     #[Route('/captcha/refresh/{context}', name: 'app_captcha_refresh', methods: ['POST'])]
     public function refresh(Request $request, string $context): Response
     {
-        if (!in_array($context, self::REFRESHABLE_FORMS, true)) {
-            throw $this->createNotFoundException();
-        }
-
         if (!$this->isCsrfTokenValid('captcha_refresh' . $context, (string) $request->request->get('_token'))) {
             throw new BadRequestHttpException('Invalid CSRF token.');
         }
