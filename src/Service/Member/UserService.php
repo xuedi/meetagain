@@ -12,6 +12,7 @@ use App\Activity\Messages\AdminMemberStatusChanged;
 use App\Activity\Messages\AdminMemberUnrestricted;
 use App\Activity\Messages\AdminMemberUnverified;
 use App\Activity\Messages\AdminMemberVerified;
+use App\Activity\Messages\RegistrationEmailConfirmed;
 use App\Emails\Types\WelcomeEmail;
 use App\Entity\User;
 use App\EntityActionDispatcher;
@@ -19,6 +20,7 @@ use App\Enum\EntityAction;
 use App\Enum\UserRole;
 use App\Enum\UserStatus;
 use App\Repository\UserRepository;
+use App\Service\Config\ConfigService;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
@@ -39,6 +41,7 @@ readonly class UserService
 
     /**
      * @param iterable<DeletionBlockerInterface> $deletionBlockers
+     * @param iterable<RegistrationApprovalProviderInterface> $approvalProviders
      */
     public function __construct(
         private UserRepository $userRepo,
@@ -50,11 +53,36 @@ readonly class UserService
         private ClockInterface $clock,
         #[AutowireIterator(DeletionBlockerInterface::class)]
         private iterable $deletionBlockers,
+        private ConfigService $configService,
+        #[AutowireIterator(RegistrationApprovalProviderInterface::class)]
+        private iterable $approvalProviders,
     ) {}
 
-    public function claimRegistrationCode(User $user, #[SensitiveParameter] string $code): bool
+    public function confirmRegistrationCode(User $user, #[SensitiveParameter] string $code): bool
     {
-        return $this->userRepo->consumeRegcode($user, $code);
+        return $this->confirmRegistration($user, fn(): bool => $this->userRepo->consumeRegcode($user, $code));
+    }
+
+    /**
+     * @param callable(): bool $claim
+     */
+    public function confirmRegistration(User $user, callable $claim): bool
+    {
+        $confirmed = $this->em->wrapInTransaction(function () use ($user, $claim): bool {
+            if (!$claim()) {
+                return false;
+            }
+            $user->setStatus($this->requiresApproval($user) ? UserStatus::EmailVerified : UserStatus::Active);
+            $this->em->flush();
+            $this->activityService->log(RegistrationEmailConfirmed::TYPE, $user, []);
+
+            return true;
+        });
+        if ($confirmed && $user->getStatus() === UserStatus::Active) {
+            $this->welcomeEmail->send(['user' => $user]);
+        }
+
+        return $confirmed;
     }
 
     public function findByEmail(string $email): ?User
@@ -277,6 +305,18 @@ readonly class UserService
             'old' => $oldStatus->value,
             'new' => UserStatus::Active->value,
         ]);
+    }
+
+    private function requiresApproval(User $user): bool
+    {
+        foreach ($this->approvalProviders as $provider) {
+            $answer = $provider->requiresApproval($user);
+            if ($answer !== null) {
+                return $answer;
+            }
+        }
+
+        return !$this->configService->isAutomaticRegistration();
     }
 
     private function markDeleted(User $target): void

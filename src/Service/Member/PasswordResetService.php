@@ -29,6 +29,7 @@ readonly class PasswordResetService
         private PasswordResetEmail $passwordResetEmail,
         private BlocklistInterface $blocklist,
         private LoggerInterface $logger,
+        private UserService $userService,
         #[AutowireIterator(PasswordChangedHandlerInterface::class)]
         private iterable $passwordChangedHandlers,
     ) {}
@@ -68,12 +69,7 @@ readonly class PasswordResetService
         return $user;
     }
 
-    public function claimResetCode(User $user, #[SensitiveParameter] string $code): bool
-    {
-        return $this->userRepository->consumeRegcode($user, $code);
-    }
-
-    public function resetPassword(User $user, #[SensitiveParameter] string $newPassword): bool
+    public function resetPassword(User $user, #[SensitiveParameter] string $code, #[SensitiveParameter] string $newPassword): bool
     {
         if ($this->blocklist->isBlocked((string) $user->getEmail())) {
             $this->logger->info('Password reset finalize refused: the address is on the email blocklist', [
@@ -83,12 +79,22 @@ readonly class PasswordResetService
             return false;
         }
 
-        $user->setPassword($this->hasher->hashPassword($user, $newPassword));
-        $user->setRegcode(null);
-        $user->setRegcodeExpiresAt(null);
+        $claimAndSetPassword = function () use ($user, $code, $newPassword): bool {
+            if (!$this->userRepository->consumeRegcode($user, $code)) {
+                return false;
+            }
+            $user->setPassword($this->hasher->hashPassword($user, $newPassword));
+            $this->em->persist($user);
+            $this->em->flush();
 
-        $this->em->persist($user);
-        $this->em->flush();
+            return true;
+        };
+        $reset = $user->getStatus() === UserStatus::Registered
+            ? $this->userService->confirmRegistration($user, $claimAndSetPassword)
+            : $this->em->wrapInTransaction($claimAndSetPassword);
+        if (!$reset) {
+            return false;
+        }
 
         $this->activityService->log(PasswordReset::TYPE, $user);
         $this->notifyHandlers($user);

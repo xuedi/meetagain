@@ -5,6 +5,7 @@ namespace App\Service\System;
 use App\Activity\Messages\Login;
 use App\Activity\Messages\LoginMeasuresActivated;
 use App\Activity\Messages\Registered;
+use App\Entity\User;
 use App\EntityActionDispatcher;
 use App\Enum\EntityAction;
 use App\Portability\ExportAction;
@@ -41,6 +42,7 @@ readonly class CleanupService implements TaskInterface
     public const int SUPPORT_THREAD_STALE_DAYS = 180;
     public const int RESOLVED_SUPPORT_REQUEST_RETENTION_DAYS = 60;
     public const int GHOSTED_REGISTRATION_DAYS = 10;
+    public const int GHOSTED_LINK_GRACE_DAYS = 5;
     public const int PENDING_IMPORT_MAX_HOURS = 24;
     public const int EXPORT_MAX_HOURS = 24;
     public const int INCIDENT_RETENTION_DAYS = 180;
@@ -86,9 +88,10 @@ readonly class CleanupService implements TaskInterface
     public function getDescription(): string
     {
         return sprintf(
-            'Hourly housekeeping. It drops the cache-busting version from image URLs whose image last changed more than %d days ago, deletes registrations not confirmed within %d days, resolves support threads without activity for %d days, deletes support requests resolved more than %d days ago with their messages, clears expired support email verifications, deletes uploaded import archives left unimported for %d hours and every export archive older than %d hours, purges security measure logs past their retention and security incidents that ended more than %d days ago, and deletes 404, access-denied and rate-limit log rows older than %d days - a 404 or access-denied row kept as evidence of an incident stays until that incident is purged. It blanks the IP address and user agent recorded with a registration after %d days and the IP address of a login-measures activity once the security measure log retention has passed, deletes login activities older than %d days, and removes the reporter, the reporter contact and the free text from moderation, item and image reports resolved more than %d days ago, keeping the reported author, the reason, the status and the dates. The run message counts each step.',
+            'Hourly housekeeping. It drops the cache-busting version from image URLs whose image last changed more than %d days ago, deletes unconfirmed registrations once they are %d days old and their newest confirmation link expired more than %d days ago, resolves support threads without activity for %d days, deletes support requests resolved more than %d days ago with their messages, clears expired support email verifications, deletes uploaded import archives left unimported for %d hours and every export archive older than %d hours, purges security measure logs past their retention and security incidents that ended more than %d days ago, and deletes 404, access-denied and rate-limit log rows older than %d days - a 404 or access-denied row kept as evidence of an incident stays until that incident is purged. It blanks the IP address and user agent recorded with a registration after %d days and the IP address of a login-measures activity once the security measure log retention has passed, deletes login activities older than %d days, and removes the reporter, the reporter contact and the free text from moderation, item and image reports resolved more than %d days ago, keeping the reported author, the reason, the status and the dates. The run message counts each step.',
             self::IMAGE_CACHE_BUST_DAYS,
             self::GHOSTED_REGISTRATION_DAYS,
+            self::GHOSTED_LINK_GRACE_DAYS,
             self::SUPPORT_THREAD_STALE_DAYS,
             self::RESOLVED_SUPPORT_REQUEST_RETENTION_DAYS,
             self::PENDING_IMPORT_MAX_HOURS,
@@ -315,7 +318,11 @@ readonly class CleanupService implements TaskInterface
     public function removeGhostedRegistrations(): int
     {
         $count = 0;
-        $users = $this->userRepo->getOldRegistrations(self::GHOSTED_REGISTRATION_DAYS);
+        $now = $this->clock->now();
+        $users = $this->userRepo->getOldRegistrations(
+            $this->daysBefore($now, self::GHOSTED_REGISTRATION_DAYS),
+            $this->daysBefore($now, self::GHOSTED_LINK_GRACE_DAYS),
+        );
         foreach ($users as $user) {
             $this->entityActionDispatcher->dispatch(EntityAction::EraseUser, (int) $user->getId());
             $activities = $user->getActivities();
@@ -328,6 +335,17 @@ readonly class CleanupService implements TaskInterface
         $this->entityManager->flush();
 
         return $count;
+    }
+
+    public function ghostedRegistrationDeletionAt(User $user): ?DateTimeImmutable
+    {
+        $byRegistration = $user->getCreatedAt()?->modify(sprintf('+%d days', self::GHOSTED_REGISTRATION_DAYS));
+        $byLink = $user->getRegcodeExpiresAt()?->modify(sprintf('+%d days', self::GHOSTED_LINK_GRACE_DAYS));
+        if ($byRegistration === null || $byLink === null) {
+            return $byRegistration ?? $byLink;
+        }
+
+        return max($byRegistration, $byLink);
     }
 
     private function daysBefore(DateTimeImmutable $now, int $days): DateTimeImmutable

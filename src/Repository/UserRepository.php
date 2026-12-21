@@ -248,12 +248,14 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
             ->getOneOrNullResult();
     }
 
-    public function getOldRegistrations(int $days)
+    public function getOldRegistrations(DateTimeImmutable $registeredBefore, DateTimeImmutable $linkExpiredBefore)
     {
         return $this
             ->unconfirmedRegistrations()
-            ->andWhere('u.createdAt < :date')
-            ->setParameter('date', new DateTimeImmutable('-' . $days . ' days'))
+            ->andWhere('u.createdAt < :registeredBefore')
+            ->andWhere('u.regcodeExpiresAt IS NULL OR u.regcodeExpiresAt < :linkExpiredBefore')
+            ->setParameter('registeredBefore', $registeredBefore)
+            ->setParameter('linkExpiredBefore', $linkExpiredBefore)
             ->getQuery()
             ->getResult();
     }

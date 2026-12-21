@@ -10,13 +10,17 @@ use App\Entity\User;
 use App\Enum\UserStatus;
 use App\Repository\UserRepository;
 use App\Service\Member\PasswordResetService;
+use App\Service\Member\UserService;
 use Doctrine\ORM\EntityManagerInterface;
 use Module\Email\Contract\BlocklistInterface;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
+#[AllowMockObjectsWithoutExpectations]
 class PasswordResetServiceTest extends TestCase
 {
     private function createService(
@@ -27,15 +31,17 @@ class PasswordResetServiceTest extends TestCase
         ?PasswordResetEmail $passwordResetEmail = null,
         ?BlocklistInterface $blocklist = null,
         ?LoggerInterface $logger = null,
+        ?UserService $userService = null,
     ): PasswordResetService {
         return new PasswordResetService(
-            $userRepo ?? $this->createStub(UserRepository::class),
-            $em ?? $this->createStub(EntityManagerInterface::class),
+            $userRepo ?? $this->claimingRepository(),
+            $em ?? $this->transactionalEntityManager(),
             $hasher ?? $this->createStub(UserPasswordHasherInterface::class),
             $activityService ?? $this->createStub(ActivityService::class),
             $passwordResetEmail ?? $this->createStub(PasswordResetEmail::class),
             $blocklist ?? $this->createStub(BlocklistInterface::class),
             $logger ?? new NullLogger(),
+            $userService ?? $this->createStub(UserService::class),
             [],
         );
     }
@@ -122,39 +128,108 @@ class PasswordResetServiceTest extends TestCase
         static::assertNull($result);
     }
 
-    public function testAResetCodeCanBeClaimedOnlyOnce(): void
+    public function testAResetCodeCanBeUsedOnlyOnce(): void
     {
         // Arrange
         $user = new User();
+        $user->setStatus(UserStatus::Active);
+        $user->setPassword('old-hashed-password');
         $userRepo = $this->createStub(UserRepository::class);
         $userRepo->method('consumeRegcode')->willReturnOnConsecutiveCalls(true, false);
-        $service = $this->createService(userRepo: $userRepo);
+        $hasher = $this->createStub(UserPasswordHasherInterface::class);
+        $hasher->method('hashPassword')->willReturnOnConsecutiveCalls('first-hash', 'second-hash');
+        $service = $this->createService(userRepo: $userRepo, hasher: $hasher);
 
         // Act
-        $first = $service->claimResetCode($user, 'abc123');
-        $second = $service->claimResetCode($user, 'abc123');
+        $first = $service->resetPassword($user, 'abc123', 'newPassword123');
+        $second = $service->resetPassword($user, 'abc123', 'otherPassword123');
 
         // Assert
         static::assertTrue($first);
         static::assertFalse($second);
+        static::assertSame('first-hash', $user->getPassword());
+    }
+
+    public function testAResetConfirmsAnUnconfirmedAccountWithTheClaimInsideTheConfirmation(): void
+    {
+        // Arrange
+        $user = new User();
+        $user->setStatus(UserStatus::Registered);
+        $hasher = $this->createStub(UserPasswordHasherInterface::class);
+        $hasher->method('hashPassword')->willReturn('new-hash');
+        $em = $this->createMock(EntityManagerInterface::class);
+        $em->expects($this->never())->method('wrapInTransaction');
+        $userService = $this->createMock(UserService::class);
+        $userService
+            ->expects($this->once())
+            ->method('confirmRegistration')
+            ->willReturnCallback(static fn(User $confirmed, callable $claim): bool => $confirmed === $user && $claim());
+        $service = $this->createService(em: $em, hasher: $hasher, userService: $userService);
+
+        // Act
+        $reset = $service->resetPassword($user, 'abc123', 'newPassword123');
+
+        // Assert
+        static::assertTrue($reset);
+        static::assertSame('new-hash', $user->getPassword());
+    }
+
+    public function testAResetLeavesAConfirmedAccountsStatusAlone(): void
+    {
+        // Arrange
+        $user = new User();
+        $user->setStatus(UserStatus::Active);
+        $userService = $this->createMock(UserService::class);
+        $userService->expects($this->never())->method('confirmRegistration');
+        $service = $this->createService(userService: $userService);
+
+        // Act
+        $reset = $service->resetPassword($user, 'abc123', 'newPassword123');
+
+        // Assert
+        static::assertTrue($reset);
+        static::assertSame(UserStatus::Active, $user->getStatus());
+    }
+
+    public function testAnAlreadyUsedCodeSetsNoPasswordAndLogsNothing(): void
+    {
+        // Arrange
+        $user = new User();
+        $user->setStatus(UserStatus::Registered);
+        $user->setPassword('old-hash');
+        $userRepo = $this->createStub(UserRepository::class);
+        $userRepo->method('consumeRegcode')->willReturn(false);
+        $userService = $this->createStub(UserService::class);
+        $userService->method('confirmRegistration')->willReturnCallback(static fn(User $confirmed, callable $claim): bool => $claim());
+        $activity = $this->createMock(ActivityService::class);
+        $activity->expects($this->never())->method('log');
+        $service = $this->createService(userRepo: $userRepo, activityService: $activity, userService: $userService);
+
+        // Act
+        $reset = $service->resetPassword($user, 'abc123', 'newPassword123');
+
+        // Assert
+        static::assertFalse($reset);
+        static::assertSame('old-hash', $user->getPassword());
     }
 
     public function testResetPasswordHashesPasswordAndClearsRegcode(): void
     {
         $user = new User();
+        $user->setStatus(UserStatus::Active);
         $user->setRegcode('abc123');
         $user->setPassword('old-hashed-password');
 
         $hasherMock = $this->createMock(UserPasswordHasherInterface::class);
         $hasherMock->expects($this->once())->method('hashPassword')->with($user, 'newPassword123')->willReturn('new-hashed-password');
 
-        $emMock = $this->createMock(EntityManagerInterface::class);
+        $emMock = $this->transactionalEntityManager();
         $emMock->expects($this->once())->method('persist')->with($user);
         $emMock->expects($this->once())->method('flush');
 
         $service = $this->createService(em: $emMock, hasher: $hasherMock);
 
-        static::assertTrue($service->resetPassword($user, 'newPassword123'));
+        static::assertTrue($service->resetPassword($user, 'abc123', 'newPassword123'));
 
         static::assertSame('new-hashed-password', $user->getPassword());
         static::assertNull($user->getRegcode());
@@ -163,6 +238,7 @@ class PasswordResetServiceTest extends TestCase
     public function testResetPasswordLogsActivity(): void
     {
         $user = new User();
+        $user->setStatus(UserStatus::Active);
 
         $hasherStub = $this->createStub(UserPasswordHasherInterface::class);
         $hasherStub->method('hashPassword')->willReturn('hashed');
@@ -172,7 +248,7 @@ class PasswordResetServiceTest extends TestCase
 
         $service = $this->createService(hasher: $hasherStub, activityService: $activityMock);
 
-        static::assertTrue($service->resetPassword($user, 'newPassword'));
+        static::assertTrue($service->resetPassword($user, 'abc123', 'newPassword'));
     }
 
     public function testRequestResetReturnsNullWhenEmailBlocklisted(): void
@@ -211,7 +287,7 @@ class PasswordResetServiceTest extends TestCase
         $service = $this->createService(blocklist: $blocklistStub, logger: $loggerMock);
 
         static::assertNull($service->requestReset('blocked@example.com'));
-        static::assertFalse($service->resetPassword($user, 'newPassword'));
+        static::assertFalse($service->resetPassword($user, 'abc123', 'newPassword'));
     }
 
     public function testResetPasswordReturnsFalseAndDoesNotPersistWhenBlocklisted(): void
@@ -224,6 +300,7 @@ class PasswordResetServiceTest extends TestCase
         $blocklistStub->method('isBlocked')->willReturn(true);
 
         $emMock = $this->createMock(EntityManagerInterface::class);
+        $emMock->expects($this->never())->method('wrapInTransaction');
         $emMock->expects($this->never())->method('persist');
         $emMock->expects($this->never())->method('flush');
 
@@ -235,7 +312,30 @@ class PasswordResetServiceTest extends TestCase
 
         $service = $this->createService(em: $emMock, hasher: $hasherMock, activityService: $activityMock, blocklist: $blocklistStub);
 
-        static::assertFalse($service->resetPassword($user, 'newPassword'));
+        static::assertFalse($service->resetPassword($user, 'abc123', 'newPassword'));
         static::assertSame('old-hashed-password', $user->getPassword());
+    }
+
+    private function claimingRepository(): UserRepository
+    {
+        $userRepo = $this->createStub(UserRepository::class);
+        $userRepo
+            ->method('consumeRegcode')
+            ->willReturnCallback(static function (User $user): bool {
+                $user->setRegcode(null);
+                $user->setRegcodeExpiresAt(null);
+
+                return true;
+            });
+
+        return $userRepo;
+    }
+
+    private function transactionalEntityManager(): EntityManagerInterface&MockObject
+    {
+        $em = $this->createMock(EntityManagerInterface::class);
+        $em->method('wrapInTransaction')->willReturnCallback(static fn(callable $func): mixed => $func());
+
+        return $em;
     }
 }
