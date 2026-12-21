@@ -99,6 +99,7 @@ readonly class EmailService implements TaskInterface, EmailQueueInterface
 
         $emailQueue = new EmailQueue();
         $emailQueue->setSender($email->getFrom()[0]->toString());
+        $emailQueue->setReplyTo(($email->getReplyTo()[0] ?? null)?->toString());
         $emailQueue->setRecipient($email->getTo()[0]->toString());
         $emailQueue->setLang($locale);
         $emailQueue->setContext($twigContext);
@@ -318,6 +319,10 @@ readonly class EmailService implements TaskInterface, EmailQueueInterface
     {
         $template = new TemplatedEmail();
         $template->addFrom($mail->getSender());
+        $replyTo = $mail->getReplyTo();
+        if ($replyTo !== null) {
+            $template->addReplyTo($replyTo);
+        }
         $template->addTo($mail->getRecipient());
         $template->subject($mail->getSubject());
         $template->locale($mail->getLang());

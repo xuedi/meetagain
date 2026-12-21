@@ -61,6 +61,15 @@ readonly class ThreadService
         return $this->requestRepo->findRecentForRequester($requester, $limit);
     }
 
+    /**
+     * @param  list<string>     $emails
+     * @return SupportRequest[]
+     */
+    public function findRecentForEmails(array $emails, int $limit): array
+    {
+        return $emails === [] ? [] : $this->requestRepo->findRecentForEmails($emails, $limit);
+    }
+
     public function mintToken(): string
     {
         return bin2hex(random_bytes(32));

@@ -104,6 +104,30 @@ class ConfigServiceTest extends TestCase
         static::assertSame('Example Sender', $address->getName());
     }
 
+    public function testGetReplyAddressIsNullWhenNotConfigured(): void
+    {
+        // Arrange
+        $this->configRepoStub->method('findOneBy')->willReturn(null);
+
+        // Act
+        $address = $this->subject->getReplyAddress();
+
+        // Assert
+        static::assertNull($address);
+    }
+
+    public function testGetReplyAddressReturnsTheConfiguredAddress(): void
+    {
+        // Arrange
+        $this->configRepoStub->method('findOneBy')->willReturn(new Config()->setValue('contact@example.com'));
+
+        // Act
+        $address = $this->subject->getReplyAddress();
+
+        // Assert
+        static::assertSame('contact@example.com', $address?->getAddress());
+    }
+
     public function testIsSendRsvpNotificationsReturnsTrueByDefault(): void
     {
         $this->configRepoStub->method('findOneBy')->willReturn(null);
@@ -131,8 +155,8 @@ class ConfigServiceTest extends TestCase
         $configRepoStub->method('findOneBy')->willReturn(null);
 
         $entityManagerMock = $this->createMock(EntityManagerInterface::class);
-        $entityManagerMock->expects($this->exactly(5))->method('persist')->with(static::isInstanceOf(Config::class));
-        $entityManagerMock->expects($this->exactly(5))->method('flush');
+        $entityManagerMock->expects($this->exactly(6))->method('persist')->with(static::isInstanceOf(Config::class));
+        $entityManagerMock->expects($this->exactly(6))->method('flush');
 
         $cacheStub = $this->createStub(CacheInterface::class);
 
@@ -143,6 +167,7 @@ class ConfigServiceTest extends TestCase
             'host' => 'https://example.com',
             'senderName' => 'Example Sender',
             'senderEmail' => 'noreply@example.com',
+            'replyEmail' => 'contact@example.com',
             'systemUser' => 42,
         ]);
     }
@@ -157,8 +182,8 @@ class ConfigServiceTest extends TestCase
         $configRepoStub->method('findOneBy')->willReturn($existingConfig);
 
         $entityManagerMock = $this->createMock(EntityManagerInterface::class);
-        $entityManagerMock->expects($this->exactly(5))->method('persist')->with(static::isInstanceOf(Config::class));
-        $entityManagerMock->expects($this->exactly(5))->method('flush');
+        $entityManagerMock->expects($this->exactly(6))->method('persist')->with(static::isInstanceOf(Config::class));
+        $entityManagerMock->expects($this->exactly(6))->method('flush');
 
         $cacheStub = $this->createStub(CacheInterface::class);
 
@@ -169,6 +194,7 @@ class ConfigServiceTest extends TestCase
             'host' => 'https://new-example.com',
             'senderName' => 'New Sender',
             'senderEmail' => 'new@example.com',
+            'replyEmail' => '',
             'systemUser' => 99,
         ]);
     }

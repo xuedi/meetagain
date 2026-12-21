@@ -42,6 +42,9 @@ class EmailQueue
     #[ORM\Column(length: 255)]
     private ?string $sender = null;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $replyTo = null;
+
     #[ORM\Column(length: 255)]
     private ?string $recipient = null;
 
@@ -133,6 +136,18 @@ class EmailQueue
     public function setSender(string $sender): static
     {
         $this->sender = $sender;
+
+        return $this;
+    }
+
+    public function getReplyTo(): ?string
+    {
+        return $this->replyTo;
+    }
+
+    public function setReplyTo(?string $replyTo): static
+    {
+        $this->replyTo = $replyTo;
 
         return $this;
     }

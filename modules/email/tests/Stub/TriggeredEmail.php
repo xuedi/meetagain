@@ -20,6 +20,8 @@ final class TriggeredEmail implements EmailInterface
 
     public ?DateTimeImmutable $maxSendBy = null;
 
+    public ?string $replyTo = null;
+
     #[Override]
     public function getIdentifier(): string
     {
@@ -56,11 +58,18 @@ final class TriggeredEmail implements EmailInterface
     #[Override]
     public function compose(array $context): array
     {
-        return array_map(static fn(string $recipient): TemplatedEmail => new TemplatedEmail()
-            ->from(self::SENDER)
-            ->to($recipient)
-            ->locale('en')
-            ->context(['name' => $context['name'] ?? '', 'itemsHtml' => $context['itemsHtml'] ?? '']), $context['recipients'] ?? []);
+        return array_map(function (string $recipient) use ($context): TemplatedEmail {
+            $email = new TemplatedEmail()
+                ->from(self::SENDER)
+                ->to($recipient)
+                ->locale('en')
+                ->context(['name' => $context['name'] ?? '', 'itemsHtml' => $context['itemsHtml'] ?? '']);
+            if ($this->replyTo !== null) {
+                $email->replyTo($this->replyTo);
+            }
+
+            return $email;
+        }, $context['recipients'] ?? []);
     }
 
     #[Override]

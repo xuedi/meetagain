@@ -195,6 +195,8 @@ admin_system_config:
     field_host: 'Server-Host'
     field_sender_name: 'Absendername'
     field_sender_email: 'Absender-E-Mail'
+    field_reply_email: 'Antwort-E-Mail'
+    help_reply_email: 'Antworten auf ausgewählte E-Mails gehen an diese Adresse. Leer lassen, um keine Antwortadresse zu senden.'
     field_system_user: 'Systembenutzer'
     heading_date_format: 'Datumsformat'
     help_date_format: 'Wie Datum und Uhrzeit auf allen Seiten und in allen E-Mails erscheinen. Mitglieder können in ihren Einstellungen ein eigenes Format wählen.'

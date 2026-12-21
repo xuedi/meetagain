@@ -21,6 +21,7 @@ final class ReferenceDataAnonymizerTest extends AnonymizerTestCase
             [
                 ['security_contact',  'security@example.invalid'],
                 ['email_sender_mail', 'noreply@example.invalid'],
+                ['email_reply_to',    'contact@example.invalid'],
             ],
             array_map(static fn(array $statement): array => [$statement[1]['name'], $statement[1]['address']], $this->statementsOn('config')),
         );

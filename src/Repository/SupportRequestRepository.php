@@ -108,6 +108,22 @@ class SupportRequestRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    /**
+     * @param  list<string>     $emails
+     * @return SupportRequest[]
+     */
+    public function findRecentForEmails(array $emails, int $limit): array
+    {
+        return $this
+            ->createQueryBuilder('sr')
+            ->where('sr.email IN (:emails)')
+            ->setParameter('emails', $emails)
+            ->orderBy('sr.createdAt', SortDirection::Descending)
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
     /** @return SupportRequest[] */
     public function findRecentForRequester(User $requester, int $limit): array
     {

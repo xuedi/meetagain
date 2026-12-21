@@ -195,6 +195,8 @@ admin_system_config:
     field_host: 'Site Host'
     field_sender_name: 'Sender Name'
     field_sender_email: 'Sender Email'
+    field_reply_email: 'Reply-To Email'
+    help_reply_email: 'Replies to selected emails go to this address. Leave it empty to send no reply address.'
     field_system_user: 'System User'
     heading_date_format: 'Date format'
     help_date_format: 'How dates and times appear on every page and in every email. Members can pick their own in their settings.'

@@ -195,6 +195,8 @@ admin_system_config:
     field_host: 'Hôte du site'
     field_sender_name: 'Nom de l''expéditeur'
     field_sender_email: 'E-mail de l''expéditeur'
+    field_reply_email: 'E-mail de réponse'
+    help_reply_email: 'Les réponses à certains e-mails arrivent à cette adresse. Laisse le champ vide pour n''envoyer aucune adresse de réponse.'
     field_system_user: 'Utilisateur système'
     heading_date_format: 'Format de date'
     help_date_format: 'L''affichage des dates et des heures sur toutes les pages et dans tous les e-mails. Les membres peuvent choisir le leur dans leurs paramètres.'

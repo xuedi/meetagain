@@ -13,6 +13,7 @@ readonly class ReferenceDataAnonymizer implements AnonymizerInterface
     private const array ADDRESS_SETTINGS = [
         'security_contact' => 'security',
         'email_sender_mail' => 'noreply',
+        'email_reply_to' => 'contact',
     ];
 
     public function __construct(
