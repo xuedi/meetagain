@@ -10,6 +10,7 @@ use Module\Geo\Internal\Entity\City;
 use Module\Geo\Internal\Entity\Country;
 use Module\Geo\Internal\Repository\CityRepository;
 use Module\Geo\Internal\Repository\CountryRepository;
+use Module\Geo\Internal\Repository\StateRepository;
 use Override;
 use Symfony\Contracts\Service\ResetInterface;
 
@@ -22,6 +23,7 @@ class Directory implements DirectoryInterface, ResetInterface
     public function __construct(
         private readonly CityRepository $cities,
         private readonly CountryRepository $countries,
+        private readonly StateRepository $states,
         private readonly Slugs $slugs,
     ) {}
 
@@ -173,15 +175,23 @@ class Directory implements DirectoryInterface, ResetInterface
         $cityIds = array_map(static fn(City $city): int => (int) $city->getId(), $cities);
         $cityNames = $this->cities->findTranslatedNames($cityIds, $languages);
         $countries = [];
+        $stateIds = [];
         foreach ($cities as $city) {
             $countries[(int) $city->getCountry()->getId()] = $city->getCountry();
+            $state = $city->getState();
+            if ($state !== null) {
+                $stateIds[(int) $state->getId()] = (int) $state->getId();
+            }
         }
         $countryNames = $this->countryNames(array_values($countries), $languages);
+        $stateNames = $this->states->findTranslatedNames(array_values($stateIds), $languages);
 
         $views = [];
         foreach ($cities as $key => $city) {
             $cityId = (int) $city->getId();
             $name = $this->pick($cityNames[$cityId] ?? [], $languages, $city->getAsciiName());
+            $state = $city->getState();
+            $stateName = $state === null ? null : $this->pick($stateNames[(int) $state->getId()] ?? [], $languages, $state->getAsciiName());
             $views[$key] = new CityView(
                 id: $cityId,
                 geonameId: $city->getGeonameId(),
@@ -193,6 +203,7 @@ class Directory implements DirectoryInterface, ResetInterface
                 longitude: (float) $city->getLongitude(),
                 timezone: $city->getTimezone(),
                 population: $city->getPopulation(),
+                stateName: $stateName,
             );
         }
 

@@ -15,5 +15,17 @@ final readonly class CityView
         public float $longitude,
         public string $timezone,
         public int $population,
+        public ?string $stateName = null,
     ) {}
+
+    public function label(): string
+    {
+        $parts = [$this->name];
+        if ($this->stateName !== null && $this->stateName !== $this->name) {
+            $parts[] = $this->stateName;
+        }
+        $parts[] = $this->countryName;
+
+        return implode(', ', $parts);
+    }
 }

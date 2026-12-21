@@ -34,7 +34,7 @@ final class CityController extends AbstractController
             'id' => $city->id,
             'name' => $city->name,
             'country' => $city->countryIso2,
-            'label' => $city->name . ', ' . $city->countryName,
+            'label' => $city->label(),
         ], $cities));
     }
 }

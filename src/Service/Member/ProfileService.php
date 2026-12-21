@@ -6,14 +6,17 @@ use App\Activity\ActivityService;
 use App\Activity\Messages\ChangedUsername;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
+use Module\Geo\Contract\DirectoryInterface;
 
 final readonly class ProfileService
 {
     public const int NAME_STORAGE_LIMIT = 64;
+    public const string LOCATION_PROMPT = 'prompt.location';
 
     public function __construct(
         private EntityManagerInterface $em,
         private ActivityService $activityService,
+        private DirectoryInterface $directory,
     ) {}
 
     public function update(User $user, string $name, ?string $bio, string $locale, bool $public): void
@@ -25,6 +28,24 @@ final readonly class ProfileService
 
         $this->em->persist($user);
         $this->em->flush();
+    }
+
+    public function relocate(User $user, ?int $cityId): void
+    {
+        $user->setCityId($cityId);
+        if ($cityId === null) {
+            $user->setInfoPanelHidden(self::LOCATION_PROMPT, true);
+        }
+        $this->em->flush();
+    }
+
+    public function asksForLocation(User $user): bool
+    {
+        if ($user->getCityId() !== null || $user->isInfoPanelHidden(self::LOCATION_PROMPT)) {
+            return false;
+        }
+
+        return $this->directory->hasCities();
     }
 
     public const string NAME_VIOLATION_MESSAGE = 'security.validator_username_max';

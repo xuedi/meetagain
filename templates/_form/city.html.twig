@@ -1,26 +1,50 @@
 {#
-    City Picker form theme -- renders App\Form\CityType: a country select scoping a search box whose
-    suggestions come from the geo module's city search, and the hidden city id the form submits.
-    Typing clears the id until a suggestion is picked, so a city the directory does not know never
-    reaches the server. Without JavaScript the select and the box stay visible but nothing fills the id.
+    City Picker form theme -- renders App\Form\CityType: two columns, each a search box filtering a list box under it.
+    The country box filters the country list in the browser; the city box asks the geo module's city search and
+    lists the matches, and stays locked until a country is chosen. Picking a city fills the hidden id the form
+    submits; typing clears it again, so a city the directory does not know never reaches the server. The city box and
+    its list carry no name and a neutral id. Every visible control names a valid autocomplete field that is no address
+    (no_browser_autofill): browsers skip `off` for address autofill, but leave a field alone whose declared type they
+    do not fill, so no address suggestions cover our lists. The columns stack once the widget's own width is too narrow for both. Without JavaScript the country list
+    still works, but nothing fills the city id.
 
     Registered in: config/packages/twig.yaml (form_themes, after _form/bulma.html.twig)
     Depends on:    js/city-picker.js; route app_geo_cities
 #}
 {%- block city_picker_widget -%}
+    {% set results_id = form.search.vars.id ~ '-results' %}
     <div class="city-picker" data-city-picker
          data-city-picker-url="{{ search_url }}"
-         data-city-picker-empty="{{ no_results|trans }}">
+         data-city-picker-empty="{{ no_results|trans }}"
+         data-city-picker-locked="{{ country_first_hint|trans }}">
         <div class="columns is-variable is-2 mb-0">
-            <div class="column is-5">{{ form_row(form.country) }}</div>
             <div class="column">
                 <div class="field">
-                    {{ form_label(form.search) }}
-                    <div class="dropdown is-block" data-city-picker-dropdown>
-                        <div class="control">{{ form_widget(form.search) }}</div>
-                        <div class="dropdown-menu is-block-mobile" role="listbox">
-                            <div class="dropdown-content" data-city-picker-results></div>
-                        </div>
+                    {{ form_label(form.country) }}
+                    <div class="control has-icons-left mb-2">
+                        <input class="input" type="search" autocomplete="{{ no_browser_autofill }}" spellcheck="false"
+                               placeholder="{{ 'city_picker.country_filter_placeholder'|trans }}"
+                               aria-label="{{ 'city_picker.country_filter_placeholder'|trans }}"
+                               aria-controls="{{ form.country.vars.id }}" data-city-picker-country-filter>
+                        <span class="icon is-left"><i class="fa fa-magnifying-glass" aria-hidden="true"></i></span>
+                    </div>
+                    {{ form_widget(form.country) }}
+                    {{ form_errors(form.country) }}
+                </div>
+            </div>
+            <div class="column">
+                <div class="field">
+                    {{ form_label(form.search, null, {label_attr: {id: form.search.vars.id ~ '-label'}}) }}
+                    <div class="control has-icons-left mb-2">
+                        {{ form_widget(form.search, {attr: form.search.vars.attr|merge({'aria-controls': results_id})}) }}
+                        <span class="icon is-left"><i class="fa fa-magnifying-glass" aria-hidden="true"></i></span>
+                    </div>
+                    <div class="select is-multiple is-fullwidth">
+                        <select size="{{ list_size }}" id="{{ results_id }}" aria-labelledby="{{ form.search.vars.id }}-label" data-city-picker-results>
+                            {% if current_city %}
+                                <option value="{{ current_city.id }}" selected>{{ current_city.label }}</option>
+                            {% endif %}
+                        </select>
                     </div>
                 </div>
             </div>

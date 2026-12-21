@@ -6,7 +6,6 @@ use App\Entity\User;
 use App\Service\Config\LanguageService;
 use App\Service\Media\ImageService;
 use App\Service\Member\ProfileService;
-use Module\Geo\Contract\DirectoryInterface;
 use Override;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -24,7 +23,6 @@ class ProfileType extends AbstractType
     public function __construct(
         private readonly LanguageService $languageService,
         private readonly ProfileService $profileService,
-        private readonly DirectoryInterface $directory,
     ) {}
 
     #[Override]
@@ -61,15 +59,15 @@ class ProfileType extends AbstractType
         ])->add('public', ChoiceType::class, [
             'data' => $user->isPublic(),
             'mapped' => false,
-            'label' => 'profile.form_label_public_profile',
+            'label' => 'profile.form_label_profile',
             'choices' => [
-                'profile.form_choice_yes' => true,
-                'profile.form_choice_no' => false,
+                'profile.form_choice_public' => true,
+                'profile.form_choice_private' => false,
             ],
         ])->add('languages', ChoiceType::class, [
             'data' => $user->getLocale(),
             'mapped' => false,
-            'label' => 'profile.form_label_language_after_login',
+            'label' => 'profile.form_label_language',
             'choices' => $languageList,
         ])->add('bio', TextareaType::class, [
             'data' => $user->getBio(),
@@ -77,10 +75,6 @@ class ProfileType extends AbstractType
             'mapped' => false,
             'label' => 'profile.form_label_bio',
         ]);
-
-        if ($this->directory->hasCities()) {
-            $builder->add('cityId', CityType::class, ['required' => false]);
-        }
     }
 
     #[Override]

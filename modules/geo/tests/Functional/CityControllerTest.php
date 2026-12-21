@@ -22,6 +22,9 @@ final class CityControllerTest extends WebTestCase
         $usa = $places->country('US', 'USA', 6252001, 'United States', 327167434);
         $places->city($germany, 2950159, 'Berlin', 3426354, ['en' => 'Berlin']);
         $places->city($usa, 5083330, 'Berlin', 10051);
+        $places->locate($places->city($usa, 4250542, 'Springfield', 116565), $places->state($usa, 'IL', 4896861, 'Illinois'));
+        $places->locate($places->city($usa, 4409896, 'Springfield', 166810), $places->state($usa, 'MO', 4398678, 'Missouri'));
+        $places->locate($places->city($germany, 2911298, 'Hamburg', 1739117), $places->state($germany, '04', 2911297, 'Hamburg'));
     }
 
     public function testAGuestIsSentToTheLogin(): void
@@ -67,6 +70,30 @@ final class CityControllerTest extends WebTestCase
 
         // Assert
         self::assertSame(['Berlin, Deutschland'], array_column($this->json(), 'label'));
+    }
+
+    public function testTheLabelNamesTheStateToTellCitiesOfOneNameApart(): void
+    {
+        // Arrange
+        $this->loginMember();
+
+        // Act
+        $this->client->request('GET', '/en/geo/cities?q=spring&country=US');
+
+        // Assert
+        self::assertSame(['Springfield, Missouri, United States', 'Springfield, Illinois, United States'], array_column($this->json(), 'label'));
+    }
+
+    public function testTheLabelLeavesOutAStateNamedLikeTheCity(): void
+    {
+        // Arrange
+        $this->loginMember();
+
+        // Act
+        $this->client->request('GET', '/en/geo/cities?q=hamb');
+
+        // Assert
+        self::assertSame(['Hamburg, Germany'], array_column($this->json(), 'label'));
     }
 
     public function testAQueryTooShortAnswersNothing(): void

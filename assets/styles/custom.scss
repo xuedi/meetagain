@@ -94,6 +94,40 @@ input[type="color"] {
     line-height: 1.5;
 }
 
+// City picker: list boxes (size, not multiple, so Bulma keeps them one row high), stacked once the widget is narrow.
+.city-picker { container-type: inline-size; }
+.city-picker .select.is-multiple { height: auto; }
+.city-picker .select.is-multiple select { height: 15.5em; padding: 0; }
+.city-picker .select.is-multiple option { padding: .35em 1em; }
+@container (max-width: 36rem) {
+    .city-picker > .columns { display: block; }
+    .city-picker > .columns > .column { width: auto; }
+}
+
+// A Bulma modal opened as a native popover: the browser opens it and Escape closes it, no script needed.
+.modal[popover] {
+    inset: 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+.modal[popover]:popover-open { display: flex; }
+.modal[popover] .modal-background { border: 0; padding: 0; cursor: default; }
+
+// An info button beside a field label, its icon as tall as the label text.
+.label-help {
+    background: none;
+    border: 0;
+    padding: 0;
+    margin-left: .4em;
+    font-size: var(--bulma-size-normal, 1rem);
+    line-height: 1;
+    cursor: pointer;
+}
+
 // Off-screen field wrapper - never `display: none`, which a bot can read and skip.
 .is-offscreen {
     position: absolute;

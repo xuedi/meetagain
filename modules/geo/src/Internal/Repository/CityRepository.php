@@ -203,7 +203,7 @@ class CityRepository extends ServiceEntityRepository
 
     private function withCountry(): QueryBuilder
     {
-        return $this->createQueryBuilder('c')->join('c.country', 'co')->addSelect('co');
+        return $this->createQueryBuilder('c')->join('c.country', 'co')->addSelect('co')->leftJoin('c.state', 's')->addSelect('s');
     }
 
     /**
