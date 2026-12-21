@@ -4,9 +4,7 @@ namespace App\Controller;
 
 use App\Activity\ActivityService;
 use App\Activity\Messages\Registered;
-use App\Activity\Messages\RegistrationEmailConfirmed;
 use App\Emails\Types\VerificationRequestEmail;
-use App\Emails\Types\WelcomeEmail;
 use App\Entity\Session\Consent;
 use App\Entity\User;
 use App\EntityActionDispatcher;
@@ -20,10 +18,8 @@ use App\EventSubscriber\Security\LoginAttemptSubscriber;
 use App\Form\NewPasswordType;
 use App\Form\PasswordResetType;
 use App\Form\RegistrationType;
-use App\Service\Config\ConfigService;
 use App\Service\Member\ConsentService;
 use App\Service\Member\PasswordResetService;
-use App\Service\Member\RegistrationApprovalProviderInterface;
 use App\Service\Member\SignedInRedirectProviderInterface;
 use App\Service\Member\UserService;
 use App\Service\Security\LoginGuard;
@@ -55,18 +51,15 @@ final class SecurityController extends AbstractController
     private const string FIREWALL = 'main';
     private const int USER_AGENT_MAX = 512;
 
-    /** @param iterable<RegistrationApprovalProviderInterface> $registrationApprovalProviders */
     public function __construct(
         private readonly ActivityService $activityService,
         private readonly VerificationRequestEmail $verificationRequestEmail,
-        private readonly WelcomeEmail $welcomeEmail,
         private readonly AuthenticationUtils $authenticationUtils,
         private readonly Security $security,
         private readonly UserPasswordHasherInterface $hasher,
         private readonly ConsentService $consentService,
         private readonly PasswordResetService $passwordResetService,
         private readonly EntityActionDispatcher $entityActionDispatcher,
-        private readonly ConfigService $configService,
         private readonly BlocklistInterface $blocklist,
         private readonly TranslatorInterface $translator,
         #[Target('passwordReset')]
@@ -77,8 +70,6 @@ final class SecurityController extends AbstractController
         private readonly LoginGuard $loginGuard,
         private readonly LockFactory $lockFactory,
         private readonly UserService $userService,
-        #[AutowireIterator(RegistrationApprovalProviderInterface::class)]
-        private readonly iterable $registrationApprovalProviders,
         private readonly KernelRequestSubscriber $jumpBack,
     ) {}
 
@@ -219,40 +210,16 @@ final class SecurityController extends AbstractController
             $user === null
             || $user->getStatus() !== UserStatus::Registered
             || $user->isRegcodeExpired()
-            || !$this->userService->claimRegistrationCode($user, $code)
+            || !$this->userService->confirmRegistrationCode($user, $code)
         ) {
             return $this->render('security/register_error.html.twig');
         }
 
-        $this->activityService->log(RegistrationEmailConfirmed::TYPE, $user, []);
-
-        if (!$this->requiresApproval($user)) {
-            $user->setStatus(UserStatus::Active);
-            $em->persist($user);
-            $em->flush();
-
-            $this->welcomeEmail->send(['user' => $user]);
-
+        if ($user->getStatus() === UserStatus::Active) {
             return $this->render('security/approved.html.twig', ['loginPath' => $loginPath]);
         }
 
-        $user->setStatus(UserStatus::EmailVerified);
-        $em->persist($user);
-        $em->flush();
-
         return $this->render('security/register_success.html.twig', ['loginPath' => $loginPath]);
-    }
-
-    private function requiresApproval(User $user): bool
-    {
-        foreach ($this->registrationApprovalProviders as $provider) {
-            $answer = $provider->requiresApproval($user);
-            if ($answer !== null) {
-                return $answer;
-            }
-        }
-
-        return !$this->configService->isAutomaticRegistration();
     }
 
     #[Route(path: '/reset', name: 'app_reset')]
@@ -312,15 +279,21 @@ final class SecurityController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            if (!$this->passwordResetService->claimResetCode($user, $code)) {
-                return $this->render('security/reset_error.html.twig');
+            if (!$this->passwordResetService->resetPassword($user, $code, $form->get('password')->getData())) {
+                $blockReason = $this->blocklist->reasonFor((string) $user->getEmail());
+                if ($blockReason === null) {
+                    return $this->render('security/reset_error.html.twig');
+                }
+
+                return $this->render('security/reset_blocked.html.twig', [
+                    'reason' => $blockReason,
+                    'supportPath' => $this->generateUrl('app_contact'),
+                ]);
             }
 
-            $finalized = $this->passwordResetService->resetPassword($user, $form->get('password')->getData());
-            if (!$finalized) {
-                return $this->render('security/reset_blocked.html.twig', [
-                    'reason' => $this->blocklist->reasonFor((string) $user->getEmail()) ?? '',
-                    'supportPath' => $this->generateUrl('app_contact'),
+            if ($user->getStatus() === UserStatus::EmailVerified) {
+                return $this->render('security/register_success.html.twig', [
+                    'loginPath' => $this->generateUrl(self::LOGIN_ROUTE),
                 ]);
             }
 

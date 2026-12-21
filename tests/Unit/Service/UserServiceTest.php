@@ -6,6 +6,7 @@ use App\Activity\ActivityService;
 use App\Emails\Types\WelcomeEmail;
 use App\EntityActionDispatcher;
 use App\Repository\UserRepository;
+use App\Service\Config\ConfigService;
 use App\Service\Member\UserService;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -32,6 +33,8 @@ class UserServiceTest extends TestCase
             translator: $translator,
             clock: new MockClock(),
             deletionBlockers: [],
+            configService: $this->createStub(ConfigService::class),
+            approvalProviders: [],
         );
     }
 

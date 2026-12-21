@@ -12,6 +12,7 @@ use App\Activity\Messages\AdminMemberStatusChanged;
 use App\Activity\Messages\AdminMemberUnrestricted;
 use App\Activity\Messages\AdminMemberUnverified;
 use App\Activity\Messages\AdminMemberVerified;
+use App\Activity\Messages\RegistrationEmailConfirmed;
 use App\Emails\Types\WelcomeEmail;
 use App\Entity\User;
 use App\EntityActionDispatcher;
@@ -19,10 +20,12 @@ use App\Enum\EntityAction;
 use App\Enum\UserRole;
 use App\Enum\UserStatus;
 use App\Repository\UserRepository;
+use App\Service\Config\ConfigService;
 use App\Service\Member\ActionException;
 use App\Service\Member\ActionFailure;
 use App\Service\Member\DeletionBlock;
 use App\Service\Member\DeletionBlockerInterface;
+use App\Service\Member\RegistrationApprovalProviderInterface;
 use App\Service\Member\UserService;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
@@ -536,6 +539,128 @@ class UserServiceTest extends TestCase
         self::assertSame(['shared.deleted_member', 'Bob', 'shared.deleted_member'], $names);
     }
 
+    public function testConfirmingWithoutApprovalActivatesAndWelcomes(): void
+    {
+        // Arrange
+        $user = $this->registeredUser();
+        $activity = $this->createMock(ActivityService::class);
+        $activity->expects($this->once())->method('log')->with(RegistrationEmailConfirmed::TYPE, $user, []);
+        $welcome = $this->createMock(WelcomeEmail::class);
+        $welcome->expects($this->once())->method('send')->with(['user' => $user]);
+        $subject = $this->makeService(em: $this->transactionalEntityManager(), activityService: $activity, welcomeEmail: $welcome);
+
+        // Act
+        $confirmed = $subject->confirmRegistration($user, static fn(): bool => true);
+
+        // Assert
+        static::assertTrue($confirmed);
+        static::assertSame(UserStatus::Active, $user->getStatus());
+    }
+
+    public function testConfirmingWaitsForApprovalWhenAProviderAsksForIt(): void
+    {
+        // Arrange
+        $user = $this->registeredUser();
+        $provider = $this->createStub(RegistrationApprovalProviderInterface::class);
+        $provider->method('requiresApproval')->willReturn(true);
+        $welcome = $this->createMock(WelcomeEmail::class);
+        $welcome->expects($this->never())->method('send');
+        $subject = $this->makeService(em: $this->transactionalEntityManager(), welcomeEmail: $welcome, approvalProviders: [$provider]);
+
+        // Act
+        $subject->confirmRegistration($user, static fn(): bool => true);
+
+        // Assert
+        static::assertSame(UserStatus::EmailVerified, $user->getStatus());
+    }
+
+    public function testConfirmingFallsBackToTheInstallationSettingWhenNoProviderAnswers(): void
+    {
+        // Arrange
+        $user = $this->registeredUser();
+        $provider = $this->createStub(RegistrationApprovalProviderInterface::class);
+        $provider->method('requiresApproval')->willReturn(null);
+        $subject = $this->makeService(em: $this->transactionalEntityManager(), automaticRegistration: false, approvalProviders: [$provider]);
+
+        // Act
+        $subject->confirmRegistration($user, static fn(): bool => true);
+
+        // Assert
+        static::assertSame(UserStatus::EmailVerified, $user->getStatus());
+    }
+
+    public function testAnAlreadyClaimedCodeConfirmsNothing(): void
+    {
+        // Arrange
+        $user = $this->registeredUser();
+        $userRepo = $this->createStub(UserRepository::class);
+        $userRepo->method('consumeRegcode')->willReturn(false);
+        $em = $this->transactionalEntityManager();
+        $em->expects($this->never())->method('flush');
+        $welcome = $this->createMock(WelcomeEmail::class);
+        $welcome->expects($this->never())->method('send');
+        $subject = $this->makeService(em: $em, welcomeEmail: $welcome, userRepo: $userRepo);
+
+        // Act
+        $confirmed = $subject->confirmRegistrationCode($user, 'abc123');
+
+        // Assert
+        static::assertFalse($confirmed);
+        static::assertSame(UserStatus::Registered, $user->getStatus());
+    }
+
+    public function testTheWelcomeMailWaitsForTheCommit(): void
+    {
+        // Arrange
+        $user = $this->registeredUser();
+        $userRepo = $this->createStub(UserRepository::class);
+        $userRepo->method('consumeRegcode')->willReturn(true);
+        $committed = false;
+        $em = $this->createMock(EntityManagerInterface::class);
+        $em
+            ->expects($this->once())
+            ->method('wrapInTransaction')
+            ->willReturnCallback(static function (callable $func) use (&$committed): mixed {
+                $result = $func();
+                $committed = true;
+
+                return $result;
+            });
+        $welcome = $this->createMock(WelcomeEmail::class);
+        $welcome
+            ->expects($this->once())
+            ->method('send')
+            ->willReturnCallback(function () use (&$committed): int {
+                $this->assertTrue($committed);
+
+                return 1;
+            });
+        $subject = $this->makeService(em: $em, welcomeEmail: $welcome, userRepo: $userRepo);
+
+        // Act
+        $confirmed = $subject->confirmRegistrationCode($user, 'abc123');
+
+        // Assert
+        static::assertTrue($confirmed);
+        static::assertSame(UserStatus::Active, $user->getStatus());
+    }
+
+    private function transactionalEntityManager(): EntityManagerInterface&MockObject
+    {
+        $em = $this->createMock(EntityManagerInterface::class);
+        $em->method('wrapInTransaction')->willReturnCallback(static fn(callable $func): mixed => $func());
+
+        return $em;
+    }
+
+    private function registeredUser(): User
+    {
+        $user = new User();
+        $user->setStatus(UserStatus::Registered);
+
+        return $user;
+    }
+
     private function makeUser(int $id, UserRole $role, UserStatus $status = UserStatus::Active): User&MockObject
     {
         $user = $this->createMock(User::class);
@@ -552,12 +677,17 @@ class UserServiceTest extends TestCase
         ?ActivityService $activityService = null,
         ?WelcomeEmail $welcomeEmail = null,
         array $deletionBlockers = [],
+        ?UserRepository $userRepo = null,
+        bool $automaticRegistration = true,
+        array $approvalProviders = [],
     ): UserService {
         $translator = $this->createStub(TranslatorInterface::class);
         $translator->method('trans')->willReturnArgument(0);
+        $configService = $this->createStub(ConfigService::class);
+        $configService->method('isAutomaticRegistration')->willReturn($automaticRegistration);
 
         return new UserService(
-            userRepo: $this->createStub(UserRepository::class),
+            userRepo: $userRepo ?? $this->createStub(UserRepository::class),
             em: $em ?? $this->createStub(EntityManagerInterface::class),
             dispatcher: $dispatcher ?? $this->createStub(EntityActionDispatcher::class),
             activityService: $activityService ?? $this->createStub(ActivityService::class),
@@ -565,6 +695,8 @@ class UserServiceTest extends TestCase
             translator: $translator,
             clock: new MockClock('2026-11-22 10:00:00'),
             deletionBlockers: $deletionBlockers,
+            configService: $configService,
+            approvalProviders: $approvalProviders,
         );
     }
 }

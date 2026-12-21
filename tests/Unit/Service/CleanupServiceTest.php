@@ -282,7 +282,7 @@ class CleanupServiceTest extends TestCase
         $userRepoMock
             ->expects($this->once())
             ->method('getOldRegistrations')
-            ->with(10)
+            ->with(new DateTimeImmutable('2026-08-09 12:00:00', new DateTimeZone('UTC')), new DateTimeImmutable('2026-08-14 12:00:00', new DateTimeZone('UTC')))
             ->willReturn(new ArrayCollection([$userMock]));
 
         // Arrange
@@ -294,6 +294,62 @@ class CleanupServiceTest extends TestCase
 
         // Act
         $subject->removeGhostedRegistrations();
+    }
+
+    public function testTheGraceAfterTheNewestLinkAddsUpToTheRegistrationLifetime(): void
+    {
+        // Arrange
+        $registeredAt = new DateTimeImmutable('2026-08-19 12:00:00');
+
+        // Act
+        $firstLinkExpiresAt = $registeredAt->modify(User::CONFIRMATION_LINK_LIFETIME);
+
+        // Assert
+        static::assertEquals(
+            $registeredAt->modify(sprintf('+%d days', CleanupService::GHOSTED_REGISTRATION_DAYS)),
+            $firstLinkExpiresAt->modify(sprintf('+%d days', CleanupService::GHOSTED_LINK_GRACE_DAYS)),
+        );
+    }
+
+    public function testAnUnconfirmedAccountWithoutALinkExpiryIsDeletedByItsRegistrationDate(): void
+    {
+        // Arrange
+        $user = new User();
+        $user->setCreatedAt(new DateTimeImmutable('2026-08-01 12:00:00'));
+
+        // Act
+        $deletionAt = $this->createService()->ghostedRegistrationDeletionAt($user);
+
+        // Assert
+        static::assertEquals(new DateTimeImmutable('2026-08-11 12:00:00'), $deletionAt);
+    }
+
+    public function testAResentLinkPushesTheDeletionPastTheRegistrationDate(): void
+    {
+        // Arrange
+        $user = new User();
+        $user->setCreatedAt(new DateTimeImmutable('2026-06-01 12:00:00'));
+        $user->setRegcodeExpiresAt(new DateTimeImmutable('2026-08-24 12:00:00'));
+
+        // Act
+        $deletionAt = $this->createService()->ghostedRegistrationDeletionAt($user);
+
+        // Assert
+        static::assertEquals(new DateTimeImmutable('2026-08-29 12:00:00'), $deletionAt);
+    }
+
+    public function testAShortResetLinkNeverDeletesBeforeTheRegistrationLifetime(): void
+    {
+        // Arrange
+        $user = new User();
+        $user->setCreatedAt(new DateTimeImmutable('2026-08-19 12:00:00'));
+        $user->setRegcodeExpiresAt(new DateTimeImmutable('2026-08-20 12:00:00'));
+
+        // Act
+        $deletionAt = $this->createService()->ghostedRegistrationDeletionAt($user);
+
+        // Assert
+        static::assertEquals(new DateTimeImmutable('2026-08-29 12:00:00'), $deletionAt);
     }
 
     public function testAutoResolveStaleSupportThreadsResolvesAfterOneHundredEightyDays(): void
