@@ -1,0 +1,46 @@
+{#
+    Profile location page -- the member's city, chosen country first, beside why we ask and who sees it
+
+    Posts to app_profile_location, which saves, removes or skips and returns to the profile. "Not now" shows
+    while no city is set and the location prompt is still open (ProfileService::asksForLocation()).
+
+    Rendered by: ProfileController::location()
+    Parameters:
+        - locationForm (FormView, required) -- the form built by ProfileController::locationForm()
+#}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'profile.location_title'|trans }}{% endblock %}
+
+{% block body %}
+
+    <section class="section">
+        <div class="container">
+            {% embed '_components/info_layout.html.twig' with {key: 'profile.info_location'} %}
+                {% block info_main %}
+                    <div class="box">
+                        <h1 class="title is-4">{{ 'profile.location_title'|trans }}</h1>
+                        {{ form_start(locationForm, {attr: {'data-action': 'profile-location-submit'}}) }}
+                        <p class="mb-4 has-text-grey">{{ 'profile.location_help'|trans }}</p>
+                        {{ form_row(locationForm.cityId) }}
+                        <div class="buttons mt-5">
+                            <button type="submit" class="button is-primary" name="{{ locationForm.apply.vars.full_name }}">{{ 'profile.location_button_apply'|trans }}</button>
+                            <a class="button" href="{{ path('app_profile') }}">{{ 'global.button_cancel'|trans }}</a>
+                            {% if locationForm.remove is defined %}
+                                <button type="submit" class="button is-danger is-light" name="{{ locationForm.remove.vars.full_name }}" formnovalidate>{{ 'profile.location_button_remove'|trans }}</button>
+                                {% do locationForm.remove.setRendered %}
+                            {% endif %}
+                            {% if locationForm.skip is defined %}
+                                <button type="submit" class="button is-ghost" name="{{ locationForm.skip.vars.full_name }}" formnovalidate data-action="profile-location-skip-click">{{ 'profile.location_button_skip'|trans }}</button>
+                                {% do locationForm.skip.setRendered %}
+                            {% endif %}
+                            {% do locationForm.apply.setRendered %}
+                        </div>
+                        {{ form_end(locationForm) }}
+                    </div>
+                {% endblock %}
+            {% endembed %}
+        </div>
+    </section>
+
+{% endblock %}

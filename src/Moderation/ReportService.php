@@ -4,6 +4,8 @@ namespace App\Moderation;
 
 use App\Activity\ActivityService;
 use App\Activity\Messages\ReportedSubject;
+use App\Emails\Types\ModerationActionEmail;
+use App\Emails\Types\ModerationDecisionEmail;
 use App\Emails\Types\ModerationWarningEmail;
 use App\Entity\ModerationReport;
 use App\Entity\User;
@@ -14,6 +16,7 @@ use App\Enum\UserStatus;
 use App\Repository\ModerationReportRepository;
 use App\Service\Member\UserService;
 use App\Service\Security\ContentSanitizer;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
@@ -34,6 +37,8 @@ final readonly class ReportService
         private ActivityService $activityService,
         private UserService $userService,
         private ModerationWarningEmail $warningEmail,
+        private ModerationActionEmail $actionEmail,
+        private ModerationDecisionEmail $decisionEmail,
         private ClockInterface $clock,
     ) {}
 
@@ -122,43 +127,49 @@ final readonly class ReportService
         $this->resolveSubject($report, ModerationReportStatus::Dismissed, $admin, $note);
     }
 
-    public function removeSubject(ModerationReport $report, User $admin, ?string $note = null): bool
+    public function removeSubject(ModerationReport $report, User $admin, string $note): bool
     {
         $provider = $this->providerFor($report->getSubjectType());
-        if ($provider?->getRemoveLabelKey() === null) {
+        $cleanNote = $this->cleanNote($note);
+        if ($cleanNote === null || $provider?->getRemoveLabelKey() === null) {
             return false;
         }
 
         $provider->remove($report->getSubjectId());
-        $this->resolveSubject($report, ModerationReportStatus::Actioned, $admin, $note);
+        $this->sendAction($report, ModerationActionEmail::MEASURE_REMOVED, $cleanNote);
+        $this->resolveSubject($report, ModerationReportStatus::Actioned, $admin, $cleanNote);
 
         return true;
     }
 
-    public function blockAuthor(ModerationReport $report, User $admin, ?string $note = null): bool
+    public function blockAuthor(ModerationReport $report, User $admin, string $note): bool
     {
         $author = $report->getAuthor();
-        if ($author === null || !$this->canBlockAuthor($report, $admin)) {
+        $cleanNote = $this->cleanNote($note);
+        if ($author === null || $cleanNote === null || !$this->canBlockAuthor($report, $admin)) {
             return false;
         }
 
         $this->userService->transitionStatus($admin, $author, UserStatus::Blocked);
-        $this->resolveSubject($report, ModerationReportStatus::Actioned, $admin, $note);
+        $this->sendAction($report, ModerationActionEmail::MEASURE_BLOCKED, $cleanNote);
+        $this->resolveSubject($report, ModerationReportStatus::Actioned, $admin, $cleanNote);
 
         return true;
     }
 
-    public function suspendAuthor(ModerationReport $report, User $admin, int $days, ?string $note = null): bool
+    public function suspendAuthor(ModerationReport $report, User $admin, int $days, string $note): bool
     {
         $author = $report->getAuthor();
+        $cleanNote = $this->cleanNote($note);
         $isValidLength = $days >= 1 && $days <= self::MAX_SUSPENSION_DAYS;
-        if ($author === null || !$isValidLength || !$this->canBlockAuthor($report, $admin)) {
+        if ($author === null || $cleanNote === null || !$isValidLength || !$this->canBlockAuthor($report, $admin)) {
             return false;
         }
 
         $until = $this->clock->now()->modify(sprintf('+%d days', $days));
         $this->userService->transitionStatus($admin, $author, UserStatus::Blocked, $until);
-        $this->resolveSubject($report, ModerationReportStatus::Actioned, $admin, $note);
+        $this->sendAction($report, ModerationActionEmail::MEASURE_SUSPENDED, $cleanNote, $until);
+        $this->resolveSubject($report, ModerationReportStatus::Actioned, $admin, $cleanNote);
 
         return true;
     }
@@ -185,6 +196,21 @@ final readonly class ReportService
             $openReport->resolve($status, $admin, $now, $cleanNote);
         }
         $this->em->flush();
+
+        foreach ($openReports as $openReport) {
+            $this->decisionEmail->send(['report' => $openReport]);
+        }
+    }
+
+    private function sendAction(ModerationReport $report, string $measure, string $note, ?DateTimeImmutable $until = null): void
+    {
+        $this->actionEmail->send([
+            'recipient' => $report->getAuthor(),
+            'measure' => $measure,
+            'until' => $until,
+            'reasons' => [$report->getReason()->label()],
+            'note' => $note,
+        ]);
     }
 
     private function cleanNote(?string $note): ?string

@@ -7,6 +7,8 @@ use Module\Geo\Internal\Entity\City;
 use Module\Geo\Internal\Entity\CityTranslation;
 use Module\Geo\Internal\Entity\Country;
 use Module\Geo\Internal\Entity\CountryTranslation;
+use Module\Geo\Internal\Entity\State;
+use Module\Geo\Internal\Entity\StateTranslation;
 use Module\Geo\Internal\Slugs;
 
 final readonly class Places
@@ -53,6 +55,29 @@ final readonly class Places
         foreach ($names as $language => $translated) {
             $this->entityManager->persist(new CityTranslation($city, $language, $translated, $this->slugs->of($translated)));
         }
+        $this->entityManager->flush();
+
+        return $city;
+    }
+
+    /**
+     * @param array<string, string> $names
+     */
+    public function state(Country $country, string $code, int $geonameId, string $asciiName, array $names = []): State
+    {
+        $state = new State($country, $code, $geonameId, $asciiName);
+        $this->entityManager->persist($state);
+        foreach ($names as $language => $translated) {
+            $this->entityManager->persist(new StateTranslation($state, $language, $translated, $this->slugs->of($translated)));
+        }
+        $this->entityManager->flush();
+
+        return $state;
+    }
+
+    public function locate(City $city, State $state): City
+    {
+        $city->setState($state);
         $this->entityManager->flush();
 
         return $city;

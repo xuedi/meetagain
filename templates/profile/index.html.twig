@@ -26,9 +26,21 @@
                             <div class="column is-6">
                                 {{ form_row(form.name) }}
                                 {{ form_row(form.bio) }}
-                                {% if form.cityId is defined %}{{ form_row(form.cityId) }}{% endif %}
-                                {{ form_row(form.languages) }}
-                                {{ form_row(form.public) }}
+                                <div class="columns is-mobile is-variable is-2 mb-0">
+                                    <div class="column">{{ form_row(form.languages) }}</div>
+                                    <div class="column">
+                                        <div class="field">
+                                            <div class="is-flex is-align-items-center mb-2">
+                                                {{ form_label(form.public, null, {label_attr: {class: 'mb-0'}}) }}
+                                                <button type="button" class="label-help has-text-grey" popovertarget="profile-visibility-help" title="{{ 'profile.visibility_help_button'|trans }}" aria-label="{{ 'profile.visibility_help_button'|trans }}">
+                                                    <i class="fas fa-circle-info" aria-hidden="true"></i>
+                                                </button>
+                                            </div>
+                                            {{ form_widget(form.public) }}
+                                            {{ form_errors(form.public) }}
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
@@ -37,27 +49,76 @@
                         </div>
                     </div>
 
-                    <div class="box">
-                        <h2 class="title is-5">{{ 'profile.section_info'|trans }}</h2>
-                        <p>{{ 'profile.label_joined'|trans }}: {{ user.createdAt|display_date }}</p>
-                        <p>{{ 'profile.label_last_login'|trans }}:
-                            {% if lastLogin %}
-                                {{ lastLogin|display_date }}
-                            {% else %}
-                                -
-                            {% endif %}
-                        </p>
-                        <p>{{ 'profile.label_email'|trans }}: {{ user.email }}</p>
-                        <p>{{ 'profile.label_following'|trans }}: {{ socialCounts.following }}</p>
-                        <p>{{ 'profile.label_followers'|trans }}: {{ socialCounts.followers }}</p>
-                        <p>{{ 'profile.label_messages'|trans }}: {{ messageCount }}</p>
-                        <p>{{ 'profile.label_rsvp'|trans }}: {{ socialCounts.rsvp }}</p>
-                        {% if blockedCount > 0 %}
-                            <p>{{ 'profile.label_blocked'|trans }}: <a href="{{ path('app_profile_blocked_users') }}">{{ blockedCount }}</a></p>
-                        {% endif %}
+                    {{ form_end(form) }}
+
+                    {% if hasCities %}
+                        <div class="box">
+                            <div class="is-flex is-justify-content-space-between is-align-items-center">
+                                <h2 class="title is-5 mb-0">{{ 'profile.section_location'|trans }}</h2>
+                                <a class="button is-small" href="{{ path('app_profile_location') }}">
+                                    <span class="icon"><i class="fa fa-pen" aria-hidden="true"></i></span>
+                                    <span>{{ 'profile.location_button_edit'|trans }}</span>
+                                </a>
+                            </div>
+                            <p class="mt-3{% if location is null %} has-text-grey{% endif %}">{{ location ?? 'profile.location_not_set'|trans }}</p>
+                        </div>
+                    {% endif %}
+
+                    <div class="modal" id="profile-visibility-help" popover>
+                        <button class="modal-background" type="button" popovertarget="profile-visibility-help" popovertargetaction="hide" aria-label="{{ 'chrome.aria_close'|trans }}"></button>
+                        <div class="modal-card">
+                            <header class="modal-card-head">
+                                <p class="modal-card-title">{{ 'profile.visibility_title'|trans }}</p>
+                                <button class="delete" type="button" popovertarget="profile-visibility-help" popovertargetaction="hide" aria-label="{{ 'chrome.aria_close'|trans }}"></button>
+                            </header>
+                            <section class="modal-card-body">
+                                {% for part in ['public', 'private', 'both'] %}
+                                    <h3 class="title is-6 mb-1">{{ ('profile.visibility_' ~ part ~ '_heading')|trans }}</h3>
+                                    <p{% if not loop.last %} class="mb-4"{% endif %}>{{ ('profile.visibility_' ~ part ~ '_text')|trans }}</p>
+                                {% endfor %}
+                            </section>
+                            <footer class="modal-card-foot">
+                                <button class="button is-primary" type="button" popovertarget="profile-visibility-help" popovertargetaction="hide">{{ 'profile.visibility_button_done'|trans }}</button>
+                            </footer>
+                        </div>
                     </div>
 
-                    {{ form_end(form) }}
+                    <div class="box">
+                        <h2 class="title is-5">{{ 'profile.section_info'|trans }}</h2>
+                        <nav class="level is-mobile mb-4">
+                            {% for stat in [
+                                {count: socialCounts.following, label: 'profile.label_following', href: path('app_profile_social')},
+                                {count: socialCounts.followers, label: 'profile.label_followers', href: path('app_profile_social')},
+                                {count: messageCount, label: 'profile.label_messages', href: path('app_profile_messages')},
+                                {count: socialCounts.rsvp, label: 'profile.label_rsvp', href: null},
+                            ] %}
+                                <div class="level-item has-text-centered">
+                                    {% if stat.href %}<a class="has-text-dark" href="{{ stat.href }}">{% else %}<div>{% endif %}
+                                        <p class="title is-4 mb-1">{{ stat.count }}</p>
+                                        <p class="is-size-7 has-text-grey">{{ stat.label|trans }}</p>
+                                    {% if stat.href %}</a>{% else %}</div>{% endif %}
+                                </div>
+                            {% endfor %}
+                        </nav>
+                        {% for row in [
+                            {icon: 'fa-envelope', label: 'profile.label_email', value: user.email},
+                            {icon: 'fa-calendar-plus', label: 'profile.label_joined', value: user.createdAt|display_date},
+                            {icon: 'fa-sign-in-alt', label: 'profile.label_last_login', value: lastLogin ? lastLogin|display_date : '-'},
+                        ] %}
+                            <div class="is-flex is-align-items-center py-1">
+                                <span class="icon has-text-grey mr-2"><i class="fa {{ row.icon }}" aria-hidden="true"></i></span>
+                                <span class="has-text-grey mr-3">{{ row.label|trans }}</span>
+                                <span class="ml-auto has-text-right breakText">{{ row.value }}</span>
+                            </div>
+                        {% endfor %}
+                        {% if blockedCount > 0 %}
+                            <div class="is-flex is-align-items-center py-1">
+                                <span class="icon has-text-grey mr-2"><i class="fa fa-ban" aria-hidden="true"></i></span>
+                                <span class="has-text-grey mr-3">{{ 'profile.label_blocked'|trans }}</span>
+                                <a class="ml-auto" href="{{ path('app_profile_blocked_users') }}">{{ blockedCount }}</a>
+                            </div>
+                        {% endif %}
+                    </div>
 
                 </div>
                 <div class="column is-6">

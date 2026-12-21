@@ -123,7 +123,10 @@ final class ModerationController extends AbstractSupportController implements Ad
     public function remove(Request $request, int $id): Response
     {
         $report = $this->findValidatedReport($request, $id);
-        $this->reportService->removeSubject($report, $this->getAdmin(), $this->note($request));
+        $note = $this->requiredNote($request);
+        if ($note !== null) {
+            $this->reportService->removeSubject($report, $this->getAdmin(), $note);
+        }
 
         return $this->redirectToRoute('app_admin_support_moderation_show', ['id' => $id]);
     }
@@ -132,7 +135,10 @@ final class ModerationController extends AbstractSupportController implements Ad
     public function block(Request $request, int $id): Response
     {
         $report = $this->findValidatedReport($request, $id);
-        $this->reportService->blockAuthor($report, $this->getAdmin(), $this->note($request));
+        $note = $this->requiredNote($request);
+        if ($note !== null) {
+            $this->reportService->blockAuthor($report, $this->getAdmin(), $note);
+        }
 
         return $this->redirectToRoute('app_admin_support_moderation_show', ['id' => $id]);
     }
@@ -146,7 +152,10 @@ final class ModerationController extends AbstractSupportController implements Ad
             throw new BadRequestHttpException('Invalid suspension length.');
         }
 
-        $this->reportService->suspendAuthor($report, $this->getAdmin(), $days, $this->note($request));
+        $note = $this->requiredNote($request);
+        if ($note !== null) {
+            $this->reportService->suspendAuthor($report, $this->getAdmin(), $days, $note);
+        }
 
         return $this->redirectToRoute('app_admin_support_moderation_show', ['id' => $id]);
     }
@@ -155,8 +164,9 @@ final class ModerationController extends AbstractSupportController implements Ad
     public function warn(Request $request, int $id): Response
     {
         $report = $this->findValidatedReport($request, $id);
-        if (!$this->reportService->warnAuthor($report, $this->getAdmin(), (string) $this->note($request))) {
-            $this->addFlash('error', 'admin_support_moderation.flash_warn_needs_note');
+        $note = $this->requiredNote($request);
+        if ($note !== null) {
+            $this->reportService->warnAuthor($report, $this->getAdmin(), $note);
         }
 
         return $this->redirectToRoute('app_admin_support_moderation_show', ['id' => $id]);
@@ -167,6 +177,16 @@ final class ModerationController extends AbstractSupportController implements Ad
         $note = trim((string) $request->request->get('note'));
 
         return $note === '' ? null : $note;
+    }
+
+    private function requiredNote(Request $request): ?string
+    {
+        $note = $this->note($request);
+        if ($note === null) {
+            $this->addFlash('error', 'admin_support_moderation.flash_note_required');
+        }
+
+        return $note;
     }
 
     private function findValidatedReport(Request $request, int $id): ModerationReport

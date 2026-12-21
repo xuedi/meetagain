@@ -807,12 +807,12 @@ admin_support_moderation:
     label_blocked_until: 'bis %date%'
     title_decision: 'Entscheidung'
     label_note: 'Notiz'
-    help_note: 'Warum du so entscheidest. Wird an der Meldung gespeichert; eine Verwarnung schickt sie an den Urheber.'
+    help_note: 'Warum du so entscheidest. Wird an der Meldung gespeichert; eine Verwarnung, eine Entfernung und eine Sperre schicken sie an den Urheber.'
     button_warn_author: 'Urheber verwarnen'
     button_suspend_author: 'Urheber sperren'
     label_days: 'Dauer der Sperre'
     option_days: '%count% Tag(e)'
-    flash_warn_needs_note: 'Eine Verwarnung braucht eine Notiz - sie ist der Text, den der Urheber erhält.'
+    flash_note_required: 'Diese Entscheidung braucht eine Notiz - sie ist der Text, den der Urheber erhält.'
 
 admin_support_deletion_feedback:
     summary_total: 'Einträge'

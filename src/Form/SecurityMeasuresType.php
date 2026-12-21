@@ -2,6 +2,7 @@
 
 namespace App\Form;
 
+use App\Service\System\CleanupService;
 use Override;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
@@ -24,7 +25,7 @@ class SecurityMeasuresType extends AbstractType
             'label' => 'admin_system_security.label_log_retention',
             'help' => 'admin_system_security.help_log_retention',
             'constraints' => [
-                new Range(notInRangeMessage: 'admin_system_security.validator_log_retention', min: 1, max: 365),
+                new Range(notInRangeMessage: 'admin_system_security.validator_log_retention', min: 1, max: CleanupService::REQUEST_LOG_RETENTION_DAYS),
             ],
         ]);
     }

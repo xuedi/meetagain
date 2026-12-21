@@ -4,6 +4,7 @@ namespace App\Service\Security;
 
 use App\Enum\SecurityMeasure;
 use App\Service\Config\ConfigService;
+use App\Service\System\CleanupService;
 
 readonly class MeasureSettings
 {
@@ -28,7 +29,7 @@ readonly class MeasureSettings
 
     public function logRetentionDays(): int
     {
-        return min(365, max(1, $this->configService->getInt('security_measure_log_retention_days', 30)));
+        return min(CleanupService::REQUEST_LOG_RETENTION_DAYS, max(1, $this->configService->getInt('security_measure_log_retention_days', 30)));
     }
 
     /**

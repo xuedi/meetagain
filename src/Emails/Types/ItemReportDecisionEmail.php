@@ -72,6 +72,10 @@ readonly class ItemReportDecisionEmail extends EmailAbstract
         $email = new TemplatedEmail();
         $email->from($this->config->getMailerAddress());
         $email->to($report->getNotifierEmail());
+        $replyAddress = $this->config->getReplyAddress();
+        if ($replyAddress !== null) {
+            $email->replyTo($replyAddress);
+        }
         $email->locale($locale);
         $email->context([
             'name' => $report->getNotifierName(),

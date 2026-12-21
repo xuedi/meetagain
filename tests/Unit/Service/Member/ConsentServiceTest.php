@@ -64,9 +64,10 @@ class ConsentServiceTest extends TestCase
         static::assertFalse($this->makeService($this->makeSession('unknown', 'denied'))->getShowOsm());
     }
 
-    private function makeRealSessionService(Session $session): ConsentService
+    /** @param array<string, string> $cookies */
+    private function makeRealSessionService(Session $session, array $cookies = []): ConsentService
     {
-        $request = new Request();
+        $request = new Request(cookies: $cookies);
         $request->setSession($session);
         $requestStack = new RequestStack();
         $requestStack->push($request);
@@ -127,7 +128,7 @@ class ConsentServiceTest extends TestCase
         static::assertSame(ConsentType::Granted, Consent::getBySession($session)->getCookies());
     }
 
-    public function testSetShowOsmPutsBothConsentCookiesOnTheResponse(): void
+    public function testSetShowOsmWritesNoBannerCookieBeforeTheVisitorAnswered(): void
     {
         // Arrange
         $session = new Session(new MockArraySessionStorage());
@@ -138,7 +139,22 @@ class ConsentServiceTest extends TestCase
 
         // Assert
         static::assertSame('granted', $this->cookieValue($response, Consent::TYPE_OSM));
-        static::assertNotNull($this->cookieValue($response, Consent::TYPE_COOKIES));
+        static::assertNull($this->cookieValue($response, Consent::TYPE_COOKIES));
+    }
+
+    public function testSetShowOsmKeepsARefusalOnlyTheCookieRemembers(): void
+    {
+        // Arrange
+        $session = new Session(new MockArraySessionStorage());
+        $response = new Response();
+        $service = $this->makeRealSessionService($session, [Consent::TYPE_COOKIES => ConsentType::Denied->value]);
+
+        // Act
+        $service->setShowOsm(true, $response);
+
+        // Assert
+        static::assertSame('denied', $this->cookieValue($response, Consent::TYPE_COOKIES));
+        static::assertSame(ConsentType::Denied, Consent::getBySession($session)->getCookies());
     }
 
     public function testSetShowOsmDeniedWritesADeniedCookie(): void

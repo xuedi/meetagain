@@ -44,6 +44,8 @@ final class DirectoryTest extends KernelTestCase
         $this->berlinNewHampshire = $places->city($this->usa, 5083330, 'Berlin', 10051);
         $this->springfieldIllinois = $places->city($this->usa, 4250542, 'Springfield', 116565);
         $this->springfieldMissouri = $places->city($this->usa, 4409896, 'Springfield', 166810);
+        $places->locate($this->munich, $places->state($this->germany, '02', 2951839, 'Bavaria', ['de' => 'Bayern']));
+        $places->locate($this->springfieldIllinois, $places->state($this->usa, 'IL', 4896861, 'Illinois'));
     }
 
     public function testTheDirectoryKnowsItHoldsCities(): void
@@ -112,9 +114,19 @@ final class DirectoryTest extends KernelTestCase
                 longitude: 13.41053,
                 timezone: 'Europe/Berlin',
                 population: 1260391,
+                stateName: 'Bayern',
             ),
             $view,
         );
+    }
+
+    public function testTheStateNameFallsBackToItsAsciiNameAndIsMissingWithoutAState(): void
+    {
+        // Act
+        $views = $this->directory->findCities([(int) $this->springfieldIllinois->getId(), (int) $this->springfieldMissouri->getId()], 'de');
+
+        // Assert
+        self::assertSame(['Illinois', null], array_map(static fn(CityView $city): ?string => $city->stateName, array_values($views)));
     }
 
     public function testFindingManyCitiesLeavesUnknownIdsOut(): void

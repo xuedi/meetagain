@@ -65,11 +65,13 @@
                         {% endif %}
                     </td>
                 </tr>
-                <tr>
-                    <td class="footer gutter" align="center" style="padding:0 32px 8px;">
-                        {{ 'email_layout.footer_no_reply'|trans({}, 'messages', locale) }}
-                    </td>
-                </tr>
+                {% if not (replyable ?? false) %}
+                    <tr>
+                        <td class="footer gutter" align="center" style="padding:0 32px 8px;">
+                            {{ 'email_layout.footer_no_reply'|trans({}, 'messages', locale) }}
+                        </td>
+                    </tr>
+                {% endif %}
                 {% if links %}
                     <tr>
                         <td class="footer gutter" align="center" style="padding:0 32px 20px;">

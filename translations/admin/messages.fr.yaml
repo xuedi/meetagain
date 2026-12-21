@@ -807,12 +807,12 @@ admin_support_moderation:
     label_blocked_until: 'jusqu''au %date%'
     title_decision: 'Décision'
     label_note: 'Note'
-    help_note: 'Pourquoi tu décides ainsi. Enregistrée sur le signalement ; un avertissement l''envoie à l''auteur.'
+    help_note: 'Pourquoi tu décides ainsi. Enregistrée sur le signalement ; un avertissement, une suppression, une suspension et un blocage l''envoient à l''auteur.'
     button_warn_author: 'Avertir l''auteur'
     button_suspend_author: 'Suspendre l''auteur'
     label_days: 'Durée de la suspension'
     option_days: '%count% jour(s)'
-    flash_warn_needs_note: 'Un avertissement a besoin d''une note - c''est le texte que reçoit l''auteur.'
+    flash_note_required: 'Cette décision a besoin d''une note - c''est le texte que reçoit l''auteur.'
 
 admin_support_deletion_feedback:
     summary_total: 'entrées'

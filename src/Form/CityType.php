@@ -8,7 +8,7 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\CallbackTransformer;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
-use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\Extension\Core\Type\SearchType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
@@ -22,6 +22,8 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 class CityType extends AbstractType
 {
     private const string FALLBACK_LOCALE = 'en';
+    private const int LIST_SIZE = 8;
+    private const string NO_BROWSER_AUTOFILL = 'transaction-currency';
 
     public function __construct(
         private readonly DirectoryInterface $directory,
@@ -33,25 +35,28 @@ class CityType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $locale = $this->locale();
-        $countries = [];
-        foreach ($this->directory->listCountries($locale) as $country) {
-            $countries[$country->name] = $country->iso2;
-        }
 
         $builder
             ->add('country', ChoiceType::class, [
                 'label' => 'city_picker.label_country',
-                'choices' => $countries,
+                'choices' => $this->countryChoices($locale),
                 'choice_translation_domain' => false,
-                'placeholder' => 'city_picker.country_any',
+                'placeholder' => false,
                 'required' => false,
-                'attr' => ['data-city-picker-country' => ''],
+                'attr' => [
+                    'size' => self::LIST_SIZE,
+                    'class' => 'is-multiple is-fullwidth',
+                    'autocomplete' => self::NO_BROWSER_AUTOFILL,
+                    'data-city-picker-country' => '',
+                ],
             ])
-            ->add('search', TextType::class, [
+            ->add('search', SearchType::class, [
                 'label' => $options['search_label'],
                 'required' => false,
                 'attr' => [
-                    'autocomplete' => 'off',
+                    'autocomplete' => self::NO_BROWSER_AUTOFILL,
+                    'autocapitalize' => 'off',
+                    'spellcheck' => 'false',
                     'placeholder' => 'city_picker.search_placeholder',
                     'data-city-picker-search' => '',
                 ],
@@ -72,6 +77,19 @@ class CityType extends AbstractType
     {
         $view->vars['search_url'] = $this->urlGenerator->generate('app_geo_cities');
         $view->vars['no_results'] = 'city_picker.no_results';
+        $view->vars['country_first_hint'] = 'city_picker.country_first_hint';
+        $view->vars['list_size'] = self::LIST_SIZE;
+        $view->vars['no_browser_autofill'] = self::NO_BROWSER_AUTOFILL;
+        $cityId = $form->getData();
+        $view->vars['current_city'] = is_int($cityId) ? $this->directory->findCity($cityId, $this->locale()) : null;
+    }
+
+    #[Override]
+    public function finishView(FormView $view, FormInterface $form, array $options): void
+    {
+        $search = $view->children['search'];
+        $search->vars['id'] = 'place-query-' . substr(hash('xxh3', (string) $view->vars['id']), 0, 8);
+        $search->vars['full_name'] = '';
     }
 
     #[Override]
@@ -97,6 +115,19 @@ class CityType extends AbstractType
     }
 
     /**
+     * @return array<string, string>
+     */
+    private function countryChoices(string $locale): array
+    {
+        $choices = [];
+        foreach ($this->directory->listCountries($locale) as $country) {
+            $choices[$country->name] = $country->iso2;
+        }
+
+        return $choices;
+    }
+
+    /**
      * @return array{country: string|null, search: string|null, id: int|null}
      */
     private function toView(?int $cityId, string $locale): array
@@ -105,7 +136,7 @@ class CityType extends AbstractType
 
         return [
             'country' => $city?->countryIso2,
-            'search' => $city === null ? null : $city->name . ', ' . $city->countryName,
+            'search' => null,
             'id' => $city?->id,
         ];
     }

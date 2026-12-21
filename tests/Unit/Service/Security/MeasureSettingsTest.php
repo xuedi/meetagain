@@ -5,6 +5,7 @@ namespace Tests\Unit\Service\Security;
 use App\Enum\SecurityMeasure;
 use App\Service\Config\ConfigService;
 use App\Service\Security\MeasureSettings;
+use App\Service\System\CleanupService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -70,7 +71,7 @@ class MeasureSettingsTest extends TestCase
         yield 'difficulty above the ceiling' => ['security_pow_difficulty', 40, 'proofOfWorkDifficulty', 24];
         yield 'retention below the floor' => ['security_measure_log_retention_days', 0, 'logRetentionDays', 1];
         yield 'retention inside the range' => ['security_measure_log_retention_days', 90, 'logRetentionDays', 90];
-        yield 'retention above the ceiling' => ['security_measure_log_retention_days', 1000, 'logRetentionDays', 365];
+        yield 'retention above the ceiling' => ['security_measure_log_retention_days', 1000, 'logRetentionDays', CleanupService::REQUEST_LOG_RETENTION_DAYS];
     }
 
     #[DataProvider('saveProvider')]

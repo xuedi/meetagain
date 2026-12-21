@@ -58,15 +58,37 @@ class Consent implements JsonSerializable
         $this->externalMedia = $consentType;
     }
 
+    /** @return list<Cookie> */
     public function getHtmlCookies(): array
     {
         $cookieExpires = new DateTimeImmutable('+6 months');
-
-        return [
-            new Cookie(name: self::TYPE_OSM, value: $this->getOsm()->value, expire: $cookieExpires, httpOnly: false),
-            new Cookie(name: self::TYPE_EXTERNAL_MEDIA, value: $this->getExternalMedia()->value, expire: $cookieExpires, httpOnly: false),
-            new Cookie(name: self::TYPE_COOKIES, value: $this->getCookies()->value, expire: $cookieExpires, httpOnly: false),
+        $choices = [
+            self::TYPE_OSM => $this->getOsm(),
+            self::TYPE_EXTERNAL_MEDIA => $this->getExternalMedia(),
+            self::TYPE_COOKIES => $this->getCookies(),
         ];
+
+        $cookies = [];
+        foreach ($choices as $name => $choice) {
+            if ($choice !== ConsentType::Unknown) {
+                $cookies[] = new Cookie(name: $name, value: $choice->value, expire: $cookieExpires, httpOnly: false);
+            }
+        }
+
+        return $cookies;
+    }
+
+    public function fillUnknownFrom(self $other): void
+    {
+        if ($this->cookies === ConsentType::Unknown) {
+            $this->cookies = $other->getCookies();
+        }
+        if ($this->osm === ConsentType::Unknown) {
+            $this->osm = $other->getOsm();
+        }
+        if ($this->externalMedia === ConsentType::Unknown) {
+            $this->externalMedia = $other->getExternalMedia();
+        }
     }
 
     public static function createByCookies(InputBag $cookies): self
@@ -75,13 +97,13 @@ class Consent implements JsonSerializable
         foreach ($cookies as $key => $value) {
             switch ($key) {
                 case self::TYPE_OSM:
-                    $consent->osm = ConsentType::from($value);
+                    $consent->osm = ConsentType::tryFrom((string) $value) ?? ConsentType::Unknown;
                     break;
                 case self::TYPE_EXTERNAL_MEDIA:
-                    $consent->externalMedia = ConsentType::from($value);
+                    $consent->externalMedia = ConsentType::tryFrom((string) $value) ?? ConsentType::Unknown;
                     break;
                 case self::TYPE_COOKIES:
-                    $consent->cookies = ConsentType::from($value);
+                    $consent->cookies = ConsentType::tryFrom((string) $value) ?? ConsentType::Unknown;
                     break;
             }
         }

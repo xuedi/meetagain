@@ -8,7 +8,6 @@ use App\Emails\Types\VerificationRequestEmail;
 use App\Entity\Session\Consent;
 use App\Entity\User;
 use App\EntityActionDispatcher;
-use App\Enum\ConsentType;
 use App\Enum\EntityAction;
 use App\Enum\SecurityEventType;
 use App\Enum\UserRole;
@@ -113,9 +112,7 @@ final class SecurityController extends AbstractController
 
         $this->security->logout(false);
 
-        $consent = Consent::createByCookies($request->cookies);
-        $consent->setCookies(ConsentType::Granted);
-        $consent->save($request->getSession());
+        Consent::createByCookies($request->cookies)->save($request->getSession());
 
         $response = $this->redirectToRoute('app_login');
         $this->consentService->setShowOsm($osmConsent, $response);

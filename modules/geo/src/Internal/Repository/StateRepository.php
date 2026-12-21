@@ -5,6 +5,7 @@ namespace Module\Geo\Internal\Repository;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Module\Geo\Internal\Entity\State;
+use Module\Geo\Internal\Entity\StateTranslation;
 
 /**
  * @extends ServiceEntityRepository<State>
@@ -46,5 +47,36 @@ class StateRepository extends ServiceEntityRepository
         $idsByGeonameId = array_column($rows, 'id', 'geonameId');
 
         return array_map(intval(...), $idsByGeonameId);
+    }
+
+    /**
+     * @param list<int> $stateIds
+     * @param list<string> $languages
+     * @return array<int, array<string, string>> keyed by state id, then language
+     */
+    public function findTranslatedNames(array $stateIds, array $languages): array
+    {
+        if ($stateIds === []) {
+            return [];
+        }
+
+        $rows = $this
+            ->getEntityManager()
+            ->createQueryBuilder()
+            ->select('IDENTITY(t.state) AS parentId', 't.language', 't.name')
+            ->from(StateTranslation::class, 't')
+            ->where('t.state IN (:ids)')
+            ->setParameter('ids', $stateIds)
+            ->andWhere('t.language IN (:languages)')
+            ->setParameter('languages', $languages)
+            ->getQuery()
+            ->getArrayResult();
+
+        $names = [];
+        foreach ($rows as $row) {
+            $names[(int) $row['parentId']][(string) $row['language']] = (string) $row['name'];
+        }
+
+        return $names;
     }
 }

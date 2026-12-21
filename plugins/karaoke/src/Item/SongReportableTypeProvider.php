@@ -38,4 +38,10 @@ final readonly class SongReportableTypeProvider implements ReportableTypeProvide
     {
         return $this->urlGenerator->generate('app_plugin_karaoke_show', ['id' => $itemId]);
     }
+
+    #[Override]
+    public function getItemAuthorId(int $itemId): ?int
+    {
+        return $this->songRepo->find($itemId)?->getCreatedBy();
+    }
 }
