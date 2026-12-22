@@ -133,7 +133,26 @@ final class AdminPagesTest extends WebTestCase
 
         // Assert
         self::assertResponseIsSuccessful();
-        self::assertStringContainsString('<li>mock</li>', (string) $crawler->html());
+        $mail = (string) $crawler->filter('iframe.email-preview')->attr('srcdoc');
+        self::assertStringStartsWith('<!DOCTYPE html>', $mail);
+        self::assertStringContainsString('<li>mock</li>', $mail);
+    }
+
+    public function testTheTemplateListShowsEachMailInItsLayoutAndQueuesNothing(): void
+    {
+        // Arrange
+        $this->loginAsAdmin();
+        $connection = self::getContainer()->get(Connection::class);
+        $queued = $connection->fetchOne('SELECT COUNT(*) FROM mod_email_queue');
+
+        // Act
+        $crawler = $this->client->request('GET', self::BASE . '/templates');
+
+        // Assert
+        $mail = (string) $crawler->filter('#email-section-' . TriggeredEmail::IDENTIFIER . ' iframe.email-preview')->attr('srcdoc');
+        self::assertStringStartsWith('<!DOCTYPE html>', $mail);
+        self::assertStringContainsString('<li>mock</li>', $mail);
+        self::assertSame($queued, $connection->fetchOne('SELECT COUNT(*) FROM mod_email_queue'));
     }
 
     public function testADebuggingSendQueuesTheMessageForTheCronToDispatch(): void

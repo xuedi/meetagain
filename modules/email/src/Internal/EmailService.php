@@ -80,36 +80,21 @@ readonly class EmailService implements TaskInterface, EmailQueueInterface
         bool $dispatchPush = true,
     ): bool {
         $identifier = $source->getIdentifier();
-        $locale = $email->getLocale() ?? 'en';
-        $identity = $this->resolveIdentity($origin ?? $source->getOrigin($context), $locale);
-
-        $recipient = $email->getTo()[0]->getAddress();
-        $twigContext = array_merge(['greeting' => $identity->greeting], $email->getContext());
-        $twigContext = $this->dateValues->format($twigContext, $locale, $recipient, $identity->scopeId);
-
-        foreach ($this->enrichers as $enricher) {
-            $twigContext = $enricher->enrich($twigContext, $locale);
-        }
-
-        $twigContext['host'] = $identity->siteUrl;
-        $twigContext['url'] = $this->hostPortion($identity->siteUrl);
-        $twigContext[LayoutRenderer::CONTEXT_KEY] = $this->layoutRenderer->snapshot($identity);
-
         $now = new DateTimeImmutable();
 
-        $emailQueue = new EmailQueue();
+        $emailQueue = $this->composeRow(
+            $identifier,
+            $email->getLocale() ?? 'en',
+            $email->getTo()[0]->getAddress(),
+            $email->getContext(),
+            $origin ?? $source->getOrigin($context),
+        );
         $emailQueue->setSender($email->getFrom()[0]->toString());
         $emailQueue->setReplyTo(($email->getReplyTo()[0] ?? null)?->toString());
         $emailQueue->setRecipient($email->getTo()[0]->toString());
-        $emailQueue->setLang($locale);
-        $emailQueue->setContext($twigContext);
         $emailQueue->setCreatedAt($now);
         $emailQueue->setMaxSendBy($source->getMaxSendBy($context, $now));
-        $emailQueue->setTemplate($identifier);
         $emailQueue->setAttachments($source->getAttachments($context));
-        $rendered = $this->templateService->render($identifier, $locale, $twigContext);
-        $emailQueue->setSubject($rendered['subject']);
-        $emailQueue->setRenderedBody($rendered['body']);
 
         $this->em->persist($emailQueue);
         if ($dispatchPush) {
@@ -121,6 +106,13 @@ readonly class EmailService implements TaskInterface, EmailQueueInterface
         }
 
         return true;
+    }
+
+    public function preview(EmailInterface $source, string $locale): EmailQueue
+    {
+        $mockContext = $source->getDisplayMockData($locale)['context'];
+
+        return $this->composeRow($source->getIdentifier(), $locale, null, $mockContext, $source->getOrigin($mockContext));
     }
 
     public function wake(): void
@@ -294,6 +286,36 @@ readonly class EmailService implements TaskInterface, EmailQueueInterface
         }
 
         return ['message' => sprintf('%d', $send), 'more' => $more];
+    }
+
+    /**
+     * @param array<string, mixed> $context
+     */
+    private function composeRow(string $identifier, string $locale, ?string $recipient, array $context, ?object $origin): EmailQueue
+    {
+        $identity = $this->resolveIdentity($origin, $locale);
+
+        $twigContext = array_merge(['greeting' => $identity->greeting], $context);
+        $twigContext = $this->dateValues->format($twigContext, $locale, $recipient, $identity->scopeId);
+
+        foreach ($this->enrichers as $enricher) {
+            $twigContext = $enricher->enrich($twigContext, $locale);
+        }
+
+        $twigContext['host'] = $identity->siteUrl;
+        $twigContext['url'] = $this->hostPortion($identity->siteUrl);
+        $twigContext[LayoutRenderer::CONTEXT_KEY] = $this->layoutRenderer->snapshot($identity);
+
+        $rendered = $this->templateService->render($identifier, $locale, $twigContext);
+
+        $row = new EmailQueue();
+        $row->setTemplate($identifier);
+        $row->setLang($locale);
+        $row->setContext($twigContext);
+        $row->setSubject($rendered['subject']);
+        $row->setRenderedBody($rendered['body']);
+
+        return $row;
     }
 
     private function resolveIdentity(?object $origin, string $locale): SendingIdentity

@@ -12,11 +12,13 @@
                 {% block body %}
                     <div class="columns m-0">
                         <div class="column is-7">
-                            <p>{{ 'admin_email_templates.col_subject'|trans }}: <b>{{ email.subject }}</b></p>
-                            <br>
-                            <div>
-                                {{ email.renderedBody|raw }}
-                            </div>
+                            {% if email.preview is null %}
+                                <p>Template not found. Run app:email-templates:seed</p>
+                            {% else %}
+                                <p class="mb-4">{{ 'admin_email_templates.col_subject'|trans }}: <b>{{ email.subject }}</b></p>
+                                <iframe class="email-preview" title="{{ 'admin_email_templates.button_preview'|trans }}"
+                                        sandbox loading="lazy" srcdoc="{{ email.preview|e('html_attr') }}"></iframe>
+                            {% endif %}
                         </div>
                         <div class="column">
                             <table class="table is-narrow is-fullwidth">

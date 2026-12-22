@@ -14,10 +14,11 @@ use App\Admin\Top\Infos\AdminTopInfoHtml;
 use App\Admin\Top\Infos\AdminTopInfoText;
 use App\Service\Config\LanguageService;
 use Module\Email\Contract\EmailInterface;
-use Module\Email\Internal\DateValues;
+use Module\Email\Internal\EmailQueueInterface;
 use Module\Email\Internal\EmailTemplateService;
 use Module\Email\Internal\Entity\EmailTemplate;
 use Module\Email\Internal\Form\EmailTemplateType;
+use Module\Email\Internal\LayoutRenderer;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -39,7 +40,8 @@ final class TemplatesController extends AbstractEmailController implements Admin
         private readonly iterable $emailTypes,
         private readonly EmailTemplateService $templateService,
         private readonly LanguageService $languageService,
-        private readonly DateValues $dateValues,
+        private readonly EmailQueueInterface $emailQueue,
+        private readonly LayoutRenderer $layoutRenderer,
     ) {
         parent::__construct($translator, 'templates');
     }
@@ -54,9 +56,8 @@ final class TemplatesController extends AbstractEmailController implements Admin
         $emails = [];
         foreach ($this->emailTypes as $emailType) {
             $identifier = $emailType->getIdentifier();
-            $mockData = $emailType->getDisplayMockData($language);
-            $mockData['context'] = $this->dateValues->format($mockData['context'], $language, null, null);
             $dbTemplate = $templatesByIdentifier[$identifier] ?? null;
+            $mail = $dbTemplate !== null ? $this->emailQueue->preview($emailType, $language) : null;
             $right = $dbTemplate !== null
                 ? [new AdminSectionLinkItem(
                     href: $this->generateUrl('app_admin_email_templates_edit', ['id' => $dbTemplate->getId()]),
@@ -65,12 +66,9 @@ final class TemplatesController extends AbstractEmailController implements Admin
                 )]
                 : [];
             $emails[$identifier] = [
-                'subject' => $mockData['subject'],
-                'context' => $mockData['context'],
-                'renderedBody' => $dbTemplate
-                    ? $this->templateService->renderContent($identifier, $dbTemplate->getBody($language), $mockData['context'])
-                    : '<p>Template not found. Run app:email-templates:seed</p>',
-                'template' => $dbTemplate,
+                'subject' => $mail?->getSubject(),
+                'context' => $mail?->getContext() ?? [],
+                'preview' => $mail !== null ? $this->layoutRenderer->wrap($mail) : null,
                 'section' => new AdminCollapsibleSection(
                     id: 'email-section-' . $identifier,
                     left: [
@@ -151,11 +149,15 @@ final class TemplatesController extends AbstractEmailController implements Admin
     #[Route('/{id}/preview', name: 'app_admin_email_templates_preview')]
     public function templatesPreview(Request $request, EmailTemplate $template): Response
     {
-        $language = $request->query->getString('lang', $this->languageService->getAdminFilteredEnabledCodes()[0]);
-        $mockContext = $this->getMockContextForTemplate($template->getIdentifier(), $language);
+        $emailType = $this->findType((string) $template->getIdentifier());
+        if (!$emailType instanceof EmailInterface) {
+            throw $this->createNotFoundException();
+        }
 
-        $renderedSubject = $this->templateService->renderSubject($template->getSubject($language), $mockContext);
-        $renderedBody = $this->templateService->renderContent((string) $template->getIdentifier(), $template->getBody($language), $mockContext);
+        $languages = $this->languageService->getAdminFilteredEnabledCodes();
+        $requested = $request->query->getString('lang');
+        $language = in_array($requested, $languages, true) ? $requested : $languages[0];
+        $mail = $this->emailQueue->preview($emailType, $language);
 
         $identifierHtml = htmlspecialchars((string) $template->getIdentifier(), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $adminTop = new AdminTop(info: [
@@ -172,11 +174,11 @@ final class TemplatesController extends AbstractEmailController implements Admin
         return $this->render('@Email/admin/templates/preview.html.twig', [
             'active' => 'email',
             'template' => $template,
-            'renderedSubject' => $renderedSubject,
-            'renderedBody' => $renderedBody,
-            'context' => $mockContext,
+            'subject' => $mail->getSubject(),
+            'preview' => $this->layoutRenderer->wrap($mail),
+            'context' => $mail->getContext(),
             'currentLanguage' => $language,
-            'languages' => $this->languageService->getAdminFilteredEnabledCodes(),
+            'languages' => $languages,
             'adminTop' => $adminTop,
             'adminTabs' => $this->getTabs(),
         ]);
@@ -226,14 +228,14 @@ final class TemplatesController extends AbstractEmailController implements Admin
         return $result;
     }
 
-    private function getMockContextForTemplate(string $identifier, string $locale): array
+    private function findType(string $identifier): ?EmailInterface
     {
         foreach ($this->emailTypes as $emailType) {
             if ($emailType->getIdentifier() === $identifier) {
-                return $this->dateValues->format($emailType->getDisplayMockData($locale)['context'], $locale, null, null);
+                return $emailType;
             }
         }
 
-        return [];
+        return null;
     }
 }
