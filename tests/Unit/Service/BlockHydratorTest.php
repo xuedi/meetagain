@@ -175,4 +175,17 @@ class BlockHydratorTest extends TestCase
         // Assert
         static::assertSame('<p>MeetAgain UG<br>Urbanstrasse 96</p><p>Second</p>', $result->content);
     }
+
+    public function testKeepsTheParagraphsOfStoredMarkupApart(): void
+    {
+        // Arrange
+        $hydrator = new BlockHydrator($this->makeSanitizer(), new RichTextNormalizer());
+        $stored = '<p>First</p><p>Second</p><p>Line one<br>Line two</p>';
+
+        // Act
+        $result = $hydrator->hydrate(CmsBlockType::Text, ['content' => $stored], storedMarkup: true);
+
+        // Assert
+        static::assertSame($stored, $result->content);
+    }
 }

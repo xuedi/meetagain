@@ -44,9 +44,9 @@ readonly class CmsBlockService
         return $this->blockRepo->countPerPageAndLanguage();
     }
 
-    public function createBlock(Cms $page, string $locale, CmsBlockType $type, array $payload): CmsBlock
+    public function createBlock(Cms $page, string $locale, CmsBlockType $type, array $payload, bool $storedMarkup = false): CmsBlock
     {
-        $blockObject = $this->hydrator->hydrate($type, $payload);
+        $blockObject = $this->hydrator->hydrate($type, $payload, storedMarkup: $storedMarkup);
         $this->assertAnchorFree($blockObject, (int) $page->getId(), $locale, null);
 
         $block = new CmsBlock();
@@ -65,11 +65,11 @@ readonly class CmsBlockService
         return $block;
     }
 
-    public function updateBlock(CmsBlock $block, CmsBlockType $type, array $payload): CmsBlock
+    public function updateBlock(CmsBlock $block, CmsBlockType $type, array $payload, bool $storedMarkup = false): CmsBlock
     {
         $pageId = $this->pageIdOf($block);
 
-        $blockObject = $this->hydrator->hydrate($type, $payload, $block->getImage());
+        $blockObject = $this->hydrator->hydrate($type, $payload, $block->getImage(), $storedMarkup);
         $this->assertAnchorFree($blockObject, $pageId, (string) $block->getLanguage(), $block);
 
         $block->setJson($blockObject->toArray());

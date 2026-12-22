@@ -21,7 +21,7 @@ readonly class BlockHydrator
     /**
      * @throws BlockValidationException when required fields are missing
      */
-    public function hydrate(CmsBlockType $type, array $data, ?ImageEntity $image = null): BlockType
+    public function hydrate(CmsBlockType $type, array $data, ?ImageEntity $image = null, bool $storedMarkup = false): BlockType
     {
         $blockClass = $type->getBlockClass();
         $definitions = $blockClass::getFieldDefinitions();
@@ -45,7 +45,9 @@ readonly class BlockHydrator
             };
 
             if ($field->richText && is_string($resolved[$field->name])) {
-                $resolved[$field->name] = $this->richTextNormalizer->toStorage($this->cmsContent->sanitize($resolved[$field->name]));
+                $html = $this->cmsContent->sanitize($resolved[$field->name]);
+                $editorHtml = $storedMarkup ? $this->richTextNormalizer->toEditor($html) : $html;
+                $resolved[$field->name] = $this->richTextNormalizer->toStorage($editorHtml);
             }
         }
 
