@@ -181,6 +181,7 @@ details.is-menu-dropdown {
 .is-flag     { height: 24px; }
 /* Fit the 32x24 flag into Bulma's square left-icon slot without distortion (per-language alt widget). */
 .control.has-icons-left .icon.is-left img.is-flag { width: auto; height: 1rem; }
+.is-flag-outlined { box-shadow: 0 0 0 1px cfg.$text-grey; }
 .flag-icon              { display: inline-block; width: 32px; height: 24px; flex-shrink: 0; background: center / cover no-repeat; }
 .button > .flag-icon:first-child { margin-left: -.5em; }
 .notifications-dropdown { min-width: 300px; }
