@@ -103,6 +103,7 @@ final class SecurityController extends AbstractController
     }
 
     #[Route(path: '/logout', name: 'app_security_logout', methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function logout(Request $request): Response
     {
         if (!$this->isCsrfTokenValid('logout', $request->request->getString('_token'))) {
