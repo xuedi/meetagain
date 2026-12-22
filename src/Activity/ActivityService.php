@@ -84,18 +84,26 @@ readonly class ActivityService
         return $this->prepareActivityList($visibleActivities, true);
     }
 
-    public function getAdminList(int $limit = 250, int $offset = 0, ?DateTimeImmutable $since = null, ?int $userId = null): array
+    public function getAdminList(int $limit = 250, int $offset = 0, ?DateTimeImmutable $since = null, ?int $userId = null, ?string $type = null): array
     {
-        return $this->prepareActivityList($this->repo->findRecentForAdmin($limit, $offset, $since, $userId));
+        return $this->prepareActivityList($this->repo->findRecentForAdmin($limit, $offset, $since, $userId, $type));
     }
 
     /**
      * @param array<string, DateTimeImmutable|null> $sinceByRange
      * @return array{total: int, ranges: array<string, int>}
      */
-    public function countByRange(array $sinceByRange, ?int $userId = null): array
+    public function countByRange(array $sinceByRange, ?int $userId = null, ?string $type = null): array
     {
-        return $this->repo->countByRange($sinceByRange, $userId);
+        return $this->repo->countByRange($sinceByRange, $userId, $type);
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    public function countByType(?DateTimeImmutable $since = null, ?int $userId = null): array
+    {
+        return $this->repo->countByActivityType($since, $userId);
     }
 
     public function getAdminDetail(int $id): ?Activity

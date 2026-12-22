@@ -215,6 +215,7 @@ details.is-menu-dropdown {
 [data-admin-dropdown] {
     .dropdown-menu { min-width: 0; }
     .dropdown-item { padding-right: 1rem; }
+    .dropdown-content { max-height: 60vh; overflow-y: auto; }
 }
 
 // Flash notification — fixed bottom-center overlay for Symfony flash messages.
