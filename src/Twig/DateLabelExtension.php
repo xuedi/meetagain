@@ -2,6 +2,7 @@
 
 namespace App\Twig;
 
+use App\Service\Config\LanguageTags;
 use DateTimeInterface;
 use IntlDateFormatter;
 use IntlDatePatternGenerator;
@@ -13,6 +14,10 @@ use Twig\TwigFilter;
 
 final class DateLabelExtension extends AbstractExtension
 {
+    public function __construct(
+        private readonly LanguageTags $languageTags,
+    ) {}
+
     #[Override]
     public function getFilters(): array
     {
@@ -31,7 +36,7 @@ final class DateLabelExtension extends AbstractExtension
 
     public function dateLabel(Environment $twig, DateTimeInterface $date, string $locale, string $skeleton): string
     {
-        $pattern = new IntlDatePatternGenerator($locale)->getBestPattern($skeleton);
+        $pattern = new IntlDatePatternGenerator($this->languageTags->intlLocale($locale))->getBestPattern($skeleton);
 
         return $this->format($twig, $date, $locale, (string) $pattern);
     }
@@ -39,7 +44,14 @@ final class DateLabelExtension extends AbstractExtension
     private function format(Environment $twig, DateTimeInterface $date, string $locale, string $pattern): string
     {
         $timezone = $twig->getExtension(CoreExtension::class)->getTimezone();
-        $formatter = new IntlDateFormatter($locale, IntlDateFormatter::NONE, IntlDateFormatter::NONE, $timezone, null, $pattern);
+        $formatter = new IntlDateFormatter(
+            $this->languageTags->intlLocale($locale),
+            IntlDateFormatter::NONE,
+            IntlDateFormatter::NONE,
+            $timezone,
+            null,
+            $pattern,
+        );
 
         return (string) $formatter->format($date);
     }

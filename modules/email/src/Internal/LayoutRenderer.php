@@ -2,6 +2,7 @@
 
 namespace Module\Email\Internal;
 
+use App\Service\Config\LanguageTags;
 use App\Theme\Colors;
 use Module\Email\Contract\SendingIdentity;
 use Module\Email\Internal\Entity\EmailQueue;
@@ -20,6 +21,7 @@ readonly class LayoutRenderer
         private Environment $twig,
         private Colors $colors,
         private LoggerInterface $logger,
+        private LanguageTags $languageTags,
     ) {}
 
     /**
@@ -60,10 +62,13 @@ readonly class LayoutRenderer
     /** @param array<string, mixed> $context */
     private function render(EmailQueue $mail, array $context): ?string
     {
+        $locale = $mail->getLang() ?? 'en';
+
         try {
             return $this->twig->render(self::TEMPLATE, [
                 ...$context,
-                'locale' => $mail->getLang() ?? 'en',
+                'locale' => $locale,
+                'lang' => $this->languageTags->standardTag($locale),
                 'subject' => $mail->getSubject() ?? '',
                 'body' => $mail->getRenderedBody() ?? '',
                 'replyable' => $mail->getReplyTo() !== null,

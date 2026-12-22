@@ -42,7 +42,7 @@ class EmailTypesTest extends TestCase
 {
     use SampleFactoryTrait;
 
-    private const array LOCALES = ['en', 'de', 'zh', 'fr', 'es', 'pt'];
+    private const array LOCALES = ['en', 'de', 'zh', 'zt', 'fr', 'es', 'pt'];
 
     private ConfigService $config;
     private BlocklistInterface $blocklist;

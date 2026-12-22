@@ -3,6 +3,7 @@
 namespace Module\Geo\Internal;
 
 use App\Service\Config\LanguageService;
+use App\Service\Config\LanguageTags;
 use Closure;
 use Doctrine\ORM\EntityManagerInterface;
 use Module\Geo\Internal\Entity\City;
@@ -41,6 +42,7 @@ readonly class ImportAction implements ActionInterface
         private CityRepository $cities,
         private EntityManagerInterface $entityManager,
         private LanguageService $languages,
+        private LanguageTags $languageTags,
         private int $rowsPerStep = self::ROWS_PER_STEP,
     ) {}
 
@@ -117,8 +119,23 @@ readonly class ImportAction implements ActionInterface
             sourceDir: $sourceDir,
             baseUrl: $baseUrl ?? Options::DEFAULT_BASE_URL,
             minPopulation: $minPopulation ?? Options::DEFAULT_MIN_POPULATION,
-            languages: $this->languages->getEnabledCodes(),
+            languages: $this->geonamesLanguages(),
         );
+    }
+
+    /**
+     * @return array<string, string> the stored code, keyed by GeoNames language
+     */
+    private function geonamesLanguages(): array
+    {
+        $languages = [];
+        foreach ($this->languages->getEnabledCodes() as $code) {
+            foreach ($this->languageTags->geonamesLanguages($code) as $geonamesLanguage) {
+                $languages[$geonamesLanguage] = $code;
+            }
+        }
+
+        return $languages;
     }
 
     /**

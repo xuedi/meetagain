@@ -4,6 +4,7 @@ namespace Tests\Unit\EventSubscriber;
 
 use App\EventSubscriber\LocaleSubscriber;
 use App\Service\Config\LanguageService;
+use App\Service\Config\LanguageTags;
 use App\Service\Config\LocaleCookieService;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -62,7 +63,7 @@ class LocaleSubscriberTest extends TestCase
 
     public function testOnKernelRequestSavesLocaleToSessionWhenAttributePresent(): void
     {
-        $subscriber = new LocaleSubscriber($this->createLanguageServiceStub(), $this->createCookieServiceStub());
+        $subscriber = new LocaleSubscriber($this->createLanguageServiceStub(), $this->createCookieServiceStub(), new LanguageTags());
 
         $sessionMock = $this->createMock(SessionInterface::class);
         $sessionMock->expects($this->once())->method('set')->with('_locale', 'de');
@@ -75,7 +76,7 @@ class LocaleSubscriberTest extends TestCase
 
     public function testOnKernelRequestSkipsSessionWriteWhenAttributePresentButNoSession(): void
     {
-        $subscriber = new LocaleSubscriber($this->createLanguageServiceStub(), $this->createCookieServiceStub());
+        $subscriber = new LocaleSubscriber($this->createLanguageServiceStub(), $this->createCookieServiceStub(), new LanguageTags());
 
         $request = new Request();
         $request->attributes->set('_locale', 'de');
@@ -88,7 +89,7 @@ class LocaleSubscriberTest extends TestCase
     public function testOnKernelRequestNeverTouchesSessionOnStatelessRoute(): void
     {
         // Arrange
-        $subscriber = new LocaleSubscriber($this->createLanguageServiceStub(), $this->createCookieServiceStub('de'));
+        $subscriber = new LocaleSubscriber($this->createLanguageServiceStub(), $this->createCookieServiceStub('de'), new LanguageTags());
 
         $sessionMock = $this->createMock(SessionInterface::class);
         $sessionMock->method('getName')->willReturn('PHPSESSID');
@@ -110,7 +111,7 @@ class LocaleSubscriberTest extends TestCase
     public function testOnKernelRequestSkipsSessionWriteOnStatelessRouteWhenAttributePresent(): void
     {
         // Arrange
-        $subscriber = new LocaleSubscriber($this->createLanguageServiceStub(), $this->createCookieServiceStub());
+        $subscriber = new LocaleSubscriber($this->createLanguageServiceStub(), $this->createCookieServiceStub(), new LanguageTags());
 
         $sessionMock = $this->createMock(SessionInterface::class);
         $sessionMock->method('getName')->willReturn('PHPSESSID');
@@ -130,7 +131,7 @@ class LocaleSubscriberTest extends TestCase
 
     public function testOnKernelRequestRestoresLocaleFromSessionWhenNoAttribute(): void
     {
-        $subscriber = new LocaleSubscriber($this->createLanguageServiceStub(), $this->createCookieServiceStub('de'));
+        $subscriber = new LocaleSubscriber($this->createLanguageServiceStub(), $this->createCookieServiceStub('de'), new LanguageTags());
 
         $sessionStub = $this->createStub(SessionInterface::class);
         $sessionStub->method('has')->willReturn(true);
@@ -145,7 +146,7 @@ class LocaleSubscriberTest extends TestCase
 
     public function testOnKernelRequestUsesCookieLocaleWhenSessionEmpty(): void
     {
-        $subscriber = new LocaleSubscriber($this->createLanguageServiceStub(), $this->createCookieServiceStub('de'));
+        $subscriber = new LocaleSubscriber($this->createLanguageServiceStub(), $this->createCookieServiceStub('de'), new LanguageTags());
 
         $sessionStub = $this->createStub(SessionInterface::class);
         $sessionStub->method('has')->willReturn(false);
@@ -159,7 +160,7 @@ class LocaleSubscriberTest extends TestCase
 
     public function testOnKernelRequestUsesCookieLocaleWithoutSession(): void
     {
-        $subscriber = new LocaleSubscriber($this->createLanguageServiceStub(), $this->createCookieServiceStub('zh'));
+        $subscriber = new LocaleSubscriber($this->createLanguageServiceStub(), $this->createCookieServiceStub('zh'), new LanguageTags());
 
         $request = new Request();
 
@@ -171,7 +172,7 @@ class LocaleSubscriberTest extends TestCase
     public function testOnKernelRequestUsesAcceptLanguageHintWhenSessionAndCookieEmpty(): void
     {
         $languageService = $this->createLanguageServiceStub('en', ['en', 'de', 'zh']);
-        $subscriber = new LocaleSubscriber($languageService, $this->createCookieServiceStub());
+        $subscriber = new LocaleSubscriber($languageService, $this->createCookieServiceStub(), new LanguageTags());
 
         $sessionMock = $this->createMock(SessionInterface::class);
         $sessionMock->method('getName')->willReturn('PHPSESSID');
@@ -187,10 +188,26 @@ class LocaleSubscriberTest extends TestCase
         static::assertSame('de', $request->getLocale());
     }
 
+    public function testOnKernelRequestSendsATaiwaneseBrowserToTraditionalChinese(): void
+    {
+        $languageService = $this->createLanguageServiceStub('en', ['en', 'de', 'zh', 'zt']);
+        $subscriber = new LocaleSubscriber($languageService, $this->createCookieServiceStub(), new LanguageTags());
+
+        $sessionStub = $this->createStub(SessionInterface::class);
+        $sessionStub->method('has')->willReturn(false);
+
+        $request = $this->createRequestWithSession($sessionStub);
+        $request->headers->set('Accept-Language', 'zh-TW,zh;q=0.9,en;q=0.8');
+
+        $subscriber->onKernelRequest($this->createRequestEvent($request));
+
+        static::assertSame('zt', $request->getLocale());
+    }
+
     public function testOnKernelRequestFallsBackToFilteredDefaultWhenAcceptLanguageHasNoMatch(): void
     {
         $languageService = $this->createLanguageServiceStub('en', ['en', 'de', 'zh']);
-        $subscriber = new LocaleSubscriber($languageService, $this->createCookieServiceStub());
+        $subscriber = new LocaleSubscriber($languageService, $this->createCookieServiceStub(), new LanguageTags());
 
         $sessionStub = $this->createStub(SessionInterface::class);
         $sessionStub->method('has')->willReturn(false);
@@ -210,7 +227,7 @@ class LocaleSubscriberTest extends TestCase
         $cookieService = $this->createMock(LocaleCookieService::class);
         $cookieService->expects($this->once())->method('attachIfConsentGranted');
 
-        $subscriber = new LocaleSubscriber($this->createLanguageServiceStub(), $cookieService);
+        $subscriber = new LocaleSubscriber($this->createLanguageServiceStub(), $cookieService, new LanguageTags());
 
         $request = new Request();
         $request->attributes->set('_locale', 'de');
@@ -224,7 +241,7 @@ class LocaleSubscriberTest extends TestCase
         $cookieService = $this->createMock(LocaleCookieService::class);
         $cookieService->expects($this->never())->method('attachIfConsentGranted');
 
-        $subscriber = new LocaleSubscriber($this->createLanguageServiceStub(), $cookieService);
+        $subscriber = new LocaleSubscriber($this->createLanguageServiceStub(), $cookieService, new LanguageTags());
 
         $event = new ResponseEvent($this->createStub(HttpKernelInterface::class), new Request(), HttpKernelInterface::MAIN_REQUEST, new Response());
 

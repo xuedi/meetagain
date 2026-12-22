@@ -260,7 +260,7 @@
             </table>
             <details class="mb-5">
                 <summary>{{ 'association_admin_assemblies.show_document'|trans }}</summary>
-                <div class="content mt-3" lang="{{ convocation.locale }}">{{ convocation.body|raw }}</div>
+                <div class="content mt-3" lang="{{ get_hreflang_code(convocation.locale) }}">{{ convocation.body|raw }}</div>
             </details>
 
             <h2 class="title is-5 mt-6">{{ 'association_admin_assemblies.title_deliveries'|trans }}</h2>

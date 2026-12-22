@@ -26,6 +26,10 @@ readonly class TemplateProvider implements TemplateProviderInterface
             Approved::IDENTIFIER => '你的提议已获批准',
             Rejected::IDENTIFIER => '你的提议未被采纳',
         ],
+        'zt' => [
+            Approved::IDENTIFIER => '你的建議已獲核准',
+            Rejected::IDENTIFIER => '你的建議未被採納',
+        ],
         'fr' => [
             Approved::IDENTIFIER => 'Ta suggestion a été acceptée',
             Rejected::IDENTIFIER => 'Ta suggestion n\'a pas été retenue',

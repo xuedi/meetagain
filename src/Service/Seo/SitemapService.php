@@ -5,6 +5,7 @@ namespace App\Service\Seo;
 use App\Filter\Sitemap\SitemapUrlFilterInterface;
 use App\Publisher\Sitemap\SitemapPublisherInterface;
 use App\Publisher\Sitemap\SitemapUrl;
+use App\Service\Config\LanguageTags;
 use Symfony\Component\Cache\Adapter\NullAdapter;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
@@ -26,6 +27,7 @@ final readonly class SitemapService
         private iterable $urlFilters = [],
         #[Autowire(service: 'cache.sitemap')]
         private CacheInterface $cache = new NullAdapter(),
+        private LanguageTags $languageTags = new LanguageTags(),
     ) {}
 
     /**
@@ -120,7 +122,11 @@ final readonly class SitemapService
         }
 
         foreach ($url->alternates as $locale => $href) {
-            $parts[] = sprintf('    <xhtml:link rel="alternate" hreflang="%s" href="%s"/>', $this->escape($locale), $this->escape($href));
+            $parts[] = sprintf(
+                '    <xhtml:link rel="alternate" hreflang="%s" href="%s"/>',
+                $this->escape($this->languageTags->standardTag($locale)),
+                $this->escape($href),
+            );
         }
 
         $parts[] = '  </url>';

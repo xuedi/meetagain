@@ -2,6 +2,7 @@
 
 namespace Module\Geo\Internal;
 
+use App\Service\Config\LanguageTags;
 use Collator;
 use Module\Geo\Contract\CityView;
 use Module\Geo\Contract\CountryView;
@@ -25,6 +26,7 @@ class Directory implements DirectoryInterface, ResetInterface
         private readonly CountryRepository $countries,
         private readonly StateRepository $states,
         private readonly Slugs $slugs,
+        private readonly LanguageTags $languageTags,
     ) {}
 
     #[Override]
@@ -108,7 +110,7 @@ class Directory implements DirectoryInterface, ResetInterface
     public function listCountries(string $locale): array
     {
         $views = $this->toCountryViews($this->countries->findAll(), $locale);
-        $collator = new Collator($locale);
+        $collator = new Collator($this->languageTags->intlLocale($locale));
         usort($views, static fn(CountryView $a, CountryView $b): int => (int) $collator->compare($a->name, $b->name));
 
         return $views;

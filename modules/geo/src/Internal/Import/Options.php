@@ -11,14 +11,14 @@ final readonly class Options
     public ?string $country;
 
     /**
-     * @param list<string> $languages
+     * @param array<string, string> $languages the stored code, keyed by GeoNames language
      */
     public function __construct(
         ?string $country = null,
         public ?string $sourceDir = null,
         public string $baseUrl = self::DEFAULT_BASE_URL,
         public int $minPopulation = self::DEFAULT_MIN_POPULATION,
-        public array $languages = ['en'],
+        public array $languages = ['en' => 'en'],
         public int $fromRow = 0,
         public ?int $rowLimit = null,
     ) {

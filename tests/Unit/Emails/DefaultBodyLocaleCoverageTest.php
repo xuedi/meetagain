@@ -7,7 +7,7 @@ use PHPUnit\Framework\TestCase;
 
 final class DefaultBodyLocaleCoverageTest extends TestCase
 {
-    private const array LOCALES = ['de', 'zh', 'fr', 'es'];
+    private const array LOCALES = ['de', 'zh', 'zt', 'fr', 'es'];
 
     /**
      * @return iterable<string, array{0: string}>

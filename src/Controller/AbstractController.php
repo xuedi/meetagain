@@ -15,6 +15,8 @@ use Symfony\Component\WebLink\Link;
 
 abstract class AbstractController extends AbstractSymfonyController
 {
+    private const array WEBFONTS = ['zh' => 'styles/lxgw-wenkai.scss', 'zt' => 'styles/lxgw-wenkai-tc.scss'];
+
     public static function getSubscribedServices(): array
     {
         return array_merge(parent::getSubscribedServices(), [
@@ -54,8 +56,9 @@ abstract class AbstractController extends AbstractSymfonyController
         /** @var RequestStack $requestStack */
         $requestStack = $this->container->get('request_stack');
         $request = $requestStack->getCurrentRequest();
-        if ($request !== null && str_starts_with($request->getLocale(), 'zh')) {
-            $preloads['styles/lxgw-wenkai.scss'] = ['as' => 'style'];
+        $webfont = self::WEBFONTS[$request?->getLocale() ?? ''] ?? null;
+        if ($webfont !== null) {
+            $preloads[$webfont] = ['as' => 'style'];
         }
 
         $links = [];

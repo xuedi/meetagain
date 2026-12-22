@@ -14,6 +14,7 @@ use App\Publisher\PluginSettings\ScopeProviderInterface;
 use App\Publisher\PluginSettings\StoreInterface;
 use App\Repository\UserRepository;
 use App\Service\Admin\PluginSettingsService;
+use App\Service\Config\LanguageTags;
 use ArrayObject;
 use DateTimeImmutable;
 use Override;
@@ -123,7 +124,7 @@ class PreferenceTest extends TestCase
         $translator = $this->createStub(TranslatorInterface::class);
         $translator->method('getLocale')->willReturn('en');
 
-        return new Preference($resolver, $security, $users, $translator);
+        return new Preference($resolver, $security, $users, $translator, new LanguageTags());
     }
 
     private function store(): StoreInterface

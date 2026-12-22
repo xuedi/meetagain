@@ -15,6 +15,7 @@ permit = [
     "@global",                              # Collator, Override, PHP's own functions
     "Module\\Task\\Contract\\**",            # geo-import is a Maintenance action
     "App\\Service\\Config\\LanguageService",  # the enabled languages the import fetches names in
+    "App\\Service\\Config\\LanguageTags",     # the GeoNames languages and the ICU locale of a code
     "Doctrine\\**",
     "Symfony\\**",
     "Psr\\**",
@@ -29,6 +30,7 @@ permit = [
     "@global",                              # Collator, Override, PHP's own functions
     "Module\\Task\\Contract\\**",            # geo-import is a Maintenance action
     "App\\Service\\Config\\LanguageService",  # the enabled languages the import fetches names in
+    "App\\Service\\Config\\LanguageTags",     # the GeoNames languages and the ICU locale of a code
     "PHPUnit\\**",
     "Tests\\Module\\**",                    # the shared module test harness: ModuleKernel
     "Doctrine\\**",

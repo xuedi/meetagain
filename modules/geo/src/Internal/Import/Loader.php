@@ -386,10 +386,11 @@ readonly class Loader
             foreach ($this->files->rows($options, 'alternatenames/' . $iso2 . '.zip', optional: true) as $row) {
                 $tick();
                 $geonameId = (int) ($row[1] ?? 0);
-                if (count($row) < 8 || !isset($targets[$geonameId]) || !in_array($row[2], $options->languages, true)) {
+                $language = $options->languages[$row[2] ?? ''] ?? null;
+                if (count($row) < 8 || !isset($targets[$geonameId]) || $language === null) {
                     continue;
                 }
-                $picks->offer($geonameId, $row[2], $row[3], $row[4] === '1', $row[5] === '1', $row[6] === '1', $row[7] === '1');
+                $picks->offer($geonameId, $language, $row[3], $row[4] === '1', $row[5] === '1', $row[6] === '1', $row[7] === '1');
             }
 
             $namesByParent = [];

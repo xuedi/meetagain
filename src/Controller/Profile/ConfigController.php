@@ -16,6 +16,8 @@ use App\Form\AccountDeletionType;
 use App\Form\ChangePassword;
 use App\Form\DateStylesType;
 use App\Security\Permission\Attribute\PermissionAttribute;
+use App\Service\Config\LanguageService;
+use App\Service\Config\LanguageTags;
 use App\Service\Member\ActionException;
 use App\Service\Member\ActionFailure;
 use App\Service\Member\ConsentService;
@@ -23,12 +25,14 @@ use App\Service\Member\DataExport;
 use App\Service\Member\DeletionFeedbackService;
 use App\Service\Member\Erasure;
 use App\Service\Member\PasswordResetService;
+use App\Service\Member\ProfileService;
 use App\Service\Member\UserService;
 use App\Service\Notification\SettingsService;
 use DateInterval;
 use Doctrine\ORM\EntityManagerInterface;
 use Exception;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -37,6 +41,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\Intl\Countries;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
@@ -61,6 +66,9 @@ final class ConfigController extends AbstractController
         private readonly Security $security,
         private readonly DeletionFeedbackService $deletionFeedback,
         private readonly Preference $datePreference,
+        private readonly LanguageService $languageService,
+        private readonly LanguageTags $languageTags,
+        private readonly ProfileService $profileService,
     ) {}
 
     #[Route('', name: 'app_profile_config', methods: ['GET'])]
@@ -95,6 +103,34 @@ final class ConfigController extends AbstractController
         }
 
         return $this->redirectToRoute('app_profile_config');
+    }
+
+    #[Route('/languages', name: 'app_profile_config_languages', methods: ['GET', 'POST'])]
+    public function languages(Request $request): Response
+    {
+        $this->denyAccessUnlessGranted(PermissionAttribute::USER_VIEW_SELF);
+
+        $user = $this->getAuthedUser();
+        $flagCodes = $this->flagCodes();
+        $form = $this->createLanguagesForm($user, $flagCodes, $request->getLocale());
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $this->denyAccessUnlessGranted(PermissionAttribute::USER_UPDATE_SELF);
+            $flags = [];
+            foreach ($flagCodes as $code) {
+                $country = $form->get('flag_' . $code)->getData();
+                $flags[$code] = is_string($country) && $country !== '' ? $country : null;
+            }
+            $this->profileService->changeLanguages($user, (string) $form->get('locale')->getData(), $flags);
+            $this->addFlash('success', 'profile_config.flash_languages_saved');
+
+            return $this->redirectToRoute('app_profile_config_languages');
+        }
+
+        return $this->render('profile/config/languages.html.twig', [
+            'form' => $form,
+            'flagCodes' => $flagCodes,
+        ]);
     }
 
     #[Route('/password', name: 'app_profile_config_password', methods: ['GET', 'POST'])]
@@ -357,5 +393,51 @@ final class ConfigController extends AbstractController
             'time_label' => 'profile_config.field_time_style',
             'default_label' => 'profile_config.choice_date_format_default',
         ]);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function flagCodes(): array
+    {
+        $codes = $this->languageService->getFilteredEnabledCodes();
+
+        return array_values(array_filter($codes, fn(string $code): bool => $this->languageTags->flagCountries($code) !== []));
+    }
+
+    /**
+     * @param list<string> $flagCodes
+     */
+    private function createLanguagesForm(User $user, array $flagCodes, string $displayLocale): FormInterface
+    {
+        $languages = [];
+        foreach ($this->languageService->getFilteredEnabledCodes() as $code) {
+            $languages['language_' . $code] = $code;
+        }
+
+        $builder = $this->createFormBuilder()->add('locale', ChoiceType::class, [
+            'label' => 'profile_config.field_language',
+            'choices' => $languages,
+            'data' => in_array($user->getLocale(), $languages, true) ? $user->getLocale() : $displayLocale,
+        ]);
+
+        $intlLocale = $this->languageTags->intlLocale($displayLocale);
+        foreach ($flagCodes as $code) {
+            $choices = ['profile_config.choice_flag_badge' => ''];
+            foreach ($this->languageTags->flagCountries($code) as $country) {
+                $choices[Countries::getName(strtoupper($country), $intlLocale)] = $country;
+            }
+            $builder->add('flag_' . $code, ChoiceType::class, [
+                'label' => false,
+                'choices' => $choices,
+                'expanded' => true,
+                'required' => false,
+                'placeholder' => false,
+                'data' => $user->getLanguageFlag($code) ?? '',
+                'choice_translation_domain' => false,
+            ]);
+        }
+
+        return $builder->getForm();
     }
 }

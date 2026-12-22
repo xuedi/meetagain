@@ -18,7 +18,7 @@
         {% if minutes.supersedes %}
             <p class="mb-3"><a href="{{ path('app_association_minutes', {'minutes': minutes.supersedes.id}) }}">{{ 'association_membership.minutes_read_previous'|trans({'%version%': minutes.supersedes.version}) }}</a></p>
         {% endif %}
-        <div class="content" lang="{{ minutes.locale }}">{{ minutes.body|raw }}</div>
+        <div class="content" lang="{{ get_hreflang_code(minutes.locale) }}">{{ minutes.body|raw }}</div>
         {% if minutes.signatures is not empty %}
             <p class="is-size-7 has-text-grey" id="association-minutes-signatures">
                 {% for signature in minutes.signatures %}

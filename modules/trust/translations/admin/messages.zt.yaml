@@ -1,0 +1,8 @@
+admin_trust_rebuild:
+    label: '信任分數'
+    description: '依資料來源重新計算每位成員的信譽，並清除快取的分數，讓下一個頁面顯示新的分數。選擇「僅報告」時不做任何變更，只說明快取是否與重新計算的結果不一致。無論哪種方式，都會列出使用方有記錄但從未宣告、因此不計分的操作。'
+    param_context: '情境'
+    param_report_only: '僅報告，不做變更'
+    choice_all: '所有情境'
+    fact_contexts: '情境'
+    fact_vouches: '背書'

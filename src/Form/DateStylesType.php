@@ -7,6 +7,7 @@ use App\DateFormat\DateStyle;
 use App\DateFormat\Kind;
 use App\DateFormat\Styles;
 use App\DateFormat\TimeStyle;
+use App\Service\Config\LanguageTags;
 use DateTimeImmutable;
 use Override;
 use Symfony\Component\Form\AbstractType;
@@ -22,6 +23,7 @@ class DateStylesType extends AbstractType
 
     public function __construct(
         private readonly TranslatorInterface $translator,
+        private readonly LanguageTags $languageTags,
     ) {}
 
     #[Override]
@@ -29,7 +31,7 @@ class DateStylesType extends AbstractType
     {
         $record = $options['record'] instanceof Config ? $options['record'] : new Config();
         $inherited = $options['inherited'] instanceof Styles ? $options['inherited'] : null;
-        $locale = $this->translator->getLocale();
+        $locale = $this->languageTags->intlLocale($this->translator->getLocale());
         $sample = new DateTimeImmutable(self::SAMPLE);
 
         $dateLabel = static fn(DateStyle $style): string => new Styles($style)->format($sample, Kind::Date, $locale);

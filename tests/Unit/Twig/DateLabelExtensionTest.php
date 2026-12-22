@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Twig;
 
+use App\Service\Config\LanguageTags;
 use App\Twig\DateLabelExtension;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -30,7 +31,7 @@ class DateLabelExtensionTest extends TestCase
     public function testMonthLabelIsLocalizedUpperCaseWithoutTrailingDot(string $locale, string $expected): void
     {
         // Arrange
-        $subject = new DateLabelExtension();
+        $subject = new DateLabelExtension(new LanguageTags());
 
         // Act
         $label = $subject->monthLabel($this->twig(self::TIMEZONE), new DateTimeImmutable('2026-12-05 18:00:00', new DateTimeZone(self::TIMEZONE)), $locale);
@@ -42,7 +43,7 @@ class DateLabelExtensionTest extends TestCase
     public function testMonthLabelFollowsTheTwigTimezoneLikeTheDateFilter(): void
     {
         // Arrange
-        $subject = new DateLabelExtension();
+        $subject = new DateLabelExtension(new LanguageTags());
         $date = new DateTimeImmutable('2026-11-30 23:30:00', new DateTimeZone('UTC'));
 
         // Act
@@ -60,6 +61,8 @@ class DateLabelExtensionTest extends TestCase
             'german month heading' => ['de', 'yMMMM', 'Dezember 2026'],
             'chinese month heading' => ['zh', 'yMMMM', '2026年12月'],
             'german weekday' => ['de', 'EEE', 'Sa'],
+            'simplified chinese weekday' => ['zh', 'EEE', '周六'],
+            'traditional chinese weekday' => ['zt', 'EEE', '週六'],
             'french date line' => ['fr', 'yMMMMdHHmm', '5 décembre 2026 à 18:00'],
         ];
     }
@@ -68,7 +71,7 @@ class DateLabelExtensionTest extends TestCase
     public function testADateLabelFollowsTheLocalesOwnOrderAndNames(string $locale, string $skeleton, string $expected): void
     {
         // Arrange
-        $subject = new DateLabelExtension();
+        $subject = new DateLabelExtension(new LanguageTags());
 
         // Act
         $label = $subject->dateLabel(

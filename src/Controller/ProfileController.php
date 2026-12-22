@@ -50,13 +50,7 @@ final class ProfileController extends AbstractController
         $form = $this->createForm(ProfileType::class, $this->getAuthedUser());
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            $this->profileService->update(
-                $user,
-                (string) $form->get('name')->getData(),
-                $form->get('bio')->getData(),
-                (string) $form->get('languages')->getData(),
-                (bool) $form->get('public')->getData(),
-            );
+            $this->profileService->update($user, (string) $form->get('name')->getData(), $form->get('bio')->getData(), (bool) $form->get('public')->getData());
             $this->addFlash('action', 'profile-form-success');
 
             return $this->redirectToRoute('app_profile');

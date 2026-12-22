@@ -19,14 +19,26 @@ final readonly class ProfileService
         private DirectoryInterface $directory,
     ) {}
 
-    public function update(User $user, string $name, ?string $bio, string $locale, bool $public): void
+    public function update(User $user, string $name, ?string $bio, bool $public): void
     {
         $this->rename($user, $name);
         $user->setBio($bio);
-        $user->setLocale($locale);
         $user->setPublic($public);
 
         $this->em->persist($user);
+        $this->em->flush();
+    }
+
+    /**
+     * @param array<string, ?string> $flags country code or null for the language's own badge, keyed by language code
+     */
+    public function changeLanguages(User $user, string $locale, array $flags = []): void
+    {
+        $user->setLocale($locale);
+        foreach ($flags as $code => $country) {
+            $user->setLanguageFlag($code, $country);
+        }
+
         $this->em->flush();
     }
 

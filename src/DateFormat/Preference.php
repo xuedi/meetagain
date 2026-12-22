@@ -5,6 +5,7 @@ namespace App\DateFormat;
 use App\Entity\User;
 use App\Publisher\PluginSettings\Resolver;
 use App\Repository\UserRepository;
+use App\Service\Config\LanguageTags;
 use DateTimeInterface;
 use LogicException;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -23,6 +24,7 @@ class Preference implements ResetInterface
         private readonly Security $security,
         private readonly UserRepository $userRepository,
         private readonly TranslatorInterface $translator,
+        private readonly LanguageTags $languageTags,
     ) {}
 
     public function current(): Styles
@@ -34,7 +36,7 @@ class Preference implements ResetInterface
 
     public function display(DateTimeInterface $date, Kind $kind): string
     {
-        return $this->current()->format($date, $kind, $this->translator->getLocale());
+        return $this->current()->format($date, $kind, $this->languageTags->intlLocale($this->translator->getLocale()));
     }
 
     public function forMember(?User $member, ?string $scopeId): Styles

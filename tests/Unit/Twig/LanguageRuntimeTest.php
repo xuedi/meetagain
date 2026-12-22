@@ -7,11 +7,13 @@ use App\Publisher\AlternateLinks\AlternateLinkProviderInterface;
 use App\Publisher\UrlOwner\UrlOwnerProviderInterface;
 use App\Service\Config\ConfigService;
 use App\Service\Config\LanguageService;
+use App\Service\Config\LanguageTags;
 use App\Service\Seo\UrlOwnerService;
 use App\Twig\LanguageRuntime;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Exception\MissingMandatoryParametersException;
@@ -35,7 +37,14 @@ class LanguageRuntimeTest extends TestCase
         $configServiceStub = $this->createStub(ConfigService::class);
         $configServiceStub->method('getHost')->willReturn('https://meetagain.local/');
         $urlOwnerService = new UrlOwnerService($configServiceStub, [$this->urlOwnerProviderStub]);
-        $this->subject = new LanguageRuntime($this->languageServiceStub, $this->requestStackStub, $this->routerStub, $urlOwnerService);
+        $this->subject = new LanguageRuntime(
+            $this->languageServiceStub,
+            $this->requestStackStub,
+            $this->routerStub,
+            $urlOwnerService,
+            new LanguageTags(),
+            $this->createStub(Security::class),
+        );
     }
 
     public function testGetCurrentLocaleReturnsRequestLocale(): void
@@ -203,6 +212,8 @@ class LanguageRuntimeTest extends TestCase
             $this->requestStackStub,
             $this->routerStub,
             new UrlOwnerService($configServiceStub, []),
+            new LanguageTags(),
+            $this->createStub(Security::class),
             [$filter],
             [$provider],
         );

@@ -13,7 +13,8 @@
         "description": "A Chinese-language community (龙的传人) collecting everyday Chinese phrases with pinyin and a categorised glossary. The group whose glossary keeps the original pinyin + category shape.",
         "languages": [
             "zh",
-            "en"
+            "en",
+            "zt"
         ],
         "theme_colors": {
             "danger": "#f14668",
@@ -148,15 +149,18 @@
             "initial": true,
             "titles": {
                 "en": "Chinese Phrase Exchange",
-                "zh": "中文短语交流会"
+                "zh": "中文短语交流会",
+                "zt": "中文短語交流會"
             },
             "descriptions": {
                 "en": "We meet at the teahouse, each bring a favourite everyday phrase with its pinyin, and add the best ones to our shared glossary.",
-                "zh": "我们在茶馆见面，每人带一个喜欢的日常短语和拼音，把最好的加入我们的共享词库。"
+                "zh": "我们在茶馆见面，每人带一个喜欢的日常短语和拼音，把最好的加入我们的共享词库。",
+                "zt": "我們在茶館見面，每人帶一個喜歡的日常短語和拼音，把最好的收進我們共用的詞彙表。"
             },
             "teasers": {
                 "en": "A relaxed afternoon of everyday Chinese over tea. Bring a phrase, leave with ten.",
-                "zh": "在茶馆里轻松地聊日常中文。带一个短语来，带十个走。"
+                "zh": "在茶馆里轻松地聊日常中文。带一个短语来，带十个走。",
+                "zt": "在茶館裡輕鬆聊日常中文。帶一個短語來，帶十個回去。"
             },
             "meta_descriptions": [],
             "start": "2026-11-15T15:00:00+01:00",
@@ -180,15 +184,18 @@
             "initial": true,
             "titles": {
                 "en": "Chinese Phrase Exchange - Idioms Special",
-                "zh": "中文短语交流会 - 成语专场"
+                "zh": "中文短语交流会 - 成语专场",
+                "zt": "中文短語交流會 - 成語專場"
             },
             "descriptions": {
                 "en": "Each member brings one idiom, its literal meaning, and when to actually use it. We add the keepers to the glossary under the Idioms category.",
-                "zh": "每位成员带一个成语、它的字面意思以及实际的用法。我们把好的收录到词库的成语分类里。"
+                "zh": "每位成员带一个成语、它的字面意思以及实际的用法。我们把好的收录到词库的成语分类里。",
+                "zt": "每位成員帶一個成語、它的字面意思，以及實際什麼時候用。好的就收進詞彙表的成語分類。"
             },
             "teasers": {
                 "en": "This edition is all about chengyu - four-character idioms and the stories behind them.",
-                "zh": "本期专攻成语 - 四字成语及其背后的故事。"
+                "zh": "本期专攻成语 - 四字成语及其背后的故事。",
+                "zt": "這一期專講成語 - 四字成語和背後的故事。"
             },
             "meta_descriptions": [],
             "start": "2026-12-27T15:00:00+01:00",
@@ -212,15 +219,18 @@
             "initial": false,
             "titles": {
                 "en": "Chinese Phrase Exchange",
-                "zh": "中文短语交流会"
+                "zh": "中文短语交流会",
+                "zt": "中文短語交流會"
             },
             "descriptions": {
                 "en": "We meet at the teahouse, each bring a favourite everyday phrase with its pinyin, and add the best ones to our shared glossary.",
-                "zh": "我们在茶馆见面，每人带一个喜欢的日常短语和拼音，把最好的加入我们的共享词库。"
+                "zh": "我们在茶馆见面，每人带一个喜欢的日常短语和拼音，把最好的加入我们的共享词库。",
+                "zt": "我們在茶館見面，每人帶一個喜歡的日常短語和拼音，把最好的收進我們共用的詞彙表。"
             },
             "teasers": {
                 "en": "A relaxed afternoon of everyday Chinese over tea. Bring a phrase, leave with ten.",
-                "zh": "在茶馆里轻松地聊日常中文。带一个短语来，带十个走。"
+                "zh": "在茶馆里轻松地聊日常中文。带一个短语来，带十个走。",
+                "zt": "在茶館裡輕鬆聊日常中文。帶一個短語來，帶十個回去。"
             },
             "meta_descriptions": [],
             "start": "2026-12-13T15:00:00+01:00",
@@ -244,15 +254,18 @@
             "initial": false,
             "titles": {
                 "en": "Chinese Phrase Exchange",
-                "zh": "中文短语交流会"
+                "zh": "中文短语交流会",
+                "zt": "中文短語交流會"
             },
             "descriptions": {
                 "en": "We meet at the teahouse, each bring a favourite everyday phrase with its pinyin, and add the best ones to our shared glossary.",
-                "zh": "我们在茶馆见面，每人带一个喜欢的日常短语和拼音，把最好的加入我们的共享词库。"
+                "zh": "我们在茶馆见面，每人带一个喜欢的日常短语和拼音，把最好的加入我们的共享词库。",
+                "zt": "我們在茶館見面，每人帶一個喜歡的日常短語和拼音，把最好的收進我們共用的詞彙表。"
             },
             "teasers": {
                 "en": "A relaxed afternoon of everyday Chinese over tea. Bring a phrase, leave with ten.",
-                "zh": "在茶馆里轻松地聊日常中文。带一个短语来，带十个走。"
+                "zh": "在茶馆里轻松地聊日常中文。带一个短语来，带十个走。",
+                "zt": "在茶館裡輕鬆聊日常中文。帶一個短語來，帶十個回去。"
             },
             "meta_descriptions": [],
             "start": "2026-12-27T15:00:00+01:00",
@@ -276,15 +289,18 @@
             "initial": false,
             "titles": {
                 "en": "Chinese Phrase Exchange",
-                "zh": "中文短语交流会"
+                "zh": "中文短语交流会",
+                "zt": "中文短語交流會"
             },
             "descriptions": {
                 "en": "We meet at the teahouse, each bring a favourite everyday phrase with its pinyin, and add the best ones to our shared glossary.",
-                "zh": "我们在茶馆见面，每人带一个喜欢的日常短语和拼音，把最好的加入我们的共享词库。"
+                "zh": "我们在茶馆见面，每人带一个喜欢的日常短语和拼音，把最好的加入我们的共享词库。",
+                "zt": "我們在茶館見面，每人帶一個喜歡的日常短語和拼音，把最好的收進我們共用的詞彙表。"
             },
             "teasers": {
                 "en": "A relaxed afternoon of everyday Chinese over tea. Bring a phrase, leave with ten.",
-                "zh": "在茶馆里轻松地聊日常中文。带一个短语来，带十个走。"
+                "zh": "在茶馆里轻松地聊日常中文。带一个短语来，带十个走。",
+                "zt": "在茶館裡輕鬆聊日常中文。帶一個短語來，帶十個回去。"
             },
             "meta_descriptions": [],
             "start": "2027-01-10T15:00:00+01:00",
@@ -308,15 +324,18 @@
             "initial": false,
             "titles": {
                 "en": "Chinese Phrase Exchange",
-                "zh": "中文短语交流会"
+                "zh": "中文短语交流会",
+                "zt": "中文短語交流會"
             },
             "descriptions": {
                 "en": "We meet at the teahouse, each bring a favourite everyday phrase with its pinyin, and add the best ones to our shared glossary.",
-                "zh": "我们在茶馆见面，每人带一个喜欢的日常短语和拼音，把最好的加入我们的共享词库。"
+                "zh": "我们在茶馆见面，每人带一个喜欢的日常短语和拼音，把最好的加入我们的共享词库。",
+                "zt": "我們在茶館見面，每人帶一個喜歡的日常短語和拼音，把最好的收進我們共用的詞彙表。"
             },
             "teasers": {
                 "en": "A relaxed afternoon of everyday Chinese over tea. Bring a phrase, leave with ten.",
-                "zh": "在茶馆里轻松地聊日常中文。带一个短语来，带十个走。"
+                "zh": "在茶馆里轻松地聊日常中文。带一个短语来，带十个走。",
+                "zt": "在茶館裡輕鬆聊日常中文。帶一個短語來，帶十個回去。"
             },
             "meta_descriptions": [],
             "start": "2027-01-24T15:00:00+01:00",
@@ -340,15 +359,18 @@
             "initial": false,
             "titles": {
                 "en": "Chinese Phrase Exchange",
-                "zh": "中文短语交流会"
+                "zh": "中文短语交流会",
+                "zt": "中文短語交流會"
             },
             "descriptions": {
                 "en": "We meet at the teahouse, each bring a favourite everyday phrase with its pinyin, and add the best ones to our shared glossary.",
-                "zh": "我们在茶馆见面，每人带一个喜欢的日常短语和拼音，把最好的加入我们的共享词库。"
+                "zh": "我们在茶馆见面，每人带一个喜欢的日常短语和拼音，把最好的加入我们的共享词库。",
+                "zt": "我們在茶館見面，每人帶一個喜歡的日常短語和拼音，把最好的收進我們共用的詞彙表。"
             },
             "teasers": {
                 "en": "A relaxed afternoon of everyday Chinese over tea. Bring a phrase, leave with ten.",
-                "zh": "在茶馆里轻松地聊日常中文。带一个短语来，带十个走。"
+                "zh": "在茶馆里轻松地聊日常中文。带一个短语来，带十个走。",
+                "zt": "在茶館裡輕鬆聊日常中文。帶一個短語來，帶十個回去。"
             },
             "meta_descriptions": [],
             "start": "2027-02-07T15:00:00+01:00",
@@ -372,15 +394,18 @@
             "initial": false,
             "titles": {
                 "en": "Chinese Phrase Exchange",
-                "zh": "中文短语交流会"
+                "zh": "中文短语交流会",
+                "zt": "中文短語交流會"
             },
             "descriptions": {
                 "en": "We meet at the teahouse, each bring a favourite everyday phrase with its pinyin, and add the best ones to our shared glossary.",
-                "zh": "我们在茶馆见面，每人带一个喜欢的日常短语和拼音，把最好的加入我们的共享词库。"
+                "zh": "我们在茶馆见面，每人带一个喜欢的日常短语和拼音，把最好的加入我们的共享词库。",
+                "zt": "我們在茶館見面，每人帶一個喜歡的日常短語和拼音，把最好的收進我們共用的詞彙表。"
             },
             "teasers": {
                 "en": "A relaxed afternoon of everyday Chinese over tea. Bring a phrase, leave with ten.",
-                "zh": "在茶馆里轻松地聊日常中文。带一个短语来，带十个走。"
+                "zh": "在茶馆里轻松地聊日常中文。带一个短语来，带十个走。",
+                "zt": "在茶館裡輕鬆聊日常中文。帶一個短語來，帶十個回去。"
             },
             "meta_descriptions": [],
             "start": "2027-02-21T15:00:00+01:00",
@@ -404,15 +429,18 @@
             "initial": false,
             "titles": {
                 "en": "Chinese Phrase Exchange - Idioms Special",
-                "zh": "中文短语交流会 - 成语专场"
+                "zh": "中文短语交流会 - 成语专场",
+                "zt": "中文短語交流會 - 成語專場"
             },
             "descriptions": {
                 "en": "Each member brings one idiom, its literal meaning, and when to actually use it. We add the keepers to the glossary under the Idioms category.",
-                "zh": "每位成员带一个成语、它的字面意思以及实际的用法。我们把好的收录到词库的成语分类里。"
+                "zh": "每位成员带一个成语、它的字面意思以及实际的用法。我们把好的收录到词库的成语分类里。",
+                "zt": "每位成員帶一個成語、它的字面意思，以及實際什麼時候用。好的就收進詞彙表的成語分類。"
             },
             "teasers": {
                 "en": "This edition is all about chengyu - four-character idioms and the stories behind them.",
-                "zh": "本期专攻成语 - 四字成语及其背后的故事。"
+                "zh": "本期专攻成语 - 四字成语及其背后的故事。",
+                "zt": "這一期專講成語 - 四字成語和背後的故事。"
             },
             "meta_descriptions": [],
             "start": "2027-01-10T15:00:00+01:00",
@@ -436,15 +464,18 @@
             "initial": false,
             "titles": {
                 "en": "Chinese Phrase Exchange - Idioms Special",
-                "zh": "中文短语交流会 - 成语专场"
+                "zh": "中文短语交流会 - 成语专场",
+                "zt": "中文短語交流會 - 成語專場"
             },
             "descriptions": {
                 "en": "Each member brings one idiom, its literal meaning, and when to actually use it. We add the keepers to the glossary under the Idioms category.",
-                "zh": "每位成员带一个成语、它的字面意思以及实际的用法。我们把好的收录到词库的成语分类里。"
+                "zh": "每位成员带一个成语、它的字面意思以及实际的用法。我们把好的收录到词库的成语分类里。",
+                "zt": "每位成員帶一個成語、它的字面意思，以及實際什麼時候用。好的就收進詞彙表的成語分類。"
             },
             "teasers": {
                 "en": "This edition is all about chengyu - four-character idioms and the stories behind them.",
-                "zh": "本期专攻成语 - 四字成语及其背后的故事。"
+                "zh": "本期专攻成语 - 四字成语及其背后的故事。",
+                "zt": "這一期專講成語 - 四字成語和背後的故事。"
             },
             "meta_descriptions": [],
             "start": "2027-01-24T15:00:00+01:00",
@@ -468,15 +499,18 @@
             "initial": false,
             "titles": {
                 "en": "Chinese Phrase Exchange - Idioms Special",
-                "zh": "中文短语交流会 - 成语专场"
+                "zh": "中文短语交流会 - 成语专场",
+                "zt": "中文短語交流會 - 成語專場"
             },
             "descriptions": {
                 "en": "Each member brings one idiom, its literal meaning, and when to actually use it. We add the keepers to the glossary under the Idioms category.",
-                "zh": "每位成员带一个成语、它的字面意思以及实际的用法。我们把好的收录到词库的成语分类里。"
+                "zh": "每位成员带一个成语、它的字面意思以及实际的用法。我们把好的收录到词库的成语分类里。",
+                "zt": "每位成員帶一個成語、它的字面意思，以及實際什麼時候用。好的就收進詞彙表的成語分類。"
             },
             "teasers": {
                 "en": "This edition is all about chengyu - four-character idioms and the stories behind them.",
-                "zh": "本期专攻成语 - 四字成语及其背后的故事。"
+                "zh": "本期专攻成语 - 四字成语及其背后的故事。",
+                "zt": "這一期專講成語 - 四字成語和背後的故事。"
             },
             "meta_descriptions": [],
             "start": "2027-02-07T15:00:00+01:00",
@@ -500,15 +534,18 @@
             "initial": false,
             "titles": {
                 "en": "Chinese Phrase Exchange - Idioms Special",
-                "zh": "中文短语交流会 - 成语专场"
+                "zh": "中文短语交流会 - 成语专场",
+                "zt": "中文短語交流會 - 成語專場"
             },
             "descriptions": {
                 "en": "Each member brings one idiom, its literal meaning, and when to actually use it. We add the keepers to the glossary under the Idioms category.",
-                "zh": "每位成员带一个成语、它的字面意思以及实际的用法。我们把好的收录到词库的成语分类里。"
+                "zh": "每位成员带一个成语、它的字面意思以及实际的用法。我们把好的收录到词库的成语分类里。",
+                "zt": "每位成員帶一個成語、它的字面意思，以及實際什麼時候用。好的就收進詞彙表的成語分類。"
             },
             "teasers": {
                 "en": "This edition is all about chengyu - four-character idioms and the stories behind them.",
-                "zh": "本期专攻成语 - 四字成语及其背后的故事。"
+                "zh": "本期专攻成语 - 四字成语及其背后的故事。",
+                "zt": "這一期專講成語 - 四字成語和背後的故事。"
             },
             "meta_descriptions": [],
             "start": "2027-02-21T15:00:00+01:00",
@@ -562,11 +599,13 @@
             "published": true,
             "titles": {
                 "en": "Dragon Descendants",
-                "zh": "龙的传人"
+                "zh": "龙的传人",
+                "zt": "龍的傳人"
             },
             "link_names": {
                 "en": "Home",
-                "zh": "首页"
+                "zh": "首页",
+                "zt": "首頁"
             },
             "menu_locations": [],
             "blocks": [
@@ -580,9 +619,18 @@
                     "image_file": null
                 },
                 {
-                    "language": "en",
+                    "language": "zt",
                     "type": 1,
                     "priority": 2,
+                    "json": {
+                        "title": "每天一句道地中文"
+                    },
+                    "image_file": null
+                },
+                {
+                    "language": "en",
+                    "type": 1,
+                    "priority": 3,
                     "json": {
                         "title": "Everyday Chinese, one phrase at a time"
                     },
@@ -591,7 +639,7 @@
                 {
                     "language": "zh",
                     "type": 2,
-                    "priority": 3,
+                    "priority": 4,
                     "json": {
                         "title": "我们做什么",
                         "content": "我们收集日常生活中真正用得上的中文表达，配上拼音和分类，整理成一份大家都能查的词汇表。每个词条都由成员提交，经过审核后加入。"
@@ -599,9 +647,19 @@
                     "image_file": null
                 },
                 {
+                    "language": "zt",
+                    "type": 2,
+                    "priority": 5,
+                    "json": {
+                        "title": "我們做什麼",
+                        "content": "我們收集日常生活中真正用得到的中文說法，加上拼音和分類，整理成一份大家都能查的詞彙表。每個詞條都由成員提交，審核後才會收錄。"
+                    },
+                    "image_file": null
+                },
+                {
                     "language": "en",
                     "type": 2,
-                    "priority": 4,
+                    "priority": 6,
                     "json": {
                         "title": "What we do",
                         "content": "We collect the Chinese phrases people actually use day to day, add pinyin and a category, and keep them in a glossary anyone can look through. Entries are submitted by members and reviewed before they go in."
@@ -611,7 +669,7 @@
                 {
                     "language": "zh",
                     "type": 2,
-                    "priority": 5,
+                    "priority": 7,
                     "json": {
                         "title": "欢迎加入",
                         "content": "不管你是母语者还是刚开始学中文，都可以参加。我们定期见面聊天、整理词条，也欢迎你直接提交自己听到的说法。"
@@ -619,9 +677,19 @@
                     "image_file": null
                 },
                 {
+                    "language": "zt",
+                    "type": 2,
+                    "priority": 8,
+                    "json": {
+                        "title": "歡迎加入",
+                        "content": "不管你是母語人士還是剛開始學中文，都歡迎參加。我們定期見面聊天、整理詞條，也歡迎你隨時提交自己聽到的說法。"
+                    },
+                    "image_file": null
+                },
+                {
                     "language": "en",
                     "type": 2,
-                    "priority": 6,
+                    "priority": 9,
                     "json": {
                         "title": "Everyone is welcome",
                         "content": "Native speakers and beginners alike. We meet regularly to talk and to sort through new entries, and you can submit a phrase you picked up somewhere at any time."
@@ -728,7 +796,8 @@
             "position": 8,
             "labels": {
                 "en": "HSK 1",
-                "zh": "HSK 1"
+                "zh": "HSK 1",
+                "zt": "HSK 1"
             },
             "managed": false
         },
@@ -739,7 +808,8 @@
             "position": 9,
             "labels": {
                 "en": "HSK 2",
-                "zh": "HSK 2"
+                "zh": "HSK 2",
+                "zt": "HSK 2"
             },
             "managed": false
         },
@@ -750,7 +820,8 @@
             "position": 0,
             "labels": {
                 "en": "Folk song",
-                "zh": "民歌"
+                "zh": "民歌",
+                "zt": "民謠"
             },
             "managed": false
         },
@@ -761,7 +832,8 @@
             "position": 1,
             "labels": {
                 "en": "Beginner",
-                "zh": "初级"
+                "zh": "初级",
+                "zt": "初級"
             },
             "managed": false
         },
@@ -772,7 +844,8 @@
             "position": 2,
             "labels": {
                 "en": "Intermediate",
-                "zh": "中级"
+                "zh": "中级",
+                "zt": "中級"
             },
             "managed": false
         }
