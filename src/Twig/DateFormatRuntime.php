@@ -7,6 +7,7 @@ use App\DateFormat\Kind;
 use App\DateFormat\Preference;
 use App\DateFormat\Styles;
 use App\DateFormat\TimeStyle;
+use App\Service\Config\LanguageTags;
 use DateTimeInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
@@ -18,6 +19,7 @@ final readonly class DateFormatRuntime implements RuntimeExtensionInterface
     public function __construct(
         private Preference $preference,
         private TranslatorInterface $translator,
+        private LanguageTags $languageTags,
     ) {}
 
     public function date(Environment $twig, DateTimeInterface|string|int|null $value, ?string $date = null): string
@@ -57,7 +59,7 @@ final readonly class DateFormatRuntime implements RuntimeExtensionInterface
     {
         $converted = $twig->getExtension(CoreExtension::class)->convertDate($value);
 
-        return $styles->format($converted, $kind, $this->translator->getLocale());
+        return $styles->format($converted, $kind, $this->languageTags->intlLocale($this->translator->getLocale()));
     }
 
     private function styles(?string $date, ?string $time): Styles

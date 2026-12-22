@@ -3,7 +3,6 @@
 namespace App\Form;
 
 use App\Entity\User;
-use App\Service\Config\LanguageService;
 use App\Service\Media\ImageService;
 use App\Service\Member\ProfileService;
 use Override;
@@ -21,7 +20,6 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 class ProfileType extends AbstractType
 {
     public function __construct(
-        private readonly LanguageService $languageService,
         private readonly ProfileService $profileService,
     ) {}
 
@@ -30,11 +28,6 @@ class ProfileType extends AbstractType
     {
         /** @var User $user */
         $user = $builder->getData();
-
-        $languageList = [];
-        foreach ($this->languageService->getEnabledCodes() as $locale) {
-            $languageList['language_' . $locale] = $locale;
-        }
 
         $builder->add('image', FileType::class, [
             'mapped' => false,
@@ -64,11 +57,6 @@ class ProfileType extends AbstractType
                 'profile.form_choice_public' => true,
                 'profile.form_choice_private' => false,
             ],
-        ])->add('languages', ChoiceType::class, [
-            'data' => $user->getLocale(),
-            'mapped' => false,
-            'label' => 'profile.form_label_language',
-            'choices' => $languageList,
         ])->add('bio', TextareaType::class, [
             'data' => $user->getBio(),
             'required' => false,

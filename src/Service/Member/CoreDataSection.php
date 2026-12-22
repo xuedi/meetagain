@@ -57,6 +57,7 @@ readonly class CoreDataSection implements DataSectionInterface
                 'date_style' => $user->getDateStyle()?->value,
                 'time_style' => $user->getTimeStyle()?->value,
                 'hidden_info_panels' => $user->getHiddenInfoPanels(),
+                'language_flags' => $user->getLanguageFlags(),
             ],
             'rsvps' => array_values(array_map(fn(Event $event): array => [
                 'event_id' => $event->getId(),

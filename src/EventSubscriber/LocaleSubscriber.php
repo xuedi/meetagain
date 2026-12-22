@@ -3,6 +3,7 @@
 namespace App\EventSubscriber;
 
 use App\Service\Config\LanguageService;
+use App\Service\Config\LanguageTags;
 use App\Service\Config\LocaleCookieService;
 use Override;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
@@ -15,6 +16,7 @@ readonly class LocaleSubscriber implements EventSubscriberInterface
     public function __construct(
         private LanguageService $languageService,
         private LocaleCookieService $localeCookieService,
+        private LanguageTags $languageTags,
     ) {}
 
     #[Override]
@@ -68,7 +70,7 @@ readonly class LocaleSubscriber implements EventSubscriberInterface
         }
 
         $codes = $this->languageService->getEnabledCodes();
-        $hint = $codes === [] ? null : $request->getPreferredLanguage($codes);
+        $hint = $this->languageTags->preferredCode($request, $codes);
         $request->setLocale($hint ?? $this->languageService->getFilteredDefaultLocale());
     }
 

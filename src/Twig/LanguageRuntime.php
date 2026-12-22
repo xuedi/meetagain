@@ -2,12 +2,15 @@
 
 namespace App\Twig;
 
+use App\Entity\User;
 use App\Filter\Language\AlternateLinkFilterInterface;
 use App\Publisher\AlternateLinks\AlternateLinkProviderInterface;
 use App\Service\Config\LanguageService;
+use App\Service\Config\LanguageTags;
 use App\Service\Seo\UrlOwnerService;
 use Exception;
 use RuntimeException;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -26,6 +29,8 @@ final readonly class LanguageRuntime implements RuntimeExtensionInterface
         private RequestStack $requestStack,
         private RouterInterface $router,
         private UrlOwnerService $urlOwnerService,
+        private LanguageTags $languageTags,
+        private Security $security,
         #[AutowireIterator(AlternateLinkFilterInterface::class)]
         private iterable $alternateLinkFilters = [],
         #[AutowireIterator(AlternateLinkProviderInterface::class)]
@@ -42,6 +47,22 @@ final readonly class LanguageRuntime implements RuntimeExtensionInterface
     public function getAdminLanguageCodes(): array
     {
         return $this->languageService->getAdminFilteredEnabledCodes();
+    }
+
+    public function getFlag(string $code): string
+    {
+        $user = $this->security->getUser();
+        $country = $user instanceof User ? $user->getLanguageFlag($code) : null;
+        if ($country === null || !in_array($country, $this->languageTags->flagCountries($code), true)) {
+            return $code;
+        }
+
+        return 'country/' . $country;
+    }
+
+    public function getStandardTag(string $code): string
+    {
+        return $this->languageTags->standardTag($code);
     }
 
     public function getCurrentLocale(): string

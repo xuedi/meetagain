@@ -1,7 +1,8 @@
 {#
     Flag -- Decorative language flag as a CSS background
 
-    Renders the 32x24 flag of a language code on an aria-hidden span. The flag only decorates a language name
+    Renders the 32x24 flag of a language code on an aria-hidden span; a signed-in member's own country flag for that
+    code wins (language_flag). The flag only decorates a language name
     or a labelled control beside it, so it is a background rather than an <img alt="">: screen readers skip it
     and SEO audits find no image to judge. The URL is set inline because the locale list is per installation.
 
@@ -11,4 +12,4 @@
         - code  (string, required)  -- language code, the file name under images/flags/
         - class (string, optional)  -- extra classes for the span; default: none
 #}
-<span class="flag-icon{{ class is defined and class ? ' ' ~ class }}" aria-hidden="true" style="background-image: url('{{ asset('images/flags/' ~ code ~ '.svg') }}')"></span>
+<span class="flag-icon{{ class is defined and class ? ' ' ~ class }}" aria-hidden="true" style="background-image: url('{{ asset('images/flags/' ~ language_flag(code) ~ '.svg') }}')"></span>

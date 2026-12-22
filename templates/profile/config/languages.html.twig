@@ -1,0 +1,43 @@
+{% extends 'profile/config/_layout.html.twig' %}
+
+{% set infoKey = 'profile_config.info_languages' %}
+
+{% block title %}{{ 'profile_config.menu_languages'|trans }}{% endblock %}
+
+{% block config_main %}
+    {{ form_start(form, {attr: {'data-action': 'profile-languages-submit'}}) }}
+    <div class="box">
+        <h1 class="title is-5">{{ 'profile_config.section_interface_language'|trans }}</h1>
+        {{ form_row(form.locale) }}
+    </div>
+
+    {% if flagCodes is not empty %}
+        <div class="box">
+            <h2 class="title is-5">{{ 'profile_config.section_flags'|trans }}</h2>
+            <p class="mb-4">{{ 'profile_config.flags_intro'|trans }}</p>
+            <div class="columns mt-5">
+            {% for code in flagCodes %}
+                {% set field = form['flag_' ~ code] %}
+                <fieldset class="column">
+                    <legend class="label" lang="{{ get_hreflang_code(code) }}">{{ ('language_' ~ code)|trans({}, 'messages', code) }}</legend>
+                    <div>
+                        {% for choice in field %}
+                            {% set image = choice.vars.value == '' ? code : 'country/' ~ choice.vars.value %}
+                            <label class="radio is-flex is-align-items-center ml-0 mb-2" for="{{ choice.vars.id }}">
+                                <input type="radio" id="{{ choice.vars.id }}" name="{{ choice.vars.full_name }}" value="{{ choice.vars.value }}"{{ choice.vars.checked ? ' checked' }}>
+                                {% do choice.setRendered %}
+                                <img class="{{ choice.vars.value == '' ? '' : 'is-flag-outlined ' }}ml-2 mr-2" src="{{ asset('images/flags/' ~ image ~ '.svg') }}" width="32" height="24" alt="">
+                                <span>{{ choice.vars.value == '' ? 'profile_config.choice_flag_badge'|trans : choice.vars.label }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                    {{ form_errors(field) }}
+                </fieldset>
+            {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+    <button class="button is-primary">{{ 'global.button_save'|trans }}</button>
+    {{ form_end(form) }}
+{% endblock %}

@@ -35,7 +35,7 @@
                             {% for language, text in otherDefinitions %}
                                 <tr>
                                     <th class="has-text-grey has-text-weight-normal">{{ language|upper }}</th>
-                                    <td lang="{{ language }}">{{ text|nl2br }}</td>
+                                    <td lang="{{ get_hreflang_code(language) }}">{{ text|nl2br }}</td>
                                 </tr>
                             {% endfor %}
                         {% endif %}

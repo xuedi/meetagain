@@ -1,0 +1,8 @@
+admin_geo_import:
+    label: 'GeoNames 匯入'
+    description: '從 GeoNames 匯入所有國家及其州省、城市、行政區，以及這些地點在已啟用語言中的名稱，由背景 worker 分成小步驟完成。之後再執行只會更新現有資料，僅為缺少某種語言的國家下載名稱，且從不刪除。'
+    fact_countries: '國家'
+    fact_states: '州省'
+    fact_cities: '城市'
+    fact_districts: '行政區'
+    fact_translations: '城市名稱'

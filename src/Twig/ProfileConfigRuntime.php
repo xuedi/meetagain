@@ -11,6 +11,7 @@ final readonly class ProfileConfigRuntime implements RuntimeExtensionInterface
 {
     private const array CORE_ENTRIES = [
         'app_profile_config' => ['profile_config.menu_settings', 10],
+        'app_profile_config_languages' => ['profile_config.menu_languages', 15],
         'app_profile_config_password' => ['profile_config.menu_password', 20],
         'app_profile_blocked_users' => ['profile_config.menu_blocked', 30],
         'app_profile_config_export_page' => ['profile_config.menu_export', 100],

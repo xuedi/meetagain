@@ -26,20 +26,15 @@
                             <div class="column is-6">
                                 {{ form_row(form.name) }}
                                 {{ form_row(form.bio) }}
-                                <div class="columns is-mobile is-variable is-2 mb-0">
-                                    <div class="column">{{ form_row(form.languages) }}</div>
-                                    <div class="column">
-                                        <div class="field">
-                                            <div class="is-flex is-align-items-center mb-2">
-                                                {{ form_label(form.public, null, {label_attr: {class: 'mb-0'}}) }}
-                                                <button type="button" class="label-help has-text-grey" popovertarget="profile-visibility-help" title="{{ 'profile.visibility_help_button'|trans }}" aria-label="{{ 'profile.visibility_help_button'|trans }}">
-                                                    <i class="fas fa-circle-info" aria-hidden="true"></i>
-                                                </button>
-                                            </div>
-                                            {{ form_widget(form.public) }}
-                                            {{ form_errors(form.public) }}
-                                        </div>
+                                <div class="field">
+                                    <div class="is-flex is-align-items-center mb-2">
+                                        {{ form_label(form.public, null, {label_attr: {class: 'mb-0'}}) }}
+                                        <button type="button" class="label-help has-text-grey" popovertarget="profile-visibility-help" title="{{ 'profile.visibility_help_button'|trans }}" aria-label="{{ 'profile.visibility_help_button'|trans }}">
+                                            <i class="fas fa-circle-info" aria-hidden="true"></i>
+                                        </button>
                                     </div>
+                                    {{ form_widget(form.public) }}
+                                    {{ form_errors(form.public) }}
                                 </div>
                             </div>
                         </div>

@@ -10,7 +10,7 @@
             <a href="{{ path('app_admin_association_assemblies_show', {'id': assembly.id}) }}">{{ 'global.button_back'|trans }}</a>
         </p>
         {% for letter in letters %}
-            <article class="association-letter content" lang="{{ convocation.locale }}">
+            <article class="association-letter content" lang="{{ get_hreflang_code(convocation.locale) }}">
                 <p>{{ assembly.organization.name }}</p>
                 <p class="mb-5">{{ letter.address|nl2br }}</p>
                 {{ convocation.body|raw }}

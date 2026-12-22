@@ -16,8 +16,9 @@ class LanguageExtensionTest extends TestCase
         $functionNames = array_map(static fn($f) => $f->getName(), $subject->getFunctions());
 
         // Assert
-        static::assertCount(7, $functionNames);
+        static::assertCount(8, $functionNames);
         static::assertContains('get_hreflang_code', $functionNames);
+        static::assertContains('language_flag', $functionNames);
         static::assertContains('get_enabled_locales', $functionNames);
         static::assertContains('current_locale', $functionNames);
         static::assertContains('get_alternative_languages', $functionNames);

@@ -1,4 +1,4 @@
-<div class="association-privacy-notice" lang="{{ locale }}">
+<div class="association-privacy-notice" lang="{{ get_hreflang_code(locale) }}">
     <h2>{{ 'association_privacy.title'|trans({'%name%': organization.name}, 'messages', locale) }}</h2>
     <p>{{ 'association_privacy.intro'|trans({'%name%': organization.name}, 'messages', locale) }}</p>
 

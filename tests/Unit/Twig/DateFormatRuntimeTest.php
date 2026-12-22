@@ -6,6 +6,7 @@ use App\DateFormat\DateStyle;
 use App\DateFormat\Preference;
 use App\DateFormat\Styles;
 use App\DateFormat\TimeStyle;
+use App\Service\Config\LanguageTags;
 use App\Twig\DateFormatRuntime;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
@@ -84,7 +85,7 @@ class DateFormatRuntimeTest extends TestCase
         $translator = $this->createStub(TranslatorInterface::class);
         $translator->method('getLocale')->willReturn($locale);
 
-        return new DateFormatRuntime($preference, $translator);
+        return new DateFormatRuntime($preference, $translator, new LanguageTags());
     }
 
     private function twig(): Environment

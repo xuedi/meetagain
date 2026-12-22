@@ -95,9 +95,9 @@
                         <ul class="menu-list">
                             {% for code, link in altLanguages %}
                                 <li>
-                                    <a data-action="nav-language-click" data-action-place="burger" class="is-flex is-align-items-center" href="{{ link }}" hreflang="{{ code }}">
+                                    <a data-action="nav-language-click" data-action-place="burger" class="is-flex is-align-items-center" href="{{ link }}" hreflang="{{ get_hreflang_code(code) }}">
                                         {% include '_components/flag.html.twig' with {'code': code, 'class': 'mr-3'} only %}
-                                        <span lang="{{ code }}">{{ ('language_' ~ code)|trans({}, 'messages', code) }}</span>
+                                        <span lang="{{ get_hreflang_code(code) }}">{{ ('language_' ~ code)|trans({}, 'messages', code) }}</span>
                                         <span class="ml-2 has-text-grey">({{ ('language_' ~ code)|trans }})</span>
                                     </a>
                                 </li>

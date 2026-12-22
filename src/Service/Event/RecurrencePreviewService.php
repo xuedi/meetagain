@@ -3,6 +3,7 @@
 namespace App\Service\Event;
 
 use App\Enum\RecurrencePeriod;
+use App\Service\Config\LanguageTags;
 use App\ValueObject\RecurrenceBuilderState;
 use DateTimeInterface;
 use IntlDateFormatter;
@@ -17,6 +18,7 @@ final readonly class RecurrencePreviewService
     public function __construct(
         private RecurrenceDescriber $describer,
         private OccurrenceCalculator $calculator,
+        private LanguageTags $languageTags,
     ) {}
 
     /**
@@ -50,7 +52,14 @@ final readonly class RecurrencePreviewService
 
     private function formatLabel(DateTimeInterface $date, string $intlLocale): string
     {
-        $formatter = new IntlDateFormatter($intlLocale, IntlDateFormatter::MEDIUM, IntlDateFormatter::NONE, null, null, self::LABEL_PATTERN);
+        $formatter = new IntlDateFormatter(
+            $this->languageTags->intlLocale($intlLocale),
+            IntlDateFormatter::MEDIUM,
+            IntlDateFormatter::NONE,
+            null,
+            null,
+            self::LABEL_PATTERN,
+        );
 
         return $formatter->format($date) ?: $date->format('Y-m-d');
     }

@@ -1,0 +1,5 @@
+chrome:
+    notification_stale_emails: '%count% 封延遲郵件'
+email_layout:
+    footer_sent_by: '由 %site% 寄出'
+    footer_no_reply: '請不要回覆這封郵件 - 這個信箱無人查看。如需聯絡我們，請使用網站上的聯絡表單。'

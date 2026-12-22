@@ -3,6 +3,7 @@
 namespace Module\Geo\Tests\Functional;
 
 use App\Service\Config\LanguageService;
+use App\Service\Config\LanguageTags;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Module\Geo\Contract\DirectoryInterface;
@@ -115,6 +116,18 @@ final class ImportActionTest extends KernelTestCase
         self::assertSame(['北京', 'Beijing'], [$this->cityName(1816670, 'zh'), $this->cityName(1816670, 'fr')]);
     }
 
+    public function testTraditionalChineseReadsTheTaiwaneseNames(): void
+    {
+        // Arrange
+        $this->enable('zt');
+
+        // Act
+        $this->walk();
+
+        // Assert
+        self::assertSame(['廣州', '广州'], [$this->cityName(1809858, 'zt'), $this->cityName(1809858, 'zh')]);
+    }
+
     public function testANewlyEnabledLanguageFetchesNamesForEveryCountryAgain(): void
     {
         // Arrange
@@ -148,7 +161,8 @@ final class ImportActionTest extends KernelTestCase
         self::assertNull($options->sourceDir);
         self::assertSame(Options::DEFAULT_BASE_URL, $options->baseUrl);
         self::assertSame(Options::DEFAULT_MIN_POPULATION, $options->minPopulation);
-        self::assertSame($this->languages()->getEnabledCodes(), $options->languages);
+        $codes = $this->languages()->getEnabledCodes();
+        self::assertSame(array_combine($codes, $codes), $options->languages);
     }
 
     /**
@@ -180,7 +194,7 @@ final class ImportActionTest extends KernelTestCase
         $cities = self::getContainer()->get(CityRepository::class);
         self::assertInstanceOf(CityRepository::class, $cities);
 
-        return new ImportAction($this->loader(), $cities, $this->entityManager(), $this->languages(), self::SMALL_STEP);
+        return new ImportAction($this->loader(), $cities, $this->entityManager(), $this->languages(), new LanguageTags(), self::SMALL_STEP);
     }
 
     /**

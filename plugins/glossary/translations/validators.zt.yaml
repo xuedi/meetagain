@@ -1,0 +1,3 @@
+glossary_import.validator_file_missing: '請選擇要上傳的檔案。'
+glossary_import.validator_file_size: '檔案太大，上限為 {{ limit }} {{ suffix }}。'
+glossary_import.validator_file_type: '請上傳 .txt、.csv 或 .tsv 檔案。'

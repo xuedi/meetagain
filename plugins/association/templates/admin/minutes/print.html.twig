@@ -9,7 +9,7 @@
             {{ 'association_admin_minutes.info_print'|trans }}
             <a href="{{ path('app_admin_association_minutes_version', {'id': assembly.id, 'minutes': minutes.id}) }}">{{ 'global.button_back'|trans }}</a>
         </p>
-        <article class="association-letter content" lang="{{ minutes.locale }}">
+        <article class="association-letter content" lang="{{ get_hreflang_code(minutes.locale) }}">
             {% if minutes.draft %}<p><strong>{{ 'association_admin_minutes.print_draft'|trans({}, null, minutes.locale) }}</strong></p>{% endif %}
             {{ body|raw }}
             {% if minutes.checksum %}<p><small>{{ 'association_admin_minutes.print_checksum'|trans({'%checksum%': minutes.checksum}, null, minutes.locale) }}</small></p>{% endif %}

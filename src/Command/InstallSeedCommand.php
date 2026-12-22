@@ -32,6 +32,7 @@ class InstallSeedCommand extends Command
         ['code' => 'en', 'name' => 'English', 'sortOrder' => 1, 'enabled' => true],
         ['code' => 'de', 'name' => 'German', 'sortOrder' => 2, 'enabled' => true],
         ['code' => 'zh', 'name' => 'Chinese', 'sortOrder' => 3, 'enabled' => true],
+        ['code' => 'zt', 'name' => 'Chinese (Traditional)', 'sortOrder' => 4],
 
         ['code' => 'fr', 'name' => 'French', 'sortOrder' => 10],
         ['code' => 'es', 'name' => 'Spanish', 'sortOrder' => 11],

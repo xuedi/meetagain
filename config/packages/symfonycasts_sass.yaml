@@ -2,4 +2,5 @@ symfonycasts_sass:
     root_sass:
         - 'assets/styles/app.scss'
         - 'assets/styles/lxgw-wenkai.scss'
+        - 'assets/styles/lxgw-wenkai-tc.scss'
     binary: /usr/local/bin/sass

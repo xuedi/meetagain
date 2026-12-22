@@ -16,10 +16,12 @@ document.addEventListener('DOMContentLoaded', function () {
         return;
     }
 
+    const LOCALE_KEYS = {zt: 'zh_tw'};
+
     document.querySelectorAll('.flatpickr-field').forEach(function (el) {
         const enableTime = el.dataset.enableTime === 'true';
         const noCalendar = el.dataset.noCalendar === 'true';
-        const localeKey = el.dataset.locale || 'en';
+        const localeKey = LOCALE_KEYS[el.dataset.locale] || el.dataset.locale || 'en';
         const locale = flatpickr.l10ns && flatpickr.l10ns[localeKey] ? localeKey : 'default';
         const fallbackFormat = noCalendar ? 'H:i' : (enableTime ? 'Y-m-d H:i' : 'Y-m-d');
         flatpickr(el, {

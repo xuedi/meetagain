@@ -125,6 +125,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     #[ORM\Column(nullable: true)]
     private ?array $hiddenInfoPanels = null;
 
+    /** @var array<string, string>|null */
+    #[ORM\Column(nullable: true)]
+    private ?array $languageFlags = null;
+
     public function __construct()
     {
         $this->rsvp = new ArrayCollection();
@@ -595,6 +599,29 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
             $keys[] = $key;
         }
         $this->hiddenInfoPanels = $keys === [] ? null : $keys;
+
+        return $this;
+    }
+
+    /** @return array<string, string> country code, keyed by language code */
+    public function getLanguageFlags(): array
+    {
+        return $this->languageFlags ?? [];
+    }
+
+    public function getLanguageFlag(string $code): ?string
+    {
+        return $this->getLanguageFlags()[$code] ?? null;
+    }
+
+    public function setLanguageFlag(string $code, ?string $country): static
+    {
+        $flags = $this->getLanguageFlags();
+        unset($flags[$code]);
+        if ($country !== null) {
+            $flags[$code] = $country;
+        }
+        $this->languageFlags = $flags === [] ? null : $flags;
 
         return $this;
     }

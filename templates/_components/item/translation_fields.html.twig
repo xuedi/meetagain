@@ -25,7 +25,7 @@
     </div>
 
     {% for locale in get_admin_language_codes() %}
-        <div class="translation-panel" data-translation-panel="{{ locale }}" lang="{{ locale }}">
+        <div class="translation-panel" data-translation-panel="{{ locale }}" lang="{{ get_hreflang_code(locale) }}">
             {% for field in fields %}
                 {{ form_row(attribute(form, field ~ '-' ~ locale)) }}
             {% endfor %}

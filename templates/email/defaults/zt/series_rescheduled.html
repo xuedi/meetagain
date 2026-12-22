@@ -1,0 +1,24 @@
+<h1>{{username}}，你好！</h1>
+
+<p>
+    系列活動 <strong>{{eventTitle}}</strong> 已改為新的時間安排，從 <strong>{{newStart}}</strong> 開始。
+</p>
+
+<p>
+    由於你報名的是特定日期，你在以下日期的報名已被移除：
+</p>
+
+{{removedDatesHtml}}
+
+<p>
+    如果新的日期適合你，請<a href="{{host}}/{{lang}}/event/{{eventId}}">點這裡重新報名</a>。
+</p>
+<p>
+    如果你不想收到這類通知，可以在
+    <a href="{{host}}/{{lang}}/profile/config/">設定</a>中關閉。
+</p>
+
+<p>
+    祝好，<br>
+    {{greeting}}
+</p>

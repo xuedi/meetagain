@@ -23,6 +23,7 @@ permit = [
     "App\\Service\\Config\\ConfigService",                             # mailer address and the delivery-sync toggle
     "App\\Theme\\Colors",                                              # the theme accent for the layout snapshot
     "App\\Service\\Config\\LanguageService",                           # enabled locales for the template editor, seeding and the scheduled sweep
+    "App\\Service\\Config\\LanguageTags",                              # the standard language tag of the layout's <html lang>
     "App\\DependencyInjection\\SeesInactivePlugins",                    # seeding stores the templates of switched-off plugins, so switching one on finds its mail ready
     "League\\Flysystem\\**",                                           # a stored attachment is read from the application's private storage
     "Doctrine\\**",
@@ -48,6 +49,7 @@ permit = [
     "App\\Service\\Config\\ConfigService",                             # mailer address and the delivery-sync toggle
     "App\\Theme\\Colors",                                              # the theme accent for the layout snapshot
     "App\\Service\\Config\\LanguageService",                           # enabled locales for the template editor, seeding and the scheduled sweep
+    "App\\Service\\Config\\LanguageTags",                              # the standard language tag of the layout's <html lang>
     "App\\DependencyInjection\\SeesInactivePlugins",                    # seeding stores the templates of switched-off plugins, so switching one on finds its mail ready
     "League\\Flysystem\\**",                                           # a stored attachment is read from the application's private storage
     "PHPUnit\\**",

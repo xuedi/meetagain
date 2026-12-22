@@ -5,6 +5,7 @@ namespace Tests\Unit\Service\Event;
 use App\Enum\RecurrenceOrdinal;
 use App\Enum\RecurrencePeriod;
 use App\Enum\Weekday;
+use App\Service\Config\LanguageTags;
 use App\Service\Event\RecurrenceDescriber;
 use App\Service\Event\RecurrenceResolver;
 use App\ValueObject\RecurrencePattern;
@@ -19,7 +20,7 @@ class RecurrenceDescriberTest extends TestCase
     public function testDescribesWeekdayPatterns(string $spec, string $locale, string $expected): void
     {
         // Arrange
-        $describer = new RecurrenceDescriber($this->createTranslator(), new RecurrenceResolver());
+        $describer = new RecurrenceDescriber($this->createTranslator(), new RecurrenceResolver(), new LanguageTags());
 
         // Act
         $sentence = $describer->describe(RecurrencePattern::fromRfcString($spec), $locale);
@@ -97,7 +98,7 @@ class RecurrenceDescriberTest extends TestCase
     public function testDescribesDayOfMonthPatterns(string $spec, string $locale, string $expected): void
     {
         // Arrange
-        $describer = new RecurrenceDescriber($this->createTranslator(), new RecurrenceResolver());
+        $describer = new RecurrenceDescriber($this->createTranslator(), new RecurrenceResolver(), new LanguageTags());
 
         // Act
         $sentence = $describer->describe(RecurrencePattern::fromRfcString($spec), $locale);
@@ -140,7 +141,7 @@ class RecurrenceDescriberTest extends TestCase
     public function testDescribesEveryPeriodAndModeWithoutLeakingAKey(): void
     {
         // Arrange
-        $describer = new RecurrenceDescriber($this->createTranslator(), new RecurrenceResolver());
+        $describer = new RecurrenceDescriber($this->createTranslator(), new RecurrenceResolver(), new LanguageTags());
         $patterns = [RecurrencePattern::daily()];
         foreach (RecurrencePeriod::cases() as $period) {
             if (!$period->carriesDayRule()) {

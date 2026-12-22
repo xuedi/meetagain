@@ -2,6 +2,7 @@
 
 namespace Module\Email\Tests\Unit\Internal;
 
+use App\Service\Config\LanguageTags;
 use App\Theme\Colors;
 use Module\Email\Contract\SendingIdentity;
 use Module\Email\Internal\Entity\EmailQueue;
@@ -261,7 +262,7 @@ final class LayoutRendererTest extends TestCase
         $twig = new Environment($this->moduleTemplates());
         $twig->addExtension(new TranslationExtension(new Translator('en')));
 
-        return new LayoutRenderer(twig: $twig, colors: $colors, logger: $this->createStub(LoggerInterface::class));
+        return new LayoutRenderer(twig: $twig, colors: $colors, logger: $this->createStub(LoggerInterface::class), languageTags: new LanguageTags());
     }
 
     private function renderer(?Environment $twig = null, ?LoggerInterface $logger = null): LayoutRenderer
@@ -274,7 +275,7 @@ final class LayoutRendererTest extends TestCase
         $colors = $this->createStub(Colors::class);
         $colors->method('forScope')->willReturn(['color_link' => '#123456']);
 
-        return new LayoutRenderer(twig: $twig, colors: $colors, logger: $logger ?? $this->createStub(LoggerInterface::class));
+        return new LayoutRenderer(twig: $twig, colors: $colors, logger: $logger ?? $this->createStub(LoggerInterface::class), languageTags: new LanguageTags());
     }
 
     private function moduleTemplates(): FilesystemLoader

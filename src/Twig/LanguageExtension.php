@@ -12,7 +12,8 @@ final class LanguageExtension extends AbstractExtension
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('get_hreflang_code', static fn(string $code): string => $code),
+            new TwigFunction('get_hreflang_code', [LanguageRuntime::class, 'getStandardTag']),
+            new TwigFunction('language_flag', [LanguageRuntime::class, 'getFlag']),
             new TwigFunction('get_enabled_locales', [LanguageRuntime::class, 'getEnabledLocales']),
             new TwigFunction('current_locale', [LanguageRuntime::class, 'getCurrentLocale']),
             new TwigFunction('get_alternative_languages', [LanguageRuntime::class, 'getLanguageSwitcherOptions']),

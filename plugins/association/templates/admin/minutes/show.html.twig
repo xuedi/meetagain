@@ -59,7 +59,7 @@
                         {% endif %}
                     </div>
                     <div class="column">
-                        <div class="box content" lang="{{ minutes.locale }}" id="minutes-preview">{{ preview|raw }}</div>
+                        <div class="box content" lang="{{ get_hreflang_code(minutes.locale) }}" id="minutes-preview">{{ preview|raw }}</div>
                     </div>
                 </div>
             {% else %}
@@ -158,7 +158,7 @@
                     </form>
                 {% endif %}
 
-                <div class="box content" lang="{{ minutes.locale }}" id="minutes-document">{{ minutes.body|raw }}</div>
+                <div class="box content" lang="{{ get_hreflang_code(minutes.locale) }}" id="minutes-document">{{ minutes.body|raw }}</div>
             {% endif %}
         {% endif %}
     </div>

@@ -5,6 +5,7 @@ namespace Plugin\Karaoke\Item;
 use App\Enum\ItemViewType;
 use App\Item\ListCellProviderInterface;
 use App\Item\ListProviderInterface;
+use App\Service\Config\LanguageTags;
 use Override;
 use Plugin\Karaoke\Entity\Song;
 use Plugin\Karaoke\Service\SongService;
@@ -22,6 +23,7 @@ final class SongListProvider implements ListCellProviderInterface, ListProviderI
         private readonly SongService $songService,
         private readonly Environment $twig,
         private readonly RequestStack $requestStack,
+        private readonly LanguageTags $languageTags,
     ) {}
 
     #[Override]
@@ -44,9 +46,12 @@ final class SongListProvider implements ListCellProviderInterface, ListProviderI
             return null;
         }
 
+        $locale = $this->requestStack->getCurrentRequest()?->getLocale();
+        $displayLocale = $locale === null ? null : $this->languageTags->intlLocale($locale);
+
         return $this->twig->render('@Karaoke/item/list_cell.html.twig', [
             'song' => $song,
-            'languageName' => Languages::getName((string) $song->getLanguage(), $this->requestStack->getCurrentRequest()?->getLocale()),
+            'languageName' => Languages::getName((string) $song->getLanguage(), $displayLocale),
             'viewMode' => $mode?->value,
         ]);
     }

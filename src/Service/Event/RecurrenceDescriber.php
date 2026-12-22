@@ -6,6 +6,7 @@ use App\Enum\EventInterval;
 use App\Enum\RecurrenceMode;
 use App\Enum\RecurrenceOrdinal;
 use App\Enum\Weekday;
+use App\Service\Config\LanguageTags;
 use App\ValueObject\RecurrencePattern;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -19,6 +20,7 @@ final readonly class RecurrenceDescriber
     public function __construct(
         private TranslatorInterface $translator,
         private RecurrenceResolver $resolver,
+        private LanguageTags $languageTags,
     ) {}
 
     public function label(?EventInterval $rule, ?string $ruleSpec, ?DateTimeInterface $anchor = null, ?string $locale = null): string
@@ -97,7 +99,7 @@ final readonly class RecurrenceDescriber
         }
 
         if ([] !== $pattern->daysOfMonth && !$pattern->isLastDayOfMonth()) {
-            $ordinalFormatter = new NumberFormatter($intlLocale, NumberFormatter::ORDINAL);
+            $ordinalFormatter = new NumberFormatter($this->languageTags->intlLocale($intlLocale), NumberFormatter::ORDINAL);
             $parameters['%day%'] = $this->joinList(array_map(static fn(int $day): string => (string) $day, $pattern->daysOfMonth), $intlLocale);
             $parameters['%day_ordinal%'] = $this->joinList(
                 array_map(static fn(int $day): string => $ordinalFormatter->format($day) ?: (string) $day, $pattern->daysOfMonth),
@@ -132,7 +134,14 @@ final readonly class RecurrenceDescriber
 
     private function formatDate(DateTimeInterface $date, string $intlLocale, string $pattern): string
     {
-        $formatter = new IntlDateFormatter($intlLocale, IntlDateFormatter::FULL, IntlDateFormatter::NONE, null, null, $pattern);
+        $formatter = new IntlDateFormatter(
+            $this->languageTags->intlLocale($intlLocale),
+            IntlDateFormatter::FULL,
+            IntlDateFormatter::NONE,
+            null,
+            null,
+            $pattern,
+        );
 
         return $formatter->format($date) ?: '';
     }

@@ -4,6 +4,7 @@ namespace App\Emails;
 
 use App\DateFormat\Kind;
 use App\DateFormat\Preference;
+use App\Service\Config\LanguageTags;
 use Module\Email\Contract\DateFormatterInterface;
 use Module\Email\Contract\DateKind;
 use Module\Email\Contract\DateValue;
@@ -15,6 +16,7 @@ readonly class DateFormatter implements DateFormatterInterface
 {
     public function __construct(
         private Preference $preference,
+        private LanguageTags $languageTags,
     ) {}
 
     #[Override]
@@ -27,6 +29,6 @@ readonly class DateFormatter implements DateFormatterInterface
             DateKind::Time => Kind::Time,
         };
 
-        return $styles->format($date->value, $kind, $locale);
+        return $styles->format($date->value, $kind, $this->languageTags->intlLocale($locale));
     }
 }

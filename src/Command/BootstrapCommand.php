@@ -51,6 +51,12 @@ class BootstrapCommand extends Command
             'events' => '即将举行的活动',
             'eventsText' => '欢迎参加我们的下一次聚会。',
         ],
+        'zt' => [
+            'title' => '歡迎',
+            'text' => '<p>這是你的新 MeetAgain 網站。以管理員身分登入，在「管理 - CMS」中替換這個頁面，安排你的第一場活動，並在「管理 - 外掛」中開啟你想用的外掛。</p>',
+            'events' => '即將舉行的活動',
+            'eventsText' => '歡迎來參加我們的下一次聚會。',
+        ],
     ];
 
     public function __construct(

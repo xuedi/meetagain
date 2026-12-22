@@ -1,0 +1,8 @@
+admin_circulation_rebuild:
+    label: '流通物品'
+    description: '重播流通紀錄，凡與紀錄不符之處，重寫每件物品的持有人、持有日期和狀態。選擇「僅報告」時不做任何變更，只列出不符的物品。沒有任何流通紀錄的物品會被列出，但不會被修改。'
+    param_context: '情境'
+    param_report_only: '僅報告，不做變更'
+    choice_all: '所有情境'
+    fact_copies: '物品'
+    fact_entries: '流通紀錄項目'

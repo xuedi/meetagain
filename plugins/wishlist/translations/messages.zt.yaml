@@ -1,0 +1,34 @@
+wishlist:
+    menu_main: '願望清單'
+wishlist_config:
+    page_title: '願望清單'
+    field_nav_link: '在導覽列中顯示願望清單'
+    help_nav_link: '在頂端選單中加入願望清單連結。無論是否顯示，願望清單頁面都可以進入。'
+wishlist_attach:
+    pick_from_wishlist: '從願望清單中選擇'
+wishlist_entry:
+    page_title_mine: '我的願望清單'
+    page_title_group: '社團願望清單'
+    button_mine: '我的願望清單'
+    button_group: '社團願望清單'
+    button_remove: '移除'
+    empty_mine: '你的願望清單是空的。'
+    empty_group: '還沒有人加入任何願望。'
+    col_item: '項目'
+    col_priority: '優先順序'
+    col_since: '加入時間'
+    priority_label: '已累積 %count% 次'
+    waiting_since: '已等待 %count% 場活動'
+    flash_added: '已加入你的願望清單。'
+    flash_removed: '已從你的願望清單移除。'
+wishlist_pick:
+    page_title: '從願望清單中選擇'
+    intro: '最想要的項目排在最前面。附加其中一項會讓其餘待辦項目的優先順序提高。'
+    empty: '願望清單中還沒有可以選擇的項目。'
+    col_item: '項目'
+    col_wanters: '想要的人'
+    col_priority: '優先順序'
+    wanted_by_members: '有 %count% 位成員想要'
+    button_attach: '附加'
+wishlist_portability:
+    kind_entries: '願望清單項目'

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ app.request.locale }}">
+<html lang="{{ get_hreflang_code(app.request.locale) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -57,8 +57,10 @@
     {% block json_ld %}{% endblock %}
 
     <link rel="stylesheet" href="{{ asset('styles/app.scss') }}"/>
-    {% if app.request.locale starts with 'zh' %}
+    {% if app.request.locale == 'zh' %}
         <link rel="stylesheet" href="{{ asset('styles/lxgw-wenkai.scss') }}"/>
+    {% elseif app.request.locale == 'zt' %}
+        <link rel="stylesheet" href="{{ asset('styles/lxgw-wenkai-tc.scss') }}"/>
     {% endif %}
     {% for stylesheetPath in get_plugin_stylesheets() %}
         <link rel="stylesheet" href="{{ asset(stylesheetPath) }}"/>

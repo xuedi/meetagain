@@ -20,7 +20,7 @@
             <div class="dropdown-content">
                 {% for entry in entries %}
                     <nobr>
-                        <a data-action="nav-language-click" data-action-place="header" class="navbar-item" href="{{ entry.href }}" role="menuitem" hreflang="{{ entry.code }}">
+                        <a data-action="nav-language-click" data-action-place="header" class="navbar-item" href="{{ entry.href }}" role="menuitem" hreflang="{{ get_hreflang_code(entry.code) }}">
                             {% include '_components/flag.html.twig' with {'code': entry.code} only %}
                             <span class="ml-3">
                                 {{ ('language_'~entry.code) | trans({}, "messages", entry.code) }}
