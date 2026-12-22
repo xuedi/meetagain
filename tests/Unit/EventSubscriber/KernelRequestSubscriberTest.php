@@ -3,6 +3,7 @@
 namespace Tests\Unit\EventSubscriber;
 
 use App\EventSubscriber\KernelRequestSubscriber;
+use App\Service\Http\NavigationDetector;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -233,7 +234,7 @@ class KernelRequestSubscriberTest extends TestCase
 
     private function subscriber(?UrlMatcherInterface $matcher = null): KernelRequestSubscriber
     {
-        return new KernelRequestSubscriber($matcher ?? $this->createStub(UrlMatcherInterface::class));
+        return new KernelRequestSubscriber($matcher ?? $this->createStub(UrlMatcherInterface::class), new NavigationDetector());
     }
 
     /**

@@ -9,6 +9,7 @@ use App\Enum\SecurityEventType;
 use App\Form\ReportImageType;
 use App\Form\ReportSubjectType;
 use App\Moderation\ReportService;
+use App\Security\OpenWhileRestricted;
 use App\Service\Media\ImageLocationService;
 use App\Service\Media\ImageService;
 use App\Service\Security\SecurityService;
@@ -36,6 +37,7 @@ final class ReportController extends AbstractController
     ) {}
 
     #[Route('/image/{id}', name: 'app_report_image')]
+    #[OpenWhileRestricted]
     public function index(Request $request, ?int $id = null): Response
     {
         $response = $this->getResponse();
@@ -92,6 +94,7 @@ final class ReportController extends AbstractController
     }
 
     #[Route('/flag/{type}/{id}', name: 'app_report_subject', requirements: ['type' => '[a-z][a-z0-9_]{0,63}', 'id' => '\d+'], methods: ['GET', 'POST'])]
+    #[OpenWhileRestricted]
     public function subject(Request $request, string $type, int $id): Response
     {
         $user = $this->getAuthedUser();

@@ -78,6 +78,12 @@
             {% set editBlockLink = path('app_admin_cms_block_edit', {'blockId': block.id}) %}
             <div id="block-{{ block.id }}" class="mb-4 is-relative cms-block-preview">
                 <div class="float-box-menu">
+                    {% if anchors[loop.index0] is defined %}
+                        {% set anchorLink = app.request.schemeAndHttpHost ~ '/' ~ editLocale ~ '/' ~ cms.slug ~ '#' ~ anchors[loop.index0] %}
+                        <a href="{{ anchorLink }}" target="_blank" class="float-box-menu__outside has-text-grey" data-cms-anchor-copy title="{{ 'admin_cms.block_anchor_link'|trans }} {{ anchorLink }}&#10;{{ 'admin_cms.block_anchor_copy'|trans }}">
+                            <span class="icon"><i class="fa fa-copy"></i></span>
+                        </a>
+                    {% endif %}
                     <form method="post" action="{{ path('app_admin_cms_edit_block_down') }}" class="is-inline">
                         <input type="hidden" name="id" value="{{ cms.id }}">
                         <input type="hidden" name="blockId" value="{{ block.id }}">
@@ -98,16 +104,6 @@
                     'block': block.blockObject,
                     'blockImage': block.image,
                 } %}
-                {% if anchors[loop.index0] is defined %}
-                    {% set anchorLink = app.request.schemeAndHttpHost ~ '/' ~ editLocale ~ '/' ~ cms.slug ~ '#' ~ anchors[loop.index0] %}
-                    <p class="is-size-7 has-text-grey mt-1">
-                        {{ 'admin_cms.block_anchor_link'|trans }}
-                        <code data-cms-anchor-link>{{ anchorLink }}</code>
-                        <button type="button" class="button-as-icon" data-cms-anchor-copy title="{{ 'admin_cms.block_anchor_copy'|trans }}">
-                            <span class="icon"><i class="fa fa-copy"></i></span>
-                        </button>
-                    </p>
-                {% endif %}
             </div>
         {% endfor %}
     </div>

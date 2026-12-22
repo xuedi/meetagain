@@ -3,9 +3,9 @@
 namespace App\EventSubscriber;
 
 use App\Controller\SecurityController;
+use App\Service\Http\NavigationDetector;
 use Override;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Routing\Exception\ExceptionInterface as RoutingException;
@@ -34,6 +34,7 @@ readonly class KernelRequestSubscriber implements EventSubscriberInterface
 
     public function __construct(
         private UrlMatcherInterface $urlMatcher,
+        private NavigationDetector $navigation,
     ) {}
 
     #[Override]
@@ -55,19 +56,9 @@ readonly class KernelRequestSubscriber implements EventSubscriberInterface
         $request = $event->getRequest();
 
         $isJumpBackEligible = $this->isJumpBackEligible($request->attributes->get('_route'), $request->getPathInfo());
-        if ($request->getMethod() === 'GET' && $request->hasPreviousSession() && $isJumpBackEligible && $this->isPageNavigation($request)) {
+        if ($request->getMethod() === 'GET' && $request->hasPreviousSession() && $isJumpBackEligible && $this->navigation->isNavigation($request)) {
             $request->getSession()->set('redirectUrl', $request->getRequestUri());
         }
-    }
-
-    private function isPageNavigation(Request $request): bool
-    {
-        $fetchDestination = $request->headers->get('Sec-Fetch-Dest');
-        if ($fetchDestination !== null) {
-            return $fetchDestination === 'document';
-        }
-
-        return str_contains((string) $request->headers->get('Accept', ''), 'text/html');
     }
 
     public function isJumpBackPath(string $uri): bool

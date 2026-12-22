@@ -100,16 +100,12 @@
                             <span class="icon"><i class="fas fa-trash"></i></span>
                             <span>{{ 'member.admin_action_remove_avatar'|trans }}</span>
                         </a>
-                        <a data-action="member-moderate-click" data-action-place="restrict" href="{{ path('app_member_restrict', {'id': userDetails.id}) }}"
-                           class="button is-small"
-                           data-post
-                           data-csrf-token="{{ csrf_token('app_member_restrict' ~ userDetails.id) }}">
-                            <span class="icon"><i class="fas fa-ban {% if userDetails.restricted %}has-text-danger{% endif %}"></i></span>
-                            <span>{{ 'member.admin_action_restrict_user'|trans }}</span>
-                            {% if userDetails.restricted %}
-                                <span class="icon"><i class="fas fa-check"></i></span>
-                            {% endif %}
-                        </a>
+                        {% if canRestrict and not isRestricted %}
+                            <button data-action="member-moderate-click" data-action-place="restrict" type="button" class="button is-small" data-confirm-open="member-restrict-confirm">
+                                <span class="icon"><i class="fas fa-lock"></i></span>
+                                <span>{{ 'member.admin_action_restrict_user'|trans }}</span>
+                            </button>
+                        {% endif %}
                         <a data-action="member-moderate-click" data-action-place="verify" href="{{ path('app_member_verify', {'id': userDetails.id}) }}"
                            class="button is-small"
                            data-post
@@ -122,9 +118,18 @@
                         </a>
                     </div>
                 </div>
+                {% include '_components/restriction_cases.html.twig' with {member: userDetails} only %}
             {% endif %}
 
         </div>
     </section>
+
+    {% if canModerate and canRestrict and not isRestricted %}
+        {% include '_components/restrict_modal.html.twig' with {
+            formAction: path('app_member_restrict', {id: userDetails.id}),
+            csrfToken: 'app_member_restrict' ~ userDetails.id,
+            place: restrictionPlace,
+        } only %}
+    {% endif %}
 
 {% endblock %}

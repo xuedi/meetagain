@@ -13,6 +13,7 @@ use App\Activity\Messages\AdminMemberUnrestricted;
 use App\Activity\Messages\AdminMemberUnverified;
 use App\Activity\Messages\AdminMemberVerified;
 use App\Activity\Messages\RegistrationEmailConfirmed;
+use App\Emails\Types\MemberRestrictedEmail;
 use App\Emails\Types\WelcomeEmail;
 use App\Entity\User;
 use App\EntityActionDispatcher;
@@ -31,7 +32,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 readonly class UserService
 {
     public const array ALLOWED_ROLES = ['user', 'admin'];
-    public const array ALLOWED_FLAGS = ['verified', 'restricted'];
+    public const array ALLOWED_FLAGS = ['verified'];
+    private const int MAX_REASON_LENGTH = 2000;
     private const array ALLOWED_STATUS_TRANSITIONS = [
         UserStatus::EmailVerified->value => [UserStatus::Active, UserStatus::Denied],
         UserStatus::Active->value => [UserStatus::Blocked],
@@ -49,6 +51,7 @@ readonly class UserService
         private EntityActionDispatcher $dispatcher,
         private ActivityService $activityService,
         private WelcomeEmail $welcomeEmail,
+        private MemberRestrictedEmail $restrictedEmail,
         private TranslatorInterface $translator,
         private ClockInterface $clock,
         #[AutowireIterator(DeletionBlockerInterface::class)]
@@ -186,18 +189,49 @@ readonly class UserService
         return $newValue;
     }
 
-    public function toggleRestricted(User $actor, User $target): bool
+    public function restrict(User $actor, User $target, string $reason): void
     {
         $this->assertStructural($actor, $target);
+        if ($target->getRole() === UserRole::Admin) {
+            throw ActionException::adminTarget();
+        }
+        if ($target->isRestricted() === true) {
+            throw ActionException::noOp();
+        }
+        $cleanReason = $this->requiredReason($reason);
 
-        $newValue = !$target->isRestricted();
-        $target->setRestricted($newValue);
+        $target->setRestricted(true);
+        $target->setRestrictedAt($this->clock->now());
+        $target->setRestrictionReason($cleanReason);
         $this->em->flush();
 
-        $type = $newValue ? AdminMemberRestricted::TYPE : AdminMemberUnrestricted::TYPE;
-        $this->activityService->log($type, $actor, ['user_id' => $target->getId()]);
+        $this->activityService->log(AdminMemberRestricted::TYPE, $actor, ['user_id' => $target->getId()]);
+        $this->restrictedEmail->send(['user' => $target, 'reason' => $cleanReason]);
+    }
 
-        return $newValue;
+    public function liftRestriction(User $actor, User $target): void
+    {
+        $this->assertStructural($actor, $target);
+        if ($target->isRestricted() !== true) {
+            throw ActionException::noOp();
+        }
+
+        $target->setRestricted(false);
+        $target->setRestrictedAt(null);
+        $target->setRestrictionReason(null);
+        $this->em->flush();
+
+        $this->activityService->log(AdminMemberUnrestricted::TYPE, $actor, ['user_id' => $target->getId()]);
+    }
+
+    /**
+     * @throws ActionException when nothing is left of the text
+     */
+    public function requiredReason(string $reason): string
+    {
+        $cleaned = trim(mb_substr(trim($reason), 0, self::MAX_REASON_LENGTH));
+
+        return $cleaned === '' ? throw ActionException::missingReason() : $cleaned;
     }
 
     public function transitionStatus(User $actor, User $target, UserStatus $newStatus, ?DateTimeImmutable $blockedUntil = null): void

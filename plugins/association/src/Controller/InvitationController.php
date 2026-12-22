@@ -4,6 +4,7 @@ namespace Plugin\Association\Controller;
 
 use App\Controller\AbstractController;
 use App\Entity\User;
+use App\Security\OpenWhileRestricted;
 use Plugin\Association\Entity\Invitation;
 use Plugin\Association\Entity\Organization;
 use Plugin\Association\Service\InvitationService;
@@ -53,6 +54,7 @@ final class InvitationController extends AbstractController
     }
 
     #[Route('/accept', name: 'app_association_invitation_accept', methods: ['POST'])]
+    #[OpenWhileRestricted]
     #[IsGranted('ROLE_USER')]
     public function accept(Request $request, #[SensitiveParameter] string $token): Response
     {

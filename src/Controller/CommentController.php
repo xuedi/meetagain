@@ -9,6 +9,7 @@ use App\Comment\InvalidContentException;
 use App\Comment\TargetProviderInterface;
 use App\Comment\TargetRegistry;
 use App\Entity\Comment;
+use App\Security\OpenWhileRestricted;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Request;
@@ -105,6 +106,7 @@ final class CommentController extends AbstractController
         requirements: ['targetType' => '[a-z_]+', 'targetId' => '\d+', 'id' => '\d+'],
         methods: ['POST'],
     )]
+    #[OpenWhileRestricted]
     #[IsGranted('ROLE_USER')]
     public function delete(Request $request, string $targetType, int $targetId, int $id): Response
     {

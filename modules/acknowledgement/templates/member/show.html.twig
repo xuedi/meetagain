@@ -1,0 +1,110 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block javascripts %}
+    <script src="{{ asset('js/vendor/fancybox.umd.js') }}"></script>
+    <script src="{{ asset('js/cms-map.js') }}" defer></script>
+{% endblock %}
+
+{% block body %}
+    {% set acceptLabel = isMandatory ? 'review_page_version.button_accept_mandatory' : 'review_page_version.button_acknowledge' %}
+
+    <section class="section">
+        <div class="container">
+
+            <div class="is-flex is-flex-wrap-wrap is-justify-content-space-between is-align-items-center is-gap-2 mb-5">
+                <div>
+                    <h1 class="title is-4">{{ title }}</h1>
+                    <p class="subtitle is-6">
+                        {{ (diff ? 'review_page_version.intro_diff' : 'review_page_version.intro_full')|trans({'%date%': version.approvedAt|display_date, '%previous%': previous ? previous.approvedAt|display_date : ''}) }}
+                    </p>
+                </div>
+                {% if previous %}
+                    <a data-action="acknowledgement-view-click" href="{{ path('app_review_page_version', diff ? {id: version.id} : {id: version.id, changes: 1}) }}" class="button is-small">
+                        <span class="icon"><i class="fa fa-{{ diff ? 'file-lines' : 'code-compare' }}"></i></span>
+                        <span>{{ (diff ? 'review_page_version.button_full_text' : 'review_page_version.button_changes')|trans }}</span>
+                    </a>
+                {% endif %}
+            </div>
+
+            {% embed '_components/info_layout.html.twig' with {key: 'review_page_version.info', width: 'aside'} %}
+                {% block info_main %}
+                    {% if diff %}
+                        {% if diff.titleBefore != diff.titleAfter %}
+                            {% include '_components/value_diff.html.twig' with {before: diff.titleBefore, after: diff.titleAfter} only %}
+                        {% endif %}
+                        {% for block in diff.blocks|filter(block => block.change.value != 'unchanged') %}
+                            <div class="box">
+                                {% include '@Acknowledgement/_block_diff.html.twig' with {block: block} only %}
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="box">{{ body|raw }}</div>
+                    {% endif %}
+
+                    <div class="box mt-5">
+                        {% if record %}
+                            <span class="tag is-medium {{ record.outcome.tagVariant }}">{{ record.outcome.label|trans({'%date%': record.recordedAt|display_datetime}) }}</span>
+                        {% else %}
+                            <div class="buttons">
+                                <a data-action="acknowledgement-accept-click" href="{{ path('app_review_page_version_acknowledge', {id: version.id}) }}"
+                                   class="button is-success"
+                                   data-post
+                                   data-csrf-token="{{ csrf_token('page_version_acknowledged' ~ version.id) }}">
+                                    {{ acceptLabel|trans }}
+                                </a>
+                                {% if mayDecline and isMandatory %}
+                                    <button data-action="acknowledgement-decline-click" type="button" class="button is-danger is-outlined" data-confirm-open="page-version-decline">
+                                        {{ 'review_page_version.button_decline'|trans }}
+                                    </button>
+                                {% elseif mayDecline %}
+                                    <a data-action="acknowledgement-decline-click" href="{{ path('app_review_page_version_decline', {id: version.id}) }}"
+                                       class="button is-danger is-outlined"
+                                       data-post
+                                       data-csrf-token="{{ csrf_token('page_version_declined' ~ version.id) }}">
+                                        {{ 'review_page_version.button_decline'|trans }}
+                                    </a>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endblock %}
+                {% block info_boxes %}
+                    <div class="box has-background-info-light">
+                        <h2 class="title is-5">{{ 'review_page_version.info_1_title'|trans }}</h2>
+                        <div class="content">
+                            <p>{{ 'review_page_version.info_1_p1'|trans }}</p>
+                        </div>
+                    </div>
+                    <div class="box has-background-info-light">
+                        <h2 class="title is-5">{{ 'review_page_version.info_2_title'|trans }}</h2>
+                        <div class="content">
+                            <p>{{ (isMandatory ? 'review_page_version.info_2_p1_mandatory' : 'review_page_version.info_2_p1')|trans }}</p>
+                            <ul>
+                                <li>{{ 'review_page_version.info_2_li1'|trans({'%button%': '<strong>' ~ acceptLabel|trans ~ '</strong>'})|raw }}</li>
+                                <li>{{ (isMandatory ? 'review_page_version.info_2_li2_mandatory' : 'review_page_version.info_2_li2')|trans({'%button%': '<strong>' ~ 'review_page_version.button_decline'|trans ~ '</strong>'})|raw }}</li>
+                            </ul>
+                        </div>
+                    </div>
+                {% endblock %}
+            {% endembed %}
+
+            <a href="{{ path('app_profile_review') }}" class="is-size-7">{{ 'review_page_version.link_back'|trans }}</a>
+
+        </div>
+    </section>
+
+    {% if isMandatory and mayDecline %}
+        {% include '_components/confirm_modal.html.twig' with {
+            'id': 'page-version-decline',
+            'title': 'review_page_version.decline_title'|trans,
+            'text': 'review_page_version.decline_text'|trans,
+            'buttonLabel': 'review_page_version.decline_button'|trans,
+            'icon': '',
+            'buttonUrl': path('app_review_page_version_decline', {id: version.id}),
+            'csrfToken': 'page_version_declined' ~ version.id,
+        } only %}
+    {% endif %}
+
+{% endblock %}

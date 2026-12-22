@@ -1,0 +1,79 @@
+# The Acknowledgement module's perimeter, pulled into core's run by `extends` in tests/config/mago.toml.
+# Paths resolve against the project root. See modules/README.md, "Mago Guard holds the perimeter in both directions".
+
+[analyzer]
+excludes = ["modules/acknowledgement/tests/"]
+
+[[guard.perimeter.restrictions]]
+dependency = "Module\\Acknowledgement\\Internal\\**"
+allow-from = ["Module\\Acknowledgement\\**"]
+
+[[guard.perimeter.rules]]
+namespace = "Module\\Acknowledgement\\"
+permit = [
+    "Module\\Acknowledgement\\**",
+    "@global",                                                               # DateTimeImmutable, Override, PHP's own functions
+    "App\\Entity\\User",                                                     # the approving admin and the asked member - the one sanctioned core entity
+    "App\\Controller\\AbstractController",                                   # the member page extends core's controller, as plugin controllers do
+    "App\\Admin\\**",                                                        # tabs, topbar and sections of the admin pages
+    "App\\Controller\\Admin\\Logs\\AbstractLogsController",                  # the pages are a tab of the Logs group
+    "App\\Service\\Notification\\User\\NotificationProviderInterface",       # an unapproved or changed page warns in the bell
+    "App\\Service\\Notification\\User\\NotificationItem",                    # that chain's item type
+    "App\\Service\\Notification\\User\\Level",                               # and its urgency
+    "App\\Service\\Notification\\User\\ReviewNotificationProviderInterface", # members answer in core's review hub
+    "App\\Service\\Notification\\User\\ReviewNotificationItem",              # that chain's item type
+    "App\\Service\\Member\\RestrictionProviderInterface",                    # declining a mandatory page restricts the member
+    "App\\Service\\Member\\Restriction",                                     # that chain's item type
+    "App\\Security\\OpenWhileRestricted",                                    # a restricted member can still accept a page
+    "App\\Enum\\UserRole",                                                   # an admin is never restricted
+    "App\\Service\\Notification\\User\\ReviewService",                       # after an answer: back to the hub while it holds something
+    "App\\Service\\Notification\\Admin\\AdminNotificationProviderInterface", # the same warnings in the admin summary mail
+    "App\\Service\\Notification\\Admin\\AdminNotificationItem",              # that chain's item type
+    "App\\EntityActionInterface",                                            # a member's records go with the account, an edit stamps its page
+    "App\\Enum\\EntityAction",                                               # that chain's action enum
+    "App\\Activity\\ActivityService",                                        # approving and unwatching land in the activity log
+    "App\\Activity\\MessageAbstract",                                        # the activity messages extend core's base
+    "Doctrine\\**",
+    "Symfony\\**",
+    "Twig\\**",
+    "Psr\\**",
+]
+
+# The module's tests reach what its code may, plus PHPUnit and the shared module test harness - no
+# other core test helper, and no other core class unless listed here with its reason.
+[[guard.perimeter.rules]]
+namespace = "Module\\Acknowledgement\\Tests\\"
+permit = [
+    "Module\\Acknowledgement\\**",
+    "@global",                                                               # DateTimeImmutable, Override, PHP's own functions
+    "App\\Entity\\User",                                                     # the approving admin and the asked member - the one sanctioned core entity
+    "App\\Controller\\AbstractController",                                   # the member page extends core's controller, as plugin controllers do
+    "App\\Admin\\**",                                                        # tabs, topbar and sections of the admin pages
+    "App\\Controller\\Admin\\Logs\\AbstractLogsController",                  # the pages are a tab of the Logs group
+    "App\\Service\\Notification\\User\\NotificationProviderInterface",       # an unapproved or changed page warns in the bell
+    "App\\Service\\Notification\\User\\NotificationItem",                    # that chain's item type
+    "App\\Service\\Notification\\User\\Level",                               # and its urgency
+    "App\\Service\\Notification\\User\\ReviewNotificationProviderInterface", # members answer in core's review hub
+    "App\\Service\\Notification\\User\\ReviewNotificationItem",              # that chain's item type
+    "App\\Service\\Member\\RestrictionProviderInterface",                    # declining a mandatory page restricts the member
+    "App\\Service\\Member\\Restriction",                                     # that chain's item type
+    "App\\Security\\OpenWhileRestricted",                                    # a restricted member can still accept a page
+    "App\\Enum\\UserRole",                                                   # an admin is never restricted
+    "App\\Service\\Notification\\User\\ReviewService",                       # after an answer: back to the hub while it holds something
+    "App\\Service\\Notification\\Admin\\AdminNotificationProviderInterface", # the same warnings in the admin summary mail
+    "App\\Service\\Notification\\Admin\\AdminNotificationItem",              # that chain's item type
+    "App\\EntityActionInterface",                                            # a member's records go with the account, an edit stamps its page
+    "App\\Enum\\EntityAction",                                               # that chain's action enum
+    "App\\Activity\\ActivityService",                                        # approving and unwatching land in the activity log
+    "App\\Activity\\MessageAbstract",                                        # the activity messages extend core's base
+    "PHPUnit\\**",
+    "Tests\\Module\\**",                                                     # the shared module test harness: ModuleKernel and Members
+    "Doctrine\\**",
+    "Symfony\\**",
+    "Twig\\**",
+    "Psr\\**",
+]
+
+[[guard.perimeter.rules]]
+namespace = "ModuleAcknowledgementMigrations"
+permit = ["**"]

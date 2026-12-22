@@ -4,7 +4,9 @@ namespace App\Repository;
 
 use App\Entity\SupportMessage;
 use App\Entity\SupportRequest;
+use App\Entity\User;
 use App\Enum\SupportMessageAuthor;
+use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use SortDirection;
@@ -30,6 +32,25 @@ class SupportMessageRepository extends ServiceEntityRepository
             ->addOrderBy('sm.id', SortDirection::Ascending)
             ->getQuery()
             ->getResult();
+    }
+
+    /** @return list<SupportMessage> oldest first */
+    public function findAboutRestriction(User $requester, string $restriction, ?DateTimeImmutable $since): array
+    {
+        $qb = $this
+            ->createQueryBuilder('sm')
+            ->join('sm.supportRequest', 'sr')
+            ->where('sr.requester = :requester')
+            ->andWhere('sr.restriction = :restriction')
+            ->setParameter('requester', $requester)
+            ->setParameter('restriction', $restriction)
+            ->orderBy('sm.createdAt', SortDirection::Ascending)
+            ->addOrderBy('sm.id', SortDirection::Ascending);
+        if ($since !== null) {
+            $qb->andWhere('sr.createdAt >= :since')->setParameter('since', $since);
+        }
+
+        return $qb->getQuery()->getResult();
     }
 
     public function countForRequest(SupportRequest $request): int

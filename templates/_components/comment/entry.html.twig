@@ -56,12 +56,14 @@
                     {% if is_granted('ROLE_USER') %}
                         <div class="level-right">
                             {% if comment.user and app.user and comment.user.id != app.user.id %}
+                                {% if not is_restricted_here() %}
                                 <a data-action="comment-reply-click" class="level-item replyButton" data-comment="{{ comment.content }}"
                                    title="{{ 'comment.action_reply'|trans }}">
                                     <span class="icon is-small">
                                         <i class="fas fa-reply" aria-hidden="true"></i>
                                     </span>
                                 </a>
+                                {% endif %}
                                 <a class="level-item" href="{{ path('app_report_subject', {'type': 'comment', 'id': comment.id}) }}"
                                    title="{{ 'comment.action_report'|trans }}">
                                     <span class="icon is-small">
@@ -157,7 +159,7 @@
                     {% endif %}
                 {% endfor %}
             {% endif %}
-            {% if comment.user and app.user and comment.user.id == app.user.id %}
+            {% if comment.user and app.user and comment.user.id == app.user.id and not is_restricted_here() %}
                 <details class="comment-edit mt-2" data-action="comment-edit-open">
                     <summary class="is-size-7 has-text-link">{{ 'comment.action_edit'|trans }}</summary>
                     <form data-action="comment-edit-submit" method="post" class="mt-2"

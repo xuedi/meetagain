@@ -15,6 +15,7 @@ use App\Item\ListRegistry;
 use App\Item\Tag\AssignmentFormHelper;
 use App\Item\Tag\TagService;
 use App\Item\TranslationFormHelper;
+use App\Security\OpenWhileRestricted;
 use App\Service\Event\EventService;
 use App\Service\Member\BlockingService;
 use App\Service\Member\UserService;
@@ -248,6 +249,7 @@ final class PhotoController extends AbstractController
     }
 
     #[Route('/{id}/delete', name: 'app_plugin_photos_photo_delete', methods: ['POST'], requirements: ['id' => '\d+'])]
+    #[OpenWhileRestricted]
     #[IsGranted('ROLE_USER')]
     public function delete(int $id, Request $request): Response
     {

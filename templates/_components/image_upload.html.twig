@@ -29,6 +29,7 @@
                 {% include '_components/image.html.twig' with {'image': image} %}
             </figure>
         </div>
+        {% if not is_restricted_here() %}
         <div class="card-content is-overlay">
             <a data-action="image-upload-open"{% if action_place is defined %} data-action-place="{{ action_place }}"{% endif %} href="#" class="button is-link modalTrigger" data-modal-url="{{ modalUrl }}">
                 <span class="icon">
@@ -68,5 +69,6 @@
                 {% endif %}
             {% endif %}
         </div>
+        {% endif %}
     </div>
 {% endif %}

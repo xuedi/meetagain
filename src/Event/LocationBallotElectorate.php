@@ -34,6 +34,6 @@ final readonly class LocationBallotElectorate implements ElectorateProviderInter
 
         $event = $this->events->find($subject->id);
 
-        return $event instanceof Event && $this->security->isGranted(PermissionAttribute::EVENT_RSVP, $event);
+        return $event instanceof Event && $this->security->isGranted(PermissionAttribute::EVENT_VOTE, $event);
     }
 }

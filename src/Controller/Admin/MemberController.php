@@ -135,10 +135,27 @@ final class MemberController extends AbstractController implements AdminNavigati
         }
 
         try {
-            match ($flag) {
-                'verified' => $this->userService->toggleVerified($this->getAuthedUser(), $user),
-                'restricted' => $this->userService->toggleRestricted($this->getAuthedUser(), $user),
-            };
+            match ($flag) { 'verified' => $this->userService->toggleVerified($this->getAuthedUser(), $user) };
+        } catch (ActionException $e) {
+            $this->handleFailure($e);
+        }
+
+        return $this->redirectToRoute('app_admin_member_edit', ['id' => $user->getId()]);
+    }
+
+    #[Route('/{id}/restrict', name: 'app_admin_member_restrict', methods: ['POST'])]
+    #[IsGranted('ROLE_ADMIN')]
+    public function restrict(User $user, Request $request): Response
+    {
+        $this->denyAccessUnlessGranted(PermissionAttribute::MEMBER_UPDATE, $user);
+        $this->assertAccessible($user);
+
+        if (!$this->isCsrfTokenValid('member_restrict_' . $user->getId(), $request->request->getString('_token'))) {
+            throw new BadRequestHttpException('Invalid CSRF token.');
+        }
+
+        try {
+            $this->userService->restrict($this->getAuthedUser(), $user, $request->request->getString('reason'));
         } catch (ActionException $e) {
             $this->handleFailure($e);
         }
@@ -197,6 +214,8 @@ final class MemberController extends AbstractController implements AdminNavigati
             ActionFailure::SystemUser => throw $this->createAccessDeniedException('Cannot modify system users.'),
             ActionFailure::DeletionBlocked => $this->addFlash('error', $e->getMessage()),
             ActionFailure::Erased => $this->addFlash('error', 'admin_member.flash_restore_erased'),
+            ActionFailure::AdminTarget => $this->addFlash('error', 'restriction.flash_admin_target'),
+            ActionFailure::MissingReason => $this->addFlash('error', 'restriction.flash_missing_reason'),
             default => null,
         };
     }

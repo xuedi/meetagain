@@ -5,6 +5,7 @@ namespace Plugin\Boardgames\Controller;
 use App\Activity\ActivityService;
 use App\Controller\AbstractController;
 use App\Entity\Event;
+use App\Security\OpenWhileRestricted;
 use App\Service\Event\EventService;
 use Plugin\Boardgames\Activity\Messages\GamePledged;
 use Plugin\Boardgames\Activity\Messages\PledgeWithdrawn;
@@ -65,6 +66,7 @@ final class PledgeController extends AbstractController
     }
 
     #[Route('/{id}/withdraw', name: 'app_plugin_boardgames_pledge_withdraw', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function withdraw(int $id, Request $request): Response
     {
         if (!$this->isCsrfTokenValid('app_plugin_boardgames_pledge_withdraw' . $id, (string) $request->request->get('_token'))) {

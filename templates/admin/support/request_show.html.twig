@@ -56,7 +56,7 @@
                         {% endif %}
                         <tr>
                             <th>{{ 'admin_support.col_channel'|trans }}</th>
-                            <td>{{ request.channel.label()|trans }}</td>
+                            <td>{{ (isOnRestrictionPage ? 'admin_support.channel_restriction' : request.channel.label())|trans }}</td>
                         </tr>
                         {% for label, value in details %}
                             <tr>

@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\Session\Consent;
 use App\Enum\ConsentType;
 use App\Form\CookieConsentType;
+use App\Security\OpenWhileRestricted;
 use App\Service\Config\LocaleCookieService;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -18,6 +19,7 @@ final class CookieController extends AbstractController
     ) {}
 
     #[Route('/', name: 'app_cookie', methods: ['GET', 'POST'])]
+    #[OpenWhileRestricted]
     public function index(Request $request): Response
     {
         $consent = Consent::getBySession($request->getSession());

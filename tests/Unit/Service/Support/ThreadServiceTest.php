@@ -16,11 +16,15 @@ use App\Enum\SupportRequestStatus;
 use App\Repository\SupportMessageRepository;
 use App\Repository\SupportRequestRepository;
 use App\Repository\SupportRequestViewRepository;
+use App\Service\Member\Restriction;
+use App\Service\Member\RestrictionProviderInterface;
+use App\Service\Member\Restrictions;
 use App\Service\Security\ContentSanitizer;
 use App\Service\Support\ThreadService;
 use App\Service\Support\VisibilityResolver;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
@@ -281,6 +285,26 @@ class ThreadServiceTest extends TestCase
         static::assertNull($view);
     }
 
+    #[TestWith(['account', true])]
+    #[TestWith(['group-1', false])]
+    #[TestWith([null, false])]
+    public function testARequestIsShownOnTheRestrictionPageOnlyWhileThatRestrictionHolds(?string $about, bool $expected): void
+    {
+        // Arrange
+        $request = new SupportRequest()
+            ->setRequester(new UserStub()->setId(7))
+            ->setRestriction($about);
+        $provider = $this->createStub(RestrictionProviderInterface::class);
+        $provider->method('getRestrictions')->willReturn([new Restriction('account', 'restriction.source_account', true)]);
+        $service = $this->createService(restrictions: new Restrictions([$provider]));
+
+        // Act
+        $isShown = $service->isShownOnRestrictionPage($request);
+
+        // Assert
+        static::assertSame($expected, $isShown);
+    }
+
     public function testForgetViewsDeletesOnlyTheViewsOfReadableRequests(): void
     {
         // Arrange
@@ -313,6 +337,7 @@ class ThreadServiceTest extends TestCase
         ?ActivityService $activity = null,
         ?SupportRequestViewRepository $viewRepo = null,
         ?VisibilityResolver $visibilityResolver = null,
+        ?Restrictions $restrictions = null,
     ): ThreadService {
         $config = new HtmlSanitizerConfig()->allowSafeElements();
 
@@ -326,6 +351,7 @@ class ThreadServiceTest extends TestCase
             $activity ?? $this->createStub(ActivityService::class),
             $viewRepo ?? $this->createStub(SupportRequestViewRepository::class),
             $visibilityResolver ?? $this->createStub(VisibilityResolver::class),
+            $restrictions ?? new Restrictions([]),
         );
     }
 }

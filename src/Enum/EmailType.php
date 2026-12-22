@@ -23,6 +23,7 @@ enum EmailType: string
     case ItemReportReceipt = 'item_report_receipt';
     case ItemReportDecision = 'item_report_decision';
     case ModerationWarning = 'moderation_warning';
+    case MemberRestricted = 'member_restricted';
     case ModerationAction = 'moderation_action';
     case ModerationDecision = 'moderation_decision';
     case AccountDeletion = 'account_deletion';

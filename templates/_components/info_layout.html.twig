@@ -12,12 +12,14 @@
     Used in:    templates/profile/config/_layout.html.twig, town_hall/index.html.twig, support/index.html.twig,
                 security/login, register, reset and reset_password, error/500.html.twig;
                 association membership/_layout.html.twig and membership/invitation.html.twig;
-                circulation tabs/trust.html.twig;
+                circulation tabs/trust.html.twig; acknowledgement member/show.html.twig and admin/show.html.twig;
+                admin/support/moderation/show.html.twig;
                 admin/system/theme/gallery/comp_info_layout.html.twig
     Parameters:
         - key        (string, required)  -- translation prefix of the boxes and the stored preference key
         - width      (string, optional)  -- 'split' (is-7 / is-5 from tablet up) or 'aside' (content fills, narrow
-                                           info from desktop up, stacked below); default: 'split'
+                                           info from desktop up, stacked below) or 'aside-wide' (the
+                                           same with a wider info column); default: 'split'
         - hideable   (bool, optional)    -- false keeps the boxes visible with no toggle; default: true
         - parameters (map, optional)     -- translation parameters for every box string; default: {}
         - link       (map, optional)     -- {url, label, icon} closing the last translated box; default: none
@@ -29,9 +31,10 @@
 #}
 {% set parameters = parameters|default({}) %}
 {% set canHide = (hideable ?? true) and app.user is not null %}
-{% set isAside = (width|default('split')) == 'aside' %}
+{% set width = width|default('split') %}
+{% set isAside = width in ['aside', 'aside-wide'] %}
 {% set columnsClass = isAside ? 'columns is-desktop' : 'columns' %}
-{% set asideClass = isAside ? 'is-3-desktop' : 'is-5' %}
+{% set asideClass = {'aside': 'is-3-desktop', 'aside-wide': 'is-4-desktop'}[width] ?? 'is-5' %}
 {% set mainClass = isAside ? '' : 'is-7' %}
 {% set main %}{% block info_main %}{% endblock %}{% endset %}
 {% set boxes %}

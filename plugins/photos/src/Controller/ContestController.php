@@ -3,6 +3,7 @@
 namespace Plugin\Photos\Controller;
 
 use App\Controller\AbstractController;
+use App\Security\OpenWhileRestricted;
 use App\Service\Seo\BreadcrumbBuilder;
 use Module\Ballot\Contract\BallotInterface;
 use Module\Ballot\Contract\BallotView;
@@ -83,6 +84,7 @@ final class ContestController extends AbstractController
     }
 
     #[Route('/{id}/withdraw', name: 'app_plugin_photos_contest_withdraw', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[OpenWhileRestricted]
     #[IsGranted('ROLE_USER')]
     public function withdraw(int $id, Request $request): Response
     {

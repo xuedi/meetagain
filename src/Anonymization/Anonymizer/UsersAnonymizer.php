@@ -28,7 +28,7 @@ readonly class UsersAnonymizer implements AnonymizerInterface
         return [
             Claim::columns(
                 'user',
-                rewritten: ['name', 'email', 'password', 'bio'],
+                rewritten: ['name', 'email', 'password', 'bio', 'restriction_reason'],
                 cleared: ['city_id', 'regcode', 'regcode_expires_at'],
                 kept: ['locale', 'date_style', 'time_style', 'notification_settings', 'hidden_info_panels', 'language_flags'],
             ),
@@ -57,7 +57,7 @@ readonly class UsersAnonymizer implements AnonymizerInterface
                 'erased' => '%@' . User::ERASED_EMAIL_DOMAIN,
             ],
         );
-        $this->scrubber->fill('user', 'bio');
+        $this->scrubber->fill('user', 'bio', 'restriction_reason');
 
         $context->report(sprintf('accounts: %d', $accounts));
     }

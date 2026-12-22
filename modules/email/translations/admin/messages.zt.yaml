@@ -54,6 +54,7 @@ admin_email_templates:
     trigger_item_report_decision: '項目檢舉已處理 - 寄處理結果給檢舉人'
     trigger_support_invitation: '管理人邀請管理員參與某個請求時'
     trigger_moderation_warning: '審核人員警告被檢舉的成員、留言或訊息的作者時'
+    trigger_member_restricted: '管理員或組織者限制成員時'
     trigger_moderation_action: '審核人員移除被檢舉的內容、停權或封鎖作者時 - 向作者說明理由'
     trigger_moderation_decision: '成員檢舉已處理 - 寄處理結果給檢舉人'
     trigger_account_deletion: '成員刪除自己的帳號時 - 寄確認信給該成員'

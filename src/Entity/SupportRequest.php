@@ -76,6 +76,9 @@ class SupportRequest
     #[ORM\Column(length: 5, nullable: true)]
     private ?string $locale = null;
 
+    #[ORM\Column(length: 64, nullable: true)]
+    private ?string $restriction = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -308,6 +311,18 @@ class SupportRequest
     public function setLocale(?string $locale): static
     {
         $this->locale = $locale;
+
+        return $this;
+    }
+
+    public function getRestriction(): ?string
+    {
+        return $this->restriction;
+    }
+
+    public function setRestriction(?string $restriction): static
+    {
+        $this->restriction = $restriction;
 
         return $this;
     }

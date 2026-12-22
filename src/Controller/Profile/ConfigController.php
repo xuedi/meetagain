@@ -15,6 +15,7 @@ use App\Entity\User;
 use App\Form\AccountDeletionType;
 use App\Form\ChangePassword;
 use App\Form\DateStylesType;
+use App\Security\OpenWhileRestricted;
 use App\Security\Permission\Attribute\PermissionAttribute;
 use App\Service\Config\LanguageService;
 use App\Service\Config\LanguageTags;
@@ -84,6 +85,7 @@ final class ConfigController extends AbstractController
     }
 
     #[Route('/date-format', name: 'app_profile_config_date_format', methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function dateFormat(Request $request): Response
     {
         $this->denyAccessUnlessGranted(PermissionAttribute::USER_UPDATE_SELF);
@@ -106,6 +108,7 @@ final class ConfigController extends AbstractController
     }
 
     #[Route('/languages', name: 'app_profile_config_languages', methods: ['GET', 'POST'])]
+    #[OpenWhileRestricted]
     public function languages(Request $request): Response
     {
         $this->denyAccessUnlessGranted(PermissionAttribute::USER_VIEW_SELF);
@@ -134,6 +137,7 @@ final class ConfigController extends AbstractController
     }
 
     #[Route('/password', name: 'app_profile_config_password', methods: ['GET', 'POST'])]
+    #[OpenWhileRestricted]
     public function password(Request $request): Response
     {
         $this->denyAccessUnlessGranted(PermissionAttribute::USER_VIEW_SELF);
@@ -180,6 +184,7 @@ final class ConfigController extends AbstractController
     }
 
     #[Route('/delete', name: 'app_profile_config_delete', methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function delete(Request $request): Response
     {
         $user = $this->getAuthedUser();
@@ -218,6 +223,7 @@ final class ConfigController extends AbstractController
     }
 
     #[Route('/export', name: 'app_profile_config_export', methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function export(Request $request): Response
     {
         $user = $this->getAuthedUser();
@@ -248,6 +254,7 @@ final class ConfigController extends AbstractController
         ],
         methods: ['POST'],
     )]
+    #[OpenWhileRestricted]
     public function toggle(Request $request, string $type): Response
     {
         if (!$this->isCsrfTokenValid('app_profile_config_toggle' . $type, (string) $request->request->get('_token'))) {
@@ -277,6 +284,7 @@ final class ConfigController extends AbstractController
     }
 
     #[Route('/toggleNotification/{type}', name: 'app_profile_config_toggle_notification', methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function toggleNotification(Request $request, string $type): Response
     {
         if (!$this->isCsrfTokenValid('app_profile_config_toggle_notification' . $type, (string) $request->request->get('_token'))) {
@@ -297,6 +305,7 @@ final class ConfigController extends AbstractController
     }
 
     #[Route('/info-panel', name: 'app_profile_config_info_panel', methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function infoPanel(Request $request): Response
     {
         if (!$this->isCsrfTokenValid('info_panel', (string) $request->request->get('_token'))) {
@@ -315,6 +324,7 @@ final class ConfigController extends AbstractController
     }
 
     #[Route('/info-panel/reset', name: 'app_profile_config_info_panel_reset', methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function resetInfoPanels(Request $request): Response
     {
         if (!$this->isCsrfTokenValid('info_panel_reset', (string) $request->request->get('_token'))) {

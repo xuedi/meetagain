@@ -1,0 +1,54 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <div class="table-container">
+            <table class="table is-fullwidth">
+                <thead>
+                <tr>
+                    <th>{{ 'admin_page_version.col_page'|trans }}</th>
+                    <th>{{ 'admin_page_version.col_slug'|trans }}</th>
+                    <th>{{ 'admin_page_version.col_status'|trans }}</th>
+                    <th>{{ 'admin_page_version.col_answers'|trans }}</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for row in rows %}
+                    <tr>
+                        <td>{{ row.title }}</td>
+                        <td class="has-text-grey">{{ row.slug ?? '-' }}</td>
+                        <td><span class="tag {{ row.state.tagVariant }}">{{ row.state.label|trans({'%number%': row.newest ? row.newest.number : 0}) }}</span></td>
+                        <td>
+                            {% if row.asking %}
+                                <a href="{{ path('app_admin_page_version_answers', {'id': row.page.id, 'number': row.asking.number}) }}">
+                                    {{- 'admin_page_version.version_number'|trans({'%number%': row.asking.number}) -}}
+                                </a>:
+                                {% include '@Acknowledgement/admin/_counts.html.twig' with {counts: row.counts} only %}
+                            {% else %}
+                                <span class="has-text-grey">{{ 'admin_page_version.nobody_asked'|trans }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ path('app_admin_page_version_show', {'id': row.page.id}) }}" title="{{ 'admin_page_version.action_details'|trans }}">
+                                <span class="icon"><i class="fa fa-magnifying-glass"></i></span>
+                            </a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="has-text-grey has-text-centered">{{ 'admin_page_version.empty_watched'|trans }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+{% endblock %}

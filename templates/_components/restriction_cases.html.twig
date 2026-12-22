@@ -1,0 +1,59 @@
+{#
+    Restriction Cases - the deciders' side of the section "Restricted" in the member's settings
+
+    One box per restriction the reader decides about: the reason, the conversation with the member, an answer form and
+    the button that lifts it. An admin also sees a restriction only the member can settle. Renders nothing otherwise.
+
+    Used in:    templates/member/view.html.twig, templates/admin/member/edit.html.twig,
+                templates/admin/support/moderation/show.html.twig, and plugin templates
+    Parameters:
+        - member (User, required) - the restricted member
+    Depends on: _components/restriction_conversation.html.twig
+#}
+{% for case in restriction_cases(member) %}
+    {% set restriction = case.restriction %}
+    {% set routeParams = {id: member.id, restriction: restriction.id} %}
+    {% set token = csrf_token('restriction_case' ~ member.id ~ restriction.id) %}
+    <div class="box mt-5" id="restriction-{{ restriction.id }}">
+        <div class="is-flex is-flex-wrap-wrap is-justify-content-space-between is-align-items-center is-gap-2">
+            <h2 class="title is-6 mb-0">
+                <span class="icon"><i class="fa fa-lock" aria-hidden="true"></i></span>
+                {{ restriction.labelKey|trans(restriction.labelParams) }}
+            </h2>
+            {% if case.mayDecide %}
+                <form method="post" action="{{ path('app_restriction_case_lift', routeParams) }}" data-action="restriction-lift-submit">
+                    <input type="hidden" name="_token" value="{{ token }}">
+                    <button class="button is-small">
+                        <span class="icon"><i class="fa fa-unlock"></i></span>
+                        <span>{{ 'restriction.button_lift'|trans }}</span>
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+        {% if restriction.since %}
+            <p class="is-size-7 has-text-grey">{{ 'restriction.since'|trans({'%date%': restriction.since|display_date}) }}</p>
+        {% endif %}
+
+        {% if case.mayDecide %}
+            <blockquote class="notification mt-3 mb-0">{{ (restriction.reason ?? 'restriction.no_reason'|trans)|nl2br }}</blockquote>
+            {% include '_components/restriction_conversation.html.twig' with {messages: case.messages, member: member} only %}
+            {% if case.messages is empty %}
+                <p class="mt-3">{{ 'restriction.case_no_message'|trans }}</p>
+            {% else %}
+                <form method="post" action="{{ path('app_restriction_case_answer', routeParams) }}" data-action="restriction-answer-submit" class="mt-4">
+                    <input type="hidden" name="_token" value="{{ token }}">
+                    <div class="field">
+                        <label class="label" for="restriction-answer-{{ restriction.id }}">{{ 'restriction.case_answer_label'|trans }}</label>
+                        <div class="control">
+                            <textarea class="textarea" id="restriction-answer-{{ restriction.id }}" name="message" rows="3" maxlength="2000" required></textarea>
+                        </div>
+                        <p class="help">{{ 'restriction.case_answer_help'|trans }}</p>
+                    </div>
+                    <button class="button is-primary">{{ 'restriction.message_button'|trans }}</button>
+                </form>
+            {% endif %}
+        {% else %}
+            <p class="mt-3">{{ 'restriction.case_settled_by_member'|trans }}</p>
+        {% endif %}
+    </div>
+{% endfor %}

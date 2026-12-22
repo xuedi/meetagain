@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Comment\AttachmentService;
 use App\Entity\Topic;
 use App\Entity\User;
+use App\Security\OpenWhileRestricted;
 use App\Service\TownHall\AccessService;
 use App\Service\TownHall\InvalidTopicException;
 use App\Service\TownHall\ReplyNotifier;
@@ -132,6 +133,7 @@ final class TownHallController extends AbstractController
     }
 
     #[Route('/forum/{topicId}/mail', name: 'app_townhall_forum_mail', requirements: ['topicId' => '\d+'], methods: ['POST'])]
+    #[OpenWhileRestricted]
     #[IsGranted('ROLE_USER')]
     public function toggleReplyMail(Request $request, int $topicId): Response
     {
@@ -189,6 +191,7 @@ final class TownHallController extends AbstractController
     }
 
     #[Route('/forum/{topicId}/delete', name: 'app_townhall_forum_delete', requirements: ['topicId' => '\d+'], methods: ['POST'])]
+    #[OpenWhileRestricted]
     #[IsGranted('ROLE_USER')]
     public function deleteTopic(Request $request, int $topicId): Response
     {

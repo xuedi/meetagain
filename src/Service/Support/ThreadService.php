@@ -17,6 +17,7 @@ use App\Enum\SupportRequestStatus;
 use App\Repository\SupportMessageRepository;
 use App\Repository\SupportRequestRepository;
 use App\Repository\SupportRequestViewRepository;
+use App\Service\Member\Restrictions;
 use App\Service\Security\ContentSanitizer;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
@@ -42,6 +43,7 @@ readonly class ThreadService
         private ActivityService $activityService,
         private SupportRequestViewRepository $viewRepo,
         private VisibilityResolver $visibilityResolver,
+        private Restrictions $restrictions,
     ) {}
 
     public function findRequest(int $id): ?SupportRequest
@@ -162,7 +164,7 @@ readonly class ThreadService
         $isFirstResponse = !$request->getRespondedBy() instanceof User;
         $message = $this->postAdminMessage($request, $body, $actingAdmin);
 
-        if ($request->getChannel() === SupportChannel::Message) {
+        if ($request->getChannel() === SupportChannel::Message && !$this->isShownOnRestrictionPage($request)) {
             $this->mirrorToInbox($request, $message->getContent(), $isFirstResponse);
         }
 
@@ -171,6 +173,22 @@ readonly class ThreadService
         }
 
         return $message;
+    }
+
+    public function isShownOnRestrictionPage(SupportRequest $request): bool
+    {
+        $requester = $request->getRequester();
+        if (!$requester instanceof User || $request->getRestriction() === null) {
+            return false;
+        }
+
+        foreach ($this->restrictions->of($requester) as $restriction) {
+            if ($restriction->id === $request->getRestriction()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function hasLostRequester(SupportRequest $request): bool

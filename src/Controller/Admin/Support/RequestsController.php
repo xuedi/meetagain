@@ -16,6 +16,7 @@ use App\Entity\User;
 use App\Enum\SupportChannel;
 use App\Form\SupportReplyType;
 use App\Service\Support\RequestDetailProviderInterface;
+use App\Service\Support\RestrictionCases;
 use App\Service\Support\ThreadService;
 use App\Service\Support\VisibilityResolver;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
@@ -38,6 +39,7 @@ final class RequestsController extends AbstractSupportController implements Admi
         TranslatorInterface $translator,
         private readonly SupportInvitationEmail $supportInvitationEmail,
         private readonly ThreadService $threadService,
+        private readonly RestrictionCases $restrictionCases,
         private readonly VisibilityResolver $visibilityResolver,
         #[AutowireIterator(RequestDetailProviderInterface::class)]
         private readonly Traversable $detailProviders,
@@ -125,6 +127,18 @@ final class RequestsController extends AbstractSupportController implements Admi
                 icon: 'circle-check',
                 variant: 'is-warning',
             );
+        $viewer = $this->getUser();
+        $requester = $request->getRequester();
+        $restriction = $request->getRestriction();
+        if ($viewer instanceof User && $requester !== null && $restriction !== null && $this->restrictionCases->mayDecide($viewer, $requester, $restriction)) {
+            $actions[] = new AdminTopActionForm(
+                label: $this->translator->trans('restriction.button_lift'),
+                target: $this->generateUrl('app_restriction_case_lift', ['id' => $requester->getId(), 'restriction' => $restriction]),
+                csrfTokenId: 'restriction_case' . $requester->getId() . $restriction,
+                icon: 'unlock',
+                variant: 'is-warning',
+            );
+        }
         if ($request->canVouchEmail() && $this->isGranted('ROLE_ADMIN')) {
             $actions[] = new AdminTopActionForm(
                 label: $this->translator->trans('admin_support.button_vouch_email'),
@@ -151,6 +165,7 @@ final class RequestsController extends AbstractSupportController implements Admi
             'details' => $this->collectDetails($request),
             'sameIpRequests' => $this->isGranted('ROLE_ADMIN') ? $this->threadService->findOthersFromSameIp($request) : [],
             'isThread' => $isThread,
+            'isOnRestrictionPage' => $this->threadService->isShownOnRestrictionPage($request),
             'viewCount' => $isThread ? $this->threadService->countViews($request) : 0,
             'lastViewAt' => $isThread ? $this->threadService->findLastViewAt($request) : null,
             'adminTop' => $adminTop,

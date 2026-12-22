@@ -44,7 +44,9 @@
         'inlineTypes': inlineTypes,
     } %}
 {% endfor %}
-{% if canComment and is_granted('ROLE_USER') %}
+{% if is_restricted_here() %}
+    {% include '_components/restricted_notice.html.twig' only %}
+{% elseif canComment and is_granted('ROLE_USER') %}
     <form data-action="comment-form-submit" method="post" action="{{ path('app_comment_create', {'targetType': targetType, 'targetId': targetId}) }}"
           {% if attachable %}enctype="multipart/form-data"{% endif %}>
         <input type="hidden" name="_token" value="{{ csrf_token('app_comment_create' ~ targetType ~ targetId) }}">

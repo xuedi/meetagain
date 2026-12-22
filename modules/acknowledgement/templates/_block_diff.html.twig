@@ -1,0 +1,31 @@
+{#
+    Block Diff -- one CMS block of two page versions, paragraph by paragraph
+
+    An unchanged paragraph renders as plain text, a changed one as a before/after pair, an added or removed block
+    whole. A block whose text is the same but whose stored data differs says so.
+
+    Used in:    modules/acknowledgement/templates/admin/show.html.twig,
+                modules/acknowledgement/templates/member/show.html.twig
+    Parameters:
+        - block (BlockDiff, required) -- the compared block
+#}
+{% if block.change.value == 'added' %}
+    {% for paragraph in block.paragraphs %}
+        <p class="mb-3"><ins class="has-background-success-light has-text-success-dark">{{ paragraph.after|nl2br }}</ins></p>
+    {% endfor %}
+{% elseif block.change.value == 'removed' %}
+    {% for paragraph in block.paragraphs %}
+        <p class="mb-3"><del class="has-background-danger-light has-text-danger-dark">{{ paragraph.before|nl2br }}</del></p>
+    {% endfor %}
+{% else %}
+    {% if block.change.value == 'changed' and block.textTheSame %}
+        <p class="has-text-grey mb-3">{{ 'review_page_version.text_unchanged'|trans }}</p>
+    {% endif %}
+    {% for paragraph in block.paragraphs %}
+        {% if paragraph.changed %}
+            {% include '_components/value_diff.html.twig' with {before: paragraph.before ?? '', after: paragraph.after ?? ''} only %}
+        {% else %}
+            <p class="mb-3">{{ paragraph.after|nl2br }}</p>
+        {% endif %}
+    {% endfor %}
+{% endif %}

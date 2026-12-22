@@ -108,6 +108,7 @@ readonly class Erasure implements TaskInterface
         $user->setEmail($placeholder);
         $user->setPassword('!');
         $user->setBio(null);
+        $user->setRestrictionReason(null);
         $user->setCityId(null);
         $user->setRegcode(null);
         $user->setRegcodeExpiresAt(null);

@@ -4,6 +4,7 @@ namespace Module\Circulation\Internal\Controller;
 
 use App\Controller\AbstractController;
 use App\Item\TypeRegistry;
+use App\Security\OpenWhileRestricted;
 use Module\Circulation\Contract\CopyStatus;
 use Module\Circulation\Internal\CirculationService;
 use Module\Circulation\Internal\DashboardService;
@@ -67,6 +68,7 @@ final class CirculationController extends AbstractController
     }
 
     #[Route('/request/{id}/cancel', name: 'app_circulation_request_cancel', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function cancelRequest(Request $request, int $id): RedirectResponse
     {
         $this->guardCsrf($request, 'app_circulation_request_cancel' . $id);
@@ -83,6 +85,7 @@ final class CirculationController extends AbstractController
     }
 
     #[Route('/copy/{id}/finished', name: 'app_circulation_copy_finished', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function markFinished(Request $request, int $id): RedirectResponse
     {
         $this->guardCsrf($request, 'app_circulation_copy_finished' . $id);
@@ -147,6 +150,7 @@ final class CirculationController extends AbstractController
     }
 
     #[Route('/handover/{id}/confirm', name: 'app_circulation_handover_confirm', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function confirmHandover(Request $request, int $id): RedirectResponse
     {
         $this->guardCsrf($request, 'app_circulation_handover_confirm' . $id);
@@ -168,6 +172,7 @@ final class CirculationController extends AbstractController
     }
 
     #[Route('/handover/{id}/cancel', name: 'app_circulation_handover_cancel', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function cancelHandover(Request $request, int $id): RedirectResponse
     {
         $this->guardCsrf($request, 'app_circulation_handover_cancel' . $id);

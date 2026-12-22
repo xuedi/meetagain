@@ -7,6 +7,7 @@ use App\Entity\SupportRequest;
 use App\Entity\SupportRequestView;
 use App\Enum\SecurityEventType;
 use App\Form\SupportThreadReplyType;
+use App\Security\OpenWhileRestricted;
 use App\Service\Security\SecurityService;
 use App\Service\Support\ThreadService;
 use App\Service\Support\VisibilityResolver;
@@ -63,6 +64,7 @@ final class SupportThreadController extends AbstractController
     }
 
     #[Route('/seen', name: 'app_support_thread_seen', methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function seen(Request $request, #[SensitiveParameter] string $token): Response
     {
         $rateLimited = $this->enforceLimiter($this->viewLimiter, $request);
@@ -87,6 +89,7 @@ final class SupportThreadController extends AbstractController
     }
 
     #[Route('/reply', name: 'app_support_thread_reply', methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function reply(Request $request, #[SensitiveParameter] string $token): Response
     {
         $rateLimited = $this->enforceLimiter($this->replyLimiter, $request);
@@ -119,6 +122,7 @@ final class SupportThreadController extends AbstractController
     }
 
     #[Route('/subscribe', name: 'app_support_thread_subscribe', methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function subscribe(Request $request, #[SensitiveParameter] string $token): Response
     {
         $rateLimited = $this->enforceLimiter($this->optinLimiter, $request);

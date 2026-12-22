@@ -7,6 +7,7 @@ use App\Entity\Event;
 use App\Entity\User;
 use App\Filter\Event\EventFilterService;
 use App\Filter\Member\MemberFilterService;
+use App\Security\OpenWhileRestricted;
 use App\Service\Event\EventService;
 use App\Service\Member\UserService;
 use Plugin\Boardgames\Entity\BringRequest;
@@ -105,6 +106,7 @@ final class RequestController extends AbstractController
     }
 
     #[Route('/{id}/decline', name: 'app_plugin_boardgames_request_decline', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function decline(int $id, Request $request): Response
     {
         $bringRequest = $this->requireOwnedRequest($id, $request, 'app_plugin_boardgames_request_decline');
@@ -120,6 +122,7 @@ final class RequestController extends AbstractController
     }
 
     #[Route('/{id}/withdraw', name: 'app_plugin_boardgames_request_withdraw', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function withdraw(int $id, Request $request): Response
     {
         if (!$this->isCsrfTokenValid('app_plugin_boardgames_request_withdraw' . $id, (string) $request->request->get('_token'))) {

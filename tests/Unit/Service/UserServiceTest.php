@@ -3,6 +3,7 @@
 namespace App\Tests\Unit\Service;
 
 use App\Activity\ActivityService;
+use App\Emails\Types\MemberRestrictedEmail;
 use App\Emails\Types\WelcomeEmail;
 use App\EntityActionDispatcher;
 use App\Repository\UserRepository;
@@ -30,6 +31,7 @@ class UserServiceTest extends TestCase
             dispatcher: $this->createStub(EntityActionDispatcher::class),
             activityService: $this->createStub(ActivityService::class),
             welcomeEmail: $this->createStub(WelcomeEmail::class),
+            restrictedEmail: $this->createStub(MemberRestrictedEmail::class),
             translator: $translator,
             clock: new MockClock(),
             deletionBlockers: [],

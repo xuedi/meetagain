@@ -7,6 +7,7 @@ use App\Exception\Event\RsvpRefusedException;
 use App\Filter\Event\EventFilterService;
 use App\Form\CityType;
 use App\Form\ProfileType;
+use App\Security\OpenWhileRestricted;
 use App\Service\Event\EventService;
 use App\Service\Event\RsvpService;
 use App\Service\Member\BlockingService;
@@ -78,6 +79,7 @@ final class ProfileController extends AbstractController
     }
 
     #[Route('/location', name: 'app_profile_location', methods: ['GET', 'POST'])]
+    #[OpenWhileRestricted]
     public function location(Request $request): Response
     {
         if (!$this->directory->hasCities()) {
@@ -150,6 +152,7 @@ final class ProfileController extends AbstractController
     }
 
     #[Route('/toggleRsvp/{event}/', name: 'app_profile_toggle_rsvp', methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function toggleRsvp(Request $request, Event $event, RsvpService $rsvpService): Response
     {
         if (!$this->isCsrfTokenValid('app_profile_toggle_rsvp' . $event->getId(), (string) $request->request->get('_token'))) {

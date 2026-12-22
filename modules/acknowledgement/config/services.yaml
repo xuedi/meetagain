@@ -1,0 +1,13 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Module\Acknowledgement\:
+        resource: '../src/'
+        exclude:
+            - '../src/Contract/{Answer.php,BlockContent.php,LocaleContent.php,PageContent.php,PageReference.php,WaitingVersion.php}'
+            - '../src/Internal/Comparison/{BlockDiff.php,LocaleDiff.php}'
+            - '../src/Internal/Entity/'
+
+    Module\Acknowledgement\Contract\AcknowledgementsInterface: '@Module\Acknowledgement\Internal\Answers'

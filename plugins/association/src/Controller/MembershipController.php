@@ -4,6 +4,7 @@ namespace Plugin\Association\Controller;
 
 use App\Controller\AbstractController;
 use App\Entity\User;
+use App\Security\OpenWhileRestricted;
 use Plugin\Association\Entity\Organization;
 use Plugin\Association\Form\ClaimType;
 use Plugin\Association\Privacy\Consent;
@@ -93,6 +94,7 @@ final class MembershipController extends AbstractController
     }
 
     #[Route('/claim', name: 'app_association_claim', methods: ['POST'])]
+    #[OpenWhileRestricted]
     #[IsGranted('ROLE_USER')]
     public function claim(Request $request): Response
     {
@@ -119,6 +121,7 @@ final class MembershipController extends AbstractController
     }
 
     #[Route('/claim/withdraw', name: 'app_association_claim_withdraw', methods: ['POST'])]
+    #[OpenWhileRestricted]
     #[IsGranted('ROLE_USER')]
     public function withdraw(Request $request): Response
     {
@@ -136,6 +139,7 @@ final class MembershipController extends AbstractController
     }
 
     #[Route('/consent/{kind}', name: 'app_association_consent', requirements: ['kind' => 'listing|photos|publication'], methods: ['POST'])]
+    #[OpenWhileRestricted]
     #[IsGranted('ROLE_USER')]
     public function consent(Request $request, Consent $kind): Response
     {

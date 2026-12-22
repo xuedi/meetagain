@@ -9,9 +9,12 @@ use App\Filter\Member\MemberFilterService;
 use App\Filter\Member\ModerationFilterInterface;
 use App\Service\Media\ImageLocationService;
 use App\Service\Media\ImageService;
+use App\Service\Member\ActionException;
+use App\Service\Member\ActionFailure;
 use App\Service\Member\BlockingService;
 use App\Service\Member\DirectoryCaptionProviderInterface;
 use App\Service\Member\FriendshipService;
+use App\Service\Member\RestrictionScopeInterface;
 use App\Service\Member\UserService;
 use Doctrine\ORM\EntityManagerInterface;
 use Module\Geo\Contract\CityView;
@@ -36,6 +39,7 @@ final class MemberController extends AbstractController
     /**
      * @param iterable<ModerationFilterInterface> $moderationFilters
      * @param iterable<DirectoryCaptionProviderInterface> $captionProviders
+     * @param iterable<RestrictionScopeInterface> $restrictionScopes
      */
     public function __construct(
         private readonly UserService $userService,
@@ -50,6 +54,8 @@ final class MemberController extends AbstractController
         private readonly iterable $moderationFilters,
         #[AutowireIterator(DirectoryCaptionProviderInterface::class)]
         private readonly iterable $captionProviders,
+        #[AutowireIterator(RestrictionScopeInterface::class)]
+        private readonly iterable $restrictionScopes,
     ) {}
 
     #[Route('/{page}', name: self::ROUTE_MEMBER)]
@@ -106,6 +112,7 @@ final class MemberController extends AbstractController
             }
 
             $hasBlockedTarget = $this->blockingService->hasBlocked($currentUser, $userDetails);
+            $scope = $this->restrictionScope($userDetails);
 
             return $this->render(
                 'member/view.html.twig',
@@ -115,6 +122,9 @@ final class MemberController extends AbstractController
                     'isFollow' => $currentUser->getFollowing()->contains($userDetails),
                     'isBlocked' => $hasBlockedTarget,
                     'canModerate' => $this->mayModerate($currentUser, $userDetails),
+                    'canRestrict' => $scope !== null || $this->isGranted('ROLE_ADMIN'),
+                    'restrictionPlace' => $scope?->getName(),
+                    'isRestricted' => $scope === null ? $userDetails->isRestricted() === true : $scope->isRestricted($userDetails),
                     'city' => $this->publicCity($userDetails, $request->getLocale()),
                 ],
                 $response,
@@ -171,8 +181,17 @@ final class MemberController extends AbstractController
     public function restrictUser(Request $request, int $id): Response
     {
         $user = $this->findModeratableMember($request, 'app_member_restrict', $id);
+        $scope = $this->restrictionScope($user);
+        if ($scope === null) {
+            $this->denyAccessUnlessGranted('ROLE_ADMIN');
+        }
 
-        $this->userService->toggleRestricted($this->getAuthedUser(), $user);
+        $reason = $request->request->getString('reason');
+        try {
+            $scope === null ? $this->userService->restrict($this->getAuthedUser(), $user, $reason) : $scope->restrict($this->getAuthedUser(), $user, $reason);
+        } catch (ActionException $e) {
+            $this->flashRestrictionFailure($e);
+        }
 
         return $this->redirectToRoute('app_member_view', ['id' => $id]);
     }
@@ -203,6 +222,29 @@ final class MemberController extends AbstractController
         }
 
         return $user;
+    }
+
+    private function restrictionScope(User $target): ?RestrictionScopeInterface
+    {
+        foreach ($this->restrictionScopes as $scope) {
+            if ($scope->covers($target)) {
+                return $scope;
+            }
+        }
+
+        return null;
+    }
+
+    private function flashRestrictionFailure(ActionException $e): void
+    {
+        $message = match ($e->failure) {
+            ActionFailure::AdminTarget => 'restriction.flash_admin_target',
+            ActionFailure::MissingReason => 'restriction.flash_missing_reason',
+            default => null,
+        };
+        if ($message !== null) {
+            $this->addFlash('error', $message);
+        }
     }
 
     private function directoryCaption(): ?string

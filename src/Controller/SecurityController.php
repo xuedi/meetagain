@@ -17,6 +17,7 @@ use App\EventSubscriber\Security\LoginAttemptSubscriber;
 use App\Form\NewPasswordType;
 use App\Form\PasswordResetType;
 use App\Form\RegistrationType;
+use App\Security\OpenWhileRestricted;
 use App\Service\Member\ConsentService;
 use App\Service\Member\PasswordResetService;
 use App\Service\Member\SignedInRedirectProviderInterface;
@@ -102,6 +103,7 @@ final class SecurityController extends AbstractController
     }
 
     #[Route(path: '/logout', name: 'app_security_logout', methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function logout(Request $request): Response
     {
         if (!$this->isCsrfTokenValid('logout', $request->request->getString('_token'))) {
@@ -220,6 +222,7 @@ final class SecurityController extends AbstractController
     }
 
     #[Route(path: '/reset', name: 'app_reset')]
+    #[OpenWhileRestricted]
     public function reset(Request $request): Response
     {
         $form = $this->createForm(PasswordResetType::class);
@@ -265,6 +268,7 @@ final class SecurityController extends AbstractController
     }
 
     #[Route('/reset/verify/{code}', name: 'app_reset_password')]
+    #[OpenWhileRestricted]
     public function resetPassword(string $code, Request $request): Response
     {
         $user = $this->passwordResetService->findUserByResetCode($code);

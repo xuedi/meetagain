@@ -29,6 +29,7 @@ use App\Form\EventGeoFilterContributor;
 use App\Item\AttachControlBuilder;
 use App\Publisher\EventList\EmptyStateProviderInterface;
 use App\Publisher\PageHeading\PageHeadingProviderInterface;
+use App\Security\OpenWhileRestricted;
 use App\Security\Permission\Attribute\PermissionAttribute;
 use App\Service\Config\SiteNameResolver;
 use App\Service\Event\CalendarFeedService;
@@ -86,6 +87,7 @@ final class EventController extends AbstractController
     ) {}
 
     #[Route('/events', name: self::ROUTE_EVENT)]
+    #[OpenWhileRestricted]
     public function index(Request $request): Response
     {
         $response = $this->getResponse();
@@ -235,6 +237,7 @@ final class EventController extends AbstractController
     }
 
     #[Route('/event/toggleRsvp/{event}/', name: 'app_event_toggle_rsvp', methods: ['POST'])]
+    #[OpenWhileRestricted]
     #[IsGranted('ROLE_USER')]
     public function toggleRsvp(Request $request, Event $event, RsvpService $rsvpService): Response
     {
@@ -252,6 +255,7 @@ final class EventController extends AbstractController
     }
 
     #[Route('/event/rsvpGuests/{event}/{direction}/', name: 'app_event_rsvp_guests', requirements: ['direction' => 'add|remove'], methods: ['POST'])]
+    #[OpenWhileRestricted]
     #[IsGranted('ROLE_USER')]
     public function rsvpGuests(Request $request, Event $event, string $direction, RsvpService $rsvpService): Response
     {
@@ -286,6 +290,7 @@ final class EventController extends AbstractController
     }
 
     #[Route('/event/externalRsvp/{event}/', name: 'app_event_external_rsvp', methods: ['POST'])]
+    #[OpenWhileRestricted]
     #[IsGranted('ROLE_ORGANIZER')]
     public function externalRsvp(Request $request, Event $event, EntityManagerInterface $em): Response
     {

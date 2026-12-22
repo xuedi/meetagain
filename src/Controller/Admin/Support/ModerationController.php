@@ -102,6 +102,7 @@ final class ModerationController extends AbstractSupportController implements Ad
             'history' => $author instanceof User ? $this->reportService->authorHistory($author) : null,
             'removeLabelKey' => $this->reportService->getRemoveLabelKey($report),
             'canBlock' => $this->reportService->canBlockAuthor($report, $admin),
+            'canRestrict' => $this->reportService->canRestrictAuthor($report, $admin),
             'canWarn' => $this->reportService->canWarnAuthor($report, $admin),
             'suspensionDays' => self::SUSPENSION_DAYS,
             'decideTokenId' => self::DECIDE_TOKEN . $reportId,
@@ -138,6 +139,18 @@ final class ModerationController extends AbstractSupportController implements Ad
         $note = $this->requiredNote($request);
         if ($note !== null) {
             $this->reportService->blockAuthor($report, $this->getAdmin(), $note);
+        }
+
+        return $this->redirectToRoute('app_admin_support_moderation_show', ['id' => $id]);
+    }
+
+    #[Route('/{id}/restrict', name: 'app_admin_support_moderation_restrict', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function restrict(Request $request, int $id): Response
+    {
+        $report = $this->findValidatedReport($request, $id);
+        $note = $this->requiredNote($request);
+        if ($note !== null) {
+            $this->reportService->restrictAuthor($report, $this->getAdmin(), $note);
         }
 
         return $this->redirectToRoute('app_admin_support_moderation_show', ['id' => $id]);

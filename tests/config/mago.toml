@@ -20,6 +20,7 @@
 # every module is listed; tests/Unit/ModulePerimeterTest.php fails if one is missing.
 extends = [
     "mago-rules.toml",
+    "../../modules/acknowledgement/mago.toml",
     "../../modules/ballot/mago.toml",
     "../../modules/circulation/mago.toml",
     "../../modules/email/mago.toml",

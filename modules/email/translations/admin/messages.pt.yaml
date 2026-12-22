@@ -54,6 +54,7 @@ admin_email_templates:
     trigger_item_report_decision: 'uma denúncia de item é resolvida - decisão para quem denunciou'
     trigger_support_invitation: 'um Steward convida os administradores para um pedido'
     trigger_moderation_warning: 'um moderador avisa o autor de um membro, comentário ou mensagem denunciado'
+    trigger_member_restricted: 'um administrador ou organizador restringe um membro'
     trigger_moderation_action: 'a moderação remove conteúdo denunciado, suspende ou bloqueia o autor - fundamentação ao autor'
     trigger_moderation_decision: 'uma denúncia de membro é resolvida - decisão para quem denunciou'
     trigger_account_deletion: 'um membro apaga a própria conta - confirmação para o membro'
