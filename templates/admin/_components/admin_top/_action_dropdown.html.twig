@@ -15,7 +15,7 @@
                    class="dropdown-item is-flex is-justify-content-space-between{% if option.isActive %} is-active{% endif %}">
                     <span>{{ option.label }}</span>
                     {% if option.count is not null %}
-                        <span class="has-text-grey is-size-7 ml-3">({{ option.count }})</span>
+                        <span class="is-size-7 ml-3{{ option.isActive ? '' : ' has-text-grey' }}">({{ option.count }})</span>
                     {% endif %}
                 </a>
             {% endfor %}
