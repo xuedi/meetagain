@@ -498,6 +498,8 @@ admin_logs:
     summary_total_entries: 'Einträge'
     summary_with_errors: 'mit Fehlern'
     summary_with_warnings: 'mit Warnungen'
+    type_filter_label: 'Typ:'
+    type_filter_all: 'Alle'
     level_filter_label: 'Level:'
     level_filter_all: 'Alle'
     level_filter_problems: 'Alle Probleme'

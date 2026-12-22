@@ -34,7 +34,7 @@ class ActivityRepository extends ServiceEntityRepository
      * @param array<string, DateTimeImmutable|null> $sinceByRange
      * @return array{total: int, ranges: array<string, int>}
      */
-    public function countByRange(array $sinceByRange, ?int $userId = null): array
+    public function countByRange(array $sinceByRange, ?int $userId = null, ?string $type = null): array
     {
         $qb = $this->createQueryBuilder('a')->select('COUNT(a.id) AS total');
         $aliases = [];
@@ -42,6 +42,9 @@ class ActivityRepository extends ServiceEntityRepository
             $conditions = [];
             if ($userId !== null) {
                 $conditions[] = 'IDENTITY(a.user) = :user';
+            }
+            if ($type !== null) {
+                $conditions[] = 'a.type = :type';
             }
             if ($sinceByRange[$range] !== null) {
                 $conditions[] = 'a.createdAt >= :since' . $index;
@@ -57,6 +60,9 @@ class ActivityRepository extends ServiceEntityRepository
         if ($userId !== null) {
             $qb->setParameter('user', $userId);
         }
+        if ($type !== null) {
+            $qb->setParameter('type', $type);
+        }
 
         $row = $qb->getQuery()->getSingleResult();
         $ranges = [];
@@ -67,6 +73,27 @@ class ActivityRepository extends ServiceEntityRepository
         return ['total' => (int) $row['total'], 'ranges' => $ranges];
     }
 
+    /**
+     * @return array<string, int>
+     */
+    public function countByActivityType(?DateTimeImmutable $since = null, ?int $userId = null): array
+    {
+        $qb = $this->createQueryBuilder('a')->select('a.type AS type', 'COUNT(a.id) AS total')->groupBy('a.type')->orderBy('a.type');
+        if ($since !== null) {
+            $qb->andWhere('a.createdAt >= :since')->setParameter('since', $since);
+        }
+        if ($userId !== null) {
+            $qb->andWhere('a.user = :user')->setParameter('user', $userId);
+        }
+
+        $counts = [];
+        foreach ($qb->getQuery()->getArrayResult() as $row) {
+            $counts[(string) $row['type']] = (int) $row['total'];
+        }
+
+        return $counts;
+    }
+
     public function findMostRecent(): ?Activity
     {
         return $this->createQueryBuilder('a')->orderBy('a.createdAt', SortDirection::Descending)->setMaxResults(1)->getQuery()->getOneOrNullResult();
@@ -75,7 +102,7 @@ class ActivityRepository extends ServiceEntityRepository
     /**
      * @return Activity[]
      */
-    public function findRecentForAdmin(int $limit, int $offset = 0, ?DateTimeImmutable $since = null, ?int $userId = null): array
+    public function findRecentForAdmin(int $limit, int $offset = 0, ?DateTimeImmutable $since = null, ?int $userId = null, ?string $type = null): array
     {
         $qb = $this
             ->createQueryBuilder('a')
@@ -91,6 +118,9 @@ class ActivityRepository extends ServiceEntityRepository
         }
         if ($userId !== null) {
             $qb->andWhere('a.user = :user')->setParameter('user', $userId);
+        }
+        if ($type !== null) {
+            $qb->andWhere('a.type = :type')->setParameter('type', $type);
         }
 
         return $qb->getQuery()->getResult();

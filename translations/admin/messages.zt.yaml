@@ -498,6 +498,8 @@ admin_logs:
     summary_total_entries: '筆紀錄'
     summary_with_errors: '有錯誤'
     summary_with_warnings: '有警告'
+    type_filter_label: '類型：'
+    type_filter_all: '全部'
     level_filter_label: '等級：'
     level_filter_all: '全部'
     level_filter_problems: '所有問題'

@@ -164,7 +164,7 @@ boundary as Symfony substrate: `compose()` returns a list of them.
 
 ## Surfaces
 
-The admin area behind `ROLE_ADMIN` holds the templates (edit per language, preview with mock data, reset), the planned
+The admin area behind `ROLE_ADMIN` holds the templates (edit per language, preview with mock data in the layout, reset), the planned
 scheduled mail with every rule's verdict, a debugging page that queues any type with mock context to a chosen address
 through the normal queue and blocklist, the send log with the frozen layout and delivery sync, and the blocklist,
 where re-adding an address keeps its first reason. The module also contributes a bell entry for mail pending too long,

@@ -10,11 +10,9 @@
         <div class="columns">
             <div class="column is-8">
                 <div class="box">
-                    <p class="mb-4"><strong>{{ 'admin_email_templates.col_subject'|trans }}:</strong> {{ renderedSubject }}</p>
-                    <hr>
-                    <div class="content">
-                        {{ renderedBody|raw }}
-                    </div>
+                    <p class="mb-4"><strong>{{ 'admin_email_templates.col_subject'|trans }}:</strong> {{ subject }}</p>
+                    <iframe class="email-preview" title="{{ 'admin_email_templates.button_preview'|trans }}"
+                            sandbox loading="lazy" srcdoc="{{ preview|e('html_attr') }}"></iframe>
                 </div>
             </div>
             <div class="column">
@@ -29,7 +27,7 @@
                 <div class="box">
                     <h3 class="subtitle">{{ 'admin_email_templates.context_variables'|trans }}</h3>
                     <table class="table is-narrow is-fullwidth">
-                        {% for key, value in context %}
+                        {% for key, value in context|filter((v, k) => k|slice(0, 1) != '_') %}
                             <tr>
                                 <th>{{ key }}</th>
                                 <td>{% if value is iterable %}{{ value|json_encode }}{% else %}{{ value }}{% endif %}</td>

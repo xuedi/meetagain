@@ -215,6 +215,7 @@ details.is-menu-dropdown {
 [data-admin-dropdown] {
     .dropdown-menu { min-width: 0; }
     .dropdown-item { padding-right: 1rem; }
+    .dropdown-content { max-height: 60vh; overflow-y: auto; }
 }
 
 // Flash notification — fixed bottom-center overlay for Symfony flash messages.
@@ -990,7 +991,7 @@ body.admin-shell-no-scroll {
 .has-tooltip-wide::after {
     max-width: 16rem;
     text-align: left;
-    white-space: normal;
+    white-space: pre-line;
 }
 
 // -- User card --

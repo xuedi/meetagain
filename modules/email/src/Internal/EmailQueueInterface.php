@@ -4,6 +4,7 @@ namespace Module\Email\Internal;
 
 use DateTimeImmutable;
 use Module\Email\Contract\EmailInterface;
+use Module\Email\Internal\Entity\EmailQueue;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 
 interface EmailQueueInterface
@@ -21,6 +22,8 @@ interface EmailQueueInterface
         ?object $origin = null,
         bool $dispatchPush = true,
     ): bool;
+
+    public function preview(EmailInterface $source, string $locale): EmailQueue;
 
     public function dispatchPush(string $identifier, string $recipient, ?DateTimeImmutable $deadline): void;
 

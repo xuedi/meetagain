@@ -10,7 +10,6 @@ use App\Admin\Top\Actions\AdminTopActionDropdown;
 use App\Admin\Top\Actions\AdminTopActionDropdownOption;
 use App\Admin\Top\AdminTop;
 use App\Admin\Top\Infos\AdminTopInfoHtml;
-use App\Entity\User;
 use App\Service\Member\UserService;
 use DateTimeImmutable;
 use Symfony\Component\HttpFoundation\Request;
@@ -63,35 +62,42 @@ final class ActivityLogController extends AbstractLogsController implements Admi
         $userFilter = $userFilterId !== null ? $this->userService->findUser($userFilterId) : null;
         $resolvedUserId = $userFilter?->getId();
 
-        $counts = $this->activityService->countByRange($sinceByRange, $resolvedUserId);
+        $type = $request->query->getString('type') ?: null;
+
+        $counts = $this->activityService->countByRange($sinceByRange, $resolvedUserId, $type);
         $rangeCount = $counts['ranges'][$range];
         $pageTotal = max(1, (int) ceil($rangeCount / self::PAGE_SIZE));
         $page = min(max(1, $request->query->getInt('page', 1)), $pageTotal);
-        $activities = $this->activityService->getAdminList(self::PAGE_SIZE, ($page - 1) * self::PAGE_SIZE, $since, $resolvedUserId);
+        $activities = $this->activityService->getAdminList(self::PAGE_SIZE, ($page - 1) * self::PAGE_SIZE, $since, $resolvedUserId, $type);
 
-        $actions = [$this->buildRangeDropdown($range, $resolvedUserId, $counts['ranges'])];
+        $actions = [
+            $this->buildTypeDropdown($type, $range, $resolvedUserId, $this->activityService->countByType($since, $resolvedUserId)),
+            $this->buildRangeDropdown($range, $resolvedUserId, $type, $counts['ranges']),
+        ];
         if ($userFilter !== null) {
             $actions[] = new AdminTopActionButton(
                 label: $this->translator->trans('admin_logs.remove_user_filter', [
                     '%email%' => (string) $userFilter->getEmail(),
                 ]),
-                target: $this->generateUrl('app_admin_activity_log', $this->preserveRangeParams($range)),
+                target: $this->generateUrl('app_admin_activity_log', $this->filterParams($range, null, $type)),
                 icon: 'xmark',
             );
         }
 
-        $adminTop = new AdminTop(info: $this->buildInfo($counts['total'], $rangeCount, $since, $userFilter), actions: $actions);
+        $adminTop = new AdminTop(
+            info: $this->buildInfo($counts['total'], $rangeCount, $since !== null || $userFilter !== null || $type !== null),
+            actions: $actions,
+        );
 
         return $this->render('admin/logs/logs_activity_list.html.twig', [
             'active' => 'logs',
             'activeLog' => 'activity',
             'activities' => $activities,
-            'currentRange' => $range,
-            'defaultRange' => self::DEFAULT_RANGE,
+            'filterParams' => $this->filterParams($range, null, $type),
             'userFilterId' => $resolvedUserId,
             'pageCurrent' => $page,
             'pageTotal' => $pageTotal,
-            'pageParams' => array_filter(['range' => $range === self::DEFAULT_RANGE ? null : $range, 'user' => $resolvedUserId]),
+            'pageParams' => $this->filterParams($range, $resolvedUserId, $type),
             'adminTop' => $adminTop,
             'adminTabs' => $this->getTabs(),
         ]);
@@ -131,13 +137,13 @@ final class ActivityLogController extends AbstractLogsController implements Admi
     /**
      * @return list<AdminTopInfoHtml>
      */
-    private function buildInfo(int $totalCount, int $rangeCount, ?DateTimeImmutable $since, ?User $userFilter): array
+    private function buildInfo(int $totalCount, int $rangeCount, bool $isFiltered): array
     {
         $info = [
             new AdminTopInfoHtml(sprintf('<strong>%d</strong>&nbsp;%s', $totalCount, $this->translator->trans('admin_logs.summary_total_activities'))),
         ];
 
-        if ($since !== null || $userFilter !== null) {
+        if ($isFiltered) {
             $info[] = new AdminTopInfoHtml(sprintf('<strong>%d</strong>&nbsp;%s', $rangeCount, $this->translator->trans('admin_logs.summary_in_range')));
         }
 
@@ -147,17 +153,13 @@ final class ActivityLogController extends AbstractLogsController implements Admi
     /**
      * @param array<string, int> $rangeCounts
      */
-    private function buildRangeDropdown(string $current, ?int $userId, array $rangeCounts): AdminTopActionDropdown
+    private function buildRangeDropdown(string $current, ?int $userId, ?string $type, array $rangeCounts): AdminTopActionDropdown
     {
         $options = [];
         foreach (array_keys(self::RANGE_OFFSETS) as $key) {
-            $params = $key === self::DEFAULT_RANGE ? [] : ['range' => $key];
-            if ($userId !== null) {
-                $params['user'] = $userId;
-            }
             $options[] = new AdminTopActionDropdownOption(
                 label: $this->translator->trans('admin_logs.range_' . $key),
-                target: $this->generateUrl('app_admin_activity_log', $params),
+                target: $this->generateUrl('app_admin_activity_log', $this->filterParams($key, $userId, $type)),
                 isActive: $key === $current,
                 count: $rangeCounts[$key],
             );
@@ -171,6 +173,40 @@ final class ActivityLogController extends AbstractLogsController implements Admi
     }
 
     /**
+     * @param array<string, int> $typeCounts
+     */
+    private function buildTypeDropdown(?string $current, string $range, ?int $userId, array $typeCounts): AdminTopActionDropdown
+    {
+        $allLabel = $this->translator->trans('admin_logs.type_filter_all');
+        if ($current !== null) {
+            $typeCounts += [$current => 0];
+            ksort($typeCounts);
+        }
+
+        $options = [
+            new AdminTopActionDropdownOption(
+                label: $allLabel,
+                target: $this->generateUrl('app_admin_activity_log', $this->filterParams($range, $userId, null)),
+                isActive: $current === null,
+            ),
+        ];
+        foreach ($typeCounts as $type => $count) {
+            $options[] = new AdminTopActionDropdownOption(
+                label: $type,
+                target: $this->generateUrl('app_admin_activity_log', $this->filterParams($range, $userId, $type)),
+                isActive: $type === $current,
+                count: $count,
+            );
+        }
+
+        return new AdminTopActionDropdown(
+            label: sprintf('%s %s', $this->translator->trans('admin_logs.type_filter_label'), $current ?? $allLabel),
+            options: $options,
+            icon: 'filter',
+        );
+    }
+
+    /**
      * @return array<string, DateTimeImmutable|null>
      */
     private function sinceByRange(): array
@@ -179,10 +215,14 @@ final class ActivityLogController extends AbstractLogsController implements Admi
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<string, int|string>
      */
-    private function preserveRangeParams(string $range): array
+    private function filterParams(string $range, ?int $userId, ?string $type): array
     {
-        return $range === self::DEFAULT_RANGE ? [] : ['range' => $range];
+        return array_filter([
+            'range' => $range === self::DEFAULT_RANGE ? null : $range,
+            'user' => $userId,
+            'type' => $type,
+        ]);
     }
 }
