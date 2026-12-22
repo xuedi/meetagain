@@ -8,6 +8,7 @@ use App\Form\CommentType;
 use App\Service\Member\BlockingService;
 use App\Service\Member\FriendshipService;
 use App\Service\Member\MessageService;
+use App\Service\Member\Restrictions;
 use App\Service\Member\UserService;
 use DateTimeImmutable;
 use Knp\Bundle\TimeBundle\DateTimeFormatter;
@@ -27,6 +28,7 @@ final class MessageController extends AbstractController
         private readonly BlockingService $blockingService,
         private readonly DateTimeFormatter $dateTimeFormatter,
         private readonly MessageService $messageService,
+        private readonly Restrictions $restrictions,
     ) {}
 
     #[Route('/{id}', name: 'app_profile_messages', methods: ['GET', 'POST'])]
@@ -45,7 +47,7 @@ final class MessageController extends AbstractController
         if ($conversationPartner !== null) {
             $isBlocked = $this->blockingService->isBlocked($user, $conversationPartner);
 
-            if (!$isBlocked) {
+            if (!$isBlocked && !$this->restrictions->areInForce($user)) {
                 $form = $this->createForm(CommentType::class);
                 $form->handleRequest($request);
                 if ($form->isSubmitted() && $form->isValid()) {

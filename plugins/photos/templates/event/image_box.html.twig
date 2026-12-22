@@ -17,7 +17,9 @@
     </div>
 {% endif %}
 
-{% if uploadForm is not null %}
+{% if is_restricted_here() %}
+    {% include '_components/restricted_notice.html.twig' only %}
+{% elseif uploadForm is not null %}
     {{ form(uploadForm, {attr: {'data-action': 'photos-event-upload-submit'}}) }}
 {% endif %}
 

@@ -6,6 +6,7 @@ use App\Entity\User;
 use App\Enum\SecurityEventType;
 use App\Form\ItemReportType;
 use App\Item\Report\ReportService;
+use App\Security\OpenWhileRestricted;
 use App\Service\Security\SecurityService;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
@@ -30,6 +31,7 @@ final class ItemReportController extends AbstractController
     }
 
     #[Route('/{type}/{id}', name: 'app_report_item', requirements: ['type' => '[a-z][a-z0-9_]{0,63}', 'id' => '\d+'], methods: ['GET', 'POST'])]
+    #[OpenWhileRestricted]
     public function report(string $type, int $id, Request $request): Response
     {
         $itemLabel = $this->reportService->visibleItemLabel($type, $id);

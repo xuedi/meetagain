@@ -3,6 +3,7 @@
 namespace Plugin\Association\Controller;
 
 use App\Controller\AbstractController;
+use App\Security\OpenWhileRestricted;
 use Plugin\Association\Entity\Member;
 use Plugin\Association\Entity\Organization;
 use Plugin\Association\Entity\Receipt;
@@ -51,6 +52,7 @@ final class PaymentController extends AbstractController
     }
 
     #[Route('/mandate', name: 'app_association_payments_mandate', methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function grant(Request $request): Response
     {
         if (!$this->isCsrfTokenValid('association_payments_mandate', (string) $request->request->get('_token'))) {
@@ -74,6 +76,7 @@ final class PaymentController extends AbstractController
     }
 
     #[Route('/mandate/revoke', name: 'app_association_payments_mandate_revoke', methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function revoke(Request $request): Response
     {
         if (!$this->isCsrfTokenValid('association_payments_mandate_revoke', (string) $request->request->get('_token'))) {
@@ -105,6 +108,7 @@ final class PaymentController extends AbstractController
     }
 
     #[Route('/declarations/{id}', name: 'app_association_payments_declaration', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    #[OpenWhileRestricted]
     public function declaration(Request $request, int $id): Response
     {
         [$organization, $member] = $this->viewer();

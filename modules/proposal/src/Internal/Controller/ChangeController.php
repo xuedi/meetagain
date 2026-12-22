@@ -5,6 +5,7 @@ namespace Module\Proposal\Internal\Controller;
 use App\Controller\AbstractController;
 use App\Entity\User;
 use App\Form\BallotTermsType;
+use App\Security\OpenWhileRestricted;
 use Module\Ballot\Contract\BallotView;
 use Module\Proposal\Internal\Change\ChangeService;
 use Module\Proposal\Internal\Change\FieldBallotService;
@@ -136,6 +137,7 @@ final class ChangeController extends AbstractController
     }
 
     #[Route('/proposal/{id}/withdraw', name: 'app_review_proposal_withdraw', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function withdraw(Request $request, int $id, #[CurrentUser] User $user): Response
     {
         $proposal = $this->pendingProposal($request, $id);

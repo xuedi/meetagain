@@ -1,0 +1,13 @@
+doctrine:
+    orm:
+        entity_managers:
+            default:
+                mappings:
+                    Acknowledgement:
+                        dir: "%kernel.project_dir%/modules/acknowledgement/src/Internal/Entity"
+                        is_bundle: false
+                        prefix: Module\Acknowledgement\Internal\Entity
+
+doctrine_migrations:
+    migrations_paths:
+        ModuleAcknowledgementMigrations: "%kernel.project_dir%/modules/acknowledgement/migrations"

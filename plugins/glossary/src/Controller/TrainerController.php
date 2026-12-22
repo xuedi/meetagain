@@ -2,6 +2,7 @@
 
 namespace Plugin\Glossary\Controller;
 
+use App\Security\OpenWhileRestricted;
 use DateTimeImmutable;
 use Plugin\Glossary\Enum\Grade;
 use Plugin\Glossary\Enum\Mode;
@@ -44,6 +45,7 @@ final class TrainerController extends AbstractGlossaryController
     }
 
     #[Route('/start', name: 'app_plugin_glossary_trainer_start', methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function start(Request $request): Response
     {
         $this->guard();
@@ -103,6 +105,7 @@ final class TrainerController extends AbstractGlossaryController
     }
 
     #[Route('/answer', name: 'app_plugin_glossary_trainer_answer', methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function answer(Request $request): Response
     {
         $this->guard();
@@ -147,6 +150,7 @@ final class TrainerController extends AbstractGlossaryController
     }
 
     #[Route('/stop', name: 'app_plugin_glossary_trainer_stop', methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function stop(Request $request): Response
     {
         $this->guard();
@@ -169,6 +173,7 @@ final class TrainerController extends AbstractGlossaryController
     }
 
     #[Route('/mark/{id}', name: 'app_plugin_glossary_trainer_mark', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function mark(Request $request, int $id): Response
     {
         $this->guard();
@@ -182,6 +187,7 @@ final class TrainerController extends AbstractGlossaryController
     }
 
     #[Route('/suspend/{id}', name: 'app_plugin_glossary_trainer_suspend', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function suspend(Request $request, int $id): Response
     {
         $this->guard();

@@ -3,6 +3,7 @@
 namespace Plugin\Boardgames\Controller;
 
 use App\Controller\AbstractController;
+use App\Security\OpenWhileRestricted;
 use Plugin\Boardgames\Entity\GameOwnership;
 use Plugin\Boardgames\Enum\CopyCondition;
 use Plugin\Boardgames\Service\GameService;
@@ -76,6 +77,7 @@ final class ShelfController extends AbstractController
     }
 
     #[Route('/{id}/remove', name: 'app_plugin_boardgames_shelf_remove', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function remove(int $id, Request $request): Response
     {
         $ownership = $this->ownRow($id);

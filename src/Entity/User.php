@@ -97,8 +97,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     #[ORM\Column]
     private bool $verified = false;
 
-    #[ORM\Column]
-    private ?bool $restricted = false;
+    #[ORM\Embedded(class: RestrictionState::class, columnPrefix: false)]
+    private RestrictionState $restriction;
 
     #[ORM\Column]
     private ?bool $osmConsent = false;
@@ -131,6 +131,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
 
     public function __construct()
     {
+        $this->restriction = new RestrictionState();
         $this->rsvp = new ArrayCollection();
         $this->activities = new ArrayCollection();
         $this->followers = new ArrayCollection();
@@ -511,12 +512,36 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
 
     public function isRestricted(): ?bool
     {
-        return $this->restricted;
+        return $this->restriction->isRestricted();
     }
 
     public function setRestricted(bool $restricted): static
     {
-        $this->restricted = $restricted;
+        $this->restriction->setRestricted($restricted);
+
+        return $this;
+    }
+
+    public function getRestrictionReason(): ?string
+    {
+        return $this->restriction->getReason();
+    }
+
+    public function setRestrictionReason(?string $restrictionReason): static
+    {
+        $this->restriction->setReason($restrictionReason);
+
+        return $this;
+    }
+
+    public function getRestrictedAt(): ?DateTimeImmutable
+    {
+        return $this->restriction->getSince();
+    }
+
+    public function setRestrictedAt(?DateTimeImmutable $restrictedAt): static
+    {
+        $this->restriction->setSince($restrictedAt);
 
         return $this;
     }

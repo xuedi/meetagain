@@ -230,6 +230,28 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         return $qb;
     }
 
+    /**
+     * @param  list<int>|null $among
+     * @return list<int>
+     */
+    public function findActiveIdsRegisteredBefore(DateTimeImmutable $moment, ?array $among = null): array
+    {
+        $qb = $this
+            ->createQueryBuilder('u')
+            ->select('u.id')
+            ->where('u.status = :status')
+            ->andWhere('u.role <> :system')
+            ->andWhere('u.createdAt < :moment')
+            ->setParameter('status', UserStatus::Active)
+            ->setParameter('system', UserRole::System)
+            ->setParameter('moment', $moment);
+        if ($among !== null) {
+            $qb->andWhere('u.id IN (:among)')->setParameter('among', $among);
+        }
+
+        return array_map(intval(...), $qb->getQuery()->getSingleColumnResult());
+    }
+
     public function resolveUserName(int $userId): ?string
     {
         $name = $this->getUserNameList()[$userId] ?? null;

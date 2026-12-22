@@ -3,6 +3,7 @@
 namespace Plugin\Association\Controller;
 
 use App\Controller\AbstractController;
+use App\Security\OpenWhileRestricted;
 use DateTimeImmutable;
 use Plugin\Association\Entity\Assembly;
 use Plugin\Association\Entity\Body;
@@ -129,6 +130,7 @@ final class MembersAreaController extends AbstractController
     }
 
     #[Route('/circular/{resolution}/reply', name: 'app_association_circular_reply', requirements: ['resolution' => '\d+'], methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function reply(Request $request, int $resolution): Response
     {
         if (!$this->isCsrfTokenValid('association_circular_reply' . $resolution, (string) $request->request->get('_token'))) {
@@ -164,6 +166,7 @@ final class MembersAreaController extends AbstractController
     }
 
     #[Route('/demands', name: 'app_association_demand_start', methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function startDemand(Request $request): Response
     {
         if (!$this->isCsrfTokenValid('association_demand_start', (string) $request->request->get('_token'))) {
@@ -195,6 +198,7 @@ final class MembersAreaController extends AbstractController
         requirements: ['demand' => '\d+', 'action' => 'support|unsupport|withdraw'],
         methods: ['POST'],
     )]
+    #[OpenWhileRestricted]
     public function demandAction(Request $request, int $demand, string $action): Response
     {
         if (!$this->isCsrfTokenValid('association_demand' . $demand, (string) $request->request->get('_token'))) {
@@ -232,6 +236,7 @@ final class MembersAreaController extends AbstractController
     }
 
     #[Route('/assembly/minutes/{minutes}/sign', name: 'app_association_minutes_sign', requirements: ['minutes' => '\d+'], methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function sign(Request $request, int $minutes): Response
     {
         if (!$this->isCsrfTokenValid('association_minutes_sign' . $minutes, (string) $request->request->get('_token'))) {
@@ -264,6 +269,7 @@ final class MembersAreaController extends AbstractController
 
     #[Route('/assembly/presence', name: 'app_association_assembly_presence', methods: ['POST'], defaults: ['body' => 'members'])]
     #[Route('/board/presence', name: 'app_association_board_presence', methods: ['POST'], defaults: ['body' => 'board'])]
+    #[OpenWhileRestricted]
     public function presence(Request $request, string $body): Response
     {
         if (!$this->isCsrfTokenValid('association_assembly_presence', (string) $request->request->get('_token'))) {
@@ -294,6 +300,7 @@ final class MembersAreaController extends AbstractController
         methods: ['POST'],
         defaults: ['body' => 'board'],
     )]
+    #[OpenWhileRestricted]
     public function vote(Request $request, int $resolution, string $body): Response
     {
         if (!$this->isCsrfTokenValid('association_assembly_vote' . $resolution, (string) $request->request->get('_token'))) {

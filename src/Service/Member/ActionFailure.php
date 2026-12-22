@@ -15,4 +15,6 @@ enum ActionFailure: string
     case NoOp = 'no_op';
     case DeletionBlocked = 'deletion_blocked';
     case Erased = 'erased';
+    case AdminTarget = 'admin_target';
+    case MissingReason = 'missing_reason';
 }

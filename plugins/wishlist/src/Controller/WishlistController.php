@@ -6,6 +6,7 @@ use App\Activity\ActivityService;
 use App\Controller\AbstractController;
 use App\Filter\Admin\Event\AdminEventListFilterService;
 use App\Item\TypeRegistry;
+use App\Security\OpenWhileRestricted;
 use App\Service\Event\EventService;
 use Plugin\Wishlist\Activity\Messages\WishlistAdded;
 use Plugin\Wishlist\Service\WishlistService;
@@ -91,6 +92,7 @@ final class WishlistController extends AbstractController
     }
 
     #[Route('/remove/{itemType}/{itemId}', name: 'app_wishlist_remove', methods: ['POST'], requirements: ['itemId' => '\d+'])]
+    #[OpenWhileRestricted]
     public function remove(string $itemType, int $itemId, Request $request): Response
     {
         if (!$this->isCsrfTokenValid('wishlist_remove' . $itemType . $itemId, (string) $request->request->get('_token'))) {

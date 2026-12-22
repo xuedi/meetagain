@@ -63,6 +63,16 @@ final class ActionException extends RuntimeException
         return new self(ActionFailure::DeletionBlocked, $block->reason);
     }
 
+    public static function adminTarget(): self
+    {
+        return new self(ActionFailure::AdminTarget);
+    }
+
+    public static function missingReason(): self
+    {
+        return new self(ActionFailure::MissingReason);
+    }
+
     public static function erased(): self
     {
         return new self(ActionFailure::Erased);

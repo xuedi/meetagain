@@ -5,6 +5,7 @@ namespace App\Controller\NonLocale;
 use App\Controller\AbstractController;
 use App\Entity\Session\Consent;
 use App\Enum\ConsentType;
+use App\Security\OpenWhileRestricted;
 use App\Service\Config\LocaleCookieService;
 use App\Service\Member\ConsentService;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -28,6 +29,7 @@ final class AjaxController extends AbstractController
     }
 
     #[Route('/cookie/accept', name: 'app_ajax_cookie_accept', methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function acceptCookiesIndex(Request $request): Response
     {
         if (!$this->isCsrfTokenValid('cookie_accept', (string) $request->request->get('_token'))) {
@@ -57,6 +59,7 @@ final class AjaxController extends AbstractController
     }
 
     #[Route('/consent/external-media', name: 'app_ajax_consent_external_media', methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function grantExternalMedia(Request $request): Response
     {
         if (!$this->isCsrfTokenValid('external_media_consent', (string) $request->request->get('_token'))) {
@@ -70,6 +73,7 @@ final class AjaxController extends AbstractController
     }
 
     #[Route('/cookie/deny', name: 'app_ajax_cookie_deny', methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function denyCookiesIndex(Request $request): Response
     {
         if (!$this->isCsrfTokenValid('cookie_deny', (string) $request->request->get('_token'))) {

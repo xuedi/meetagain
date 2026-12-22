@@ -1,0 +1,28 @@
+{#
+    Restriction Conversation - what a member and the people who restricted them wrote to each other
+
+    Used in:    templates/profile/config/restricted.html.twig, templates/_components/restriction_cases.html.twig
+    Parameters:
+        - messages (list<SupportMessage>, required) - oldest first
+        - member   (User|null, optional)            - set on the deciders' side: names the writers; without it the
+                                                      reader is the member
+#}
+{% set member = member|default(null) %}
+{% for message in messages %}
+    {% set isOwnSide = member ? message.isFromAdmin() : not message.isFromAdmin() %}
+    <article class="message is-small mt-4 {{ isOwnSide ? 'ml-6' : 'is-info mr-6' }}">
+        <div class="message-body">
+            <p class="is-size-7 has-text-grey mb-2">
+                <strong>
+                    {%- if member is null -%}
+                        {{ (message.isFromAdmin() ? 'restriction.author_deciders' : 'support.thread_author_you')|trans }}
+                    {%- else -%}
+                        {{ message.isFromAdmin() ? (message.authorUser ? message.authorUser.name : 'restriction.author_deciders'|trans) : member.name }}
+                    {%- endif -%}
+                </strong>
+                &middot; {{ message.createdAt|display_datetime }}
+            </p>
+            <div class="is-size-6">{{ message.content|safe_message }}</div>
+        </div>
+    </article>
+{% endfor %}

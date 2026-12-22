@@ -62,6 +62,10 @@ Plugins implement additional interfaces only for the capabilities they need. Eac
 | `AudienceFilterInterface`                                    | Narrow who receives installation-wide mail            | `filterInstallationWideAudience()`                     |
 | `EventAnnouncementAudienceFilterInterface`                   | Narrow who receives an event announcement             | `filterEventAnnouncementAudience()`                    |
 | `EventDetailVisibilityFilterInterface`                       | Hide an event's details from some viewers             | `isDetailVisible()`                                    |
+| `Module\Acknowledgement\Contract\AudienceFilterInterface`    | Narrow who is asked to read a new page version        | `filterAudience()`, `concernsEveryone()`               |
+| `App\Service\Member\RestrictionProviderInterface`           | Make a member read-only, with a reason and a way out  | `getRestrictions()`                                    |
+| `App\Service\Member\RestrictionManagerInterface`            | Say who decides about a restriction, and lift it      | `mayDecide()`, `lift()`                                |
+| `App\Service\Member\RestrictionScopeInterface`              | Take over the restrict button of the member page      | `covers()`, `restrict()`                               |
 | `Module\Email\Contract\PushDispatcherInterface`              | Notice a queued message and deliver it another way    | `dispatch()`                                           |
 
 ---
@@ -1474,6 +1478,33 @@ narrows its recipients - active members who have not switched the announcement o
 that one event. It is the same kind of filter chain: every implementation runs, results intersect, and an
 implementation may only remove recipients. Narrow to the people the event belongs to, and return an empty list for
 an event that should never be announced.
+
+### Who is asked to read a new page version
+
+An admin can ask the members to read an approved version of a CMS page. Implement
+`Module\Acknowledgement\Contract\AudienceFilterInterface` when a page concerns only some of them. `filterAudience()`
+gets the page id, the candidate user ids and the moment the version was approved, and returns the ids to keep; drop a
+member the page came to concern only after that moment. Filters are applied one after the other, so a filter can only
+drop members, never add them. `concernsEveryone()` says whether the page is meant for all members: only then can a
+version be mandatory, which restricts whoever declines it. The version pages count and list exactly the members the filters keep.
+
+### What a restricted member can still do
+
+A restricted member reads everything and changes almost nothing: every request that writes is refused, your plugin's
+included. Put `#[App\Security\OpenWhileRestricted]` on a controller action, or on the class, when it has to stay open:
+deleting one's own content, withdrawing, cancelling, or a private setting. Leave it off for anything that adds content
+other members see. In a template, `is_restricted_here()` tells you to show
+`_components/restricted_notice.html.twig` in place of an input.
+
+`RestrictionProviderInterface` adds a cause of your own. Return one `Restriction` per cause; `isInForce` says whether
+it closes the current request. All providers are asked, and one cause never lifts another. Without a `resolveUrl` the
+member gets a form that writes to the people who decided, and reads their answers in the same place.
+
+`RestrictionManagerInterface` names who decides about your restriction. They see its reason, the conversation with the
+member and a lift button on the member page. Without a manager only the member can end it, through the `resolveUrl`.
+
+`RestrictionScopeInterface` replaces what the restrict button on the member page does. The first scope that covers the
+member acts; without one the whole account is restricted, which only an administrator may do.
 
 ### Who sees an event's details
 

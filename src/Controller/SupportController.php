@@ -2,20 +2,16 @@
 
 namespace App\Controller;
 
-use App\Emails\Types\SupportNotificationEmail;
 use App\Entity\SupportRequest;
 use App\Entity\User;
-use App\EntityActionDispatcher;
-use App\Enum\EntityAction;
 use App\Enum\SecurityEventType;
 use App\Enum\SupportAudience;
-use App\Enum\SupportRequestStatus;
 use App\Form\SupportRequestType;
-use App\Service\Security\ContentSanitizer;
+use App\Security\OpenWhileRestricted;
 use App\Service\Security\SecurityService;
 use App\Service\Support\AudienceProviderInterface;
+use App\Service\Support\RequestOpener;
 use App\Service\Support\ThreadService;
-use DateTimeImmutable;
 use SensitiveParameter;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
@@ -31,13 +27,11 @@ final class SupportController extends AbstractController
      * @param Traversable<AudienceProviderInterface> $audienceProviders
      */
     public function __construct(
-        private readonly SupportNotificationEmail $supportNotificationEmail,
         #[Autowire(service: 'limiter.support')]
         private readonly RateLimiterFactoryInterface $supportLimiter,
         private readonly SecurityService $securityService,
-        private readonly ContentSanitizer $contentSanitizer,
         private readonly ThreadService $threadService,
-        private readonly EntityActionDispatcher $entityActionDispatcher,
+        private readonly RequestOpener $requestOpener,
         #[AutowireIterator(AudienceProviderInterface::class)]
         private readonly Traversable $audienceProviders,
     ) {}
@@ -60,6 +54,7 @@ final class SupportController extends AbstractController
     }
 
     #[Route('/contact', name: 'app_contact')]
+    #[OpenWhileRestricted]
     public function index(Request $request): Response
     {
         $user = $this->getUser();
@@ -84,19 +79,12 @@ final class SupportController extends AbstractController
         }
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $supportRequest = new SupportRequest();
-            $supportRequest->setRequester($isGuest ? null : $user);
-            $supportRequest->setAudience($fixedAudience ?? $form->get('audience')->getData());
-            $supportRequest->setMessage($this->contentSanitizer->escape((string) $form->get('message')->getData()));
-            $supportRequest->setCreatedAt(new DateTimeImmutable());
-            $supportRequest->setStatus(SupportRequestStatus::New);
-            $supportRequest->setIpAddress($request->getClientIp());
-            $supportRequest->setLocale($request->getLocale());
-
-            $token = $this->threadService->openThread($supportRequest, $request->getClientIp());
-
-            $this->entityActionDispatcher->dispatch(EntityAction::CreateSupportRequest, (int) $supportRequest->getId());
-            $this->supportNotificationEmail->send(['request' => $supportRequest]);
+            $token = $this->requestOpener->open(
+                $isGuest ? null : $user,
+                $fixedAudience ?? $form->get('audience')->getData(),
+                (string) $form->get('message')->getData(),
+                $request,
+            );
 
             if ($token === null) {
                 return $this->render('support/submitted.html.twig');

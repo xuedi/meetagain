@@ -1,0 +1,49 @@
+{% extends 'profile/config/_layout.html.twig' %}
+
+{% set infoKey = is_restricted_here() ? 'restriction.info' : '' %}
+{% set infoHideable = false %}
+
+{% block title %}{{ 'restriction.menu'|trans }}{% endblock %}
+
+{% block config_main %}
+    <div class="box">
+        <h1 class="title is-5">{{ (is_restricted_here() ? 'restriction.title' : 'restriction.menu')|trans }}</h1>
+        <p>{{ (is_restricted_here() ? 'restriction.intro' : 'restriction.intro_elsewhere')|trans }}</p>
+    </div>
+
+    {% for restriction in restrictions %}
+        <div class="box">
+            <h2 class="title is-6">
+                <span class="icon"><i class="fa fa-lock" aria-hidden="true"></i></span>
+                {{ restriction.labelKey|trans(restriction.labelParams) }}
+            </h2>
+            {% if restriction.since %}
+                <p class="is-size-7 has-text-grey">{{ 'restriction.since'|trans({'%date%': restriction.since|display_date}) }}</p>
+            {% endif %}
+
+            {% if restriction.reason %}
+                <p class="mt-3">{{ 'restriction.reason_label'|trans }}</p>
+                <blockquote class="notification mt-2">{{ restriction.reason|nl2br }}</blockquote>
+            {% elseif not restriction.resolveUrl %}
+                <p class="mt-3">{{ 'restriction.no_reason_member'|trans }}</p>
+            {% endif %}
+
+            {% if restriction.resolveUrl %}
+                <a data-action="restriction-resolve-click" class="button is-primary mt-3" href="{{ restriction.resolveUrl }}">{{ restriction.resolveLabelKey|trans(restriction.labelParams) }}</a>
+            {% else %}
+                {% set messages = conversations[restriction.id] %}
+                {% include '_components/restriction_conversation.html.twig' with {messages: messages} only %}
+                {% if forms[restriction.id] is defined %}
+                    {% set form = forms[restriction.id] %}
+                    {{ form_start(form, {attr: {'data-action': 'restriction-message-submit', class: 'mt-4'}}) }}
+                    {% if messages is empty %}<p class="mb-3">{{ 'restriction.message_intro'|trans }}</p>{% endif %}
+                    {{ form_row(form.message) }}
+                    <button class="button is-primary mt-2">{{ 'restriction.message_button'|trans }}</button>
+                    {{ form_end(form) }}
+                {% else %}
+                    <p class="mt-4">{{ 'support.flash_thread_awaiting_answer'|trans }}</p>
+                {% endif %}
+            {% endif %}
+        </div>
+    {% endfor %}
+{% endblock %}

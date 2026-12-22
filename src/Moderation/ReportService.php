@@ -103,6 +103,16 @@ final readonly class ReportService
         return $this->canWarnAuthor($report, $admin) && $report->getAuthor()?->getStatus() === UserStatus::Active;
     }
 
+    public function canRestrictAuthor(ModerationReport $report, User $admin): bool
+    {
+        $author = $report->getAuthor();
+        if ($author === null || $author->getRole() === UserRole::Admin || $author->isRestricted() === true) {
+            return false;
+        }
+
+        return $this->canBlockAuthor($report, $admin);
+    }
+
     public function canWarnAuthor(ModerationReport $report, User $admin): bool
     {
         $author = $report->getAuthor();
@@ -152,6 +162,20 @@ final readonly class ReportService
 
         $this->userService->transitionStatus($admin, $author, UserStatus::Blocked);
         $this->sendAction($report, ModerationActionEmail::MEASURE_BLOCKED, $cleanNote);
+        $this->resolveSubject($report, ModerationReportStatus::Actioned, $admin, $cleanNote);
+
+        return true;
+    }
+
+    public function restrictAuthor(ModerationReport $report, User $admin, string $note): bool
+    {
+        $author = $report->getAuthor();
+        $cleanNote = $this->cleanNote($note);
+        if ($author === null || $cleanNote === null || !$this->canRestrictAuthor($report, $admin)) {
+            return false;
+        }
+
+        $this->userService->restrict($admin, $author, $cleanNote);
         $this->resolveSubject($report, ModerationReportStatus::Actioned, $admin, $cleanNote);
 
         return true;

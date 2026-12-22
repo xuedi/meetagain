@@ -1,0 +1,33 @@
+{#
+    Restrict Modal - asks for the reason before a member is made read-only
+
+    A confirm modal with the one required field the member later reads word for word. Any element with
+    data-confirm-open="member-restrict-confirm" opens it.
+
+    Used in:    templates/member/view.html.twig,
+                templates/admin/member/edit.html.twig, and plugin templates
+    Parameters:
+        - formAction (string, required)      - POST target
+        - csrfToken  (string, required)      - token id, sent as _token
+        - place      (string|null, optional) - where the restriction holds; the whole account without it
+    Depends on: _components/confirm_modal.html.twig
+#}
+{% set reasonField %}
+    <p class="mb-4">{{ (place|default('') is empty ? 'restriction.dialog_text_account' : 'restriction.dialog_text_place')|trans({'%place%': place|default('')}) }}</p>
+    <div class="field">
+        <label class="label" for="restriction_reason">{{ 'restriction.dialog_reason'|trans }}</label>
+        <div class="control">
+            <textarea class="textarea" id="restriction_reason" name="reason" rows="3" maxlength="500" required></textarea>
+        </div>
+        <p class="help">{{ 'restriction.dialog_reason_help'|trans }}</p>
+    </div>
+{% endset %}
+{% include '_components/confirm_modal.html.twig' with {
+    'id': 'member-restrict-confirm',
+    'title': 'restriction.dialog_title'|trans,
+    'content': reasonField,
+    'buttonLabel': 'restriction.dialog_button'|trans,
+    'formAction': formAction,
+    'csrfToken': csrfToken,
+    'icon': 'lock',
+} only %}

@@ -13,6 +13,7 @@ use App\Activity\Messages\AdminMemberUnrestricted;
 use App\Activity\Messages\AdminMemberUnverified;
 use App\Activity\Messages\AdminMemberVerified;
 use App\Activity\Messages\RegistrationEmailConfirmed;
+use App\Emails\Types\MemberRestrictedEmail;
 use App\Emails\Types\WelcomeEmail;
 use App\Entity\User;
 use App\EntityActionDispatcher;
@@ -30,6 +31,7 @@ use App\Service\Member\UserService;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
@@ -178,48 +180,72 @@ class UserServiceTest extends TestCase
         self::assertFalse($result);
     }
 
-    public function testToggleRestrictedFlipsToTrue(): void
+    public function testRestrictingStoresTheReasonAndMailsIt(): void
     {
         // Arrange
         $actor = $this->makeUser(self::ACTOR_ID, UserRole::Admin);
-        $target = $this->makeUser(self::TARGET_ID, UserRole::User);
-        $target->method('isRestricted')->willReturn(false);
-        $target->expects($this->once())->method('setRestricted')->with(true);
-
+        $target = new UserStub()
+            ->setId(self::TARGET_ID)
+            ->setRole(UserRole::User);
         $activity = $this->createMock(ActivityService::class);
         $activity->expects($this->once())->method('log')->with(AdminMemberRestricted::TYPE, $actor, [
             'user_id' => self::TARGET_ID,
         ]);
-
-        $subject = $this->makeService(activityService: $activity);
+        $email = $this->createMock(MemberRestrictedEmail::class);
+        $email->expects($this->once())->method('send')->with(['user' => $target, 'reason' => 'Rude comments']);
 
         // Act
-        $result = $subject->toggleRestricted($actor, $target);
+        $this->makeService(activityService: $activity, restrictedEmail: $email)->restrict($actor, $target, '  Rude comments ');
 
         // Assert
-        self::assertTrue($result);
+        self::assertTrue($target->isRestricted());
+        self::assertSame('Rude comments', $target->getRestrictionReason());
+        self::assertNotNull($target->getRestrictedAt());
     }
 
-    public function testToggleRestrictedFlipsToFalse(): void
+    #[TestWith([UserRole::Admin, 'A reason', ActionFailure::AdminTarget])]
+    #[TestWith([UserRole::User, '  ', ActionFailure::MissingReason])]
+    public function testRestrictingIsRefused(UserRole $role, string $reason, ActionFailure $expected): void
     {
         // Arrange
         $actor = $this->makeUser(self::ACTOR_ID, UserRole::Admin);
-        $target = $this->makeUser(self::TARGET_ID, UserRole::User);
-        $target->method('isRestricted')->willReturn(true);
-        $target->expects($this->once())->method('setRestricted')->with(false);
+        $target = new UserStub()
+            ->setId(self::TARGET_ID)
+            ->setRole($role);
+        $failure = null;
 
+        // Act
+        try {
+            $this->makeService()->restrict($actor, $target, $reason);
+        } catch (ActionException $e) {
+            $failure = $e->failure;
+        }
+
+        // Assert
+        self::assertSame($expected, $failure);
+        self::assertNotTrue($target->isRestricted());
+    }
+
+    public function testLiftingARestrictionClearsItsReason(): void
+    {
+        // Arrange
+        $actor = $this->makeUser(self::ACTOR_ID, UserRole::Admin);
+        $target = new UserStub()
+            ->setId(self::TARGET_ID)
+            ->setRole(UserRole::User);
+        $target->setRestricted(true)->setRestrictionReason('Rude comments')->setRestrictedAt(new DateTimeImmutable());
         $activity = $this->createMock(ActivityService::class);
         $activity->expects($this->once())->method('log')->with(AdminMemberUnrestricted::TYPE, $actor, [
             'user_id' => self::TARGET_ID,
         ]);
 
-        $subject = $this->makeService(activityService: $activity);
-
         // Act
-        $result = $subject->toggleRestricted($actor, $target);
+        $this->makeService(activityService: $activity)->liftRestriction($actor, $target);
 
         // Assert
-        self::assertFalse($result);
+        self::assertFalse($target->isRestricted());
+        self::assertNull($target->getRestrictionReason());
+        self::assertNull($target->getRestrictedAt());
     }
 
     public function testTransitionStatusEmailVerifiedToActiveSendsWelcomeEmail(): void
@@ -676,6 +702,7 @@ class UserServiceTest extends TestCase
         ?EntityActionDispatcher $dispatcher = null,
         ?ActivityService $activityService = null,
         ?WelcomeEmail $welcomeEmail = null,
+        ?MemberRestrictedEmail $restrictedEmail = null,
         array $deletionBlockers = [],
         ?UserRepository $userRepo = null,
         bool $automaticRegistration = true,
@@ -692,6 +719,7 @@ class UserServiceTest extends TestCase
             dispatcher: $dispatcher ?? $this->createStub(EntityActionDispatcher::class),
             activityService: $activityService ?? $this->createStub(ActivityService::class),
             welcomeEmail: $welcomeEmail ?? $this->createStub(WelcomeEmail::class),
+            restrictedEmail: $restrictedEmail ?? $this->createStub(MemberRestrictedEmail::class),
             translator: $translator,
             clock: new MockClock('2026-11-22 10:00:00'),
             deletionBlockers: $deletionBlockers,

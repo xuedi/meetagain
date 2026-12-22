@@ -7,146 +7,193 @@
         {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
         {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
 
-        <table class="table is-fullwidth">
-            <tbody>
-                <tr>
-                    <th>{{ 'admin_support_moderation.col_date'|trans }}</th>
-                    <td>{{ report.createdAt|display_datetime }}</td>
-                </tr>
-                <tr>
-                    <th>{{ 'admin_support_moderation.col_type'|trans }}</th>
-                    <td><span class="tag is-light">{{ report.subjectType }}</span> <code>{{ report.subjectId }}</code></td>
-                </tr>
-                <tr>
-                    <th>{{ 'admin_support_moderation.col_subject'|trans }}</th>
-                    <td>{{ report.subjectLabel }}</td>
-                </tr>
-                <tr>
-                    <th>{{ 'admin_support_moderation.col_excerpt'|trans }}</th>
-                    <td><span class="breakText">{{ report.excerpt|default('-')|safe_message }}</span></td>
-                </tr>
-                <tr>
-                    <th>{{ 'admin_support_moderation.col_author'|trans }}</th>
-                    <td>
-                        {% if report.author %}
-                            <a href="{{ path('app_admin_member_edit', {'id': report.author.id}) }}">{{ report.author.name }}</a>
-                            <span class="tag {{ report.author.status.tagVariant() }} ml-1">{{ report.author.status.label()|trans }}</span>
-                            {% if report.author.blockedUntil %}
-                                <small class="has-text-grey ml-1">{{ 'admin_support_moderation.label_blocked_until'|trans({'%date%': report.author.blockedUntil|display_datetime}) }}</small>
-                            {% endif %}
-                        {% else %}
-                            <span class="has-text-grey">{{ 'admin_support_moderation.label_deleted'|trans }}</span>
+        {% embed '_components/info_layout.html.twig' with {key: 'admin_support_moderation.info', width: 'aside-wide'} %}
+            {% block info_main %}
+                <table class="table is-fullwidth">
+                    <tbody>
+                        <tr>
+                            <th>{{ 'admin_support_moderation.col_date'|trans }}</th>
+                            <td>{{ report.createdAt|display_datetime }}</td>
+                        </tr>
+                        <tr>
+                            <th>{{ 'admin_support_moderation.col_type'|trans }}</th>
+                            <td><span class="tag is-light">{{ report.subjectType }}</span> <code>{{ report.subjectId }}</code></td>
+                        </tr>
+                        <tr>
+                            <th>{{ 'admin_support_moderation.col_subject'|trans }}</th>
+                            <td>{{ report.subjectLabel }}</td>
+                        </tr>
+                        <tr>
+                            <th>{{ 'admin_support_moderation.col_excerpt'|trans }}</th>
+                            <td><span class="breakText">{{ report.excerpt|default('-')|safe_message }}</span></td>
+                        </tr>
+                        <tr>
+                            <th>{{ 'admin_support_moderation.col_author'|trans }}</th>
+                            <td>
+                                {% if report.author %}
+                                    <a href="{{ path('app_admin_member_edit', {'id': report.author.id}) }}">{{ report.author.name }}</a>
+                                    <span class="tag {{ report.author.status.tagVariant() }} ml-1">{{ report.author.status.label()|trans }}</span>
+                                    {% if report.author.blockedUntil %}
+                                        <small class="has-text-grey ml-1">{{ 'admin_support_moderation.label_blocked_until'|trans({'%date%': report.author.blockedUntil|display_datetime}) }}</small>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="has-text-grey">{{ 'admin_support_moderation.label_deleted'|trans }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% if history %}
+                            <tr>
+                                <th>{{ 'admin_support_moderation.col_history'|trans }}</th>
+                                <td>
+                                    {{ 'admin_support_moderation.history_counts'|trans({'%total%': history.total, '%open%': history.open, '%dismissed%': history.dismissed, '%actioned%': history.actioned}) }}
+                                    {% if history.lastActionedAt %}
+                                        <br><small class="has-text-grey">{{ 'admin_support_moderation.history_last_actioned'|trans({'%date%': history.lastActionedAt|display_date}) }}</small>
+                                    {% endif %}
+                                </td>
+                            </tr>
                         {% endif %}
-                    </td>
-                </tr>
-                {% if history %}
-                    <tr>
-                        <th>{{ 'admin_support_moderation.col_history'|trans }}</th>
-                        <td>
-                            {{ 'admin_support_moderation.history_counts'|trans({'%total%': history.total, '%open%': history.open, '%dismissed%': history.dismissed, '%actioned%': history.actioned}) }}
-                            {% if history.lastActionedAt %}
-                                <br><small class="has-text-grey">{{ 'admin_support_moderation.history_last_actioned'|trans({'%date%': history.lastActionedAt|display_date}) }}</small>
-                            {% endif %}
-                        </td>
-                    </tr>
-                {% endif %}
-                <tr>
-                    <th>{{ 'admin_support_moderation.col_reporter'|trans }}</th>
-                    <td>
-                        {% if report.reporter %}
-                            <a href="{{ path('app_admin_member_edit', {'id': report.reporter.id}) }}">{{ report.reporter.name }}</a>
-                        {% else %}
-                            <span class="has-text-grey">{{ 'admin_support_moderation.label_deleted'|trans }}</span>
+                        <tr>
+                            <th>{{ 'admin_support_moderation.col_reporter'|trans }}</th>
+                            <td>
+                                {% if report.reporter %}
+                                    <a href="{{ path('app_admin_member_edit', {'id': report.reporter.id}) }}">{{ report.reporter.name }}</a>
+                                {% else %}
+                                    <span class="has-text-grey">{{ 'admin_support_moderation.label_deleted'|trans }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>{{ 'admin_support_moderation.col_reason'|trans }}</th>
+                            <td>{{ report.reason.label()|trans }}</td>
+                        </tr>
+                        <tr>
+                            <th>{{ 'admin_support_moderation.col_remarks'|trans }}</th>
+                            <td><span class="breakText">{{ report.remarks|default('-')|safe_message }}</span></td>
+                        </tr>
+                        <tr>
+                            <th>{{ 'admin_support_moderation.col_status'|trans }}</th>
+                            <td>
+                                <span class="tag {{ report.status.tagVariant() }}">{{ report.status.label()|trans }}</span>
+                                {% if report.resolvedAt %}
+                                    <small class="has-text-grey ml-1">
+                                        {{ report.resolvedAt|display_datetime }}{% if report.resolvedBy %}, {{ report.resolvedBy.name }}{% endif %}
+                                    </small>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% if report.resolutionNote %}
+                            <tr>
+                                <th>{{ 'admin_support_moderation.col_resolution_note'|trans }}</th>
+                                <td><span class="breakText">{{ report.resolutionNote|safe_message }}</span></td>
+                            </tr>
                         {% endif %}
-                    </td>
-                </tr>
-                <tr>
-                    <th>{{ 'admin_support_moderation.col_reason'|trans }}</th>
-                    <td>{{ report.reason.label()|trans }}</td>
-                </tr>
-                <tr>
-                    <th>{{ 'admin_support_moderation.col_remarks'|trans }}</th>
-                    <td><span class="breakText">{{ report.remarks|default('-')|safe_message }}</span></td>
-                </tr>
-                <tr>
-                    <th>{{ 'admin_support_moderation.col_status'|trans }}</th>
-                    <td>
-                        <span class="tag {{ report.status.tagVariant() }}">{{ report.status.label()|trans }}</span>
-                        {% if report.resolvedAt %}
-                            <small class="has-text-grey ml-1">
-                                {{ report.resolvedAt|display_datetime }}{% if report.resolvedBy %}, {{ report.resolvedBy.name }}{% endif %}
-                            </small>
-                        {% endif %}
-                    </td>
-                </tr>
-                {% if report.resolutionNote %}
-                    <tr>
-                        <th>{{ 'admin_support_moderation.col_resolution_note'|trans }}</th>
-                        <td><span class="breakText">{{ report.resolutionNote|safe_message }}</span></td>
-                    </tr>
-                {% endif %}
-            </tbody>
-        </table>
+                    </tbody>
+                </table>
 
-        {% if report.open %}
-            <form method="post" class="box">
-                <h2 class="title is-5">{{ 'admin_support_moderation.title_decision'|trans }}</h2>
-                <input type="hidden" name="_token" value="{{ csrf_token(decideTokenId) }}">
-                <div class="field">
-                    <label class="label" for="moderation-note">{{ 'admin_support_moderation.label_note'|trans }}</label>
-                    <div class="control">
-                        <textarea class="textarea" id="moderation-note" name="note" rows="3" maxlength="2000"></textarea>
-                    </div>
-                    <p class="help">{{ 'admin_support_moderation.help_note'|trans }}</p>
-                </div>
-                <div class="field is-grouped is-grouped-multiline">
-                    <div class="control">
-                        <button type="submit" class="button is-warning" formaction="{{ path('app_admin_support_moderation_dismiss', {id: report.id}) }}">
-                            {{ 'admin_support_moderation.button_dismiss'|trans }}
-                        </button>
-                    </div>
-                    {% if canWarn %}
-                        <div class="control">
-                            <button type="submit" class="button is-warning" formaction="{{ path('app_admin_support_moderation_warn', {id: report.id}) }}">
-                                {{ 'admin_support_moderation.button_warn_author'|trans }}
-                            </button>
+                {% if report.open %}
+                    <form method="post" class="box">
+                        <h2 class="title is-5">{{ 'admin_support_moderation.title_decision'|trans }}</h2>
+                        <input type="hidden" name="_token" value="{{ csrf_token(decideTokenId) }}">
+                        <div class="field">
+                            <label class="label" for="moderation-note">{{ 'admin_support_moderation.label_note'|trans }}</label>
+                            <div class="control">
+                                <textarea class="textarea" id="moderation-note" name="note" rows="3" maxlength="2000"></textarea>
+                            </div>
+                            <p class="help">{{ 'admin_support_moderation.help_note'|trans }}</p>
                         </div>
-                    {% endif %}
-                    {% if removeLabelKey %}
-                        <div class="control">
-                            <button type="submit" class="button is-danger" formaction="{{ path('app_admin_support_moderation_remove', {id: report.id}) }}">
-                                {{ removeLabelKey|trans }}
-                            </button>
-                        </div>
-                    {% endif %}
-                    {% if canBlock %}
-                        <div class="control">
-                            <div class="field has-addons">
+                        <div class="field is-grouped is-grouped-multiline">
+                            <div class="control">
+                                <button type="submit" class="button" formaction="{{ path('app_admin_support_moderation_dismiss', {id: report.id}) }}">
+                                    {{ 'admin_support_moderation.button_dismiss'|trans }}
+                                </button>
+                            </div>
+                            {% if canWarn %}
                                 <div class="control">
-                                    <div class="select">
-                                        <select name="days" aria-label="{{ 'admin_support_moderation.label_days'|trans }}">
-                                            {% for days in suspensionDays %}
-                                                <option value="{{ days }}"{% if days == 7 %} selected{% endif %}>{{ 'admin_support_moderation.option_days'|trans({'%count%': days}) }}</option>
-                                            {% endfor %}
-                                        </select>
+                                    <button type="submit" class="button" formaction="{{ path('app_admin_support_moderation_warn', {id: report.id}) }}">
+                                        {{ 'admin_support_moderation.button_warn'|trans }}
+                                    </button>
+                                </div>
+                            {% endif %}
+                            {% if removeLabelKey %}
+                                <div class="control">
+                                    <button type="submit" class="button is-danger" formaction="{{ path('app_admin_support_moderation_remove', {id: report.id}) }}">
+                                        {{ removeLabelKey|trans }}
+                                    </button>
+                                </div>
+                            {% endif %}
+                            {% if canRestrict %}
+                                <div class="control">
+                                    <button type="submit" class="button is-warning" formaction="{{ path('app_admin_support_moderation_restrict', {id: report.id}) }}">
+                                        {{ 'admin_support_moderation.button_restrict'|trans }}
+                                    </button>
+                                </div>
+                            {% endif %}
+                            {% if canBlock %}
+                                <div class="control">
+                                    <div class="field has-addons">
+                                        <div class="control">
+                                            <div class="select">
+                                                <select name="days" aria-label="{{ 'admin_support_moderation.label_days'|trans }}">
+                                                    {% for days in suspensionDays %}
+                                                        <option value="{{ days }}"{% if days == 7 %} selected{% endif %}>{{ 'admin_support_moderation.option_days'|trans({'%count%': days}) }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="control">
+                                            <button type="submit" class="button is-danger" formaction="{{ path('app_admin_support_moderation_suspend', {id: report.id}) }}">
+                                                {{ 'admin_support_moderation.button_suspend'|trans }}
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
                                 <div class="control">
-                                    <button type="submit" class="button is-danger" formaction="{{ path('app_admin_support_moderation_suspend', {id: report.id}) }}">
-                                        {{ 'admin_support_moderation.button_suspend_author'|trans }}
+                                    <button type="submit" class="button is-danger" formaction="{{ path('app_admin_support_moderation_block', {id: report.id}) }}">
+                                        {{ 'admin_support_moderation.button_block'|trans }}
                                     </button>
                                 </div>
-                            </div>
+                            {% endif %}
                         </div>
-                        <div class="control">
-                            <button type="submit" class="button is-danger" formaction="{{ path('app_admin_support_moderation_block', {id: report.id}) }}">
-                                {{ 'admin_support_moderation.button_block_author'|trans }}
-                            </button>
+                    </form>
+                {% endif %}
+
+                {% if report.author %}
+                    {% include '_components/restriction_cases.html.twig' with {member: report.author} only %}
+                {% endif %}
+            {% endblock %}
+            {% block info_boxes %}
+                {% if report.open %}
+                    {% set decisions = [
+                        {text: 'info_1_li1', button: 'admin_support_moderation.button_dismiss', isOffered: true},
+                        {text: 'info_1_li2', button: 'admin_support_moderation.button_warn', isOffered: canWarn},
+                        {text: 'info_1_li3', button: removeLabelKey, isOffered: removeLabelKey is not null},
+                        {text: 'info_1_li4', button: 'admin_support_moderation.button_restrict', isOffered: canRestrict},
+                        {text: 'info_1_li5', button: 'admin_support_moderation.button_suspend', isOffered: canBlock},
+                        {text: 'info_1_li6', button: 'admin_support_moderation.button_block', isOffered: canBlock},
+                    ] %}
+                    <div class="box has-background-info-light">
+                        <h2 class="title is-5">{{ 'admin_support_moderation.info_1_title'|trans }}</h2>
+                        <div class="content">
+                            <ul>
+                                {% for decision in decisions|filter(decision => decision.isOffered) %}
+                                    <li><strong>{{ decision.button|trans }}:</strong> {{ ('admin_support_moderation.' ~ decision.text)|trans }}</li>
+                                {% endfor %}
+                            </ul>
                         </div>
-                    {% endif %}
-                </div>
-            </form>
-        {% endif %}
+                    </div>
+                    <div class="box has-background-info-light">
+                        <h2 class="title is-5">{{ 'admin_support_moderation.info_2_title'|trans }}</h2>
+                        <div class="content">
+                            <ul>
+                                <li>{{ 'admin_support_moderation.info_2_li1'|trans }}</li>
+                                <li>{{ 'admin_support_moderation.info_2_li2'|trans }}</li>
+                                <li>{{ 'admin_support_moderation.info_2_li3'|trans }}</li>
+                            </ul>
+                        </div>
+                    </div>
+                {% endif %}
+            {% endblock %}
+        {% endembed %}
 
     </div>
 

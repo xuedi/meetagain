@@ -101,6 +101,18 @@ readonly class CmsService
         return $response;
     }
 
+    /**
+     * @param iterable<int|string, BlockType> $blocks
+     */
+    public function renderBlocks(iterable $blocks): string
+    {
+        return $this->twig->render('cms/_blocks.html.twig', [
+            'blocks' => $blocks,
+            'anchors' => Text::anchorsFor($blocks),
+            'images' => $this->imageRepo->findByIdsIndexed($this->collectListedImageIds($blocks)),
+        ]);
+    }
+
     public function invalidatePage(int $pageId): void
     {
         $this->cache->invalidateTags(['cms_page_' . $pageId]);
@@ -178,8 +190,7 @@ readonly class CmsService
         if ($blocks->exists(static fn(int|string $key, BlockType $block): bool => $block::getType() === CmsBlockType::EventTeaser)) {
             $tags[] = self::EVENT_TEASER_TAG;
         }
-        $listedImageIds = $this->collectListedImageIds($blocks);
-        foreach (array_unique([...$listedImageIds, ...$this->collectBlockImageIds($blocks)]) as $imageId) {
+        foreach (array_unique([...$this->collectListedImageIds($blocks), ...$this->collectBlockImageIds($blocks)]) as $imageId) {
             $tags[] = self::IMAGE_TAG_PREFIX . $imageId;
         }
         $item->tag($tags);
@@ -188,11 +199,7 @@ readonly class CmsService
             return null;
         }
 
-        return $this->twig->render('cms/_blocks.html.twig', [
-            'blocks' => $blocks,
-            'anchors' => Text::anchorsFor($blocks),
-            'images' => $this->imageRepo->findByIdsIndexed($listedImageIds),
-        ]);
+        return $this->renderBlocks($blocks);
     }
 
     /**
@@ -216,10 +223,10 @@ readonly class CmsService
     }
 
     /**
-     * @param Collection<int|string, BlockType> $blocks
+     * @param iterable<int|string, BlockType> $blocks
      * @return list<int>
      */
-    private function collectListedImageIds(Collection $blocks): array
+    private function collectListedImageIds(iterable $blocks): array
     {
         $ids = [];
         foreach ($blocks as $block) {

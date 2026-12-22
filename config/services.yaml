@@ -23,6 +23,9 @@ services:
             - '../src/Entity/'
             - '../src/Security/Permission/Attribute/'
 
+    Module\Acknowledgement\Contract\PageSourceInterface: '@App\Service\Cms\PageSource'
+    Module\Acknowledgement\Contract\MemberSourceInterface: '@App\Service\Member\Roster'
+
     # Load-test bypass: when the X-Loadtest-Bypass header is set in non-prod env,
     # these decorators short-circuit the rate limiters so synthetic load traffic
     # doesn't lock itself out. Attack-test scripts deliberately omit the header

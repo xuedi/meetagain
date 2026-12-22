@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Security\OpenWhileRestricted;
 use App\Service\Security\CaptchaService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -18,6 +19,7 @@ final class CaptchaController extends AbstractController
     ) {}
 
     #[Route('/captcha/refresh/{context}', name: 'app_captcha_refresh', methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function refresh(Request $request, string $context): Response
     {
         if (!$this->isCsrfTokenValid('captcha_refresh' . $context, (string) $request->request->get('_token'))) {

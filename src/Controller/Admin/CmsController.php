@@ -35,6 +35,7 @@ use App\Service\Cms\CmsService;
 use App\Service\Config\LanguageService;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use Module\Acknowledgement\Contract\AcknowledgementsInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -67,6 +68,7 @@ final class CmsController extends AbstractController implements AdminNavigationI
         private readonly Security $security,
         private readonly TranslatorInterface $translator,
         private readonly ValidatorInterface $validator,
+        private readonly AcknowledgementsInterface $acknowledgements,
     ) {}
 
     public function getAdminNavigation(): ?AdminNavigationConfig
@@ -297,6 +299,14 @@ final class CmsController extends AbstractController implements AdminNavigationI
 
         $actions = [];
         if ($isAdmin) {
+            $watchedId = $this->acknowledgements->watchedId((int) $cms->getId());
+            if ($watchedId !== null) {
+                $actions[] = new AdminTopActionButton(
+                    label: $this->translator->trans('admin_logs.tab_page_versions'),
+                    target: $this->generateUrl('app_admin_page_version_show', ['id' => $watchedId]),
+                    icon: 'file-signature',
+                );
+            }
             if ($linkedAnnouncement !== null) {
                 $actions[] = new AdminTopActionButton(
                     label: $this->translator->trans('admin_cms.button_open_announcement'),

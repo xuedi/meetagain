@@ -182,13 +182,12 @@
                             <span>{{ user.verified ? 'admin_member.button_mark_unverified'|trans : 'admin_member.button_mark_verified'|trans }}</span>
                         </a>
 
-                        <a href="{{ path('app_admin_member_toggle_flag', {id: user.id, flag: 'restricted'}) }}"
-                           class="button is-light is-fullwidth"
-                           data-post
-                           data-csrf-token="{{ csrf_token('member_toggle_' ~ user.id ~ '_restricted') }}">
-                            <span class="icon"><i class="fa fa-{{ user.restricted ? 'unlock' : 'lock' }}"></i></span>
-                            <span>{{ user.restricted ? 'admin_member.button_mark_unrestricted'|trans : 'admin_member.button_mark_restricted'|trans }}</span>
-                        </a>
+                        {% if is_granted('ROLE_ADMIN') and not user.restricted and user.role.value != 'ADMIN' %}
+                            <button type="button" class="button is-light is-fullwidth" data-confirm-open="member-restrict-confirm">
+                                <span class="icon"><i class="fa fa-lock"></i></span>
+                                <span>{{ 'admin_member.button_mark_restricted'|trans }}</span>
+                            </button>
+                        {% endif %}
                     </fieldset>
 
                     {# Status section (positive transitions) #}
@@ -259,5 +258,13 @@
             } only %}
         {% endif %}
 
+        {% include '_components/restriction_cases.html.twig' with {member: user} only %}
     </div>
+    {% if is_granted('ROLE_ADMIN') and not user.restricted %}
+        {% include '_components/restrict_modal.html.twig' with {
+            formAction: path('app_admin_member_restrict', {id: user.id}),
+            csrfToken: 'member_restrict_' ~ user.id,
+        } only %}
+    {% endif %}
+
 {% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        {% if isSuperseded %}
+            <p class="mb-4">{{ 'admin_page_version.superseded_hint'|trans }}</p>
+        {% endif %}
+
+        {% for heading, records in {'admin_page_version.heading_acknowledged': acknowledged, 'admin_page_version.heading_declined': declined} %}
+            <h2 class="title is-5 mt-5">{{ heading|trans }} ({{ records|length }})</h2>
+            <div class="table-container">
+                <table class="table is-fullwidth">
+                    <tbody>
+                    {% for record in records %}
+                        <tr>
+                            <td>{{ names[record.userId] ?? ('#' ~ record.userId) }}</td>
+                            <td>{{ ('language_' ~ record.locale)|trans }}</td>
+                            <td class="is-nowrap has-text-right">{{ record.recordedAt|display_datetime }}</td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td class="has-text-grey">{{ 'admin_page_version.empty_list'|trans }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endfor %}
+
+        <h2 class="title is-5 mt-5">{{ 'admin_page_version.heading_pending'|trans }} ({{ pending|length }})</h2>
+        <div class="table-container">
+            <table class="table is-fullwidth">
+                <tbody>
+                {% for member in pending %}
+                    <tr>
+                        <td>{{ member.name }}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td class="has-text-grey">{{ 'admin_page_version.empty_list'|trans }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+{% endblock %}

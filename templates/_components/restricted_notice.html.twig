@@ -1,0 +1,13 @@
+{#
+    Restricted Notice - stands where an input would be while the visitor is read-only
+
+    Used in:    templates/_components/comment/section.html.twig,
+                templates/profile/messages/_composer_area.html.twig,
+                templates/town_hall/forum_new.html.twig, and plugin templates
+    Parameters: none; the caller asks is_restricted_here() first
+#}
+<div class="notification is-warning">
+    <span class="icon"><i class="fa fa-lock" aria-hidden="true"></i></span>
+    {{ 'restriction.notice'|trans }}
+    <a data-action="restriction-notice-click" href="{{ path('app_profile_config_restricted') }}">{{ 'restriction.notice_link'|trans }}</a>
+</div>

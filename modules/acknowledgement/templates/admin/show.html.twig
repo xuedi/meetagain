@@ -1,0 +1,134 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('js/admin/dependent-checkbox.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        {% if state.value == 'removed' %}
+            <p class="mb-4">{{ 'admin_page_version.removed_hint'|trans }}</p>
+        {% else %}
+            <p class="mb-4">
+                {{ (newest ? 'admin_page_version.compared_hint' : 'admin_page_version.unapproved_hint')|trans({'%number%': newest ? newest.number : 0}) }}
+                <span class="is-family-monospace is-size-7 has-text-grey">
+                    {{- newest and newest.checksum != liveChecksum ? newest.checksum|slice(0, 8) ~ ' - ' }}{{ liveChecksum|slice(0, 8) -}}
+                </span>
+            </p>
+        {% endif %}
+
+        {% if state.approvable %}
+            <div class="mb-5">
+                {% embed '_components/info_layout.html.twig' with {key: 'admin_page_version.info'} %}
+                    {% block info_main %}
+                    <form method="post" action="{{ path('app_admin_page_version_approve', {'id': page.id}) }}" class="box">
+                        <input type="hidden" name="_token" value="{{ csrf_token('app_admin_page_version_approve' ~ page.id) }}">
+                        <input type="hidden" name="checksum" value="{{ liveChecksum }}">
+                        <div class="field">
+                            <label class="checkbox">
+                                <input type="checkbox" name="consent_required" value="1" id="page-version-consent">
+                                {{ 'admin_page_version.field_consent_required'|trans }}
+                            </label>
+                            <p class="help">{{ 'admin_page_version.help_consent_required'|trans }}</p>
+                        </div>
+                        {% if mayBeMandatory %}
+                            <fieldset class="mb-4 p-4 fieldset-warning is-hidden" data-dependent-field>
+                                <legend class="px-2 has-text-danger has-text-weight-semibold is-size-7">{{ 'admin_page_version.danger_zone'|trans }}</legend>
+                                <label class="checkbox">
+                                    <input type="checkbox" name="mandatory" value="1" data-enabled-by="page-version-consent">
+                                    {{ 'admin_page_version.field_mandatory'|trans }}
+                                </label>
+                                <p class="help">{{ 'admin_page_version.help_mandatory'|trans }}</p>
+                            </fieldset>
+                        {% endif %}
+                        <div class="field">
+                            <label class="checkbox">
+                                <input type="checkbox" name="show_diff" value="1" data-enabled-by="page-version-consent">
+                                {{ 'admin_page_version.field_show_diff'|trans }}
+                            </label>
+                            <p class="help">{{ 'admin_page_version.help_show_diff'|trans }}</p>
+                        </div>
+                        <button type="submit" class="button is-primary">
+                            {{ 'admin_page_version.button_approve'|trans({'%number%': (newest ? newest.number : 0) + 1}) }}
+                        </button>
+                    </form>
+                    {% endblock %}
+                {% endembed %}
+            </div>
+        {% endif %}
+
+        {% for locale, entry in locales %}
+            <h2 class="title is-5 mt-5 mb-2">
+                {{ ('language_' ~ locale)|trans }}
+                <span class="tag {{ entry.diff.change.tagVariant }}">{{ entry.diff.change.label|trans }}</span>
+            </h2>
+            {% if entry.diff.titleBefore != entry.diff.titleAfter and newest %}
+                {% include '_components/value_diff.html.twig' with {label: 'admin_page_version.page_title'|trans, before: entry.diff.titleBefore, after: entry.diff.titleAfter} only %}
+            {% else %}
+                <p>{{ 'admin_page_version.page_title'|trans }}: <strong>{{ entry.diff.titleAfter }}</strong></p>
+            {% endif %}
+            {% for block in entry.blocks %}
+                {% embed 'admin/_components/admin_section.html.twig' with {section: block.section, block: block.diff} only %}
+                    {% block body %}
+                        <div class="p-4">
+                            {% include '@Acknowledgement/_block_diff.html.twig' with {block: block} only %}
+                        </div>
+                    {% endblock %}
+                {% endembed %}
+            {% endfor %}
+        {% endfor %}
+
+        {% if versions is not empty %}
+            <h2 class="title is-5 mt-6">{{ 'admin_page_version.heading_history'|trans }}</h2>
+            <div class="table-container">
+                <table class="table is-fullwidth">
+                    <thead>
+                    <tr>
+                        <th>{{ 'admin_page_version.col_version'|trans }}</th>
+                        <th>{{ 'admin_page_version.col_approved_at'|trans }}</th>
+                        <th>{{ 'admin_page_version.col_approved_by'|trans }}</th>
+                        <th>{{ 'admin_page_version.col_answers'|trans }}</th>
+                        <th>{{ 'admin_page_version.col_checksum'|trans }}</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for row in versions %}
+                        <tr>
+                            <td>
+                                {{ 'admin_page_version.version_number'|trans({'%number%': row.version.number}) }}
+                                {% if row.version.mandatory %}<span class="tag is-light ml-1">{{ 'admin_page_version.tag_mandatory'|trans }}</span>{% endif %}
+                            </td>
+                            <td class="is-nowrap">{{ row.version.approvedAt|display_datetime }}</td>
+                            <td>{{ row.approvedBy ?? '-' }}</td>
+                            <td>
+                                {% if row.counts %}
+                                    {% include '@Acknowledgement/admin/_counts.html.twig' with {counts: row.counts} only %}
+                                {% else %}
+                                    <span class="has-text-grey">{{ 'admin_page_version.nobody_asked'|trans }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="is-family-monospace is-size-7 has-text-grey">{{ row.version.checksum|slice(0, 8) }}</td>
+                            <td>
+                                {% if row.counts %}
+                                    <a href="{{ path('app_admin_page_version_answers', {'id': page.id, 'number': row.version.number}) }}" title="{{ 'admin_page_version.action_answers'|trans }}">
+                                        <span class="icon"><i class="fa fa-magnifying-glass"></i></span>
+                                    </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+
+    </div>
+
+{% endblock %}

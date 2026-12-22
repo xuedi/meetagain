@@ -4,6 +4,7 @@ namespace App\Controller\Profile;
 
 use App\Controller\AbstractController;
 use App\Filter\Member\MemberFilterService;
+use App\Security\OpenWhileRestricted;
 use App\Service\Member\BlockingService;
 use App\Service\Member\MessageService;
 use App\Service\Member\UserService;
@@ -26,6 +27,7 @@ final class BlockController extends AbstractController
     ) {}
 
     #[Route('/block/{id}', name: 'app_profile_block_user', methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function blockUser(Request $request, int $id): Response
     {
         $this->assertToken($request, 'app_profile_block_user' . $id);
@@ -66,6 +68,7 @@ final class BlockController extends AbstractController
     }
 
     #[Route('/unblock/{id}', name: 'app_profile_unblock_user', methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function unblockUser(Request $request, int $id): Response
     {
         $this->assertToken($request, 'app_profile_unblock_user' . $id);

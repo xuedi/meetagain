@@ -4,6 +4,7 @@ namespace Module\Proposal\Internal\Controller;
 
 use App\Controller\AbstractController;
 use App\Entity\User;
+use App\Security\OpenWhileRestricted;
 use Module\Proposal\Internal\Entity\Suggestion;
 use Module\Proposal\Internal\Suggestion\SuggestionService;
 use Module\Proposal\Internal\SuggestionException;
@@ -57,6 +58,7 @@ final class SuggestionController extends AbstractController
     }
 
     #[Route('/withdraw', name: 'app_review_suggestion_withdraw', methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function withdraw(Request $request, int $id, #[CurrentUser] User $user): Response
     {
         $suggestion = $this->guardedSuggestion($request, $id, $user);

@@ -60,6 +60,12 @@ abstract class AbstractLogsController extends AbstractController
                 icon: 'clock',
                 isActive: $this->activeLogsTab === 'tasks',
             ),
+            new AdminTab(
+                label: $this->translator->trans('admin_logs.tab_page_versions'),
+                target: $this->generateUrl('app_admin_page_version'),
+                icon: 'file-signature',
+                isActive: $this->activeLogsTab === 'page_versions',
+            ),
         ]);
     }
 }

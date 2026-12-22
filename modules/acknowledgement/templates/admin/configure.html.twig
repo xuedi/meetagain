@@ -1,0 +1,77 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+
+    <div class="container">
+
+        {% include 'admin/_components/admin_tabs.html.twig' with {'adminTabs': adminTabs} only %}
+        {% include 'admin/_components/admin_top.html.twig' with {'adminTop': adminTop} only %}
+
+        <p class="mb-4">{{ 'admin_page_version.configure_intro'|trans }}</p>
+
+        <div class="table-container">
+            <table class="table is-fullwidth">
+                <thead>
+                <tr>
+                    <th>{{ 'admin_page_version.col_page'|trans }}</th>
+                    <th>{{ 'admin_page_version.col_slug'|trans }}</th>
+                    <th>{{ 'admin_page_version.col_added'|trans }}</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for row in rows %}
+                    <tr>
+                        <td>{{ row.title }}</td>
+                        <td class="has-text-grey">{{ row.slug ?? '-' }}</td>
+                        <td class="is-nowrap">{{ row.page.addedAt|display_date }}</td>
+                        <td>
+                            {% if row.mayUnwatch %}
+                                <a href="{{ path('app_admin_page_version_unwatch', {'id': row.page.id}) }}"
+                                   class="button-as-icon"
+                                   title="{{ 'admin_page_version.action_unwatch'|trans }}"
+                                   data-post
+                                   data-confirm="{{ 'admin_page_version.confirm_unwatch'|trans({'%page%': row.title}) }}"
+                                   data-csrf-token="{{ csrf_token('app_admin_page_version_unwatch' ~ row.page.id) }}">
+                                    <span class="icon"><i class="fa fa-trash"></i></span>
+                                </a>
+                            {% else %}
+                                <span class="icon has-text-grey-light" title="{{ 'admin_page_version.flash_unwatch_refused'|trans }}"><i class="fa fa-lock"></i></span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="4" class="has-text-grey has-text-centered">{{ 'admin_page_version.empty_watched'|trans }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if choices is not empty %}
+            <form method="post" action="{{ path('app_admin_page_version_watch') }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('app_admin_page_version_watch') }}">
+                <div class="field">
+                    <label class="label" for="page-version-page">{{ 'admin_page_version.field_page'|trans }}</label>
+                    <div class="field has-addons">
+                        <div class="control is-expanded">
+                            <div class="select is-fullwidth">
+                                <select id="page-version-page" name="page" required>
+                                    {% for id, label in choices %}
+                                        <option value="{{ id }}">{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="control">
+                            <button type="submit" class="button is-primary">{{ 'global.button_add'|trans }}</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        {% endif %}
+
+    </div>
+
+{% endblock %}

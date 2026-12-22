@@ -3,10 +3,12 @@
 namespace Tests\Unit\Twig;
 
 use App\Service\Config\PluginService;
+use App\Service\Member\Restrictions;
 use App\Twig\PluginRuntime;
 use App\Twig\ProfileConfigRuntime;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Twig\Environment;
@@ -35,6 +37,8 @@ class ProfileConfigRuntimeTest extends TestCase
             new PluginRuntime([], $this->createStub(PluginService::class), $this->createStub(Environment::class), []),
             $this->createStub(UrlGeneratorInterface::class),
             new RequestStack(),
+            $this->createStub(Security::class),
+            new Restrictions([]),
         );
 
         // Act

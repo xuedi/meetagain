@@ -3,6 +3,7 @@
 namespace Plugin\Association\Controller;
 
 use App\Controller\AbstractController;
+use App\Security\OpenWhileRestricted;
 use Plugin\Association\Entity\Member;
 use Plugin\Association\Entity\MotionKind;
 use Plugin\Association\Entity\Organization;
@@ -50,6 +51,7 @@ final class MotionController extends AbstractController
     }
 
     #[Route('', name: 'app_association_motions_submit', methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function submit(Request $request): Response
     {
         $submitted = $request->request->all('motion');
@@ -78,6 +80,7 @@ final class MotionController extends AbstractController
     }
 
     #[Route('/{id}/withdraw', name: 'app_association_motions_withdraw', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[OpenWhileRestricted]
     public function withdraw(Request $request, int $id): Response
     {
         if (!$this->isCsrfTokenValid('association_motions_withdraw' . $id, (string) $request->request->get('_token'))) {
