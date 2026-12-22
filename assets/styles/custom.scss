@@ -991,7 +991,7 @@ body.admin-shell-no-scroll {
 .has-tooltip-wide::after {
     max-width: 16rem;
     text-align: left;
-    white-space: normal;
+    white-space: pre-line;
 }
 
 // -- User card --
