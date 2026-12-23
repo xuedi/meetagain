@@ -31,7 +31,9 @@ final class ValkeyKeySpace
     private static function prefix(): string
     {
         $token = $_SERVER['TEST_TOKEN'] ?? getenv('TEST_TOKEN');
+        $databasePath = parse_url((string) $_SERVER['DATABASE_URL'], PHP_URL_PATH);
+        $database = is_string($databasePath) ? ltrim($databasePath, '/') : '';
 
-        return 'test' . (is_string($token) ? $token : '') . ':';
+        return 'test-' . $database . (is_string($token) ? $token : '') . ':';
     }
 }
