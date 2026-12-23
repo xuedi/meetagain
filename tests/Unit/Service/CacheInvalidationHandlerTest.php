@@ -28,6 +28,7 @@ class CacheInvalidationHandlerTest extends TestCase
 
     public static function provideCmsInvalidationActions(): iterable
     {
+        yield 'CreateCms triggers invalidation' => [EntityAction::CreateCms];
         yield 'UpdateCms triggers invalidation' => [EntityAction::UpdateCms];
         yield 'DeleteCms triggers invalidation' => [EntityAction::DeleteCms];
     }
