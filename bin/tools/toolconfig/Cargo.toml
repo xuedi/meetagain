@@ -6,3 +6,6 @@ edition.workspace = true
 [lib]
 name = "toolconfig"
 path = "src/lib.rs"
+
+[dependencies]
+regex.workspace = true

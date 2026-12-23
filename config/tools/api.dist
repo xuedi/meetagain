@@ -16,3 +16,7 @@ OAUTH_CLIENT_SECRET=
 OAUTH_ACCESS_TOKEN=
 OAUTH_USER_ACCESS_TOKEN=
 OAUTH_USER_REFRESH_TOKEN=
+
+# Personal data in the output is replaced by "(masked)". Only MASKED=0, set in the gitignored overlay,
+# prints everything; the environment variable TOOLS_MASKED=1 masks whatever is set here.
+MASKED=1

@@ -1,3 +1,5 @@
+mod masking;
+
 use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
@@ -149,6 +151,16 @@ fn save_config(cfg: &Config) {
     }
 }
 
+fn shown(cfg: &Config, path: &str, body: &str) -> String {
+    if cfg.masked() {
+        return masking::mask_body(path, body);
+    }
+    match serde_json::from_str::<Value>(body) {
+        Ok(value) => serde_json::to_string_pretty(&value).unwrap_or_else(|_| body.to_string()),
+        Err(_) => body.to_string(),
+    }
+}
+
 fn percent_encode(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     for b in s.bytes() {
@@ -186,7 +198,7 @@ fn get_client_token(cfg: &mut Config) -> String {
             let code = r.status().as_u16();
             let body = r.body_mut().read_to_string().unwrap_or_default();
             eprintln!("error: client_credentials grant returned HTTP {}", code);
-            eprintln!("{}", body);
+            eprintln!("{}", shown(cfg, TOKEN_PATH, &body));
             std::process::exit(1);
         }
         Err(e) => {
@@ -196,7 +208,7 @@ fn get_client_token(cfg: &mut Config) -> String {
     };
     let access = body["access_token"]
         .as_str()
-        .unwrap_or_else(|| panic!("client_credentials response had no access_token: {}", body))
+        .unwrap_or_else(|| panic!("client_credentials response had no access_token: {}", shown(cfg, TOKEN_PATH, &body.to_string())))
         .to_string();
     cfg.set("OAUTH_ACCESS_TOKEN", &access);
     save_config(cfg);
@@ -235,7 +247,7 @@ fn get_user_token(cfg: &mut Config) -> String {
             let code = r.status().as_u16();
             let body = r.body_mut().read_to_string().unwrap_or_default();
             eprintln!("error: refresh_token grant returned HTTP {}", code);
-            eprintln!("{}", body);
+            eprintln!("{}", shown(cfg, TOKEN_PATH, &body));
             eprintln!("hint: refresh token may have expired or been revoked; re-run the authorization_code flow.");
             std::process::exit(1);
         }
@@ -246,7 +258,7 @@ fn get_user_token(cfg: &mut Config) -> String {
     };
     let access = body["access_token"]
         .as_str()
-        .unwrap_or_else(|| panic!("refresh_token response had no access_token: {}", body))
+        .unwrap_or_else(|| panic!("refresh_token response had no access_token: {}", shown(cfg, TOKEN_PATH, &body.to_string())))
         .to_string();
     cfg.set("OAUTH_USER_ACCESS_TOKEN", &access);
     if let Some(new_refresh) = body["refresh_token"].as_str() {
@@ -341,7 +353,7 @@ fn api_request(
     if status == 401 && !matches!(kind, TokenKind::None) {
         if pat_token(cfg).is_some() {
             eprintln!("error: {} {} returned 401. PAT may be revoked or expired - issue a new one at {}/profile/access-tokens", method, path, base);
-            eprintln!("{}", text);
+            eprintln!("{}", shown(cfg, path, &text));
             std::process::exit(1);
         }
         match kind {
@@ -355,7 +367,7 @@ fn api_request(
             Ok((s2, t2)) => {
                 if s2 == 401 {
                     eprintln!("error: {} {} returned 401 twice; token cannot be refreshed.", method, path);
-                    eprintln!("{}", t2);
+                    eprintln!("{}", shown(cfg, path, &t2));
                     std::process::exit(1);
                 }
                 return (s2, t2);
@@ -369,32 +381,26 @@ fn api_request(
     (status, text)
 }
 
-fn print_json_or_die(method: &str, path: &str, status: u16, body: String) {
+fn print_json_or_die(cfg: &Config, method: &str, path: &str, status: u16, body: String) {
     if !(200..300).contains(&status) {
         eprintln!("error: {} {} returned HTTP {}", method, path, status);
-        eprintln!("{}", body);
+        eprintln!("{}", shown(cfg, path, &body));
         std::process::exit(1);
     }
     if body.is_empty() {
         return;
     }
-    match serde_json::from_str::<Value>(&body) {
-        Ok(v) => println!(
-            "{}",
-            serde_json::to_string_pretty(&v).unwrap_or_else(|_| body.clone())
-        ),
-        Err(_) => println!("{}", body),
-    }
+    println!("{}", shown(cfg, path, &body));
 }
 
 fn run_get(cfg: &mut Config, kind: TokenKind, path: &str) {
     let (s, b) = api_request(cfg, kind, "GET", path, None);
-    print_json_or_die("GET", path, s, b);
+    print_json_or_die(cfg, "GET", path, s, b);
 }
 
 fn run_send(cfg: &mut Config, kind: TokenKind, method: &str, path: &str, body: Option<&str>) {
     let (s, b) = api_request(cfg, kind, method, path, body);
-    print_json_or_die(method, path, s, b);
+    print_json_or_die(cfg, method, path, s, b);
 }
 
 struct QueryBuilder {
@@ -612,5 +618,6 @@ fn dispatch(cli: Cli, cfg: &mut Config) -> ExitCode {
 fn main() -> ExitCode {
     let cli = Cli::parse();
     let mut cfg = Config::load_or_exit("api");
+    cfg.announce_masking();
     dispatch(cli, &mut cfg)
 }
