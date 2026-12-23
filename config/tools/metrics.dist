@@ -18,6 +18,9 @@ CLIENT_KEY=
 APP=meetagain
 ENV=dev
 
+# Kubernetes namespace of the web pods, whose memory the cluster collects itself. Empty leaves it out.
+CONTAINER_NAMESPACE=
+
 # Report thresholds.
 SLOW_ROUTE_MS=1000
 SLOW_ROUTE_MIN_HITS=5

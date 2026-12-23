@@ -13,6 +13,7 @@ use App\Entity\Cms;
 use App\Enum\CmsBlock\CmsBlockType;
 use App\Filter\Cms\CmsFilterService;
 use App\Filter\Event\EventFilterService;
+use App\Metrics\TerminateSubscriber;
 use App\Repository\CmsRepository;
 use App\Repository\ImageRepository;
 use App\Service\Config\SiteNameResolver;
@@ -80,7 +81,13 @@ readonly class CmsService
         $eventIds = $this->eventFilterService->getEventIdFilter()->getEventIds();
         $cacheKey = $this->getCacheKey($pageId, $locale, $slug, $host, $eventIds);
 
-        $body = $this->cache->get($cacheKey, fn(ItemInterface $item): ?string => $this->renderBody($item, $cms, $pageId, $locale));
+        $outcome = 'hit';
+        $body = $this->cache->get($cacheKey, function (ItemInterface $item) use (&$outcome, $cms, $pageId, $locale): ?string {
+            $outcome = 'miss';
+
+            return $this->renderBody($item, $cms, $pageId, $locale);
+        });
+        $this->requestStack->getMainRequest()?->attributes->set(TerminateSubscriber::CACHE_ATTRIBUTE, $outcome);
         if ($body === null) {
             return new Response($this->twig->render('cms/204.html.twig', [
                 'message' => 'cms.error_204_default_message',

@@ -9,6 +9,7 @@ use App\Metrics\Recorder;
 use Module\Task\Contract\Status;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use Tests\Module\UdpListener;
 
 class GaugeCronTaskTest extends TestCase
 {

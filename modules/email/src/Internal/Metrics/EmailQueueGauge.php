@@ -16,12 +16,14 @@ final readonly class EmailQueueGauge implements GaugeInterface
     public function collect(): iterable
     {
         $now = new DateTimeImmutable();
+        $stats = $this->repository->getDeliveryStats($now->modify('-24 hours'));
         $oldest = $this->repository->findOldestPendingCreatedAt();
 
         yield new Point('email_queue', [
             'pending' => $this->repository->getPendingCount(),
             'oldest_pending_age_s' => $oldest === null ? 0 : max(0, $now->getTimestamp() - $oldest->getTimestamp()),
-            'failed_24h' => $this->repository->getDeliveryStats($now->modify('-24 hours'))['failed'],
+            'failed_24h' => $stats['failed'],
+            'late_24h' => $stats['late'],
         ]);
     }
 }

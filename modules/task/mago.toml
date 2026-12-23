@@ -18,6 +18,8 @@ permit = [
     "App\\Controller\\Admin\\Settings\\AbstractSettingsController", # the Maintenance page is a tab in core's System strip
     "App\\Metrics\\Recorder",                               # every run is sent as a metric point, like a request
     "App\\Metrics\\Point",                                  # that point's type
+    "App\\Metrics\\Dbal\\Stats",                            # the database time a run caused
+    "App\\Metrics\\Http\\Stats",                            # the time a run waited for other services
     "Doctrine\\**",
     "Symfony\\**",
     "Psr\\**",
@@ -35,6 +37,8 @@ permit = [
     "App\\Controller\\Admin\\Settings\\AbstractSettingsController", # the Maintenance page is a tab in core's System strip
     "App\\Metrics\\Recorder",                               # every run is sent as a metric point, like a request
     "App\\Metrics\\Point",                                  # that point's type
+    "App\\Metrics\\Dbal\\Stats",                            # the database time a run caused
+    "App\\Metrics\\Http\\Stats",                            # the time a run waited for other services
     "PHPUnit\\**",
     "Tests\\Module\\**",                                    # the shared module test harness: ModuleKernel and Members
     "Doctrine\\**",

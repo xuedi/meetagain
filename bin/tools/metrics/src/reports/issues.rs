@@ -1,4 +1,4 @@
-use super::{finish, probes, Window, MATCHED};
+use super::{finish, probes, web_memory_query, Window, ANSWERED, MATCHED};
 use crate::client::{by_label, single};
 use crate::table::{ms, num, pct};
 use crate::time;
@@ -22,6 +22,7 @@ pub struct Signals {
     pub route_p95: BTreeMap<String, f64>,
     pub route_count: BTreeMap<String, f64>,
     pub errors: BTreeMap<String, f64>,
+    pub failures: BTreeMap<String, f64>,
     pub task_not_ok: Vec<(String, String, f64)>,
     pub email_failed: Option<f64>,
     pub email_oldest: Option<f64>,
@@ -33,6 +34,7 @@ pub struct Signals {
     pub slow_queries: Option<f64>,
     pub buffer_pool: Option<f64>,
     pub memory_ratio: Option<f64>,
+    pub web_memory_ratio: Option<f64>,
     pub dropped_series: Option<f64>,
     pub task_age: Option<i64>,
     pub http_age: Option<i64>,
@@ -78,6 +80,12 @@ pub fn evaluate(s: &Signals, t: &Thresholds) -> Vec<Issue> {
         add(
             Severity::Error,
             format!("{} server errors (5xx) on {}", num(*count), route),
+        );
+    }
+    for (source, count) in &s.failures {
+        add(
+            Severity::Error,
+            format!("{} failures reported by {}", num(*count), source),
         );
     }
     for (task, status, count) in &s.task_not_ok {
@@ -196,7 +204,13 @@ pub fn evaluate(s: &Signals, t: &Thresholds) -> Vec<Issue> {
     if let Some(ratio) = s.memory_ratio.filter(|r| *r > 0.85) {
         add(
             Severity::Warn,
-            format!("container memory peaked at {} of its limit", pct(ratio)),
+            format!("scheduler memory peaked at {} of its limit", pct(ratio)),
+        );
+    }
+    if let Some(ratio) = s.web_memory_ratio.filter(|r| *r > 0.85) {
+        add(
+            Severity::Warn,
+            format!("web memory peaked at {} of its limit", pct(ratio)),
         );
     }
 
@@ -224,7 +238,8 @@ pub fn run(ctx: &Context, since: &str) -> Result<String, String> {
     let queries: Vec<(&str, String)> = vec![
         ("route_p95", format!("histogram_quantile(0.95, sum by (route, vmrange) (histogram_over_time(http_request_duration_ms{}[$W])))", matched)),
         ("route_count", format!("sum by (route) (count_over_time(http_request_duration_ms{}[$W]))", matched)),
-        ("errors", "sum by (route) (count_over_time(http_request_duration_ms{$S,status=\"5xx\"}[$W]))".into()),
+        ("errors", format!("sum by (route) (count_over_time(http_request_duration_ms{{$S,status=\"5xx\",{}}}[$W]))", ANSWERED)),
+        ("failures", "sum by (source) (sum_over_time(failure_value{$S}[$W]))".into()),
         ("task_not_ok", "sum by (task, status) (count_over_time(task_run_duration_ms{$S,status!=\"ok\"}[$W]))".into()),
         ("email_failed", "max(last_over_time(email_queue_failed_24h{$S}[$W]))".into()),
         ("email_oldest", "max(max_over_time(email_queue_oldest_pending_age_s{$S}[$W]))".into()),
@@ -241,18 +256,22 @@ pub fn run(ctx: &Context, since: &str) -> Result<String, String> {
         ("task_last", "max(tlast_over_time(task_run_duration_ms{$S}[7d]))".into()),
         ("http_last", "max(tlast_over_time(http_request_duration_ms{$S}[7d]))".into()),
     ];
-    let queries: Vec<(&str, String)> = queries
+    let mut queries: Vec<(&str, String)> = queries
         .into_iter()
         .map(|(k, q)| (k, ctx.q(&q, window.span())))
         .collect();
+    if let Some(query) = web_memory_query(ctx) {
+        queries.push(("web_memory", ctx.q(&query, window.span())));
+    }
     let r = ctx.client.instant_many(&queries, window.end)?;
-    let v = |k: &str| single(&r[k]);
+    let v = |k: &str| r.get(k).and_then(|samples| single(samples));
     let probes = probes::fetch(ctx, &window)?;
 
     let signals = Signals {
         route_p95: by_label(&r["route_p95"], "route"),
         route_count: by_label(&r["route_count"], "route"),
         errors: by_label(&r["errors"], "route"),
+        failures: by_label(&r["failures"], "source"),
         task_not_ok: r["task_not_ok"]
             .iter()
             .map(|s| {
@@ -276,6 +295,7 @@ pub fn run(ctx: &Context, since: &str) -> Result<String, String> {
             (Some(used), Some(limit)) if limit > 0.0 => Some(used / limit),
             _ => None,
         },
+        web_memory_ratio: v("web_memory"),
         dropped_series: v("dropped"),
         task_age: v("task_last").map(|t| ctx.now - t as i64),
         http_age: v("http_last").map(|t| ctx.now - t as i64),
@@ -362,6 +382,25 @@ mod tests {
         let issues = evaluate(&signals, &Thresholds::default());
         assert_eq!(issues[0].text, "task mail ended exception 1x");
         assert_eq!(issues[1].severity, Severity::Warn);
+    }
+
+    #[test]
+    fn a_reported_failure_is_an_error_and_names_its_source() {
+        let mut signals = healthy();
+        signals.failures = [("weather-import".to_string(), 2.0)].into();
+        let issues = evaluate(&signals, &Thresholds::default());
+        assert_eq!(issues[0].severity, Severity::Error);
+        assert_eq!(issues[0].text, "2 failures reported by weather-import");
+    }
+
+    #[test]
+    fn full_web_pods_are_told_apart_from_the_scheduler() {
+        let mut signals = healthy();
+        signals.memory_ratio = Some(0.5);
+        signals.web_memory_ratio = Some(0.9);
+        let issues = evaluate(&signals, &Thresholds::default());
+        assert_eq!(issues.len(), 1);
+        assert!(issues[0].text.starts_with("web memory peaked at"));
     }
 
     #[test]

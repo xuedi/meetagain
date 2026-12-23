@@ -1,0 +1,2092 @@
+{
+  "uid": "meetagain-pages",
+  "title": "MeetAgain - Pages",
+  "description": "Which pages are slow, where, and why?",
+  "tags": [
+    "meetagain"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "graphTooltip": 1,
+  "refresh": "1m",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "links": [
+    {
+      "type": "dashboards",
+      "title": "MeetAgain",
+      "tags": [
+        "meetagain"
+      ],
+      "asDropdown": false,
+      "includeVars": true,
+      "keepTime": true,
+      "targetBlank": false,
+      "icon": "external link",
+      "tooltip": "",
+      "url": ""
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "datasource",
+        "label": "Data source",
+        "type": "datasource",
+        "query": "prometheus",
+        "current": {},
+        "hide": 0
+      },
+      {
+        "name": "app",
+        "label": "App",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "query": {
+          "query": "label_values(http_request_duration_ms, app)",
+          "refId": "var"
+        },
+        "definition": "label_values(http_request_duration_ms, app)",
+        "refresh": 2,
+        "includeAll": true,
+        "multi": true,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "sort": 1
+      },
+      {
+        "name": "env",
+        "label": "Environment",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "query": {
+          "query": "label_values(http_request_duration_ms{app=~\"$app\"}, env)",
+          "refId": "var"
+        },
+        "definition": "label_values(http_request_duration_ms{app=~\"$app\"}, env)",
+        "refresh": 2,
+        "includeAll": true,
+        "multi": true,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "sort": 1
+      },
+      {
+        "name": "host",
+        "label": "Host",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "query": {
+          "query": "label_values(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\"}, host)",
+          "refId": "var"
+        },
+        "definition": "label_values(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\"}, host)",
+        "refresh": 2,
+        "includeAll": true,
+        "multi": true,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "sort": 1,
+        "allValue": ".*",
+        "regex": "/[a-zA-Z]/"
+      },
+      {
+        "name": "language",
+        "label": "Language",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "query": {
+          "query": "label_values(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\"}, locale)",
+          "refId": "var"
+        },
+        "definition": "label_values(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\"}, locale)",
+        "refresh": 2,
+        "includeAll": true,
+        "multi": true,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "sort": 1,
+        "allValue": ".*"
+      },
+      {
+        "name": "visitor",
+        "label": "Visitor",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "query": {
+          "query": "label_values(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\"}, visitor)",
+          "refId": "var"
+        },
+        "definition": "label_values(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\"}, visitor)",
+        "refresh": 2,
+        "includeAll": true,
+        "multi": true,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "sort": 1,
+        "allValue": ".*"
+      },
+      {
+        "name": "area",
+        "label": "Area",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "query": {
+          "query": "label_values(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\"}, area)",
+          "refId": "var"
+        },
+        "definition": "label_values(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\"}, area)",
+        "refresh": 2,
+        "includeAll": true,
+        "multi": true,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "sort": 1,
+        "allValue": ".*"
+      },
+      {
+        "name": "route",
+        "label": "Route",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "query": {
+          "query": "label_values(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\"}, route)",
+          "refId": "var"
+        },
+        "definition": "label_values(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\"}, route)",
+        "refresh": 2,
+        "includeAll": true,
+        "multi": true,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "sort": 1,
+        "allValue": ".*"
+      }
+    ]
+  },
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      },
+      {
+        "name": "Deploys",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "enable": true,
+        "iconColor": "orange",
+        "expr": "sum by (rev, env) (count_over_time(deploy_value{app=~\"$app\",env=~\"$env\"}[$__interval]))",
+        "step": "1m",
+        "titleFormat": "Deploy",
+        "textFormat": "{{rev}}",
+        "tagKeys": "rev,env",
+        "useValueForTime": false
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "row",
+      "title": "How much, how fast",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1
+    },
+    {
+      "type": "timeseries",
+      "title": "Requests by status",
+      "description": "How many requests match the filters?",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "bars",
+            "barAlignment": -1,
+            "lineWidth": 0,
+            "fillOpacity": 80,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          },
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "2xx"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "3xx"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "4xx"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "5xx"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum by (status) (count_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__interval]))",
+          "legendFormat": "{{status}}",
+          "refId": "A"
+        }
+      ],
+      "interval": "10m",
+      "id": 2
+    },
+    {
+      "type": "heatmap",
+      "title": "Response time spread",
+      "description": "Did everything get slower, or only some requests? Every request is counted, so a rarely used page shows as single cells.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "calculate": false,
+        "color": {
+          "mode": "scheme",
+          "scheme": "Blues",
+          "steps": 64,
+          "scale": "exponential",
+          "exponent": 0.5
+        },
+        "cellGap": 1,
+        "filterValues": {
+          "le": 1e-09
+        },
+        "legend": {
+          "show": true
+        },
+        "rowsFrame": {
+          "layout": "auto"
+        },
+        "tooltip": {
+          "mode": "single",
+          "yHistogram": false,
+          "showColorScale": false
+        },
+        "yAxis": {
+          "axisPlacement": "left",
+          "unit": "ms",
+          "reverse": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "prometheus_buckets(sum by (vmrange) (histogram_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__interval])))",
+          "legendFormat": "{{le}}",
+          "format": "heatmap",
+          "refId": "A"
+        }
+      ],
+      "interval": "10m",
+      "id": 3
+    },
+    {
+      "type": "timeseries",
+      "title": "Response time",
+      "description": "Is the selection as fast as a week ago? With few requests the dots further down say more.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "auto",
+            "spanNulls": 3600000
+          },
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p95 a week before"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "gray"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    6
+                  ]
+                }
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "never"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "histogram_quantile(0.5, sum by (vmrange) (histogram_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__interval])))",
+          "legendFormat": "p50",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "histogram_quantile(0.95, sum by (vmrange) (histogram_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__interval])))",
+          "legendFormat": "p95",
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "histogram_quantile(0.95, sum by (vmrange) (histogram_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__interval] offset 7d)))",
+          "legendFormat": "p95 a week before",
+          "refId": "C"
+        }
+      ],
+      "interval": "30m",
+      "id": 4
+    },
+    {
+      "type": "row",
+      "title": "Who and where",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 9
+      },
+      "id": 5
+    },
+    {
+      "type": "table",
+      "title": "By host",
+      "description": "Which host name is slow? Click a name to filter by it.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 0,
+        "y": 10
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "custom": {
+            "align": "auto",
+            "filterable": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Requests"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 95
+              },
+              {
+                "id": "unit",
+                "value": "locale"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p50"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 62
+              },
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p95"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 62
+              },
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Host"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "empty",
+                      "result": {
+                        "text": "none",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Show only this",
+                    "url": "/d/meetagain-pages/pages?${__url_time_range}&${datasource:queryparam}&${app:queryparam}&${env:queryparam}&${language:queryparam}&${visitor:queryparam}&${area:queryparam}&${route:queryparam}&var-host=${__value.raw}"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Requests",
+            "desc": true
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum by (host) (count_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__range]))",
+          "legendFormat": "",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "histogram_quantile(0.5, sum by (host, vmrange) (histogram_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__range])))",
+          "legendFormat": "",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "histogram_quantile(0.95, sum by (host, vmrange) (histogram_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__range])))",
+          "legendFormat": "",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "C"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "host": 0,
+              "Value #A": 1,
+              "Value #B": 2,
+              "Value #C": 3
+            },
+            "renameByName": {
+              "host": "Host",
+              "Value #A": "Requests",
+              "Value #B": "p50",
+              "Value #C": "p95"
+            }
+          }
+        }
+      ],
+      "id": 6
+    },
+    {
+      "type": "table",
+      "title": "By language",
+      "description": "Which language is slow? Only public pages carry one.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 6,
+        "y": 10
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "custom": {
+            "align": "auto",
+            "filterable": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Requests"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 95
+              },
+              {
+                "id": "unit",
+                "value": "locale"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p50"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 62
+              },
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p95"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 62
+              },
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Language"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "empty",
+                      "result": {
+                        "text": "none",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Show only this",
+                    "url": "/d/meetagain-pages/pages?${__url_time_range}&${datasource:queryparam}&${app:queryparam}&${env:queryparam}&${host:queryparam}&${visitor:queryparam}&${area:queryparam}&${route:queryparam}&var-language=${__value.raw}"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Requests",
+            "desc": true
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum by (locale) (count_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__range]))",
+          "legendFormat": "",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "histogram_quantile(0.5, sum by (locale, vmrange) (histogram_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__range])))",
+          "legendFormat": "",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "histogram_quantile(0.95, sum by (locale, vmrange) (histogram_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__range])))",
+          "legendFormat": "",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "C"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "locale": 0,
+              "Value #A": 1,
+              "Value #B": 2,
+              "Value #C": 3
+            },
+            "renameByName": {
+              "locale": "Language",
+              "Value #A": "Requests",
+              "Value #B": "p50",
+              "Value #C": "p95"
+            }
+          }
+        }
+      ],
+      "id": 7
+    },
+    {
+      "type": "table",
+      "title": "By visitor",
+      "description": "Who is asking? From the user agent, so a browser only claims to be one.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 12,
+        "y": 10
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "custom": {
+            "align": "auto",
+            "filterable": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Requests"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 95
+              },
+              {
+                "id": "unit",
+                "value": "locale"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p50"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 62
+              },
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p95"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 62
+              },
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Visitor"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "empty",
+                      "result": {
+                        "text": "none",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Show only this",
+                    "url": "/d/meetagain-pages/pages?${__url_time_range}&${datasource:queryparam}&${app:queryparam}&${env:queryparam}&${host:queryparam}&${language:queryparam}&${area:queryparam}&${route:queryparam}&var-visitor=${__value.raw}"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Requests",
+            "desc": true
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum by (visitor) (count_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__range]))",
+          "legendFormat": "",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "histogram_quantile(0.5, sum by (visitor, vmrange) (histogram_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__range])))",
+          "legendFormat": "",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "histogram_quantile(0.95, sum by (visitor, vmrange) (histogram_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__range])))",
+          "legendFormat": "",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "C"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "visitor": 0,
+              "Value #A": 1,
+              "Value #B": 2,
+              "Value #C": 3
+            },
+            "renameByName": {
+              "visitor": "Visitor",
+              "Value #A": "Requests",
+              "Value #B": "p50",
+              "Value #C": "p95"
+            }
+          }
+        }
+      ],
+      "id": 8
+    },
+    {
+      "type": "table",
+      "title": "By cache outcome",
+      "description": "What does a cache miss cost? Pages without this cache have no value.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 18,
+        "y": 10
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "custom": {
+            "align": "auto",
+            "filterable": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Requests"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 95
+              },
+              {
+                "id": "unit",
+                "value": "locale"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p50"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 62
+              },
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p95"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 62
+              },
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cache outcome"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "empty",
+                      "result": {
+                        "text": "none",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Requests",
+            "desc": true
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum by (cache) (count_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__range]))",
+          "legendFormat": "",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "histogram_quantile(0.5, sum by (cache, vmrange) (histogram_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__range])))",
+          "legendFormat": "",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "histogram_quantile(0.95, sum by (cache, vmrange) (histogram_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__range])))",
+          "legendFormat": "",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "C"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "cache": 0,
+              "Value #A": 1,
+              "Value #B": 2,
+              "Value #C": 3
+            },
+            "renameByName": {
+              "cache": "Cache outcome",
+              "Value #A": "Requests",
+              "Value #B": "p50",
+              "Value #C": "p95"
+            }
+          }
+        }
+      ],
+      "id": 9
+    },
+    {
+      "type": "row",
+      "title": "Which page",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 18
+      },
+      "id": 10
+    },
+    {
+      "type": "table",
+      "title": "Routes",
+      "description": "Where does the time go? Sorted by total time. Click a route to filter by it. The change compares the p95 with the period before and needs 20 requests in both.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 12,
+        "w": 24,
+        "x": 0,
+        "y": 19
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "custom": {
+            "align": "auto",
+            "filterable": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Requests"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              },
+              {
+                "id": "unit",
+                "value": "locale"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Total time"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              },
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p50"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              },
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p95"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              },
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p95 change"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              },
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "text",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.25
+                    },
+                    {
+                      "color": "red",
+                      "value": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Max"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              },
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Queries"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Database"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              },
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "External"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              },
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Peak memory"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              },
+              {
+                "id": "unit",
+                "value": "mbytes"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "5xx"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "text",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Route"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "empty",
+                      "result": {
+                        "text": "none",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Show only this route",
+                    "url": "/d/meetagain-pages/pages?${__url_time_range}&${datasource:queryparam}&${app:queryparam}&${env:queryparam}&${host:queryparam}&${language:queryparam}&${visitor:queryparam}&${area:queryparam}&var-route=${__value.raw}"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Total time",
+            "desc": true
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum by (route) (count_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__range]))",
+          "legendFormat": "",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum by (route) (sum_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__range])) / 1000",
+          "legendFormat": "",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "histogram_quantile(0.5, sum by (route, vmrange) (histogram_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__range])))",
+          "legendFormat": "",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "C"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "histogram_quantile(0.95, sum by (route, vmrange) (histogram_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__range])))",
+          "legendFormat": "",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "D"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(histogram_quantile(0.95, sum by (route, vmrange) (histogram_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__range]))) / histogram_quantile(0.95, sum by (route, vmrange) (histogram_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__range] offset $__range))) - 1) and (sum by (route) (count_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__range])) >= 20) and (sum by (route) (count_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__range] offset $__range)) >= 20)",
+          "legendFormat": "",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "E"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (route) (max_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__range]))",
+          "legendFormat": "",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "F"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum by (route) (sum_over_time(http_request_db_queries{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__range])) / sum by (route) (count_over_time(http_request_db_queries{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__range]))",
+          "legendFormat": "",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "G"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum by (route) (sum_over_time(http_request_db_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__range])) / sum by (route) (sum_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__range]))",
+          "legendFormat": "",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "H"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum by (route) (sum_over_time(http_request_external_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__range])) / sum by (route) (sum_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__range]))",
+          "legendFormat": "",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "I"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (route) (max_over_time(http_request_memory_peak_mb{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__range]))",
+          "legendFormat": "",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "J"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum by (route) (count_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\",status=\"5xx\"}[$__range]))",
+          "legendFormat": "",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "K"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "route": 0,
+              "Value #A": 1,
+              "Value #B": 2,
+              "Value #C": 3,
+              "Value #D": 4,
+              "Value #E": 5,
+              "Value #F": 6,
+              "Value #G": 7,
+              "Value #H": 8,
+              "Value #I": 9,
+              "Value #J": 10,
+              "Value #K": 11
+            },
+            "renameByName": {
+              "route": "Route",
+              "Value #A": "Requests",
+              "Value #B": "Total time",
+              "Value #C": "p50",
+              "Value #D": "p95",
+              "Value #E": "p95 change",
+              "Value #F": "Max",
+              "Value #G": "Queries",
+              "Value #H": "Database",
+              "Value #I": "External",
+              "Value #J": "Peak memory",
+              "Value #K": "5xx"
+            }
+          }
+        }
+      ],
+      "id": 11
+    },
+    {
+      "type": "timeseries",
+      "title": "Slow requests",
+      "description": "Which single requests took longer than 200 ms, and when? One dot is the slowest request of a route in the interval.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 31
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "drawStyle": "points",
+            "pointSize": 6,
+            "showPoints": "always",
+            "spanNulls": false
+          },
+          "min": 0,
+          "noValue": "No request took longer than 200 ms"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (route) (max_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__interval])) > 200",
+          "legendFormat": "{{route}}",
+          "refId": "A"
+        }
+      ],
+      "interval": "1m",
+      "id": 12
+    },
+    {
+      "type": "row",
+      "title": "Why",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 39
+      },
+      "id": 13
+    },
+    {
+      "type": "timeseries",
+      "title": "Where the time goes",
+      "description": "Average time per request: waiting for the database, for an external service, or working in PHP. File storage counts as PHP.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 40
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "drawStyle": "bars",
+            "barAlignment": -1,
+            "lineWidth": 0,
+            "fillOpacity": 80,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          },
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Database"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "External services"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "PHP and the rest"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum (sum_over_time(http_request_db_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__interval])) / sum (count_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__interval]))",
+          "legendFormat": "Database",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum (sum_over_time(http_request_external_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__interval])) or vector(0)) / sum (count_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__interval]))",
+          "legendFormat": "External services",
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "clamp_min(sum (sum_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__interval])) - sum (sum_over_time(http_request_db_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__interval])) - (sum (sum_over_time(http_request_external_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__interval])) or vector(0)), 0) / sum (count_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__interval]))",
+          "legendFormat": "PHP and the rest",
+          "refId": "C"
+        }
+      ],
+      "interval": "30m",
+      "id": 14
+    },
+    {
+      "type": "timeseries",
+      "title": "Queries per request",
+      "description": "Does a page run more queries since the last deploy?",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 40
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "auto",
+            "spanNulls": 3600000
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "histogram_quantile(0.5, sum by (vmrange) (histogram_over_time(http_request_db_queries{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__interval])))",
+          "legendFormat": "p50",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "histogram_quantile(0.95, sum by (vmrange) (histogram_over_time(http_request_db_queries{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__interval])))",
+          "legendFormat": "p95",
+          "refId": "B"
+        }
+      ],
+      "interval": "30m",
+      "id": 15
+    }
+  ]
+}

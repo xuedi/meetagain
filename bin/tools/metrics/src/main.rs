@@ -97,6 +97,9 @@ enum Report {
         /// Drill into one route: per host, method and status, plus its p95 curve
         #[arg(long)]
         route: Option<String>,
+        /// Only requests with this label value, e.g. locale=de; repeatable
+        #[arg(long = "match", value_name = "LABEL=VALUE")]
+        matches: Vec<String>,
     },
     /// Before/after comparison around a deploy marker
     Deploy {
@@ -147,6 +150,7 @@ pub struct Context {
     pub client: Client,
     pub app: String,
     pub env: String,
+    pub container_namespace: Option<String>,
     pub thresholds: Thresholds,
     pub now: i64,
 }
@@ -182,7 +186,7 @@ impl Context {
     }
 }
 
-fn escape(value: &str) -> String {
+pub fn escape(value: &str) -> String {
     value.replace('\\', "\\\\").replace('"', "\\\"")
 }
 
@@ -246,6 +250,9 @@ fn load_context(cli: &Cli) -> Result<Context, String> {
             .clone()
             .or_else(|| config.scalar("ENV"))
             .unwrap_or_else(|| "prod".to_string()),
+        container_namespace: config
+            .scalar("CONTAINER_NAMESPACE")
+            .filter(|v| !v.is_empty()),
         thresholds,
         now: time::now(),
     })
@@ -275,7 +282,8 @@ fn run(cli: &Cli, ctx: &Context) -> Result<String, String> {
                 since,
                 limit,
                 route,
-            } => reports::performance::run(ctx, since, *limit, route.as_deref()),
+                matches,
+            } => reports::performance::run(ctx, since, *limit, route.as_deref(), matches),
             Report::Deploy { rev, window } => reports::deploy::run(ctx, rev, window),
             Report::Probes { since } => reports::probes::run(ctx, since),
         },

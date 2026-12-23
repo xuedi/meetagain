@@ -90,7 +90,9 @@ final class SiteIconResolverTest extends TestCase
         $second = $resolver->renderPng();
 
         // Assert
-        static::assertSame($first, $second);
+        static::assertSame($first['content'] ?? null, $second['content'] ?? '');
+        static::assertFalse($first['cached'] ?? null);
+        static::assertTrue($second['cached'] ?? null);
     }
 
     private function imageWithId(int $id): Image

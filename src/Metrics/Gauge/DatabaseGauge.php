@@ -16,6 +16,8 @@ final readonly class DatabaseGauge implements GaugeInterface
         'Questions',
         'Innodb_buffer_pool_reads',
         'Innodb_buffer_pool_read_requests',
+        'Innodb_row_lock_time',
+        'Innodb_deadlocks',
     ];
     private const int LARGEST_TABLES = 15;
 

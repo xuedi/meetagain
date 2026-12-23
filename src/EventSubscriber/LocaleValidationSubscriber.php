@@ -2,6 +2,7 @@
 
 namespace App\EventSubscriber;
 
+use App\Metrics\TerminateSubscriber;
 use App\Service\Config\LanguageService;
 use Override;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
@@ -66,7 +67,11 @@ readonly class LocaleValidationSubscriber implements EventSubscriberInterface
         // enabled, but not offered on this host: send the visitor to the host's default locale
         if (!$this->languageService->isFilteredValidCode($locale)) {
             $event->setResponse(new RedirectResponse($this->swapLocale($request, $locale, $this->languageService->getFilteredDefaultLocale()), 302));
+
+            return;
         }
+
+        $request->attributes->set(TerminateSubscriber::LOCALE_ATTRIBUTE, $locale);
     }
 
     private function swapLocale(Request $request, string $from, string $to): string

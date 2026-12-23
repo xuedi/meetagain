@@ -1,4 +1,7 @@
-use super::{duration, finish, group_stats, hints, list, Stats, Window, MATCHED};
+use super::{
+    container_memory, duration, finish, group_stats, hints, list, web_memory_query, Stats, Window,
+    MATCHED,
+};
 use crate::client::{by_label, single};
 use crate::table::{mb, ms, num, opt, pct, Table};
 use crate::time;
@@ -9,20 +12,42 @@ pub fn run(
     since: &str,
     limit: usize,
     route: Option<&str>,
+    matches: &[String],
 ) -> Result<String, String> {
     let window = Window::since(ctx, since)?;
+    let filter = request_filter(matches)?;
     let mut body = match route {
-        Some(route) => route_detail(ctx, &window, route)?,
-        None => routes(ctx, &window, limit)?,
+        Some(route) => route_detail(ctx, &window, route, &filter)?,
+        None => routes(ctx, &window, limit, &filter)?,
     };
+    if !matches.is_empty() {
+        body.push_str("\n--match narrows the requests only; tasks and platform cover everything\n");
+    }
     body.push_str(&tasks(ctx, &window)?);
     body.push_str(&platform(ctx, &window)?);
     Ok(finish(ctx, "performance", &window, body))
 }
 
+fn request_filter(matches: &[String]) -> Result<String, String> {
+    let mut filter = String::new();
+    for entry in matches {
+        let (label, value) = entry
+            .split_once('=')
+            .filter(|(label, _)| {
+                !label.is_empty()
+                    && label
+                        .chars()
+                        .all(|c| c.is_ascii_alphanumeric() || c == '_')
+            })
+            .ok_or_else(|| format!("--match expects label=value, got '{}'", entry))?;
+        filter.push_str(&format!(",{}=\"{}\"", label, crate::escape(value)));
+    }
+    Ok(filter)
+}
+
 fn stats_table(stats: &[Stats], all_ms: f64, ctx: &Context, first: &str) -> Table {
     let mut table = Table::new(&[
-        first, "hits", "total", "share", "p50", "p95", "p99", "max", "db%", "q95", "mem95", "hint",
+        first, "hits", "total", "share", "p50", "p95", "p99", "max", "db%", "ext%", "q95", "mem95", "hint",
     ]);
     for s in stats {
         table.row(vec![
@@ -39,6 +64,7 @@ fn stats_table(stats: &[Stats], all_ms: f64, ctx: &Context, first: &str) -> Tabl
             opt(s.p99, ms),
             opt(s.max, ms),
             opt(s.db_share(), |r| format!("{:.0}", r * 100.0)),
+            opt(s.external_share(), |r| format!("{:.0}", r * 100.0)),
             opt(s.queries_p95, num),
             opt(s.memory_p95, mb),
             hints(s, &ctx.thresholds).join(" "),
@@ -47,46 +73,58 @@ fn stats_table(stats: &[Stats], all_ms: f64, ctx: &Context, first: &str) -> Tabl
     table
 }
 
-fn totals(ctx: &Context, window: &Window) -> Result<(f64, f64, f64, f64), String> {
+fn totals(
+    ctx: &Context,
+    window: &Window,
+    filter: &str,
+) -> Result<(f64, f64, f64, f64), String> {
     let queries = [
         (
             "all_ms",
             ctx.q(
-                "sum(sum_over_time(http_request_duration_ms{$S}[$W]))",
+                "sum(sum_over_time(http_request_duration_ms{$S$F}[$W]))",
                 window.span(),
             ),
         ),
         (
             "all",
             ctx.q(
-                "sum(count_over_time(http_request_duration_ms{$S}[$W]))",
+                "sum(count_over_time(http_request_duration_ms{$S$F}[$W]))",
                 window.span(),
             ),
         ),
         (
             "none",
             ctx.q(
-                "sum(count_over_time(http_request_duration_ms{$S,route=\"_none\"}[$W]))",
+                "sum(count_over_time(http_request_duration_ms{$S$F,route=\"_none\"}[$W]))",
                 window.span(),
             ),
         ),
         (
             "blocked",
             ctx.q(
-                "sum(count_over_time(http_request_duration_ms{$S,route=\"_blocked\"}[$W]))",
+                "sum(count_over_time(http_request_duration_ms{$S$F,route=\"_blocked\"}[$W]))",
                 window.span(),
             ),
         ),
     ];
-    let queries: Vec<(&str, String)> = queries.into_iter().collect();
+    let queries: Vec<(&str, String)> = queries
+        .into_iter()
+        .map(|(key, query)| (key, query.replace("$F", filter)))
+        .collect();
     let r = ctx.client.instant_many(&queries, window.end)?;
     let v = |k: &str| single(&r[k]).unwrap_or(0.0);
     Ok((v("all_ms"), v("all"), v("none"), v("blocked")))
 }
 
-fn routes(ctx: &Context, window: &Window, limit: usize) -> Result<String, String> {
-    let (all_ms, all, none, blocked) = totals(ctx, window)?;
-    let stats = group_stats(ctx, window.end, window.span(), MATCHED, "route")?;
+fn routes(
+    ctx: &Context,
+    window: &Window,
+    limit: usize,
+    filter: &str,
+) -> Result<String, String> {
+    let (all_ms, all, none, blocked) = totals(ctx, window, filter)?;
+    let stats = group_stats(ctx, window.end, window.span(), &format!("{}{}", MATCHED, filter), "route")?;
     let mut out = format!(
         "requests: {} using {} of server time; unmatched {}, blocked {}\n",
         num(all),
@@ -99,7 +137,7 @@ fn routes(ctx: &Context, window: &Window, limit: usize) -> Result<String, String
         return Ok(out);
     }
     out.push_str(&format!(
-        "\nroutes by total server time (top {} of {}; ms; db% = share of time in the database):\n",
+        "\nroutes by total server time (top {} of {}; ms; db% = share of time in the database, ext% = waiting for other services):\n",
         limit.min(stats.len()),
         stats.len()
     ));
@@ -107,16 +145,21 @@ fn routes(ctx: &Context, window: &Window, limit: usize) -> Result<String, String
     Ok(out)
 }
 
-fn route_detail(ctx: &Context, window: &Window, route: &str) -> Result<String, String> {
-    let matcher = format!("route=\"{}\"", route.replace('"', "\\\""));
-    let (all_ms, ..) = totals(ctx, window)?;
+fn route_detail(
+    ctx: &Context,
+    window: &Window,
+    route: &str,
+    filter: &str,
+) -> Result<String, String> {
+    let matcher = format!("route=\"{}\"{}", crate::escape(route), filter);
+    let (all_ms, ..) = totals(ctx, window, filter)?;
     let overall = group_stats(ctx, window.end, window.span(), &matcher, "route")?;
     if overall.is_empty() {
         return Ok(format!("no requests for route {} in this window\n", route));
     }
     let mut out = format!("route {} (ms):\n", route);
     out.push_str(&stats_table(&overall, all_ms, ctx, "route").render(0));
-    for by in ["host", "method", "status"] {
+    for by in ["host", "method", "status", "locale", "visitor", "cache"] {
         let stats = group_stats(ctx, window.end, window.span(), &matcher, by)?;
         if stats.len() > 1 {
             out.push_str(&format!("\nby {}:\n", by));
@@ -240,12 +283,15 @@ fn platform(ctx: &Context, window: &Window) -> Result<String, String> {
         ("load5", "avg(avg_over_time(container_load5{$S}[$W]))"),
         ("tables", "topk(5, max by (table) (last_over_time(database_table_size_mb{$S}[$W])))"),
     ];
-    let queries: Vec<(&str, String)> = queries
+    let mut queries: Vec<(&str, String)> = queries
         .iter()
         .map(|(k, q)| (*k, ctx.q(q, window.span())))
         .collect();
+    if let Some(query) = web_memory_query(ctx) {
+        queries.push(("web_memory", ctx.q(&query, window.span())));
+    }
     let r = ctx.client.instant_many(&queries, window.end)?;
-    let v = |k: &str| single(&r[k]);
+    let v = |k: &str| r.get(k).and_then(|samples| single(samples));
 
     let mut out = String::from("\nplatform:\n");
     out.push_str(&format!(
@@ -271,11 +317,8 @@ fn platform(ctx: &Context, window: &Window) -> Result<String, String> {
         opt(v("slow"), num)
     ));
     out.push_str(&format!(
-        "  host    memory max {} MB{}, load1 max {}, load5 avg {}\n",
-        opt(v("memory"), mb),
-        v("memory_limit")
-            .map(|l| format!(" of {} MB", mb(l)))
-            .unwrap_or_default(),
+        "  host    {}, load1 max {}, load5 avg {}\n",
+        container_memory(v("memory"), v("memory_limit"), v("web_memory")),
         opt(v("load1"), num),
         opt(v("load5"), num)
     ));
@@ -284,4 +327,35 @@ fn platform(ctx: &Context, window: &Window) -> Result<String, String> {
         out.push_str(&format!("  tables  {} (MB)\n", list(&tables, 5)));
     }
     Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn matches_become_label_matchers() {
+        let matches = vec!["locale=de".to_string(), "visitor=ai".to_string()];
+        assert_eq!(
+            request_filter(&matches).unwrap(),
+            ",locale=\"de\",visitor=\"ai\""
+        );
+        assert_eq!(request_filter(&[]).unwrap(), "");
+    }
+
+    #[test]
+    fn a_match_cannot_break_out_of_its_value() {
+        let matches = vec!["host=a\"} or up{b=\"c".to_string()];
+        assert_eq!(
+            request_filter(&matches).unwrap(),
+            ",host=\"a\\\"} or up{b=\\\"c\""
+        );
+    }
+
+    #[test]
+    fn a_match_without_a_label_name_is_refused() {
+        assert!(request_filter(&["de".to_string()]).is_err());
+        assert!(request_filter(&["=de".to_string()]).is_err());
+        assert!(request_filter(&["a}b=de".to_string()]).is_err());
+    }
 }
