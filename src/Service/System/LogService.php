@@ -20,45 +20,6 @@ readonly class LogService
         private string $environment,
     ) {}
 
-    /** @return list<LogEntry> */
-    public function getRecentEntries(int $limit = 100, ?string $level = null, ?string $channel = null): array
-    {
-        $limit = min(max($limit, 1), self::MAX_LIMIT);
-
-        $entries = $this->getAllEntries();
-        usort($entries, static fn(LogEntry $a, LogEntry $b): int => $b->getDate() <=> $a->getDate());
-
-        $result = [];
-        foreach ($entries as $entry) {
-            if ($level !== null && strtoupper($entry->getLevel()) !== strtoupper($level)) {
-                continue;
-            }
-            if ($channel !== null && strtolower($entry->getType()) !== strtolower($channel)) {
-                continue;
-            }
-            $result[] = $entry;
-            if (count($result) >= $limit) {
-                break;
-            }
-        }
-
-        return $result;
-    }
-
-    public function countAllLines(): int
-    {
-        $lines = 0;
-        foreach ($this->getLogFiles() as $file) {
-            $content = $this->fs->getFileContents($file);
-            if ($content === false || $content === '') {
-                continue;
-            }
-            $lines += substr_count($content, "\n") + (str_ends_with($content, "\n") ? 0 : 1);
-        }
-
-        return $lines;
-    }
-
     public function getTotalSize(): int
     {
         $bytes = 0;
@@ -70,16 +31,6 @@ readonly class LogService
         }
 
         return $bytes;
-    }
-
-    public function getLatestTimestamp(): ?DateTimeImmutable
-    {
-        $entries = $this->getRecentEntries(1);
-        if ($entries === []) {
-            return null;
-        }
-
-        return $entries[0]->getDate();
     }
 
     /**

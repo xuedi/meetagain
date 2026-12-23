@@ -11,7 +11,7 @@ class LogServiceTest extends TestCase
     private const string LOGS_DIR = '/var/log';
     private const string ENV = 'prod';
 
-    public function testGetRecentEntriesReturnsEmptyWhenLogFileMissing(): void
+    public function testGetAllEntriesReturnsEmptyWhenLogFileMissing(): void
     {
         // Arrange
         $fs = $this->createStub(ExtendedFilesystem::class);
@@ -19,13 +19,13 @@ class LogServiceTest extends TestCase
         $service = new LogService($fs, self::LOGS_DIR, self::ENV);
 
         // Act
-        $entries = $service->getRecentEntries();
+        $entries = $service->getAllEntries();
 
         // Assert
         static::assertSame([], $entries);
     }
 
-    public function testGetRecentEntriesReturnsParsedLinesReversed(): void
+    public function testGetAllEntriesReturnsParsedLinesInFileOrder(): void
     {
         // Arrange
         $fs = $this->createStub(ExtendedFilesystem::class);
@@ -39,16 +39,16 @@ class LogServiceTest extends TestCase
         $service = new LogService($fs, self::LOGS_DIR, self::ENV);
 
         // Act
-        $entries = $service->getRecentEntries();
+        $entries = $service->getAllEntries();
 
         // Assert
         static::assertCount(3, $entries);
-        static::assertSame('third', $entries[0]->getMessage());
+        static::assertSame('first', $entries[0]->getMessage());
         static::assertSame('second', $entries[1]->getMessage());
-        static::assertSame('first', $entries[2]->getMessage());
+        static::assertSame('third', $entries[2]->getMessage());
     }
 
-    public function testGetRecentEntriesHonoursLevelFilter(): void
+    public function testFilterEntriesHonoursLevelFilter(): void
     {
         // Arrange
         $fs = $this->createStub(ExtendedFilesystem::class);
@@ -60,32 +60,11 @@ class LogServiceTest extends TestCase
         $service = new LogService($fs, self::LOGS_DIR, self::ENV);
 
         // Act
-        $entries = $service->getRecentEntries(level: 'ERROR');
+        $entries = $service->filterEntries($service->getAllEntries(), null, ['ERROR']);
 
         // Assert
         static::assertCount(1, $entries);
         static::assertSame('keep me in', $entries[0]->getMessage());
-    }
-
-    public function testGetRecentEntriesClampsLimit(): void
-    {
-        // Arrange
-        $lines = [];
-        for ($i = 0; $i < 5; $i++) {
-            $lines[] = sprintf('[2026-05-12T10:00:0%d+00:00] app.INFO: msg%d', $i, $i);
-        }
-        $fs = $this->createStub(ExtendedFilesystem::class);
-        $fs->method('isFile')->willReturn(true);
-        $fs->method('getFileContents')->willReturn(implode("\n", $lines));
-        $service = new LogService($fs, self::LOGS_DIR, self::ENV);
-
-        // Act
-        $entries = $service->getRecentEntries(limit: 2);
-
-        // Assert
-        static::assertCount(2, $entries);
-        static::assertSame('msg4', $entries[0]->getMessage());
-        static::assertSame('msg3', $entries[1]->getMessage());
     }
 
     public function testClearDeletesTheLogFile(): void
@@ -154,29 +133,6 @@ class LogServiceTest extends TestCase
 
         // Assert
         static::assertNull($found);
-    }
-
-    public function testCountAllLinesIsZeroWithoutAnyLogFile(): void
-    {
-        // Arrange
-        $fs = $this->createStub(ExtendedFilesystem::class);
-        $fs->method('isFile')->willReturn(false);
-        $service = new LogService($fs, self::LOGS_DIR, self::ENV);
-
-        // Act / Assert
-        static::assertSame(0, $service->countAllLines());
-    }
-
-    public function testCountAllLinesCountsAnUnterminatedLastLine(): void
-    {
-        // Arrange
-        $fs = $this->createStub(ExtendedFilesystem::class);
-        $fs->method('isFile')->willReturn(true);
-        $fs->method('getFileContents')->willReturn("one\ntwo\nthree");
-        $service = new LogService($fs, self::LOGS_DIR, self::ENV);
-
-        // Act / Assert
-        static::assertSame(3, $service->countAllLines());
     }
 
     public function testGetTotalSizeIsTheLogFileSize(): void

@@ -32,11 +32,6 @@ class ItemTagRepository extends ServiceEntityRepository
         );
     }
 
-    public function findOneForType(string $itemType, int $id): ?ItemTag
-    {
-        return $this->findOneBy(['itemType' => $itemType, 'id' => $id]);
-    }
-
     public function nextPosition(string $itemType): int
     {
         $max = $this
@@ -48,22 +43,6 @@ class ItemTagRepository extends ServiceEntityRepository
             ->getSingleScalarResult();
 
         return $max === null ? 0 : (int) $max + 1;
-    }
-
-    /** @return list<int> */
-    public function idsForType(string $itemType): array
-    {
-        $rows = $this
-            ->createQueryBuilder('t')
-            ->select('t.id')
-            ->where('t.itemType = :type')
-            ->setParameter('type', $itemType)
-            ->getQuery()
-            ->getScalarResult();
-
-        $ids = array_column($rows, 'id');
-
-        return array_map('intval', $ids);
     }
 
     /** @return list<int> the ids of every tag below the given one, deepest branch included */

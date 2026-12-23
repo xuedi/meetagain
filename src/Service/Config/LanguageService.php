@@ -135,11 +135,6 @@ readonly class LanguageService
         return $result === [] ? $enabledCodes : $result; // Safety: never return empty
     }
 
-    public function isAdminFilteredValidCode(string $code): bool
-    {
-        return in_array($code, $this->getAdminFilteredEnabledCodes(), true);
-    }
-
     public function getFilteredDefaultLocale(): string
     {
         $filteredCodes = $this->getFilteredEnabledCodes();

@@ -167,11 +167,6 @@ readonly class BookService
         return $this->bookRepo->findOneAllowed($id, null);
     }
 
-    public function getByIsbn(string $isbn): ?Book
-    {
-        return $this->bookRepo->findByIsbn($this->normalizeIsbn($isbn));
-    }
-
     public function normalizeIsbn(string $isbn): string
     {
         return preg_replace('/[^0-9X]/', '', strtoupper($isbn)) ?? $isbn;

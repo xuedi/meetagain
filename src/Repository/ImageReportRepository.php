@@ -17,17 +17,6 @@ class ImageReportRepository extends ServiceEntityRepository
         parent::__construct($registry, ImageReport::class);
     }
 
-    public function getOpenCount(): int
-    {
-        return (int) $this
-            ->createQueryBuilder('ir')
-            ->select('COUNT(ir.id)')
-            ->where('ir.status = :status')
-            ->setParameter('status', ImageReportStatus::Open)
-            ->getQuery()
-            ->getSingleScalarResult();
-    }
-
     /** @return ImageReport[] */
     public function getOpen(): array
     {

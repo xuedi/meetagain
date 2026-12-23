@@ -26,14 +26,6 @@ class EventCanonicalRootRepository extends ServiceEntityRepository
     }
 
     /**
-     * @return array<EventCanonicalRoot>
-     */
-    public function findBySeriesAndLocale(int $seriesId, string $locale): array
-    {
-        return $this->seriesQuery([$seriesId])->andWhere('m.locale = :locale')->setParameter('locale', $locale)->getQuery()->getResult();
-    }
-
-    /**
      * @param array<int> $seriesIds
      * @return array<EventCanonicalRoot>
      */

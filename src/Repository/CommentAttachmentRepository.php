@@ -35,29 +35,6 @@ class CommentAttachmentRepository extends ServiceEntityRepository
     }
 
     /**
-     * @param array<int> $targetIds
-     * @return list<CommentAttachment>
-     */
-    public function findForTargets(string $targetType, array $targetIds): array
-    {
-        if ($targetIds === []) {
-            return [];
-        }
-
-        return $this
-            ->createQueryBuilder('a')
-            ->innerJoin('a.comment', 'c')
-            ->addSelect('c')
-            ->where('c.targetType = :targetType')
-            ->andWhere('c.targetId IN (:targetIds)')
-            ->setParameter('targetType', $targetType)
-            ->setParameter('targetIds', $targetIds)
-            ->orderBy('a.id', SortDirection::Ascending)
-            ->getQuery()
-            ->getResult();
-    }
-
-    /**
      * @return list<CommentAttachment>
      */
     public function findUploadedBy(User $uploader): array

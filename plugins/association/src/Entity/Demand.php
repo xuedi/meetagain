@@ -200,9 +200,4 @@ class Demand
         $this->refusalReason = $refusalReason;
         $this->withdrawnOn = $withdrawnOn?->setTime(0, 0);
     }
-
-    public function pseudonymiseInitiator(): void
-    {
-        $this->initiatorName = '';
-    }
 }

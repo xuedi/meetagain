@@ -20,14 +20,4 @@ class TrustContextConfigRepository extends ServiceEntityRepository
     {
         return $this->findOneBy(['context' => $context]);
     }
-
-    /**
-     * @return list<string>
-     */
-    public function findConfiguredContexts(): array
-    {
-        $rows = $this->createQueryBuilder('c')->select('c.context')->getQuery()->getArrayResult();
-
-        return array_map(static fn(array $row): string => (string) $row['context'], $rows);
-    }
 }

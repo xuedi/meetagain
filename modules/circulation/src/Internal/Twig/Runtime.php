@@ -21,11 +21,6 @@ final readonly class Runtime implements RuntimeExtensionInterface
         private UrlGeneratorInterface $urlGenerator,
     ) {}
 
-    public function isEnabled(string $itemType): bool
-    {
-        return $this->circulation->isEnabled($itemType);
-    }
-
     /**
      * @param list<int> $itemIds
      */

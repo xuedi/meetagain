@@ -2,8 +2,6 @@
 
 namespace App\Enum;
 
-use Symfony\Contracts\Translation\TranslatorInterface;
-
 enum ImageReportReason: int
 {
     case Privacy = 1;
@@ -22,16 +20,6 @@ enum ImageReportReason: int
         $choices = [];
         foreach (self::cases() as $case) {
             $choices['report.reason_' . strtolower($case->name)] = $case;
-        }
-
-        return $choices;
-    }
-
-    public static function getTranslatedList(TranslatorInterface $translator): array
-    {
-        $choices = [];
-        foreach (self::cases() as $case) {
-            $choices[$case->value] = $translator->trans('report.reason_' . strtolower($case->name));
         }
 
         return $choices;

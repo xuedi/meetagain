@@ -51,11 +51,6 @@ readonly class ChargeService
         return $this->charges->findManyOfOrganization($organization, $ids);
     }
 
-    public function findByReference(Organization $organization, string $reference): ?Charge
-    {
-        return $this->charges->findOneByReference($organization, $reference);
-    }
-
     /**
      * @return array<int, int> charge id => credited amount
      */
@@ -178,11 +173,6 @@ readonly class ChargeService
     public function ofRun(DuesRun $run): array
     {
         return $this->charges->findForRun($run);
-    }
-
-    public function hasHistory(Member $member): bool
-    {
-        return $member->getId() !== null && $this->charges->countForPayer($member) > 0;
     }
 
     public function methodFor(Member $payer, DateTimeImmutable $dueOn): PaymentMethod

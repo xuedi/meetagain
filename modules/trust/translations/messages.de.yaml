@@ -6,8 +6,6 @@ trust:
     level_slight: 'Ich kenne diese Person ein wenig'
     level_trusted: 'Ich vertraue dieser Person'
     level_absolute: 'Ich vertraue dieser Person vollkommen'
-    badge_title: 'Ansehen in dieser Gemeinschaft'
-    vouch_count: '%count% Mitglieder bürgen für sie'
     vouch_label: 'Deine Bürgschaft für dieses Mitglied'
     vouch_none: 'Keine Bürgschaft'
     vouch_save: 'Speichern'

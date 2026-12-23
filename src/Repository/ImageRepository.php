@@ -40,30 +40,6 @@ class ImageRepository extends ServiceEntityRepository
             ->getResult();
     }
 
-    /**
-     * @return array{count: int, totalSize: int, weekCount: int}
-     */
-    public function getStorageStats(DateTimeImmutable $weekStart, DateTimeImmutable $weekEnd): array
-    {
-        $total = $this->createQueryBuilder('i')->select('COUNT(i.id) as cnt, COALESCE(SUM(i.size), 0) as totalSize')->getQuery()->getSingleResult();
-
-        $weekCount = (int) $this
-            ->createQueryBuilder('i')
-            ->select('COUNT(i.id)')
-            ->where('i.createdAt >= :start')
-            ->andWhere('i.createdAt <= :end')
-            ->setParameter('start', $weekStart)
-            ->setParameter('end', $weekEnd)
-            ->getQuery()
-            ->getSingleScalarResult();
-
-        return [
-            'count' => (int) $total['cnt'],
-            'totalSize' => (int) $total['totalSize'],
-            'weekCount' => $weekCount,
-        ];
-    }
-
     public function getOldImageUpdates(int $int): array
     {
         $qb = $this->getEntityManager()->createQueryBuilder();
@@ -348,19 +324,6 @@ class ImageRepository extends ServiceEntityRepository
     public function countUnlocatedBefore(DateTimeImmutable $cutoff, array $types): int
     {
         return (int) $this->unlocatedQuery($cutoff, $types)->select('COUNT(i.id)')->getQuery()->getSingleScalarResult();
-    }
-
-    /**
-     * @return array<string, ?ImageType> image hash => type
-     */
-    public function getFileList(): array
-    {
-        $list = [];
-        foreach ($this->findAll() as $image) {
-            $list[$image->getHash()] = $image->getType();
-        }
-
-        return $list;
     }
 
     /**

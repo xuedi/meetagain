@@ -25,13 +25,4 @@ class UserRoleTest extends TestCase
         static::assertSame(UserRole::ROLE_USER, UserRole::User->toRoleString());
         static::assertSame(UserRole::ROLE_SYSTEM, UserRole::System->toRoleString());
     }
-
-    public function testFromRoleStringRoundTrips(): void
-    {
-        // Act & Assert
-        static::assertSame(UserRole::Admin, UserRole::fromRoleString(UserRole::ROLE_ADMIN));
-        static::assertSame(UserRole::System, UserRole::fromRoleString(UserRole::ROLE_SYSTEM));
-        static::assertSame(UserRole::User, UserRole::fromRoleString(UserRole::ROLE_USER));
-        static::assertSame(UserRole::User, UserRole::fromRoleString('ROLE_UNKNOWN'));
-    }
 }

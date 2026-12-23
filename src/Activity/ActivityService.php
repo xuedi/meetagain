@@ -118,29 +118,6 @@ readonly class ActivityService
         return $activity;
     }
 
-    /**
-     * @return array<array{id: int, type: string, error: string}>
-     */
-    public function validateAllActivities(): array
-    {
-        $invalidActivities = [];
-        $activities = $this->repo->findAll();
-
-        foreach ($activities as $activity) {
-            try {
-                $this->messageFactory->validate($activity);
-            } catch (Throwable $e) {
-                $invalidActivities[] = [
-                    'id' => $activity->getId(),
-                    'type' => $activity->getType(),
-                    'error' => $e->getMessage(),
-                ];
-            }
-        }
-
-        return $invalidActivities;
-    }
-
     private function prepareActivityList(array $list, ?bool $asHtml = false): array
     {
         $preparedList = [];

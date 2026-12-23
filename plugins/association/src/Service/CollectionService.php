@@ -408,11 +408,6 @@ readonly class CollectionService
         return $reversed;
     }
 
-    public function debitByEndToEndId(Organization $organization, string $endToEndId): ?Debit
-    {
-        return $this->debits->findOneByEndToEndId($organization, $endToEndId);
-    }
-
     /**
      * @return list<Collection>
      */

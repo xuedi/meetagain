@@ -145,7 +145,7 @@ returns an empty string when no describer claims the context or the viewer may n
 unconditionally:
 
 `trust_table` lists members with band and vouch count, and the raw score only for an administrator or the viewer's
-own row, and renders no `trust_info` beside it - place that yourself; `trust_badge` sits next to a member's name; `trust_vouch_control` is the vouch select; `trust_explanation`
+own row, and renders no `trust_info` beside it - place that yourself; `trust_vouch_control` is the vouch select; `trust_explanation`
 shows where a score came from. The vouch control posts to the module's one route, POST + CSRF, which renders nothing.
 The rebuild is the `trust-rebuild` action on the Maintenance page, and `app:trust:rebuild` runs the same from the
 command line, exiting non-zero on drift.

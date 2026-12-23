@@ -3,7 +3,6 @@
 namespace App\Service\Admin;
 
 use App\Filter\Admin\Dashboard\DashboardScope;
-use App\Repository\CommandExecutionLogRepository;
 use App\Repository\EventRepository;
 use App\Repository\ImageRepository;
 use App\Repository\MessageRepository;
@@ -19,13 +18,7 @@ readonly class DashboardActionService
         private SendlogInterface $sendlog,
         private ImageRepository $imageRepo,
         private MessageRepository $messageRepo,
-        private CommandExecutionLogRepository $commandLogRepo,
     ) {}
-
-    public function getNeedForApproval(): array
-    {
-        return $this->userRepo->findBy(['status' => 1], ['createdAt' => 'desc']);
-    }
 
     public function getActionItems(): array
     {
@@ -38,22 +31,9 @@ readonly class DashboardActionService
         ];
     }
 
-    /**
-     * @return array<string, int>
-     */
-    public function getUserStatusBreakdown(): array
-    {
-        return $this->userRepo->getStatusBreakdown();
-    }
-
     public function getActiveUsersCount(?DashboardScope $scope = null): int
     {
         return $this->userRepo->getRecentlyActiveCount(7, $scope?->userIds());
-    }
-
-    public function getImageStats(DateTimeImmutable $start, DateTimeImmutable $stop): array
-    {
-        return $this->imageRepo->getStorageStats($start, $stop);
     }
 
     public function getPastEventsWithoutPhotos(int $limit = 5, ?DashboardScope $scope = null): array
@@ -92,23 +72,5 @@ readonly class DashboardActionService
     public function getUpcomingEventsLowRsvp(int $daysAhead = 14, int $minYes = 3, ?DashboardScope $scope = null): array
     {
         return $this->eventRepo->findUpcomingWithLowRsvp($daysAhead, $minYes, $scope?->eventIds());
-    }
-
-    /**
-     * @return array{total: int, successful: int, failed: int}
-     */
-    public function getCommandExecutionStats(): array
-    {
-        $since = new DateTimeImmutable('-24 hours');
-
-        return $this->commandLogRepo->getStats($since);
-    }
-
-    /**
-     * @return array<string, \App\Entity\CommandExecutionLog>
-     */
-    public function getLastCommandExecutions(): array
-    {
-        return $this->commandLogRepo->getLastExecutionsByCommand();
     }
 }

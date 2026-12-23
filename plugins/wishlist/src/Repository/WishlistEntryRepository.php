@@ -84,18 +84,6 @@ class WishlistEntryRepository extends ServiceEntityRepository
         return $result;
     }
 
-    public function countWantersForItem(string $itemType, int $itemId): int
-    {
-        return (int) $this
-            ->createQueryBuilder('w')
-            ->select('COUNT(DISTINCT w.userId)')
-            ->where('w.itemType = :itemType AND w.itemId = :itemId')
-            ->setParameter('itemType', $itemType)
-            ->setParameter('itemId', $itemId)
-            ->getQuery()
-            ->getSingleScalarResult();
-    }
-
     /** @param list<int>|null $allowedItemIds */
     public function incrementAllExceptWinner(string $itemType, int $winnerItemId, ?array $allowedItemIds = null): void
     {

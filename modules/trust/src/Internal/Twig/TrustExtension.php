@@ -9,7 +9,6 @@ use Module\Trust\Internal\ActionRegistry;
 use Module\Trust\Internal\ConfigStore;
 use Module\Trust\Internal\ContextRegistry;
 use Module\Trust\Internal\RowBuilder;
-use Module\Trust\Internal\ScoreProvider;
 use Module\Trust\Internal\VouchService;
 use Override;
 use Twig\Environment;
@@ -22,7 +21,6 @@ final class TrustExtension extends AbstractExtension
         private readonly ContextRegistry $registry,
         private readonly AccessResolver $accessResolver,
         private readonly RowBuilder $rowBuilder,
-        private readonly ScoreProvider $scoreProvider,
         private readonly ConfigStore $configStore,
         private readonly VouchService $vouchService,
         private readonly ActionRegistry $actionRegistry,
@@ -36,7 +34,6 @@ final class TrustExtension extends AbstractExtension
         return [
             new TwigFunction('trust_table', $this->table(...), ['is_safe' => ['html']]),
             new TwigFunction('trust_vouch_control', $this->vouchControl(...), ['is_safe' => ['html']]),
-            new TwigFunction('trust_badge', $this->badge(...), ['is_safe' => ['html']]),
             new TwigFunction('trust_info', $this->info(...), ['is_safe' => ['html']]),
             new TwigFunction('trust_explanation', $this->explanation(...), ['is_safe' => ['html']]),
         ];
@@ -107,21 +104,6 @@ final class TrustExtension extends AbstractExtension
             'userId' => $userId,
             'levels' => TrustLevel::cases(),
             'current' => $this->vouchService->getOutgoing($context, $viewerId)[$userId] ?? null,
-        ]);
-    }
-
-    public function badge(string $context, int $userId): string
-    {
-        $viewerId = $this->accessResolver->getViewerId();
-        if ($viewerId === null || !$this->registry->exists($context) || !$this->accessResolver->canView($context, $viewerId)) {
-            return '';
-        }
-
-        $config = $this->configStore->get($context);
-
-        return $this->twig->render('@Trust/badge.html.twig', [
-            'band' => $config->bandFor($this->scoreProvider->getMap($context)[$userId] ?? 0),
-            'vouches' => $this->vouchService->getVouchCounts($context)[$userId] ?? 0,
         ]);
     }
 }
