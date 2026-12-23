@@ -34,7 +34,7 @@ class ProfileConfigRuntimeTest extends TestCase
     {
         // Arrange
         $subject = new ProfileConfigRuntime(
-            new PluginRuntime([], $this->createStub(PluginService::class), $this->createStub(Environment::class), []),
+            new PluginRuntime([], $this->createStub(PluginService::class), $this->createStub(Environment::class), [], []),
             $this->createStub(UrlGeneratorInterface::class),
             new RequestStack(),
             $this->createStub(Security::class),

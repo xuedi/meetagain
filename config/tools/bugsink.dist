@@ -12,3 +12,7 @@ CLIENT_KEY=
 
 # Numeric project id the issue listings are scoped to.
 BUGTRACKER_PROJECT=1
+
+# Personal data in the output is replaced by "(masked)". Only MASKED=0, set in the gitignored overlay,
+# prints everything; the environment variable TOOLS_MASKED=1 masks whatever is set here.
+MASKED=1

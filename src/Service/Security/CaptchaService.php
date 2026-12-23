@@ -132,7 +132,7 @@ readonly class CaptchaService
     private function generateImage(string $code): string
     {
         $image = new Imagick();
-        $image->newImage(100, 60, new ImagickPixel('grey'));
+        $image->newImage(100, 60, new ImagickPixel('#BEBEBE'));
         $image->setImageFormat('png');
 
         for ($i = 0; $i < 4; $i++) {

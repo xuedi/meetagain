@@ -88,6 +88,13 @@ A page is unwatched, and its versions deleted, only while no version ever had co
 deleted keeps its versions and answers and stops asking; `forget()` removes them for content that must not outlive its
 owner. Erasing a member deletes that member's records.
 
+## The live page names its version
+
+Below its body, a page whose live content equals the newest version shows a number and a date: those of the version that
+introduced the text in the reader's locale, so an edit to another translation does not make this one look new. A page
+that drifted shows nothing, in any locale. No checksum is shown, because a visitor cannot reproduce it. The line comes
+through `App\Publisher\CmsPage\NoteProviderInterface` and stays outside the cached body, so an approval clears no cache.
+
 ## The seams
 
 | Chain shape      | Seam                      | Answers                                | With nothing registered |

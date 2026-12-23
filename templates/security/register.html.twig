@@ -6,7 +6,7 @@
 {% block body %}
 
     <section class="section">
-        <div class="container is-max-desktop mt-5">
+        <div class="container mt-5">
             {% set redirectQuery = redirect|default(null) ? {'redirect': redirect} : {} %}
             {% set loginPath = path('app_login', redirectQuery) %}
             {% embed '_components/info_layout.html.twig' with {key: 'security.info_register', link: {url: loginPath, label: 'security.info_register_link', icon: 'sign-in-alt'}} %}

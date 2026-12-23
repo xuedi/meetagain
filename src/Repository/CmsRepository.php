@@ -173,6 +173,7 @@ class CmsRepository extends ServiceEntityRepository
     {
         return $this->cache->get('cms_locked_ids', function (ItemInterface $item): array {
             $item->expiresAfter(self::CACHE_TTL);
+            $item->tag(['cms_menu']);
 
             return $this->createQueryBuilder('c')->select('c.id')->where('c.locked = true')->getQuery()->getSingleColumnResult();
         });
@@ -185,6 +186,7 @@ class CmsRepository extends ServiceEntityRepository
     {
         return $this->cache->get('cms_locked_slugs', function (ItemInterface $item): array {
             $item->expiresAfter(self::CACHE_TTL);
+            $item->tag(['cms_menu']);
 
             return $this
                 ->createQueryBuilder('c')

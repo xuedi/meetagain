@@ -12,3 +12,4 @@ toolconfig.workspace = true
 clap.workspace = true
 ureq.workspace = true
 serde_json.workspace = true
+regex.workspace = true

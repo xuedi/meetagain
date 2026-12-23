@@ -14,7 +14,11 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::exit;
 
+pub mod mask;
+
 const CONFIG_DIR: &str = "config/tools";
+const MASKED_KEY: &str = "MASKED";
+const MASKED_ENV: &str = "TOOLS_MASKED";
 
 pub struct Config {
     dist_path: PathBuf,
@@ -67,6 +71,26 @@ impl Config {
                 );
                 exit(2);
             }
+        }
+    }
+
+    /// Whether personal data is hidden in the output. `TOOLS_MASKED` can force that on, never
+    /// off; without it only an explicit `MASKED=0` prints everything.
+    pub fn masked(&self) -> bool {
+        self.masked_with(std::env::var(MASKED_ENV).ok().as_deref())
+    }
+
+    fn masked_with(&self, forced: Option<&str>) -> bool {
+        let is_forced = forced.is_some_and(|value| !matches!(value.trim(), "" | "0"));
+        is_forced || self.scalar(MASKED_KEY).as_deref() != Some("0")
+    }
+
+    /// Says on stderr which version is printed, so stdout stays clean for a pipe.
+    pub fn announce_masking(&self) {
+        if self.masked() {
+            eprintln!("output masked: personal data is hidden");
+        } else {
+            eprintln!("output NOT masked: it can contain personal data");
         }
     }
 
@@ -237,6 +261,26 @@ mod tests {
         let config = config("PATTERNS=a=x{3,}\nPATTERNS=b=y", "PATTERNS=c=z");
 
         assert_eq!(vec!["a=x{3,}", "b=y", "c=z"], config.raw_list("PATTERNS"));
+    }
+
+    #[test]
+    fn only_an_explicit_zero_unmasks() {
+        for (dist, local, expected) in [
+            ("MASKED=1", "MASKED=0", false),
+            ("MASKED=1", "", true),
+            ("", "", true),
+            ("MASKED=1", "MASKED=", true),
+            ("MASKED=1", "MASKED=no", true),
+        ] {
+            assert_eq!(config(dist, local).masked_with(None), expected, "{dist} {local}");
+        }
+    }
+
+    #[test]
+    fn the_environment_forces_masking_on_and_never_off() {
+        assert!(config("MASKED=1", "MASKED=0").masked_with(Some("1")));
+        assert!(config("MASKED=1", "").masked_with(Some("0")));
+        assert!(!config("MASKED=1", "MASKED=0").masked_with(Some("")));
     }
 
     #[test]

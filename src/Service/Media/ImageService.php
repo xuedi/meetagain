@@ -598,7 +598,7 @@ readonly class ImageService
             for ($index = 0; $index < $frames; ++$index) {
                 $imagick->setIteratorIndex($index);
                 $imagick->autoOrient();
-                $imagick->rotateImage(new ImagickPixel('none'), 90);
+                $imagick->rotateImage(new ImagickPixel('#00000000'), 90);
                 $isLossy = in_array(strtoupper($imagick->getImageFormat()), self::LOSSY_FORMATS, true);
                 if ($isLossy && $imagick->getImageCompressionQuality() === 0) {
                     $imagick->setImageCompressionQuality(self::LOSSY_QUALITY);

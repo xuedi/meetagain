@@ -6,6 +6,7 @@ use App\Entity\EventListItemTag;
 use App\Entity\Link;
 use App\Enum\WarmCacheType;
 use App\Plugin;
+use App\Publisher\CmsPage\NoteProviderInterface;
 use App\Publisher\Footer\BarProviderInterface;
 use App\Service\Config\PluginService;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
@@ -28,6 +29,8 @@ final class PluginRuntime implements RuntimeExtensionInterface, ResetInterface
         private readonly Environment $twig,
         #[AutowireIterator(BarProviderInterface::class)]
         private readonly iterable $footerBarProviders,
+        #[AutowireIterator(NoteProviderInterface::class)]
+        private readonly iterable $cmsPageNoteProviders,
     ) {}
 
     public function getPluginsLinks(): array
@@ -80,6 +83,19 @@ final class PluginRuntime implements RuntimeExtensionInterface, ResetInterface
         $fragments = [];
         foreach ($this->footerBarProviders as $provider) {
             $fragment = trim((string) $provider->getFooterBarHtml());
+            if ($fragment !== '') {
+                $fragments[] = $fragment;
+            }
+        }
+
+        return implode("\n", $fragments);
+    }
+
+    public function getCmsPageNotesHtml(int $pageId, string $locale): string
+    {
+        $fragments = [];
+        foreach ($this->cmsPageNoteProviders as $provider) {
+            $fragment = trim((string) $provider->getNoteHtml($pageId, $locale));
             if ($fragment !== '') {
                 $fragments[] = $fragment;
             }

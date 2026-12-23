@@ -25,6 +25,7 @@ permit = [
     "App\\Service\\Member\\RestrictionProviderInterface",                    # declining a mandatory page restricts the member
     "App\\Service\\Member\\Restriction",                                     # that chain's item type
     "App\\Security\\OpenWhileRestricted",                                    # a restricted member can still accept a page
+    "App\\Publisher\\CmsPage\\NoteProviderInterface",                        # the version and date below the live page
     "App\\Enum\\UserRole",                                                   # an admin is never restricted
     "App\\Service\\Notification\\User\\ReviewService",                       # after an answer: back to the hub while it holds something
     "App\\Service\\Notification\\Admin\\AdminNotificationProviderInterface", # the same warnings in the admin summary mail
@@ -58,6 +59,7 @@ permit = [
     "App\\Service\\Member\\RestrictionProviderInterface",                    # declining a mandatory page restricts the member
     "App\\Service\\Member\\Restriction",                                     # that chain's item type
     "App\\Security\\OpenWhileRestricted",                                    # a restricted member can still accept a page
+    "App\\Publisher\\CmsPage\\NoteProviderInterface",                        # the version and date below the live page
     "App\\Enum\\UserRole",                                                   # an admin is never restricted
     "App\\Service\\Notification\\User\\ReviewService",                       # after an answer: back to the hub while it holds something
     "App\\Service\\Notification\\Admin\\AdminNotificationProviderInterface", # the same warnings in the admin summary mail

@@ -213,6 +213,21 @@ its `.dist` alone, and the operator CLIs simply report which credential key is u
 
 Never put a credential in a `.dist`. That is what the overlay is for.
 
+### Masked output
+
+`api` and `bugsink` read from a live deployment, so their answers can contain personal data. By default they print
+`(masked)` in its place:
+
+- **`bugsink`** keeps the exception, files, lines and source, and masks every variable value plus the quoted values,
+  addresses, IPs, query strings and long tokens in a message.
+- **`api`** prints public and technical endpoints in full. From any other endpoint it prints only the fields listed in
+  `bin/tools/api/src/masking.rs`, so a new endpoint or field stays masked until somebody adds it. Requests are sent
+  unchanged.
+
+`MASKED=0` in the tool's `.local` prints everything. The environment variable `TOOLS_MASKED=1` wins over that setting
+and can only turn masking on; set it wherever output is recorded or passed on. One line on stderr says which version
+was printed, and stdout stays clean for a pipe.
+
 !!! warning "`.local` files are hand-maintained and unbacked"
     Nothing generates them and nothing else holds their values, so anything you put in one
     belongs in a password manager as well. To set one up, copy the `.dist` and fill in the keys

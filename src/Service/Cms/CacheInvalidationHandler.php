@@ -14,7 +14,7 @@ readonly class CacheInvalidationHandler implements EntityActionInterface
     public function onEntityAction(EntityAction $action, int $entityId): void
     {
         match ($action) {
-            EntityAction::UpdateCms, EntityAction::DeleteCms => $this->invalidateCmsAndMenus($entityId),
+            EntityAction::CreateCms, EntityAction::UpdateCms, EntityAction::DeleteCms => $this->invalidateCmsAndMenus($entityId),
             EntityAction::UpdateCmsBlock => $this->cmsService->invalidatePage($entityId),
             EntityAction::CreateEvent, EntityAction::UpdateEvent, EntityAction::DeleteEvent => $this->cmsService->invalidateEventTeasers(),
             EntityAction::UpdateImage => $this->cmsService->invalidateImage($entityId),

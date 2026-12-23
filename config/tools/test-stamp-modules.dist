@@ -16,7 +16,7 @@ EXCLUDE=
 
 # Globs over repo-relative paths. Entities and the enums they map, the Doctrine configs, the
 # Doctrine version, the seed and the email bodies it copies, and the harness itself.
-ONLY=src/Entity/**,src/Enum/**,modules/*/src/Internal/Entity/**,modules/*/src/Contract/**,plugins/*/modules/*/src/Internal/Entity/**,plugins/*/modules/*/src/Contract/**,config/packages/doctrine.yaml,config/packages/test/**,modules/*/config/packages/doctrine.yaml,plugins/*/modules/*/config/packages/doctrine.yaml,composer.lock,.env.test,.env.test.local,src/Command/InstallSeedCommand.php,modules/email/src/Internal/Command/EmailTemplateSeedCommand.php,src/Emails/CoreTemplateProvider.php,templates/email/defaults/**,tests/Module/ModuleKernel.php,tests/bootstrap-modules.php,tests/bin/**
+ONLY=src/Entity/**,src/Enum/**,modules/*/src/Internal/Entity/**,modules/*/src/Contract/**,plugins/*/modules/*/src/Internal/Entity/**,plugins/*/modules/*/src/Contract/**,config/packages/doctrine.yaml,config/packages/test/**,modules/*/config/packages/doctrine.yaml,plugins/*/modules/*/config/packages/doctrine.yaml,composer.lock,.env.test,.env.test.local,src/Command/InstallSeedCommand.php,modules/email/src/Internal/Command/EmailTemplateSeedCommand.php,src/Emails/CoreTemplateProvider.php,templates/email/defaults/**,modules/*/templates/email/defaults/**,plugins/*/modules/*/templates/email/defaults/**,modules/*/src/Internal/Emails/TemplateProvider.php,plugins/*/modules/*/src/Internal/Emails/TemplateProvider.php,tests/Module/ModuleKernel.php,tests/bootstrap-modules.php,tests/bin/**
 
 ALWAYS_RUN=
 

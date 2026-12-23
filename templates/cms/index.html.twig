@@ -11,4 +11,10 @@
 
 {% block body %}
     {{ body|raw }}
+    {% set notes = get_cms_page_notes_html(pageId, locale) %}
+    {% if notes is not empty %}
+        <section class="section pt-0 pb-5">
+            <div class="container">{{ notes|raw }}</div>
+        </section>
+    {% endif %}
 {% endblock %}

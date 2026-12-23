@@ -1,7 +1,10 @@
+mod trace;
+
 use clap::{Parser, Subcommand};
 use serde_json::Value;
 use std::fs;
 use std::process::exit;
+use toolconfig::mask;
 use ureq::tls::{Certificate, ClientCert, PrivateKey, TlsConfig};
 use ureq::Agent;
 
@@ -41,10 +44,12 @@ struct Config {
     token: String,
     project: String,
     agent: Agent,
+    masked: bool,
 }
 
 fn load_config() -> Config {
     let config = toolconfig::Config::load_or_exit("bugsink");
+    config.announce_masking();
     let client_cert = match (
         config.scalar("CLIENT_CERT").filter(|v| !v.is_empty()),
         config.scalar("CLIENT_KEY").filter(|v| !v.is_empty()),
@@ -64,6 +69,7 @@ fn load_config() -> Config {
         token: config.require("BUGTRACKER_TOKEN"),
         project: config.require("BUGTRACKER_PROJECT"),
         agent,
+        masked: config.masked(),
     }
 }
 
@@ -106,6 +112,11 @@ fn issues_from(data: Value) -> Vec<Value> {
     }
 }
 
+fn shown_title(cfg: &Config, issue: &Value) -> String {
+    let title = issue_title(issue);
+    if cfg.masked { mask::message(&title) } else { title }
+}
+
 fn issue_title(issue: &Value) -> String {
     let t = issue["calculated_type"].as_str().unwrap_or("");
     let v = issue["calculated_value"].as_str().unwrap_or("");
@@ -143,7 +154,7 @@ fn cmd_list(cfg: &Config, project: Option<&str>, n: usize, offset: usize, unreso
 
     for issue in issues.iter().skip(offset).take(n) {
         let id = issue["id"].as_str().unwrap_or("?");
-        let title = issue_title(issue);
+        let title = shown_title(cfg, issue);
         let last = issue["last_seen"].as_str().unwrap_or("?");
         let last = if last.len() >= 10 { &last[..10] } else { last };
         let count = issue_count(issue);
@@ -158,7 +169,7 @@ fn cmd_show(cfg: &Config, uuid: &str) {
     let url = format!("{}/api/canonical/0/issues/{}/", cfg.url, uuid);
     let issue = get(cfg, &url);
 
-    let title = issue_title(&issue);
+    let title = shown_title(cfg, &issue);
     let id = issue["id"].as_str().unwrap_or("?");
     let resolved = issue["is_resolved"].as_bool().unwrap_or(false);
     let muted = issue["is_muted"].as_bool().unwrap_or(false);
@@ -202,7 +213,7 @@ fn cmd_show(cfg: &Config, uuid: &str) {
 
             println!();
             println!("--- Latest Event Stack Trace ---");
-            println!("{}", st_body);
+            println!("{}", if cfg.masked { trace::mask_trace(&st_body) } else { st_body });
         }
     }
 }
