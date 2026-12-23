@@ -75,11 +75,6 @@ readonly class BlockingService
         return $this->blockRepo->isBlocked($blocker, $blocked);
     }
 
-    public function canInteract(User $actor, User $target): bool
-    {
-        return !$this->isBlocked($actor, $target);
-    }
-
     /**
      * @return UserBlock[]
      */

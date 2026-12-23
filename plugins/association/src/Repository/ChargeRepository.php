@@ -137,17 +137,6 @@ class ChargeRepository extends ServiceEntityRepository
         return $this->count(['organization' => $organization, 'reference' => $reference]) > 0;
     }
 
-    public function countForPayer(Member $member): int
-    {
-        return (int) $this
-            ->createQueryBuilder('c')
-            ->select('COUNT(c.id)')
-            ->where('c.payer = :member OR c.member = :member')
-            ->setParameter('member', $member)
-            ->getQuery()
-            ->getSingleScalarResult();
-    }
-
     private function withAllocations(): QueryBuilder
     {
         return $this->createQueryBuilder('c')->addSelect('a', 'm', 'p')->leftJoin('c.allocations', 'a')->join('c.member', 'm')->join('c.payer', 'p');

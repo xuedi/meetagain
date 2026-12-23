@@ -18,11 +18,6 @@ class CountryRepository extends ServiceEntityRepository
         parent::__construct($registry, Country::class);
     }
 
-    public function findOneByIso2(string $iso2): ?Country
-    {
-        return $this->findOneBy(['iso2' => strtoupper($iso2)]);
-    }
-
     public function findOneByNameSlug(string $nameSlug): ?Country
     {
         $result = $this

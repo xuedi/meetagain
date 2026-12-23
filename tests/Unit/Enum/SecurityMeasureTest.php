@@ -10,10 +10,9 @@ final class SecurityMeasureTest extends TestCase
     public function testEveryMeasureOwnsADistinctConfigKey(): void
     {
         // Act
-        $keys = SecurityMeasure::configKeys();
+        $keys = array_map(static fn(SecurityMeasure $m): string => $m->configKey(), SecurityMeasure::cases());
 
         // Assert
-        static::assertCount(count(SecurityMeasure::cases()), $keys);
         static::assertSame($keys, array_values(array_unique($keys)));
         foreach ($keys as $key) {
             static::assertStringStartsWith('security_measure_', $key);

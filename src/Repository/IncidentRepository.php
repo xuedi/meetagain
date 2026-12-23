@@ -3,7 +3,6 @@
 namespace App\Repository;
 
 use App\Entity\Incident;
-use App\Enum\IncidentSeverity;
 use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -39,32 +38,6 @@ class IncidentRepository extends ServiceEntityRepository
     public function getRecent(int $limit = 200, ?DateTimeImmutable $since = null): array
     {
         return $this->findRecent($limit, $since);
-    }
-
-    /**
-     * @return list<Incident>
-     */
-    public function getRecentBySeverity(int $limit, ?DateTimeImmutable $since, ?IncidentSeverity $minSeverity): array
-    {
-        $qb = $this->createQueryBuilder('i')->orderBy('i.endedAt', SortDirection::Descending)->setMaxResults($limit);
-
-        if ($since !== null) {
-            $qb->andWhere('i.endedAt >= :since')->setParameter('since', $since);
-        }
-
-        if ($minSeverity !== null) {
-            $allowed = [];
-            foreach (IncidentSeverity::cases() as $case) {
-                if ($this->severityRank($case) < $this->severityRank($minSeverity)) {
-                    continue;
-                }
-
-                $allowed[] = $case;
-            }
-            $qb->andWhere('i.severity IN (:severities)')->setParameter('severities', $allowed);
-        }
-
-        return array_values($qb->getQuery()->getResult());
     }
 
     public function deleteEndedBefore(DateTimeImmutable $cutoff): int
@@ -105,15 +78,5 @@ class IncidentRepository extends ServiceEntityRepository
             ->setParameter('triggeredBy', $triggeredBy)
             ->getQuery()
             ->getSingleScalarResult();
-    }
-
-    private function severityRank(IncidentSeverity $severity): int
-    {
-        return match ($severity) {
-            IncidentSeverity::Low => 0,
-            IncidentSeverity::Medium => 1,
-            IncidentSeverity::High => 2,
-            IncidentSeverity::Critical => 3,
-        };
     }
 }

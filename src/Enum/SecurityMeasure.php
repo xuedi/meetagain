@@ -55,14 +55,6 @@ enum SecurityMeasure: string
     }
 
     /**
-     * @return list<string>
-     */
-    public static function configKeys(): array
-    {
-        return array_map(static fn(self $measure): string => $measure->configKey(), self::cases());
-    }
-
-    /**
      * @return list<self>
      */
     public static function formMeasures(): array

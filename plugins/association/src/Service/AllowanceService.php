@@ -297,14 +297,6 @@ readonly class AllowanceService
     /**
      * @return list<AllowanceDeclaration>
      */
-    public function openDeclarationsOf(Member $member): array
-    {
-        return $this->declarations->findBy(['member' => $member, 'signedOn' => null], ['year' => 'DESC']);
-    }
-
-    /**
-     * @return list<AllowanceDeclaration>
-     */
     public function declarationsOf(Member $member): array
     {
         return $this->declarations->findBy(['member' => $member], ['year' => 'DESC', 'id' => 'ASC']);

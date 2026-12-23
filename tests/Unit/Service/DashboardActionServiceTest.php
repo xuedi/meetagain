@@ -3,14 +3,11 @@
 namespace Tests\Unit\Service;
 
 use App\Entity\Event;
-use App\Entity\User;
-use App\Repository\CommandExecutionLogRepository;
 use App\Repository\EventRepository;
 use App\Repository\ImageRepository;
 use App\Repository\MessageRepository;
 use App\Repository\UserRepository;
 use App\Service\Admin\DashboardActionService;
-use DateTimeImmutable;
 use Module\Email\Contract\QueueStats;
 use Module\Email\Contract\SendlogInterface;
 use PHPUnit\Framework\MockObject\Stub;
@@ -23,7 +20,6 @@ class DashboardActionServiceTest extends TestCase
     private Stub&SendlogInterface $sendlogStub;
     private Stub&ImageRepository $imageRepoStub;
     private Stub&MessageRepository $messageRepoStub;
-    private Stub&CommandExecutionLogRepository $commandLogRepoStub;
     private DashboardActionService $subject;
 
     protected function setUp(): void
@@ -33,7 +29,6 @@ class DashboardActionServiceTest extends TestCase
         $this->sendlogStub = $this->createStub(SendlogInterface::class);
         $this->imageRepoStub = $this->createStub(ImageRepository::class);
         $this->messageRepoStub = $this->createStub(MessageRepository::class);
-        $this->commandLogRepoStub = $this->createStub(CommandExecutionLogRepository::class);
 
         $this->subject = new DashboardActionService(
             $this->eventRepoStub,
@@ -41,18 +36,7 @@ class DashboardActionServiceTest extends TestCase
             $this->sendlogStub,
             $this->imageRepoStub,
             $this->messageRepoStub,
-            $this->commandLogRepoStub,
         );
-    }
-
-    public function testGetNeedForApprovalReturnsUsers(): void
-    {
-        $users = [new User(), new User()];
-        $this->userRepoStub->method('findBy')->willReturn($users);
-
-        $result = $this->subject->getNeedForApproval();
-
-        static::assertCount(2, $result);
     }
 
     public function testGetActionItemsReturnsExpectedCounts(): void
@@ -67,16 +51,6 @@ class DashboardActionServiceTest extends TestCase
         static::assertSame(10, $result['pendingEmails']);
     }
 
-    public function testGetUserStatusBreakdownDelegatesToRepo(): void
-    {
-        $breakdown = ['active' => 100, 'pending' => 5, 'banned' => 2];
-        $this->userRepoStub->method('getStatusBreakdown')->willReturn($breakdown);
-
-        $result = $this->subject->getUserStatusBreakdown();
-
-        static::assertSame($breakdown, $result);
-    }
-
     public function testGetActiveUsersCountReturnsCount(): void
     {
         $this->userRepoStub->method('getRecentlyActiveCount')->willReturn(42);
@@ -84,19 +58,6 @@ class DashboardActionServiceTest extends TestCase
         $result = $this->subject->getActiveUsersCount();
 
         static::assertSame(42, $result);
-    }
-
-    public function testGetImageStatsDelegatesToRepo(): void
-    {
-        $start = new DateTimeImmutable('2025-01-01');
-        $stop = new DateTimeImmutable('2025-01-31');
-        $stats = ['count' => 100, 'size' => 1048576];
-
-        $this->imageRepoStub->method('getStorageStats')->willReturn($stats);
-
-        $result = $this->subject->getImageStats($start, $stop);
-
-        static::assertSame($stats, $result);
     }
 
     public function testGetPastEventsWithoutPhotosReturnsEvents(): void
@@ -135,25 +96,5 @@ class DashboardActionServiceTest extends TestCase
         $result = $this->subject->getMessageStats();
 
         static::assertSame($stats, $result);
-    }
-
-    public function testGetCommandExecutionStatsReturnsStats(): void
-    {
-        $stats = ['total' => 50, 'successful' => 48, 'failed' => 2];
-        $this->commandLogRepoStub->method('getStats')->willReturn($stats);
-
-        $result = $this->subject->getCommandExecutionStats();
-
-        static::assertSame($stats, $result);
-    }
-
-    public function testGetLastCommandExecutionsReturnsLogs(): void
-    {
-        $logs = [];
-        $this->commandLogRepoStub->method('getLastExecutionsByCommand')->willReturn($logs);
-
-        $result = $this->subject->getLastCommandExecutions();
-
-        static::assertSame($logs, $result);
     }
 }

@@ -25,13 +25,4 @@ enum UserRole: string
     {
         return 'ROLE_' . $this->value;
     }
-
-    public static function fromRoleString(string $role): self
-    {
-        return match ($role) {
-            'ROLE_ADMIN' => self::Admin,
-            'ROLE_SYSTEM' => self::System,
-            default => self::User,
-        };
-    }
 }

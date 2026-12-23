@@ -6,8 +6,6 @@ trust:
     level_slight: 'I know this person a bit'
     level_trusted: 'I trust this person'
     level_absolute: 'I trust this person completely'
-    badge_title: 'Standing in this community'
-    vouch_count: '%count% members vouch for them'
     vouch_label: 'Your vouch for this member'
     vouch_none: 'No vouch'
     vouch_save: 'Save'

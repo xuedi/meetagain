@@ -340,16 +340,6 @@ class Minutes
         $this->signatures->add($signature);
     }
 
-    /**
-     * @param array<array-key, string> $notes
-     */
-    public function anonymise(string $body, array $notes): void
-    {
-        $this->notes = $notes;
-        $this->body = $this->body === null ? null : $body;
-        $this->checksum = $this->body === null ? null : hash('sha256', $body);
-    }
-
     private function requireState(MinutesState $state): void
     {
         if ($this->state !== $state) {

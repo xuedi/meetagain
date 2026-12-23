@@ -328,45 +328,6 @@ readonly class ImageService
         $this->entityActionDispatcher->dispatch(EntityAction::UpdateImage, $id);
     }
 
-    public function getStatistics(): array
-    {
-        $thumpFileList = [];
-        $sizeListCount = $this->imageTypeRegistry->getThumbnailSizeList();
-        foreach ($this->thumbnailFiles() as $file) {
-            $thumpFileList[$file] = true;
-            $size = $this->sizeTokenOf($file);
-            if ($size === null) {
-                continue;
-            }
-            $sizeListCount[$size] = ($sizeListCount[$size] ?? 0) + 1;
-        }
-
-        $imageTypes = [];
-        foreach ($this->imageRepo->getFileList() as $type) {
-            $imageTypes[$type->name] = ($imageTypes[$type->name] ?? 0) + 1;
-        }
-
-        $missingThumbnailsCount = 0;
-        foreach ($this->requiredSizeTokensByHash() as $hash => $tokens) {
-            foreach (array_keys($tokens) as $token) {
-                if (isset($thumpFileList[sprintf('%s_%s.webp', $hash, $token)])) {
-                    continue;
-                }
-
-                ++$missingThumbnailsCount;
-            }
-        }
-
-        return [
-            'imageCount' => $this->imageRepo->count(),
-            'imageTypeList' => $imageTypes,
-            'thumbnailSizeList' => $sizeListCount,
-            'thumbnailCount' => count($thumpFileList),
-            'thumbnailObsoleteCount' => count($this->getObsoleteThumbnails()),
-            'thumbnailMissingCount' => $missingThumbnailsCount,
-        ];
-    }
-
     public function getObsoleteThumbnails(): array
     {
         $tokensByHash = $this->requiredSizeTokensByHash();

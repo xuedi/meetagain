@@ -6,8 +6,6 @@ trust:
     level_slight: 'Conheço um pouco esta pessoa'
     level_trusted: 'Confio nesta pessoa'
     level_absolute: 'Confio totalmente nesta pessoa'
-    badge_title: 'Reputação nesta comunidade'
-    vouch_count: '%count% membros dão o seu aval'
     vouch_label: 'O teu aval a este membro'
     vouch_none: 'Sem aval'
     vouch_save: 'Guardar'

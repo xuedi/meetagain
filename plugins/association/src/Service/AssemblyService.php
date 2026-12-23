@@ -116,17 +116,6 @@ readonly class AssemblyService
         return $choices;
     }
 
-    public function mayUseEvent(Organization $organization, Assembly $assembly, Event $event): bool
-    {
-        foreach ($this->eventChoices($organization, $assembly) as $choice) {
-            if ($choice->getId() === $event->getId()) {
-                return $this->eventFilter->isEventAccessible((int) $event->getId());
-            }
-        }
-
-        return false;
-    }
-
     public function save(Assembly $assembly, ?User $actor): void
     {
         $change = $assembly->getId() === null ? AssemblyChanged::CREATED : AssemblyChanged::UPDATED;

@@ -196,46 +196,6 @@ class BlockingServiceTest extends TestCase
         static::assertTrue($subject->hasBlocked($blocker, $blocked));
     }
 
-    public function testCanInteractReturnsTrueWhenNotBlocked(): void
-    {
-        // Arrange
-        $actor = $this->createStub(User::class);
-        $target = $this->createStub(User::class);
-
-        // Arrange
-        $blockRepoMock = $this->createMock(UserBlockRepository::class);
-        $blockRepoMock->expects($this->once())->method('isBlockedEitherWay')->with($actor, $target)->willReturn(false);
-
-        $subject = new BlockingService(
-            blockRepo: $blockRepoMock,
-            em: $this->createStub(EntityManagerInterface::class),
-            activityService: $this->createStub(ActivityService::class),
-        );
-
-        // Act & Assert
-        static::assertTrue($subject->canInteract($actor, $target));
-    }
-
-    public function testCanInteractReturnsFalseWhenBlocked(): void
-    {
-        // Arrange
-        $actor = $this->createStub(User::class);
-        $target = $this->createStub(User::class);
-
-        // Arrange
-        $blockRepoMock = $this->createMock(UserBlockRepository::class);
-        $blockRepoMock->expects($this->once())->method('isBlockedEitherWay')->with($actor, $target)->willReturn(true);
-
-        $subject = new BlockingService(
-            blockRepo: $blockRepoMock,
-            em: $this->createStub(EntityManagerInterface::class),
-            activityService: $this->createStub(ActivityService::class),
-        );
-
-        // Act & Assert
-        static::assertFalse($subject->canInteract($actor, $target));
-    }
-
     public function testGetBlockedUsersDelegatesToRepository(): void
     {
         // Arrange

@@ -22,7 +22,6 @@ readonly class TracesAnonymizer implements AnonymizerInterface
         'logs_security_measure',
         'logs_suspicious_url',
         'logs_incident',
-        'command_execution_log',
     ];
 
     private const array REQUEST_META = ['ip', 'user_agent'];

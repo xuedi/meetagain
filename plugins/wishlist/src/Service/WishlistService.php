@@ -50,11 +50,6 @@ readonly class WishlistService
         $this->em->flush();
     }
 
-    public function isWishlisted(string $itemType, int $itemId, int $userId): bool
-    {
-        return $this->wishlistRepo->findByUserAndItem($userId, $itemType, $itemId) !== null;
-    }
-
     /** @return WishlistEntry[] the user's in-scope wishes, highest priority first */
     public function listForUser(int $userId): array
     {
@@ -90,11 +85,6 @@ readonly class WishlistService
         }
 
         return $grouped;
-    }
-
-    public function countWanters(string $itemType, int $itemId): int
-    {
-        return $this->wishlistRepo->countWantersForItem($itemType, $itemId);
     }
 
     public function countPastEventsInGroupSince(DateTimeImmutable $since): int

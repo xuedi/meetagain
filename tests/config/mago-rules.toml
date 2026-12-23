@@ -198,8 +198,8 @@ ignore = [
     # call static methods via class-string<Interface>; all concrete classes implement them.
     "possibly-static-access-on-interface",
 
-    # template-constraint-violation - Enum::getTranslatedList() returns mixed; fixing
-    # requires adding generic @return annotations throughout enum classes.
+    # template-constraint-violation - array_diff() and array_combine() on extension and CSV results
+    # whose element types the stubs leave open.
     "template-constraint-violation",
 
     # Five of the twelve redundant-* codes are ignored: redundant-cast, redundant-null-coalesce,

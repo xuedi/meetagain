@@ -8,7 +8,6 @@ use App\Comment\CommentService;
 use App\Comment\EventTargetProvider;
 use App\Emails\Types\NotificationEventCanceledEmail;
 use App\Entity\Event;
-use App\Entity\EventItemAssociation;
 use App\Entity\EventTranslation;
 use App\Entity\Host;
 use App\Entity\Location;
@@ -459,14 +458,6 @@ readonly class EventService
         $event->setCanceled(false);
         $this->em->persist($event);
         $this->em->flush();
-    }
-
-    /**
-     * @return EventItemAssociation[]
-     */
-    public function getItemAssociations(int $eventId): array
-    {
-        return $this->itemAssociationService->listForEvent($eventId);
     }
 
     /**

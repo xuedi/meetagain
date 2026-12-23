@@ -6,8 +6,6 @@ trust:
     level_slight: '我對這個人有些了解'
     level_trusted: '我信任這個人'
     level_absolute: '我完全信任這個人'
-    badge_title: '在這個社群中的信譽'
-    vouch_count: '%count% 位成員為他背書'
     vouch_label: '你對這位成員的背書'
     vouch_none: '不背書'
     vouch_save: '儲存'

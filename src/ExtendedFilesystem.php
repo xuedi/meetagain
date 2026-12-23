@@ -77,21 +77,6 @@ class ExtendedFilesystem extends SymfonyFilesystem
         return is_file($path);
     }
 
-    public function isWritable(string $path): bool
-    {
-        return is_writable($path);
-    }
-
-    public function getDirname(string $path, int $levels = 1): string
-    {
-        return dirname($path, $levels);
-    }
-
-    public function getFileModifiedTime(string $path): int|false
-    {
-        return filemtime($path);
-    }
-
     public function deleteFile(string $path): bool
     {
         try {
@@ -138,10 +123,5 @@ class ExtendedFilesystem extends SymfonyFilesystem
             $this->logger->error(sprintf("Error removing directory '%s': %s", $path, $e->getMessage()));
             return false;
         }
-    }
-
-    public function getFileHash(string $path, string $algorithm = 'sha1'): string|false
-    {
-        return hash_file($algorithm, $path);
     }
 }
