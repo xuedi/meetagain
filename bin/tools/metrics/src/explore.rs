@@ -5,24 +5,25 @@ use crate::Context;
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::Instant;
 
-const MEASUREMENTS: [&str; 12] = [
+const MEASUREMENTS: [&str; 10] = [
     "http_request",
     "php_runtime",
     "task_run",
     "deploy",
     "security_block",
-    "email_queue",
     "log_files",
     "container",
     "database_table",
     "database",
     "valkey",
-    "push_queue",
 ];
 const MAX_ROWS: usize = 200;
 const MAX_POINTS_PER_SERIES: i64 = 25_000;
 
 pub fn measurement_of(name: &str) -> String {
+    if let Some((queue, _)) = name.split_once("_queue_") {
+        return format!("{}_queue", queue);
+    }
     MEASUREMENTS
         .iter()
         .filter(|m| name.starts_with(&format!("{}_", m)))
@@ -489,6 +490,7 @@ mod tests {
         assert_eq!(measurement_of("database_table_size_mb"), "database_table");
         assert_eq!(measurement_of("database_threads_running"), "database");
         assert_eq!(measurement_of("http_request_duration_ms"), "http_request");
+        assert_eq!(measurement_of("report_queue_pending"), "report_queue");
         assert_eq!(measurement_of("something_else"), "something");
     }
 

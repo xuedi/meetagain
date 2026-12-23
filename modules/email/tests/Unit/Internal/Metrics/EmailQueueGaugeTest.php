@@ -15,7 +15,7 @@ class EmailQueueGaugeTest extends TestCase
         $repository = $this->createStub(EmailQueueRepository::class);
         $repository->method('getPendingCount')->willReturn(4);
         $repository->method('findOldestPendingCreatedAt')->willReturn(new DateTimeImmutable('-10 minutes'));
-        $repository->method('getDeliveryStats')->willReturn(['total' => 9, 'sent' => 7, 'failed' => 2]);
+        $repository->method('getDeliveryStats')->willReturn(['total' => 9, 'sent' => 7, 'failed' => 2, 'late' => 1]);
         $gauge = new EmailQueueGauge($repository);
 
         // Act
@@ -26,6 +26,7 @@ class EmailQueueGaugeTest extends TestCase
         static::assertSame(4, $point->fields['pending']);
         static::assertEqualsWithDelta(600, $point->fields['oldest_pending_age_s'], 5);
         static::assertSame(2, $point->fields['failed_24h']);
+        static::assertSame(1, $point->fields['late_24h']);
     }
 
     public function testEmptyQueueHasNoAge(): void
@@ -33,7 +34,7 @@ class EmailQueueGaugeTest extends TestCase
         // Arrange
         $repository = $this->createStub(EmailQueueRepository::class);
         $repository->method('findOldestPendingCreatedAt')->willReturn(null);
-        $repository->method('getDeliveryStats')->willReturn(['total' => 0, 'sent' => 0, 'failed' => 0]);
+        $repository->method('getDeliveryStats')->willReturn(['total' => 0, 'sent' => 0, 'failed' => 0, 'late' => 0]);
         $gauge = new EmailQueueGauge($repository);
 
         // Act

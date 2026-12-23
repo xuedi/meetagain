@@ -5,6 +5,7 @@ namespace Tests\Unit\EventSubscriber;
 use App\Entity\Language;
 use App\EventSubscriber\LocaleSubscriber;
 use App\EventSubscriber\LocaleValidationSubscriber;
+use App\Metrics\TerminateSubscriber;
 use App\Service\Config\LanguageService;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -153,5 +154,22 @@ class LocaleValidationSubscriberTest extends TestCase
         $event = $this->makeEvent($request);
 
         $this->makeSubscriber(isValid: false)->onKernelRequest($event);
+    }
+
+    public function testOnlyALanguageOfferedHereIsPassedToTheMetrics(): void
+    {
+        // Arrange
+        $offered = Request::create('/de/events');
+        $offered->attributes->set('_locale', 'de');
+        $notOffered = Request::create('/de/events');
+        $notOffered->attributes->set('_locale', 'de');
+
+        // Act
+        $this->makeSubscriber()->onKernelRequest($this->makeEvent($offered));
+        $this->makeSubscriber(isFilteredValid: false)->onKernelRequest($this->makeEvent($notOffered));
+
+        // Assert
+        static::assertSame('de', $offered->attributes->get(TerminateSubscriber::LOCALE_ATTRIBUTE));
+        static::assertFalse($notOffered->attributes->has(TerminateSubscriber::LOCALE_ATTRIBUTE));
     }
 }

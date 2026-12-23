@@ -9,7 +9,8 @@ use crate::time;
 use crate::{Context, Thresholds};
 use std::collections::BTreeMap;
 
-pub const MATCHED: &str = "route!~\"_none|_blocked\"";
+pub const MATCHED: &str = "route!~\"_.*\"";
+pub const ANSWERED: &str = "route=~\"[^_].*|_none|_health\"";
 
 pub struct Window {
     pub start: i64,
@@ -50,6 +51,7 @@ pub struct Stats {
     pub p99: Option<f64>,
     pub max: Option<f64>,
     pub db_total_ms: f64,
+    pub external_total_ms: f64,
     pub queries_p95: Option<f64>,
     pub memory_p95: Option<f64>,
 }
@@ -57,6 +59,10 @@ pub struct Stats {
 impl Stats {
     pub fn db_share(&self) -> Option<f64> {
         (self.total_ms > 0.0).then(|| (self.db_total_ms / self.total_ms).min(1.0))
+    }
+
+    pub fn external_share(&self) -> Option<f64> {
+        (self.total_ms > 0.0).then(|| (self.external_total_ms / self.total_ms).min(1.0))
     }
 }
 
@@ -108,6 +114,13 @@ pub fn group_stats(
             ),
         ),
         (
+            "external",
+            format!(
+                "sum by ({}) (sum_over_time(http_request_external_ms{{$S,{}}}[$W]))",
+                by, matcher
+            ),
+        ),
+        (
             "queries",
             quantile("http_request_db_queries", 0.95, by, matcher),
         ),
@@ -123,7 +136,7 @@ pub fn group_stats(
     let results = ctx.client.instant_many(&queries, at)?;
     let get = |key: &str| by_label(&results[key], by);
 
-    let (count, total, p50, p95, p99, max, db, q95, mem) = (
+    let (count, total, p50, p95, p99, max, db, external, q95, mem) = (
         get("count"),
         get("total"),
         get("p50"),
@@ -131,6 +144,7 @@ pub fn group_stats(
         get("p99"),
         get("max"),
         get("db"),
+        get("external"),
         get("queries"),
         get("memory"),
     );
@@ -152,6 +166,7 @@ pub fn group_stats(
                 p99: capped(p99.get(key).copied()),
                 max,
                 db_total_ms: db.get(key).copied().unwrap_or(0.0),
+                external_total_ms: external.get(key).copied().unwrap_or(0.0),
                 queries_p95: q95.get(key).copied(),
                 memory_p95: mem.get(key).copied(),
             }
@@ -164,9 +179,13 @@ pub fn group_stats(
 pub fn hints(stats: &Stats, t: &Thresholds) -> Vec<&'static str> {
     let mut hints = Vec::new();
     let db_share = stats.db_share().unwrap_or(0.0);
+    let external_share = stats.external_share().unwrap_or(0.0);
     let p95 = stats.p95.unwrap_or(0.0);
     if db_share > 0.5 {
         hints.push("db-bound");
+    }
+    if external_share > 0.5 {
+        hints.push("external");
     }
     if stats.queries_p95.is_some_and(|q| q > t.n_plus_one_queries) {
         hints.push("n+1?");
@@ -174,7 +193,7 @@ pub fn hints(stats: &Stats, t: &Thresholds) -> Vec<&'static str> {
     if stats.memory_p95.is_some_and(|m| m > t.high_memory_mb) {
         hints.push("memory");
     }
-    if p95 >= t.php_bound_ms && db_share < 0.2 {
+    if p95 >= t.php_bound_ms && db_share < 0.2 && external_share < 0.2 {
         hints.push("php-bound");
     }
     if let (Some(p50), Some(p99)) = (stats.p50, stats.p99) {
@@ -183,6 +202,33 @@ pub fn hints(stats: &Stats, t: &Thresholds) -> Vec<&'static str> {
         }
     }
     hints
+}
+
+pub fn web_memory_query(ctx: &Context) -> Option<String> {
+    let namespace = ctx.container_namespace.as_ref()?;
+    let selector = format!(
+        "namespace=\"{}\",container=\"web\"",
+        crate::escape(namespace)
+    );
+    Some(format!(
+        "max(max_over_time((container_memory_working_set_bytes{{{}}} / (container_spec_memory_limit_bytes{{{}}} > 0))[$W:1m]))",
+        selector, selector
+    ))
+}
+
+pub fn container_memory(used: Option<f64>, limit: Option<f64>, web: Option<f64>) -> String {
+    let limit = limit
+        .map(|l| format!(" of {}", crate::table::mb(l)))
+        .unwrap_or_default();
+    let web = web
+        .map(|w| format!(", web memory {} of its limit", crate::table::pct(w)))
+        .unwrap_or_default();
+    format!(
+        "scheduler memory {} MB{}{}",
+        crate::table::opt(used, crate::table::mb),
+        limit,
+        web
+    )
 }
 
 pub fn duration(ms: f64) -> String {
@@ -239,6 +285,7 @@ mod tests {
             p99: Some(p99),
             max: Some(p99),
             db_total_ms: db,
+            external_total_ms: 0.0,
             queries_p95: Some(queries),
             memory_p95: Some(memory),
         }
@@ -260,6 +307,25 @@ mod tests {
     fn slow_route_without_db_time_is_php_bound_and_a_wide_spread_is_a_tail() {
         let s = stats(50.0, 200_000.0, 1_000.0, 500.0, 6_800.0, 7_000.0, 5.0, 30.0);
         assert_eq!(hints(&s, &Thresholds::default()), vec!["php-bound", "tail"]);
+    }
+
+    #[test]
+    fn a_route_waiting_for_a_service_is_external_and_not_php_bound() {
+        let mut s = stats(10.0, 10_000.0, 500.0, 900.0, 1_200.0, 1_300.0, 5.0, 30.0);
+        s.external_total_ms = 8_000.0;
+        assert_eq!(hints(&s, &Thresholds::default()), vec!["external"]);
+    }
+
+    #[test]
+    fn container_memory_names_the_scheduler_and_adds_the_web_pods_when_known() {
+        assert_eq!(
+            container_memory(Some(100.0), Some(512.0), None),
+            "scheduler memory 100.0 MB of 512.0"
+        );
+        assert_eq!(
+            container_memory(Some(100.0), None, Some(0.21)),
+            "scheduler memory 100.0 MB, web memory 21.0% of its limit"
+        );
     }
 
     #[test]

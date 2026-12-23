@@ -6,6 +6,7 @@ use App\Metrics\Point;
 use App\Metrics\Recorder;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tests\Module\UdpListener;
 
 class RecorderTest extends TestCase
 {

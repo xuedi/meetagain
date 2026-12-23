@@ -490,8 +490,9 @@ listens. The markers are plain data attributes and do nothing on their own.
   `profile-privacy-toggle`. The verb is one of `click`, `submit`, `toggle`, `select`, `open`, `error` and
   `success`.
 - Optional properties sit beside it as `data-action-place` (which instance of a repeated element: `hero`,
-  `sidebar`), `data-action-value` (a fixed option key on a tab, radio or `<option>`) and `data-action-field` (the
-  names of the form fields that failed validation). They never carry ids, names or anything a visitor typed.
+  `sidebar`), `data-action-value` (a fixed option key on a tab, radio or `<option>`), `data-action-field` (the
+  names of the form fields that failed validation) and `data-action-reason` (a fixed key for why a form without field
+  errors was refused). They never carry ids, names or anything a visitor typed.
 - `error` and `success` markers are hidden `<span>` elements present on page load: a form re-rendered with errors, or
   the page that confirms an outcome.
 - An outcome behind a redirect is a flash of type `action` whose message is the action name; `base.html.twig`

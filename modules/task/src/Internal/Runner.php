@@ -2,6 +2,8 @@
 
 namespace Module\Task\Internal;
 
+use App\Metrics\Dbal\Stats as QueryStats;
+use App\Metrics\Http\Stats as ExternalStats;
 use App\Metrics\Point;
 use App\Metrics\Recorder;
 use Module\Task\Contract\Result;
@@ -25,6 +27,8 @@ readonly class Runner
         private ClockInterface $clock,
         private LoggerInterface $logger,
         private Recorder $metrics,
+        private QueryStats $queryStats,
+        private ExternalStats $externalStats,
     ) {}
 
     public function __invoke(RunTask $message): void
@@ -43,6 +47,8 @@ readonly class Runner
 
         $startedAt = $this->clock->now();
         memory_reset_peak_usage();
+        $dbMsBefore = $this->queryStats->getMilliseconds();
+        $externalMsBefore = $this->externalStats->getMilliseconds();
         $start = (int) hrtime(true);
         try {
             $result = $task->run();
@@ -55,12 +61,19 @@ readonly class Runner
             $result = new Result(Status::exception, $exception->getMessage());
         }
         $durationMs = intdiv((int) hrtime(true) - $start, 1_000_000);
+        $dbMs = round($this->queryStats->getMilliseconds() - $dbMsBefore, 1);
+        $externalMs = round($this->externalStats->getMilliseconds() - $externalMsBefore, 1);
 
         $this->runRepository->record(new Run($identifier, $startedAt, $durationMs, $result->status, $result->message, (string) gethostname()));
         $this->metrics->add(
             new Point(
                 'task_run',
-                ['duration_ms' => $durationMs, 'memory_peak_mb' => round(memory_get_peak_usage(true) / self::BYTES_PER_MB, 1)],
+                [
+                    'duration_ms' => $durationMs,
+                    'memory_peak_mb' => round(memory_get_peak_usage(true) / self::BYTES_PER_MB, 1),
+                    'db_ms' => $dbMs,
+                    'external_ms' => $externalMs,
+                ],
                 ['task' => $identifier, 'status' => $result->status->value],
             ),
         );

@@ -1,4 +1,4 @@
-use super::{finish, list, Window, MATCHED};
+use super::{container_memory, finish, list, web_memory_query, Window, ANSWERED, MATCHED};
 use crate::client::{by_label, single};
 use crate::explore::fetch_markers;
 use crate::table::{mb, ms, num, opt, Table};
@@ -13,22 +13,21 @@ pub fn run(ctx: &Context, since: &str) -> Result<String, String> {
     let matched = format!("{{$S,{}}}", MATCHED);
     let queries: Vec<(&str, String)> = vec![
         ("status", format!("sum by (status) (count_over_time(http_request_duration_ms{}[$W]))", matched)),
-        ("none", "sum(count_over_time(http_request_duration_ms{$S,route=\"_none\"}[$W]))".into()),
-        ("blocked", "sum(count_over_time(http_request_duration_ms{$S,route=\"_blocked\"}[$W]))".into()),
+        ("special", "sum by (route) (count_over_time(http_request_duration_ms{$S,route=~\"_.*\"}[$W]))".into()),
+        ("visitors", format!("sum by (visitor) (count_over_time(http_request_duration_ms{}[$W]))", matched)),
         ("hosts", "topk(12, sum by (host) (count_over_time(http_request_duration_ms{$S}[$W])))".into()),
         ("p50", format!("histogram_quantile(0.5, sum by (vmrange) (histogram_over_time(http_request_duration_ms{}[$W])))", matched)),
         ("p95", format!("histogram_quantile(0.95, sum by (vmrange) (histogram_over_time(http_request_duration_ms{}[$W])))", matched)),
         ("p99", format!("histogram_quantile(0.99, sum by (vmrange) (histogram_over_time(http_request_duration_ms{}[$W])))", matched)),
         ("route_count", format!("sum by (route) (count_over_time(http_request_duration_ms{}[$W]))", matched)),
         ("route_p95", format!("histogram_quantile(0.95, sum by (route, vmrange) (histogram_over_time(http_request_duration_ms{}[$W])))", matched)),
-        ("errors", "sum by (route) (count_over_time(http_request_duration_ms{$S,status=\"5xx\"}[$W]))".into()),
+        ("errors", format!("sum by (route) (count_over_time(http_request_duration_ms{{$S,status=\"5xx\",{}}}[$W]))", ANSWERED)),
         ("task_runs", "sum(count_over_time(task_run_duration_ms{$S}[$W]))".into()),
         ("task_failed", "sum by (task, status) (count_over_time(task_run_duration_ms{$S,status!=\"ok\"}[$W]))".into()),
         ("task_slowest", "topk(3, histogram_quantile(0.95, sum by (task, vmrange) (histogram_over_time(task_run_duration_ms{$S}[$W]))))".into()),
-        ("email_pending", "max(max_over_time(email_queue_pending{$S}[$W]))".into()),
+        ("pending", "max by (__name__) (max_over_time({__name__=~\".+_queue_pending\",$S}[$W]))".into()),
         ("email_failed", "max(last_over_time(email_queue_failed_24h{$S}[$W]))".into()),
         ("email_oldest", "max(max_over_time(email_queue_oldest_pending_age_s{$S}[$W]))".into()),
-        ("push_pending", "max(max_over_time(push_queue_pending{$S}[$W]))".into()),
         ("memory", "max(max_over_time(container_memory_used_mb{$S}[$W]))".into()),
         ("memory_limit", "max(max_over_time(container_memory_limit_mb{$S}[$W]))".into()),
         ("load1", "max(max_over_time(container_load1{$S}[$W]))".into()),
@@ -37,30 +36,38 @@ pub fn run(ctx: &Context, since: &str) -> Result<String, String> {
         ("threads", "max(max_over_time(database_threads_running{$S}[$W]))".into()),
         ("slow", "sum(increase(database_slow_queries{$S}[$W]))".into()),
     ];
-    let queries: Vec<(&str, String)> = queries
+    let mut queries: Vec<(&str, String)> = queries
         .into_iter()
         .map(|(k, q)| (k, ctx.q(&q, window.span())))
         .collect();
+    if let Some(query) = web_memory_query(ctx) {
+        queries.push(("web_memory", ctx.q(&query, window.span())));
+    }
     let r = ctx.client.instant_many(&queries, window.end)?;
-    let v = |k: &str| single(&r[k]);
+    let v = |k: &str| r.get(k).and_then(|samples| single(samples));
     let markers = fetch_markers(ctx, window.start, window.end, None)?;
 
     let status = by_label(&r["status"], "status");
     let matched_total: f64 = status.values().sum();
+    let special = by_label(&r["special"], "route");
     let mut out = format!(
-        "traffic: {} requests - matched {} ({}), unmatched {}, blocked {}\n",
-        num(matched_total + v("none").unwrap_or(0.0) + v("blocked").unwrap_or(0.0)),
+        "traffic: {} requests - pages {} ({}){}\n",
+        num(matched_total + special.values().sum::<f64>()),
         num(matched_total),
         list(&status, 5),
-        opt(v("none"), num),
-        num(v("blocked").unwrap_or(0.0))
+        labelled(&special, special_route)
     );
+    let mut visitors = by_label(&r["visitors"], "visitor");
+    visitors.remove("");
+    if !visitors.is_empty() {
+        out.push_str(&format!("visitors: {}\n", list(&visitors, 4)));
+    }
     out.push_str(&format!(
         "hosts: {}\n",
         list(&by_label(&r["hosts"], "host"), 12)
     ));
     out.push_str(&format!(
-        "speed (matched routes): p50 {} ms, p95 {} ms, p99 {} ms\n",
+        "speed (pages): p50 {} ms, p95 {} ms, p99 {} ms\n",
         opt(v("p50"), ms),
         opt(v("p95"), ms),
         opt(v("p99"), ms)
@@ -144,18 +151,14 @@ pub fn run(ctx: &Context, since: &str) -> Result<String, String> {
         list(&by_label(&r["task_slowest"], "task"), 3)
     ));
     out.push_str(&format!(
-        "queues: email pending max {}, failed (24h) {}, oldest pending max {}{}\n",
-        opt(v("email_pending"), num),
+        "queues: email failed (24h) {}, oldest pending max {}; pending max {}\n",
         opt(v("email_failed"), num),
         opt(v("email_oldest"), |s| time::format_age(s as i64)),
-        v("push_pending")
-            .map(|p| format!("; push pending max {}", num(p)))
-            .unwrap_or_default()
+        labelled(&by_label(&r["pending"], "__name__"), queue).trim_start_matches(", ")
     ));
     out.push_str(&format!(
-        "peaks: memory {} MB{}, load1 {}, valkey {} MB with {} evictions, db threads running {}, slow queries +{}\n",
-        opt(v("memory"), mb),
-        v("memory_limit").map(|l| format!(" of {}", mb(l))).unwrap_or_default(),
+        "peaks: {}, load1 {}, valkey {} MB with {} evictions, db threads running {}, slow queries +{}\n",
+        container_memory(v("memory"), v("memory_limit"), v("web_memory")),
         opt(v("load1"), num),
         opt(v("valkey_memory"), mb),
         opt(v("valkey_evicted"), num),
@@ -163,4 +166,51 @@ pub fn run(ctx: &Context, since: &str) -> Result<String, String> {
         opt(v("slow"), num)
     ));
     Ok(finish(ctx, "daily", &window, out))
+}
+
+fn labelled(values: &BTreeMap<String, f64>, name: fn(&str) -> String) -> String {
+    values
+        .iter()
+        .map(|(label, value)| format!(", {} {}", name(label), num(*value)))
+        .collect()
+}
+
+fn special_route(route: &str) -> String {
+    match route {
+        "_none" => "unmatched".into(),
+        other => other.trim_start_matches('_').replace('_', " "),
+    }
+}
+
+fn queue(metric: &str) -> String {
+    metric.trim_end_matches("_queue_pending").replace('_', " ")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_special_route_is_listed_even_one_nobody_here_knows() {
+        let special = [
+            ("_blocked".to_string(), 2.0),
+            ("_made_up".to_string(), 3.0),
+            ("_none".to_string(), 4.0),
+        ]
+        .into();
+        assert_eq!(
+            labelled(&special, special_route),
+            ", blocked 2, made up 3, unmatched 4"
+        );
+    }
+
+    #[test]
+    fn every_queue_is_listed_under_its_own_name() {
+        let pending = [
+            ("email_queue_pending".to_string(), 0.0),
+            ("report_queue_pending".to_string(), 7.0),
+        ]
+        .into();
+        assert_eq!(labelled(&pending, queue), ", email 0, report 7");
+    }
 }

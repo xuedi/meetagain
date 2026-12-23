@@ -2,9 +2,11 @@
 
 namespace App\Metrics;
 
-use App\Metrics\Dbal\Stats;
+use App\Metrics\Dbal\Stats as QueryStats;
+use App\Metrics\Http\Stats as ExternalStats;
 use Symfony\Component\Console\ConsoleEvents;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\TerminateEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Messenger\Event\WorkerMessageFailedEvent;
@@ -13,13 +15,18 @@ use Symfony\Component\Messenger\Event\WorkerMessageHandledEvent;
 final readonly class TerminateSubscriber implements EventSubscriberInterface
 {
     public const string ROUTE_ATTRIBUTE = '_metrics_route';
+    public const string LOCALE_ATTRIBUTE = '_metrics_locale';
+    public const string CACHE_ATTRIBUTE = '_metrics_cache';
 
     private const int RUNTIME_SAMPLE_ONE_IN = 100;
     private const int BYTES_PER_MB = 1_048_576;
+    private const string AREA_PUBLIC = 'public';
+    private const string AREA_PATTERN = '#^/(?:[a-z]{2}/)?(admin|api)(?:/|$)#';
 
     public function __construct(
         private Recorder $recorder,
-        private Stats $queryStats,
+        private QueryStats $queryStats,
+        private ExternalStats $externalStats,
     ) {}
 
     public static function getSubscribedEvents(): array
@@ -43,6 +50,7 @@ final readonly class TerminateSubscriber implements EventSubscriberInterface
         $durationMs = round((microtime(true) - $startedAt) * 1000, 1);
         $this->releaseClient();
         $route = $request->attributes->get(self::ROUTE_ATTRIBUTE) ?? $request->attributes->get('_route');
+        $area = $this->area($request);
 
         $this->recorder->add(
             new Point(
@@ -52,12 +60,17 @@ final readonly class TerminateSubscriber implements EventSubscriberInterface
                     'memory_peak_mb' => round(memory_get_peak_usage(true) / self::BYTES_PER_MB, 1),
                     'db_queries' => $this->queryStats->getQueries(),
                     'db_ms' => $this->queryStats->getMilliseconds(),
+                    'external_ms' => $this->externalStats->getMilliseconds(),
                 ],
                 [
                     'route' => is_string($route) ? $route : '_none',
                     'method' => $request->getMethod(),
                     'status' => intdiv($event->getResponse()->getStatusCode(), 100) . 'xx',
                     'host' => $request->getHost(),
+                    'area' => $area,
+                    'locale' => $area === self::AREA_PUBLIC ? $request->attributes->getString(self::LOCALE_ATTRIBUTE) : '',
+                    'visitor' => Visitor::fromUserAgent((string) $request->headers->get('User-Agent'))->value,
+                    'cache' => $request->attributes->getString(self::CACHE_ATTRIBUTE),
                 ],
             ),
         );
@@ -78,6 +91,14 @@ final readonly class TerminateSubscriber implements EventSubscriberInterface
     public function onMessageDone(): void
     {
         $this->recorder->flush();
+    }
+
+    private function area(Request $request): string
+    {
+        $matches = [];
+        preg_match(self::AREA_PATTERN, $request->getPathInfo(), $matches);
+
+        return $matches[1] ?? self::AREA_PUBLIC;
     }
 
     private function releaseClient(): void

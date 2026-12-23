@@ -160,7 +160,7 @@ class EmailQueueRepository extends ServiceEntityRepository
     }
 
     /**
-     * @return array{total: int, sent: int, failed: int}
+     * @return array{total: int, sent: int, failed: int, late: int}
      */
     public function getDeliveryStats(DateTimeImmutable $since): array
     {
@@ -170,11 +170,13 @@ class EmailQueueRepository extends ServiceEntityRepository
                 'COUNT(eq.id) as total',
                 'SUM(CASE WHEN eq.status = :sent THEN 1 ELSE 0 END) as sent',
                 'SUM(CASE WHEN eq.status = :failed THEN 1 ELSE 0 END) as failed',
+                'SUM(CASE WHEN eq.status = :late THEN 1 ELSE 0 END) as late',
             )
-            ->where('eq.providerDispatchedAt IS NOT NULL OR eq.status = :failed')
+            ->where('eq.providerDispatchedAt IS NOT NULL OR eq.status IN (:failed, :late)')
             ->andWhere('eq.createdAt > :since')
             ->setParameter('sent', QueueStatus::Sent)
             ->setParameter('failed', QueueStatus::Failed)
+            ->setParameter('late', QueueStatus::Late)
             ->setParameter('since', $since)
             ->getQuery()
             ->getSingleResult();
@@ -183,6 +185,7 @@ class EmailQueueRepository extends ServiceEntityRepository
             'total' => (int) $result['total'],
             'sent' => (int) $result['sent'],
             'failed' => (int) $result['failed'],
+            'late' => (int) $result['late'],
         ];
     }
 

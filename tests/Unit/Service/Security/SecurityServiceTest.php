@@ -27,7 +27,7 @@ use Psr\Log\NullLogger;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpFoundation\Request;
-use Tests\Unit\Metrics\UdpListener;
+use Tests\Module\UdpListener;
 use Tests\Unit\Stubs\InMemoryAtomicStore;
 
 class SecurityServiceTest extends TestCase

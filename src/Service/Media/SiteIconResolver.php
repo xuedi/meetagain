@@ -49,7 +49,7 @@ readonly class SiteIconResolver
     }
 
     /**
-     * @return array{content: string, etag: string}|null
+     * @return array{content: string, etag: string, cached: bool}|null
      */
     public function renderPng(): ?array
     {
@@ -59,7 +59,9 @@ readonly class SiteIconResolver
         }
 
         $version = $this->version($image);
-        $content = $this->cache->get(self::CACHE_PREFIX . sha1($version), function (ItemInterface $item) use ($image): string {
+        $cached = true;
+        $content = $this->cache->get(self::CACHE_PREFIX . sha1($version), function (ItemInterface $item) use ($image, &$cached): string {
+            $cached = false;
             $item->expiresAfter(self::CACHE_TTL);
             $source = $this->imageService->readOriginal($image);
 
@@ -70,7 +72,7 @@ readonly class SiteIconResolver
             return null;
         }
 
-        return ['content' => $content, 'etag' => substr(sha1($version), 0, 16)];
+        return ['content' => $content, 'etag' => substr(sha1($version), 0, 16), 'cached' => $cached];
     }
 
     private function version(Image $image): string

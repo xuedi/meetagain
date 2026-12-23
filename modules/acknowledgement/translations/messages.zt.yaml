@@ -3,7 +3,7 @@ profile_social:
     activity_page_unwatched: '停止追蹤頁面：%page%'
 
 review_page_version:
-    note_valid_since: '第 %version% 版，自 %date% 起生效'
+    note_text_as_of: '文本版本日期：%date%'
     request: '請閱讀更新後的內容：%page%'
     button_acknowledge: '我已閱讀'
     button_decline: '拒絕'
