@@ -27,6 +27,7 @@
         </testsuite>
     </testsuites>
     <php>
+        <ini name="date.timezone" value="Europe/Berlin"/>
         <ini name="display_errors" value="1"/>
         <ini name="error_reporting" value="-1"/>
         <server name="APP_ENV" value="test" force="true"/>
