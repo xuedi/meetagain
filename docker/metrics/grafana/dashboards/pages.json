@@ -773,7 +773,7 @@
     {
       "type": "table",
       "title": "By language",
-      "description": "Which language is slow? Only public pages carry one.",
+      "description": "Which language is slow? \"none\" is every page without one, such as the admin area and the API.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -899,7 +899,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (locale) (count_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__range]))",
+          "expr": "sum by (locale) (count_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\",locale!=\"\"}[$__range]))",
           "legendFormat": "",
           "format": "table",
           "instant": true,
@@ -911,7 +911,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "histogram_quantile(0.5, sum by (locale, vmrange) (histogram_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__range])))",
+          "expr": "histogram_quantile(0.5, sum by (locale, vmrange) (histogram_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\",locale!=\"\"}[$__range])))",
           "legendFormat": "",
           "format": "table",
           "instant": true,
@@ -923,7 +923,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "histogram_quantile(0.95, sum by (locale, vmrange) (histogram_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__range])))",
+          "expr": "histogram_quantile(0.95, sum by (locale, vmrange) (histogram_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\",locale!=\"\"}[$__range])))",
           "legendFormat": "",
           "format": "table",
           "instant": true,
@@ -1088,7 +1088,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (visitor) (count_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__range]))",
+          "expr": "sum by (visitor) (count_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\",visitor!=\"\"}[$__range]))",
           "legendFormat": "",
           "format": "table",
           "instant": true,
@@ -1100,7 +1100,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "histogram_quantile(0.5, sum by (visitor, vmrange) (histogram_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__range])))",
+          "expr": "histogram_quantile(0.5, sum by (visitor, vmrange) (histogram_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\",visitor!=\"\"}[$__range])))",
           "legendFormat": "",
           "format": "table",
           "instant": true,
@@ -1112,7 +1112,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "histogram_quantile(0.95, sum by (visitor, vmrange) (histogram_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\"}[$__range])))",
+          "expr": "histogram_quantile(0.95, sum by (visitor, vmrange) (histogram_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route!~\"_.*\",host=~\"$host\",locale=~\"$language\",visitor=~\"$visitor\",area=~\"$area\",route=~\"$route\",visitor!=\"\"}[$__range])))",
           "legendFormat": "",
           "format": "table",
           "instant": true,

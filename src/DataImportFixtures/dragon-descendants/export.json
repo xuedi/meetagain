@@ -64,6 +64,9 @@
         {
             "ref": 17,
             "title": "Long Jing Teahouse",
+            "description": "A quiet Charlottenburg teahouse with a back room the group books for phrase-exchange evenings over jasmine tea and dumplings.",
+            "street": "Kantstraße 24",
+            "postcode": "10623",
             "latitude": "52.5058",
             "longitude": "13.3169",
             "city": "Berlin",

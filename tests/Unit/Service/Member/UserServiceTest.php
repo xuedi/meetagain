@@ -20,6 +20,7 @@ use App\EntityActionDispatcher;
 use App\Enum\EntityAction;
 use App\Enum\UserRole;
 use App\Enum\UserStatus;
+use App\Moderation\SuspensionExpiry;
 use App\Repository\UserRepository;
 use App\Service\Config\ConfigService;
 use App\Service\Member\ActionException;
@@ -30,6 +31,7 @@ use App\Service\Member\RegistrationApprovalProviderInterface;
 use App\Service\Member\UserService;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use Module\Task\Contract\TriggerInterface;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -324,7 +326,9 @@ class UserServiceTest extends TestCase
             'new' => UserStatus::Blocked->value,
             'until' => '2026-10-16 12:00',
         ]);
-        $subject = $this->makeService(activityService: $activity);
+        $tasks = $this->createMock(TriggerInterface::class);
+        $tasks->expects($this->once())->method('wakeAt')->with(SuspensionExpiry::IDENTIFIER, $until);
+        $subject = $this->makeService(activityService: $activity, tasks: $tasks);
 
         // Act
         $subject->transitionStatus($actor, $target, UserStatus::Blocked, $until);
@@ -342,7 +346,9 @@ class UserServiceTest extends TestCase
             ->setId(self::TARGET_ID)
             ->setStatus(UserStatus::Blocked)
             ->setBlockedUntil(new DateTimeImmutable('2026-10-16 12:00'));
-        $subject = $this->makeService();
+        $tasks = $this->createMock(TriggerInterface::class);
+        $tasks->expects($this->never())->method('wakeAt');
+        $subject = $this->makeService(tasks: $tasks);
 
         // Act
         $subject->transitionStatus($actor, $target, UserStatus::Active);
@@ -707,6 +713,7 @@ class UserServiceTest extends TestCase
         ?UserRepository $userRepo = null,
         bool $automaticRegistration = true,
         array $approvalProviders = [],
+        ?TriggerInterface $tasks = null,
     ): UserService {
         $translator = $this->createStub(TranslatorInterface::class);
         $translator->method('trans')->willReturnArgument(0);
@@ -725,6 +732,7 @@ class UserServiceTest extends TestCase
             deletionBlockers: $deletionBlockers,
             configService: $configService,
             approvalProviders: $approvalProviders,
+            tasks: $tasks ?? $this->createStub(TriggerInterface::class),
         );
     }
 }

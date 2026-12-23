@@ -69,6 +69,10 @@ admin_task:
     duration_max: 'Langsamster'
     chart_duration: 'Dauer pro Lauf'
     chart_duration_label: 'Dauer (ms)'
+    mode_when_due: 'bei Fälligkeit'
+    cadence_safety_check: 'Sicherheitsprüfung'
+    field_alarm: 'Nächster Wecker'
+    alarm_none: 'nichts wartet'
 admin_maintenance:
     section_reference_data: 'Referenzdaten'
     section_recalculate: 'Neu berechnen'

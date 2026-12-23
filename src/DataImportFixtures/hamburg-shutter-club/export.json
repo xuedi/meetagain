@@ -49,6 +49,9 @@
         {
             "ref": 19,
             "title": "Landungsbrücken Meeting Point",
+            "description": "Bridge 3 is the meeting point, by the clock tower. From here the whole working harbour is walkable: the gantries across the water, the dry docks to the west, and the container stacks east along the quay.",
+            "street": "Bei den St. Pauli-Landungsbrücken 1",
+            "postcode": "20359",
             "latitude": "53.5459",
             "longitude": "9.9695",
             "city": "Hamburg",
@@ -59,6 +62,9 @@
         {
             "ref": 20,
             "title": "Poggenmühlenbrücke",
+            "description": "The bridge with the Wasserschloss view, and the most photographed twenty metres in the city for a reason. Brick on both sides, still water below, and the floodlights come on right as the sky turns.",
+            "street": "Poggenmühle 1",
+            "postcode": "20457",
             "latitude": "53.5445",
             "longitude": "10.0003",
             "city": "Hamburg",
@@ -69,6 +75,9 @@
         {
             "ref": 21,
             "title": "Ottensen Darkroom & Clubroom",
+            "description": "A shared darkroom with two enlargers, a light table, and a back room the club uses for editing evenings and print reviews. One large north window, which is why the portrait sessions happen here. Chemicals are stocked; bring your own paper.",
+            "street": "Bahrenfelder Straße 79",
+            "postcode": "22765",
             "latitude": "53.5522",
             "longitude": "9.9245",
             "city": "Hamburg",

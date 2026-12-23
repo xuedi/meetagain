@@ -15,7 +15,7 @@ const SAFE_FIELDS: &[&str] = &[
     "status", "authorStatus", "paymentStatus", "state", "kind", "type", "subjectType", "targetType", "eventType",
     "entryType", "purpose", "role", "visibility", "transport", "level", "error",
     // dates
-    "createdAt", "lastActivityAt", "resolvedAt", "seenAt", "editedAt", "uploadedAt", "joinedAt", "expiresAt",
+    "createdAt", "since", "lastActivityAt", "resolvedAt", "seenAt", "editedAt", "uploadedAt", "joinedAt", "expiresAt",
     "linkExpiresAt", "cleanupAt", "blockedUntil", "authorBlockedUntil", "lastLogin", "lastActionedAt", "startedAt",
     "endedAt", "paidAt", "effectiveAt", "issuedAt", "nextAttemptAt", "declaredAt", "refundDueBy",
     "refundRequestedAt", "providerDispatchedAt", "lastMessageAt", "lastSuccessAt", "memberSince", "start", "stop",
@@ -28,7 +28,7 @@ const SAFE_FIELDS: &[&str] = &[
     // what happened
     "severity", "triggeredBy", "providerKey", "recommendation", "template", "actions",
 ];
-const SUPPORT_FIELDS: &[&str] = &["author", "reason"];
+const SUPPORT_FIELDS: &[&str] = &["id", "author", "reason"];
 const PATH_FIELDS: &[&str] = &["recentPaths"];
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -157,6 +157,19 @@ mod tests {
             "resolvedBy": MASKED, "resolutionNote": MASKED},
             "authorHistory": {"open": 1, "dismissed": 0}, "subjectAdminPath": MASKED,
             "actions": ["dismiss", "warn"]}));
+    }
+
+    #[test]
+    fn a_restriction_keeps_its_id_and_loses_the_reason() {
+        let body = json!({"items": [{"id": "account", "label": "Restricted by Max", "note": "Erika",
+            "since": "2026-12-01T10:00:00+00:00", "audience": "admin", "mayDecide": true,
+            "messages": [{"id": 1, "author": "requester", "authorName": "Erika", "content": "Sorry"}]}]});
+
+        let shown = masked("/api/v1/support/members/7/restrictions", body);
+
+        assert_eq!(shown, json!({"items": [{"id": "account", "label": MASKED, "note": MASKED,
+            "since": "2026-12-01T10:00:00+00:00", "audience": "admin", "mayDecide": true,
+            "messages": [{"id": 1, "author": "requester", "authorName": MASKED, "content": MASKED}]}]}));
     }
 
     #[test]

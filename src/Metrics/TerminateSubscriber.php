@@ -21,6 +21,7 @@ final readonly class TerminateSubscriber implements EventSubscriberInterface
     private const int RUNTIME_SAMPLE_ONE_IN = 100;
     private const int BYTES_PER_MB = 1_048_576;
     private const string AREA_PUBLIC = 'public';
+    private const string NO_LOCALE = 'none';
     private const string AREA_PATTERN = '#^/(?:[a-z]{2}/)?(admin|api)(?:/|$)#';
 
     public function __construct(
@@ -68,7 +69,7 @@ final readonly class TerminateSubscriber implements EventSubscriberInterface
                     'status' => intdiv($event->getResponse()->getStatusCode(), 100) . 'xx',
                     'host' => $request->getHost(),
                     'area' => $area,
-                    'locale' => $area === self::AREA_PUBLIC ? $request->attributes->getString(self::LOCALE_ATTRIBUTE) : '',
+                    'locale' => $area === self::AREA_PUBLIC ? $request->attributes->getString(self::LOCALE_ATTRIBUTE, self::NO_LOCALE) : self::NO_LOCALE,
                     'visitor' => Visitor::fromUserAgent((string) $request->headers->get('User-Agent'))->value,
                     'cache' => $request->attributes->getString(self::CACHE_ATTRIBUTE),
                 ],

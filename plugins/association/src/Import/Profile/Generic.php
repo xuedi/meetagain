@@ -275,16 +275,14 @@ readonly class Generic implements ProfileInterface
                 continue;
             }
 
-            $merged = $rows[$positions[$key]];
-            foreach ($row as $index => $cell) {
-                if ($merged[$index] === '') {
-                    $merged[$index] = $cell;
-                }
+            $merged = [];
+            foreach ($rows[$positions[$key]] as $index => $cell) {
+                $merged[] = $cell === '' ? $row[$index] : $cell;
             }
             $rows[$positions[$key]] = $merged;
         }
 
-        return new Table($table->header, $rows);
+        return new Table($table->header, array_values($rows));
     }
 
     /**

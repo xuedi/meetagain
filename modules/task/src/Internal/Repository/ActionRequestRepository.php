@@ -34,7 +34,7 @@ class ActionRequestRepository extends ServiceEntityRepository
             ->where('r.identifier = :identifier')
             ->andWhere('r.id <> :id')
             ->andWhere('r.startedAt IS NOT NULL')
-            ->andWhere('r.state = :pending OR r.leaseUntil >= :now')
+            ->andWhere('r.state = :pending OR r.leaseUntil > :now')
             ->setParameter('identifier', $request->getIdentifier())
             ->setParameter('id', $request->getId())
             ->setParameter('pending', RequestState::Pending->value)
@@ -67,7 +67,7 @@ class ActionRequestRepository extends ServiceEntityRepository
             ->createQueryBuilder('r')
             ->select('r.id')
             ->where('r.state = :pending')
-            ->andWhere('r.createdAt < :cutoff')
+            ->andWhere('r.createdAt <= :cutoff')
             ->setParameter('pending', RequestState::Pending->value)
             ->setParameter('cutoff', $cutoff)
             ->orderBy('r.id', SortDirection::Ascending)
@@ -87,11 +87,41 @@ class ActionRequestRepository extends ServiceEntityRepository
         return $this
             ->createQueryBuilder('r')
             ->where('r.state = :running')
-            ->andWhere('r.leaseUntil < :now')
+            ->andWhere('r.leaseUntil <= :now')
             ->setParameter('running', RequestState::Running->value)
             ->setParameter('now', $now)
             ->getQuery()
             ->getResult();
+    }
+
+    public function findOldestPendingCreatedAfter(DateTimeImmutable $after): ?DateTimeImmutable
+    {
+        $createdAt = $this
+            ->createQueryBuilder('r')
+            ->select('MIN(r.createdAt)')
+            ->where('r.state = :pending')
+            ->andWhere('r.createdAt > :after')
+            ->setParameter('pending', RequestState::Pending->value)
+            ->setParameter('after', $after)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        return $createdAt === null ? null : new DateTimeImmutable((string) $createdAt);
+    }
+
+    public function findFirstLeaseEndAfter(DateTimeImmutable $after): ?DateTimeImmutable
+    {
+        $leaseUntil = $this
+            ->createQueryBuilder('r')
+            ->select('MIN(r.leaseUntil)')
+            ->where('r.state = :running')
+            ->andWhere('r.leaseUntil > :after')
+            ->setParameter('running', RequestState::Running->value)
+            ->setParameter('after', $after)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        return $leaseUntil === null ? null : new DateTimeImmutable((string) $leaseUntil);
     }
 
     /**

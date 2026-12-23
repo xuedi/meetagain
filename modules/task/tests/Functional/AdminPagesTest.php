@@ -6,11 +6,13 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Module\Task\Contract\HealthInterface;
 use Module\Task\Contract\Status;
+use Module\Task\Contract\TriggerInterface;
 use Module\Task\Internal\Entity\Run;
 use Module\Task\Internal\Message\RunTask;
 use Module\Task\Internal\Queue;
 use Module\Task\Internal\Repository\RunRepository;
 use Module\Task\Tests\Stub\Task;
+use Module\Task\Tests\Stub\WakeableTask;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -160,6 +162,31 @@ final class AdminPagesTest extends WebTestCase
 
         // Assert
         self::assertStringContainsString(Task::IDENTIFIER, $crawler->filter('table')->text());
+    }
+
+    public function testATaskThatSaysWhenItIsDueShowsItsAlarmOnBothPages(): void
+    {
+        // Arrange
+        $this->client->loginUser($this->members()->admin('Admin'));
+        $alarm = new DateTimeImmutable('+1 minute');
+        self::getContainer()->get(TriggerInterface::class)->wakeAt(WakeableTask::WAKEABLE, $alarm);
+
+        // Act
+        $row = $this->client
+            ->request('GET', self::BASE)
+            ->filter('tr:contains("' . WakeableTask::WAKEABLE . '")')
+            ->text();
+        $details = $this->client
+            ->request('GET', self::BASE . '/' . WakeableTask::WAKEABLE)
+            ->filter('.columns table')
+            ->first()
+            ->text();
+
+        // Assert
+        self::assertStringContainsString('when due', $row);
+        self::assertStringContainsString($alarm->format('H:i'), $row);
+        self::assertStringContainsString('safety check', $details);
+        self::assertStringContainsString($alarm->format('Y-m-d H:i:s'), $details);
     }
 
     public function testRunNowHandsTheTaskToAWorker(): void

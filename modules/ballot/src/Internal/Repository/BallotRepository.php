@@ -49,6 +49,21 @@ class BallotRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    public function findNextDeadlineAfter(DateTimeImmutable $after): ?DateTimeImmutable
+    {
+        $deadline = $this
+            ->createQueryBuilder('b')
+            ->select('MIN(b.deadline)')
+            ->where('b.status = :status')
+            ->andWhere('b.deadline > :after')
+            ->setParameter('status', BallotStatus::Open)
+            ->setParameter('after', $after)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        return $deadline === null ? null : new DateTimeImmutable((string) $deadline);
+    }
+
     /**
      * @return list<Ballot>
      */

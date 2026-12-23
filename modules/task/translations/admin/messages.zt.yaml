@@ -69,6 +69,10 @@ admin_task:
     duration_max: '最慢'
     chart_duration: '每次執行耗時'
     chart_duration_label: '耗時（毫秒）'
+    mode_when_due: '到期時執行'
+    cadence_safety_check: '安全檢查'
+    field_alarm: '下次喚醒'
+    alarm_none: '沒有等待的工作'
 admin_maintenance:
     section_reference_data: '參考資料'
     section_recalculate: '重新計算'

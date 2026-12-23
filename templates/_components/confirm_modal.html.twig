@@ -3,11 +3,13 @@
 
     Every confirmation is one of these, opening over the page wherever it is scrolled. Cancel, the
     close button, the background and Escape close it without sending anything. Any element with
-    data-confirm-open="{id}" opens it. The parameters decide what its confirm button does:
+    data-confirm-open="{id}" opens it, and so does a submit button with data-confirm-with="{id}".
+    The parameters decide what its confirm button does:
       - buttonUrl:  an a[data-post] that POSTs to the URL, with csrfToken when given
       - formAction: the .modal-card is a <form> posting to the URL with csrfToken, fields and the
                     inputs of content; render it outside every other form, nested forms are invalid
-      - neither:    a plain button that resolves maConfirm(); only the shared modal in base.html.twig
+      - neither:    a plain button that answers the caller: maConfirm() for the shared modal in
+                    base.html.twig, the waiting form for a data-confirm-with submit button
     With showButton false only Cancel is left, for a page that has to say why the action is refused.
 
     Used in:    templates/base.html.twig (the shared modal),
@@ -48,7 +50,7 @@
     <div class="modal-background" data-confirm-close></div>
     {% if isForm %}<form class="modal-card" method="post" action="{{ formAction }}">{% else %}<div class="modal-card">{% endif %}
         <header class="modal-card-head">
-            <p class="modal-card-title" id="{{ id }}-title">{{ title }}</p>
+            <p class="modal-card-title is-flex-shrink-1" id="{{ id }}-title">{{ title }}</p>
             <button class="delete" type="button" aria-label="{{ 'chrome.aria_close'|trans }}" data-confirm-close></button>
         </header>
         <section class="modal-card-body">
@@ -58,10 +60,10 @@
                     <input type="hidden" name="{{ name }}" value="{{ value }}">
                 {% endfor %}
             {% endif %}
-            {% if text is defined or isCallback %}<p data-confirm-text>{{ text|default('') }}</p>{% endif %}
+            {% if text is defined or (isCallback and content is not defined) %}<p data-confirm-text>{{ text|default('') }}</p>{% endif %}
             {% if content is defined %}{{ content|raw }}{% endif %}
         </section>
-        <footer class="modal-card-foot">
+        <footer class="modal-card-foot is-flex-wrap-wrap is-gap-2">
             {% if isPost %}
                 <a{{ tracking }} class="{{ confirmClass }}" href="{{ buttonUrl }}" data-post data-confirm-accept
                    {%- if hasToken %} data-csrf-token="{{ csrf_token(csrfToken) }}"{% endif %}>{{ confirmInner }}</a>
@@ -70,7 +72,7 @@
             {% elseif isCallback %}
                 <button class="{{ confirmClass }}" type="button" data-confirm-accept>{{ confirmInner }}</button>
             {% endif %}
-            <button class="button ml-3" type="button" data-confirm-close>
+            <button class="button" type="button" data-confirm-close>
                 {{ 'global.button_cancel'|trans }}
             </button>
         </footer>

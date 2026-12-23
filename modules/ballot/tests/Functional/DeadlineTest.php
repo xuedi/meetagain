@@ -41,6 +41,49 @@ final class DeadlineTest extends KernelTestCase
         self::assertSame('b', $listener->settled[0]->winningKey);
     }
 
+    public function testASecondRunSettlesNothingAgain(): void
+    {
+        // Arrange
+        self::bootKernel();
+        $listener = self::getContainer()->get(RecordingSettlementListener::class);
+        [$first] = $this->voterIds();
+        $this->overdueBallot(RecordingSettlementListener::PURPOSE, SettlementMode::Automatic, [$first => ['b']]);
+        $this->runCron();
+
+        // Act
+        $second = $this->runCron();
+
+        // Assert
+        self::assertStringContainsString('0 settled', $second);
+        self::assertCount(1, $listener->settled);
+    }
+
+    public function testTheNextRunIsDueAtTheEarliestDeadlineAheadOfAnOpenBallot(): void
+    {
+        // Arrange
+        self::bootKernel();
+        $ballots = self::getContainer()->get(BallotInterface::class);
+        self::assertInstanceOf(BallotInterface::class, $ballots);
+        $task = self::getContainer()->get(SettleDueBallotsCron::class);
+        [$first] = $this->voterIds();
+        $now = new DateTimeImmutable();
+        $withoutBallots = $task->nextDue($now);
+        $this->overdueBallot('test.overdue', SettlementMode::Automatic, [$first => ['a']]);
+        $onlyOverdue = $task->nextDue($now);
+        $id = $ballots->open($this->request('test.ahead', SettlementMode::Automatic, $first));
+
+        // Act
+        $ahead = $task->nextDue($now);
+        $ballots->abandon($id);
+        $abandoned = $task->nextDue($now);
+
+        // Assert
+        self::assertNull($withoutBallots);
+        self::assertNull($onlyOverdue);
+        self::assertEqualsWithDelta($now->modify('+7 days')->getTimestamp(), $ahead?->getTimestamp(), 5);
+        self::assertNull($abandoned);
+    }
+
     public function testATieIsTalliedButLeftForAPerson(): void
     {
         // Arrange

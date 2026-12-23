@@ -59,6 +59,9 @@ readonly class LocationsSection implements SectionInterface
             $rows[$locationId] = [
                 'ref' => $locationId,
                 'title' => $location->getName(),
+                'description' => $location->getDescription(),
+                'street' => $location->getStreet(),
+                'postcode' => $location->getPostcode(),
                 'latitude' => $location->getLatitude(),
                 'longitude' => $location->getLongitude(),
                 'city' => $location->getCity(),
@@ -78,7 +81,7 @@ readonly class LocationsSection implements SectionInterface
             }
 
             $title = (string) ($row['title'] ?? '');
-            $location = $this->locationRepository->findOneBy(['name' => $title]);
+            $location = $this->findLocation($title, $row);
             if ($location instanceof Location) {
                 $context->count($this->getKey(), Outcome::Matched);
             } else {
@@ -94,6 +97,43 @@ readonly class LocationsSection implements SectionInterface
     /**
      * @param array<array-key, mixed> $row
      */
+    private function findLocation(string $title, array $row): ?Location
+    {
+        $street = $this->normalized($row['street'] ?? null);
+        $match = null;
+        foreach ($this->locationRepository->findBy(['name' => $title], ['id' => 'ASC']) as $candidate) {
+            $isSameAddress =
+                $this->agrees($candidate->getStreet(), $row['street'] ?? null)
+                && $this->agrees($candidate->getPostcode(), $row['postcode'] ?? null)
+                && $this->agrees($candidate->getCity(), $row['city'] ?? null);
+            if (!$isSameAddress) {
+                continue;
+            }
+            if ($this->normalized($candidate->getStreet()) === $street) {
+                return $candidate;
+            }
+            $match ??= $candidate;
+        }
+
+        return $match;
+    }
+
+    private function agrees(?string $stored, mixed $archived): bool
+    {
+        $known = $this->normalized($stored);
+        $given = $this->normalized($archived);
+
+        return $known === '' || $given === '' || $known === $given;
+    }
+
+    private function normalized(mixed $value): string
+    {
+        return is_string($value) ? mb_strtolower(trim($value)) : '';
+    }
+
+    /**
+     * @param array<array-key, mixed> $row
+     */
     private function createLocation(array $row, string $title, User $owner): Location
     {
         $latitude = $row['latitude'] ?? null;
@@ -101,10 +141,10 @@ readonly class LocationsSection implements SectionInterface
 
         $location = new Location();
         $location->setName($title !== '' ? $title : 'Unknown');
-        $location->setDescription('');
-        $location->setStreet('');
+        $location->setDescription((string) ($row['description'] ?? ''));
+        $location->setStreet((string) ($row['street'] ?? ''));
         $location->setCity((string) ($row['city'] ?? ''));
-        $location->setPostcode('');
+        $location->setPostcode((string) ($row['postcode'] ?? ''));
         $location->setUser($owner);
         $location->setCreatedAt(new DateTimeImmutable());
         $location->setLatitude($latitude !== null ? (string) $latitude : null);

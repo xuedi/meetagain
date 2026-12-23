@@ -33,7 +33,7 @@ final readonly class ExpiryTask implements TaskInterface
     #[Override]
     public function getCadence(): Cadence
     {
-        return new Cadence('35 3 * * *');
+        return new Cadence('35 3 * * *', offloaded: true);
     }
 
     #[Override]

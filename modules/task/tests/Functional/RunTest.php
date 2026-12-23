@@ -2,15 +2,19 @@
 
 namespace Module\Task\Tests\Functional;
 
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Module\Task\Contract\Status;
+use Module\Task\Contract\TriggerInterface;
 use Module\Task\Internal\Repository\RunRepository;
 use Module\Task\Internal\Runner;
 use Module\Task\Internal\ScheduleProvider;
 use Module\Task\Tests\Stub\Task;
+use Module\Task\Tests\Stub\WakeableTask;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\Lock\LockFactory;
 
 final class RunTest extends KernelTestCase
 {
@@ -76,6 +80,42 @@ final class RunTest extends KernelTestCase
         // Assert
         $triggers = array_map(static fn($message): string => (string) $message->getTrigger(), array_values($recurring));
         self::assertContains('*/5 * * * *', $triggers);
+    }
+
+    public function testTheListCommandShowsTheModeAndTheAlarmAsTheNextRun(): void
+    {
+        // Arrange
+        $kernel = self::bootKernel();
+        $alarm = new DateTimeImmutable('+1 minute');
+        self::getContainer()->get(TriggerInterface::class)->wakeAt(WakeableTask::WAKEABLE, $alarm);
+        $tester = new CommandTester(new Application($kernel)->find('app:task:list'));
+
+        // Act
+        $tester->execute([]);
+
+        // Assert
+        $next = preg_quote($alarm->format('Y-m-d H:i'), '/');
+        self::assertMatchesRegularExpression('/stub-wakeable .*\| when due \| ' . $next . '/', $tester->getDisplay());
+        self::assertMatchesRegularExpression('/stub-task .*\| schedule /', $tester->getDisplay());
+    }
+
+    public function testTheRunCommandSaysWhenAnotherRunIsUnderWay(): void
+    {
+        // Arrange
+        $kernel = self::bootKernel();
+        $lock = self::getContainer()
+            ->get(LockFactory::class)
+            ->createLock(Runner::LOCK_PREFIX . Task::IDENTIFIER, 30);
+        $lock->acquire();
+        $tester = new CommandTester(new Application($kernel)->find('app:task:run'));
+
+        // Act
+        $tester->execute(['identifier' => Task::IDENTIFIER]);
+        $lock->release();
+
+        // Assert
+        self::assertStringContainsString('still under way', $tester->getDisplay());
+        self::assertArrayNotHasKey(Task::IDENTIFIER, self::getContainer()->get(RunRepository::class)->findLatestPerIdentifier());
     }
 
     public function testTheRunCommandReportsTheResult(): void

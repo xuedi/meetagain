@@ -74,7 +74,8 @@ action answer 404.
 
 ## The deadline settles only what arithmetic can
 
-The task `ballot.settle-due` (see [modules/task/README.md](../task/README.md)) tallies every ballot past its deadline
+The task `ballot.settle-due` runs when the next open ballot reaches its deadline (see
+[modules/task/README.md](../task/README.md)). It tallies every ballot past its deadline
 and settles **only** those whose `SettlementMode` is `Automatic` and whose tally has a single winner. A tie, or a
 ballot marked `Confirmed`, is left for a person. Failures are per ballot: one broken ballot is logged and the batch
 continues.

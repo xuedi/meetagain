@@ -41,6 +41,9 @@
         {
             "ref": 22,
             "title": "Turnhalle Schule am Osterbek",
+            "description": "The school sports hall in Barmbek-Nord where the club has trained since 1963. The club's own tatami lie in the small hall at the back, about 200 square metres of mat; changing rooms and showers are downstairs. Please enter by the side door on the schoolyard.",
+            "street": "Hellbrookstraße 61",
+            "postcode": "22305",
             "latitude": "53.5897",
             "longitude": "10.0436",
             "city": "Hamburg",
@@ -51,6 +54,9 @@
         {
             "ref": 23,
             "title": "Bezirkssporthalle Am Dulsberg",
+            "description": "The district sports hall with room for four competition mats, a stand for about 400 spectators, and a foyer for the cake buffet. Used for the Möwen Cup and the Hanse team tournament.",
+            "street": "Krausestraße 102",
+            "postcode": "22049",
             "latitude": "53.5786",
             "longitude": "10.0617",
             "city": "Hamburg",

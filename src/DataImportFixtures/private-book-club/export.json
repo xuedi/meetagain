@@ -45,6 +45,9 @@
         {
             "ref": 7,
             "title": "Chapter One Bookstore Café",
+            "description": "Intimate independent bookstore with cozy café corner. Comfortable seating for 15, great coffee, and literary atmosphere.",
+            "street": "Bergmannstraße 25",
+            "postcode": "10961",
             "latitude": "52.4927",
             "longitude": "13.3897",
             "city": "Berlin",
@@ -55,6 +58,9 @@
         {
             "ref": 8,
             "title": "Stadtbibliothek Meeting Room",
+            "description": "Quiet meeting room at the central library. Perfect for focused book discussions. Advance booking required.",
+            "street": "Breite Straße 30-36",
+            "postcode": "10178",
             "latitude": "52.5163",
             "longitude": "13.4060",
             "city": "Berlin",

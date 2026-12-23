@@ -20,10 +20,12 @@ use App\EntityActionDispatcher;
 use App\Enum\EntityAction;
 use App\Enum\UserRole;
 use App\Enum\UserStatus;
+use App\Moderation\SuspensionExpiry;
 use App\Repository\UserRepository;
 use App\Service\Config\ConfigService;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use Module\Task\Contract\TriggerInterface;
 use Psr\Clock\ClockInterface;
 use SensitiveParameter;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
@@ -59,6 +61,7 @@ readonly class UserService
         private ConfigService $configService,
         #[AutowireIterator(RegistrationApprovalProviderInterface::class)]
         private iterable $approvalProviders,
+        private TriggerInterface $tasks,
     ) {}
 
     public function confirmRegistrationCode(User $user, #[SensitiveParameter] string $code): bool
@@ -255,6 +258,9 @@ readonly class UserService
             $target->setRegcodeExpiresAt(null);
         }
         $this->em->flush();
+        if ($target->getBlockedUntil() instanceof DateTimeImmutable) {
+            $this->tasks->wakeAt(SuspensionExpiry::IDENTIFIER, $target->getBlockedUntil());
+        }
 
         if ($oldStatus === UserStatus::EmailVerified && $newStatus === UserStatus::Active) {
             $this->dispatcher->dispatch(EntityAction::ApproveUser, (int) $target->getId());

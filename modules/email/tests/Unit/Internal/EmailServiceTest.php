@@ -3,6 +3,7 @@
 namespace Module\Email\Tests\Unit\Internal;
 
 use App\Entity\User;
+use App\Service\Config\ConfigService;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use League\Flysystem\Filesystem;
@@ -13,16 +14,20 @@ use Module\Email\Contract\Attachment;
 use Module\Email\Contract\ContextEnricherInterface;
 use Module\Email\Contract\DateFormatterInterface;
 use Module\Email\Contract\DateValue;
+use Module\Email\Contract\DeliveryProviderInterface;
 use Module\Email\Contract\EmailInterface;
 use Module\Email\Contract\QueueStatus;
 use Module\Email\Contract\SendingIdentity;
 use Module\Email\Contract\SendingIdentityProviderInterface;
 use Module\Email\Internal\DateValues;
+use Module\Email\Internal\Delivery\ProviderChain;
+use Module\Email\Internal\Delivery\StatusSyncService;
 use Module\Email\Internal\EmailService;
 use Module\Email\Internal\EmailTemplateService;
 use Module\Email\Internal\Entity\EmailQueue;
 use Module\Email\Internal\LayoutRenderer;
 use Module\Email\Internal\Repository\EmailQueueRepository;
+use Module\Task\Contract\TriggerInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -40,6 +45,9 @@ use Symfony\Component\Mime\RawMessage;
 final class EmailServiceTest extends TestCase
 {
     private const string ATTACHMENT_PATH = '/tmp/email-service-test-attachment.pdf';
+
+    /** @var list<string> */
+    private array $alarms = [];
 
     public function testEnqueueWithFlushFalsePersistsButDoesNotFlush(): void
     {
@@ -249,6 +257,7 @@ final class EmailServiceTest extends TestCase
         // Assert
         static::assertFalse($queued->isClaimed());
         static::assertSame(QueueStatus::Sent, $queued->getStatus());
+        static::assertSame([StatusSyncService::IDENTIFIER], $this->alarms);
     }
 
     public function testSendQueueStopsOnceTheTimeBudgetIsSpentAndReportsWhatIsLeft(): void
@@ -297,6 +306,7 @@ final class EmailServiceTest extends TestCase
             public function getDebug(): string
             {
                 return '';
+                static::assertSame([], $this->alarms);
             }
 
             public function appendDebug(string $debug): void {}
@@ -392,6 +402,7 @@ final class EmailServiceTest extends TestCase
             clock: new MockClock(),
             bus: new MessageBus(),
             privateStorage: new Filesystem(new InMemoryFilesystemAdapter()),
+            statusSync: $this->statusSync(),
         );
 
         // Assert
@@ -661,7 +672,24 @@ final class EmailServiceTest extends TestCase
             clock: $clock ?? new MockClock(),
             bus: new MessageBus(),
             privateStorage: $privateStorage ?? new Filesystem(new InMemoryFilesystemAdapter()),
+            statusSync: $this->statusSync(),
         );
+    }
+
+    private function statusSync(): StatusSyncService
+    {
+        $config = $this->createStub(ConfigService::class);
+        $config->method('isEmailDeliverySyncEnabled')->willReturn(true);
+        $provider = $this->createStub(DeliveryProviderInterface::class);
+        $provider->method('isAvailable')->willReturn(true);
+        $tasks = $this->createStub(TriggerInterface::class);
+        $tasks
+            ->method('wakeAt')
+            ->willReturnCallback(function (string $identifier): void {
+                $this->alarms[] = $identifier;
+            });
+
+        return new StatusSyncService(new ProviderChain([$provider]), $this->createStub(EmailQueueRepository::class), $config, $tasks, new MockClock());
     }
 
     private function dateValues(): DateValues

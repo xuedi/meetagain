@@ -15,6 +15,7 @@ use Module\Email\Contract\QueueStatus;
 use Module\Email\Contract\SendingIdentity;
 use Module\Email\Contract\SendingIdentityProviderInterface;
 use Module\Email\Contract\UrgentEmailInterface;
+use Module\Email\Internal\Delivery\StatusSyncService;
 use Module\Email\Internal\Entity\EmailQueue;
 use Module\Email\Internal\Message\Drain;
 use Module\Email\Internal\Repository\EmailQueueRepository;
@@ -67,6 +68,7 @@ readonly class EmailService implements TaskInterface, EmailQueueInterface
         private MessageBusInterface $bus,
         #[Target('privateStorage')]
         private FilesystemOperator $privateStorage,
+        private StatusSyncService $statusSync,
         #[AutowireIterator(EmailInterface::class)]
         private iterable $emailTypes = [],
     ) {}
@@ -254,6 +256,10 @@ readonly class EmailService implements TaskInterface, EmailQueueInterface
                 $this->em->detach($mail);
             }
         } while (count($mails) === self::CHUNK_SIZE && $this->clock->now() < $stopAt);
+
+        if ($send > 0) {
+            $this->statusSync->mailsSent();
+        }
 
         $more = count($mails) === self::CHUNK_SIZE;
         $pending = $more ? $this->mailRepo->count(['status' => QueueStatus::Pending]) : 0;

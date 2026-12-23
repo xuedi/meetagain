@@ -463,11 +463,9 @@ readonly class ChangeService implements ChangeInterface
 
     private function currentPlace(): ?string
     {
-        foreach ($this->scopeProviders as $provider) {
-            return $provider->capture();
-        }
+        $providers = iterator_to_array($this->scopeProviders, false);
 
-        return null;
+        return array_shift($providers)?->capture();
     }
 
     private function ensureNotOwn(Change $proposal, User $reviewer): void

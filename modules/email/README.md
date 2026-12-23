@@ -135,6 +135,11 @@ shipped providers - Mailpit for the dev stack, Sweego for a `sweego*` DSN - read
 sends, so the sender and the reporter cannot disagree. With none available, the send log hides its sync button and
 the task `email-delivery-sync` reports "provider unavailable" instead of failing.
 
+**A sent mail waits for its status, and one list request answers for all that wait.** After a drain that sent something
+the task asks at `StatusSyncService::PACE_MINUTES`, then daily. A mail waits while its status is missing or `queued`, and
+is given up after `StatusSyncService::GIVE_UP_DAYS`. Every run also asks for mails that came back later, so a bounce
+replaces an earlier `delivered`. An open is stored as `delivered`: the log never records who read a mail.
+
 ## The send log forgets a body first and the row later
 
 The task `email-retention` clears the rendered body and the template context of a sent row after

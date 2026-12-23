@@ -337,7 +337,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (visitor) (count_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route=~\"[^_].*|_none|_blocked\"}[$__interval]))",
+          "expr": "sum by (visitor) (count_over_time(http_request_duration_ms{app=~\"$app\",env=~\"$env\",route=~\"[^_].*|_none|_blocked\",visitor!=\"\"}[$__interval]))",
           "legendFormat": "{{visitor}}",
           "refId": "A"
         }

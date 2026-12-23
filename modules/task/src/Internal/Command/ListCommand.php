@@ -2,6 +2,8 @@
 
 namespace Module\Task\Internal\Command;
 
+use Module\Task\Contract\WakeableInterface;
+use Module\Task\Internal\Alarms;
 use Module\Task\Internal\CadenceTrigger;
 use Module\Task\Internal\Registry;
 use Module\Task\Internal\Repository\RunRepository;
@@ -22,6 +24,7 @@ class ListCommand extends Command
         private readonly Registry $registry,
         private readonly RunRepository $runRepository,
         private readonly ClockInterface $clock,
+        private readonly Alarms $alarms,
     ) {
         parent::__construct();
     }
@@ -33,16 +36,23 @@ class ListCommand extends Command
         $timezone = date_default_timezone_get();
         $latest = $this->runRepository->findLatestPerIdentifier();
 
+        $alarms = $this->alarms->all();
+
         $table = new Table($output);
-        $table->setHeaders(['Task', 'Cron', 'Offloaded', 'Next run', 'Last run', 'Status', 'Message']);
+        $table->setHeaders(['Task', 'Cron', 'Offloaded', 'Mode', 'Next run', 'Last run', 'Status', 'Message']);
         foreach ($this->registry->all() as $identifier => $task) {
             $cadence = $task->getCadence();
             $next = new CadenceTrigger($identifier, $cadence, $timezone)->getNextRunDate($now);
+            $alarm = $alarms[$identifier] ?? null;
+            if ($alarm !== null && ($next === null || $alarm < $next)) {
+                $next = $alarm;
+            }
             $last = $latest[$identifier] ?? null;
             $table->addRow([
                 $identifier,
                 $cadence->jitterSeconds > 0 ? sprintf('%s (+%ds)', $cadence->cron, $cadence->jitterSeconds) : $cadence->cron,
                 $cadence->offloaded ? 'yes' : 'no',
+                $task instanceof WakeableInterface ? 'when due' : 'schedule',
                 $next?->format(self::DATE_FORMAT) ?? '-',
                 $last?->getStartedAt()->format(self::DATE_FORMAT) ?? '-',
                 $last?->getStatus()->value ?? '-',

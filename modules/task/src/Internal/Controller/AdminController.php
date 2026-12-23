@@ -17,7 +17,9 @@ use DateTimeImmutable;
 use Module\Task\Contract\FinishedRun;
 use Module\Task\Contract\Status;
 use Module\Task\Contract\TriggerInterface;
+use Module\Task\Contract\WakeableInterface;
 use Module\Task\Internal\Action\Registry as ActionRegistry;
+use Module\Task\Internal\Alarms;
 use Module\Task\Internal\CadenceTrigger;
 use Module\Task\Internal\Queue;
 use Module\Task\Internal\Registry;
@@ -65,6 +67,7 @@ final class AdminController extends AbstractLogsController implements AdminNavig
         private readonly Queue $queue,
         private readonly TriggerInterface $tasks,
         private readonly ActionRegistry $actions,
+        private readonly Alarms $alarms,
     ) {
         parent::__construct($translator, 'tasks');
     }
@@ -75,6 +78,7 @@ final class AdminController extends AbstractLogsController implements AdminNavig
         $now = new DateTimeImmutable();
         $timezone = date_default_timezone_get();
         $latest = $this->runLog->latestPerIdentifier();
+        $alarms = $this->alarms->all();
 
         $schedules = [];
         $problems = 0;
@@ -84,10 +88,16 @@ final class AdminController extends AbstractLogsController implements AdminNavig
             if ($last !== null && $last->status !== Status::ok) {
                 $problems++;
             }
+            $next = new CadenceTrigger($identifier, $cadence, $timezone)->getNextRunDate($now);
+            $alarm = $alarms[$identifier] ?? null;
+            if ($alarm !== null && ($next === null || $alarm < $next)) {
+                $next = $alarm;
+            }
             $schedules[] = [
                 'identifier' => $identifier,
                 'cadence' => $cadence,
-                'next' => new CadenceTrigger($identifier, $cadence, $timezone)->getNextRunDate($now),
+                'whenDue' => $task instanceof WakeableInterface,
+                'next' => $next,
                 'last' => $last,
             ];
         }
@@ -276,6 +286,8 @@ final class AdminController extends AbstractLogsController implements AdminNavig
             'taskClass' => $task::class,
             'description' => $task->getDescription(),
             'cadence' => $cadence,
+            'whenDue' => $task instanceof WakeableInterface,
+            'alarm' => $this->alarms->all()[$identifier] ?? null,
             'nextRuns' => $nextRuns,
             'last' => $last,
             'keptCount' => $keptCount,

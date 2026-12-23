@@ -6,6 +6,7 @@ use App\Entity\User;
 use DateTimeImmutable;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
+use Module\Ballot\Contract\BallotRequest;
 use Module\Ballot\Contract\BallotStatus;
 use Module\Ballot\Contract\BallotSubject;
 use Module\Ballot\Contract\Candidate;
@@ -14,6 +15,7 @@ use Module\Ballot\Contract\SettlementListenerInterface;
 use Module\Ballot\Contract\SettlementMode;
 use Module\Ballot\Contract\TallyMode;
 use Module\Ballot\Internal\BallotService;
+use Module\Ballot\Internal\Cron\SettleDueBallotsCron;
 use Module\Ballot\Internal\ElectorateRegistry;
 use Module\Ballot\Internal\Entity\Ballot;
 use Module\Ballot\Internal\Entity\BallotOption;
@@ -23,6 +25,8 @@ use Module\Ballot\Internal\Repository\BallotVoteRepository;
 use Module\Ballot\Internal\SettlementRegistry;
 use Module\Ballot\Internal\TallyCalculator;
 use Module\Ballot\Internal\VisibilityFilterService;
+use Module\Task\Contract\TriggerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
@@ -33,6 +37,9 @@ class BallotServiceTest extends TestCase
 
     /** @var list<string> */
     private array $calls = [];
+
+    /** @var list<array{string, string}> */
+    private array $alarms = [];
 
     public function testTheExportCarriesEveryBallotWithItsOptionsOutcomeAndVotes(): void
     {
@@ -137,6 +144,56 @@ class BallotServiceTest extends TestCase
         static::assertSame(['transaction', 'lock', 'withdraw', 'record'], $this->calls);
     }
 
+    public function testAnOpenedBallotSetsTheAlarmToItsDeadline(): void
+    {
+        // Arrange
+        $request = new BallotRequest(
+            'event.item.film',
+            [new Candidate('a', 'Alien'), new Candidate('b', 'Brazil')],
+            new DateTimeImmutable('2030-01-10 18:00'),
+            3,
+            null,
+        );
+
+        // Act
+        $this->service()->open($request);
+
+        // Assert
+        static::assertSame([[SettleDueBallotsCron::IDENTIFIER, '2030-01-10 18:00']], $this->alarms);
+    }
+
+    /** @return iterable<string, array{BallotStatus, list<array{string, string}>}> */
+    public static function restoredStatuses(): iterable
+    {
+        yield 'open' => [BallotStatus::Open, [[SettleDueBallotsCron::IDENTIFIER, '2030-01-10 18:00']]];
+        yield 'tallied' => [BallotStatus::Tallied, []];
+        yield 'settled' => [BallotStatus::Settled, []];
+    }
+
+    /** @param list<array{string, string}> $alarms */
+    #[DataProvider('restoredStatuses')]
+    public function testOnlyARestoredOpenBallotSetsTheAlarm(BallotStatus $status, array $alarms): void
+    {
+        // Arrange
+        $portable = new PortableBallot(
+            purpose: 'event.item.film',
+            status: $status,
+            tallyMode: TallyMode::Single,
+            settlementMode: SettlementMode::Automatic,
+            deadline: new DateTimeImmutable('2030-01-10 18:00'),
+            openedByUserId: 3,
+            createdAt: new DateTimeImmutable('2030-01-01 12:00'),
+            candidates: [new Candidate('12', 'Alien'), new Candidate('14', 'Brazil')],
+            votes: [],
+        );
+
+        // Act
+        $this->service()->restore($portable);
+
+        // Assert
+        static::assertSame($alarms, $this->alarms);
+    }
+
     /**
      * @template T of object
      * @param class-string<T> $class
@@ -201,6 +258,13 @@ class BallotServiceTest extends TestCase
             return $user;
         });
 
+        $tasks = $this->createStub(TriggerInterface::class);
+        $tasks
+            ->method('wakeAt')
+            ->willReturnCallback(function (string $identifier, DateTimeImmutable $when): void {
+                $this->alarms[] = [$identifier, $when->format('Y-m-d H:i')];
+            });
+
         return new BallotService(
             $ballotRepository,
             $voteRepository,
@@ -209,6 +273,7 @@ class BallotServiceTest extends TestCase
             new ElectorateRegistry([]),
             new VisibilityFilterService([]),
             new SettlementRegistry($listeners),
+            $tasks,
         );
     }
 }

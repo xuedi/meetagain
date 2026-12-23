@@ -959,7 +959,7 @@ global:
     button_discard: 'Verwerfen'
     button_yes: 'Ja'
     button_no: 'Nein'
-    flash_invalid_csrf: 'Ungueltiges CSRF-Token.'
+    flash_invalid_csrf: 'Ungültiges CSRF-Token.'
 'notification.review.pending_count': '%count% Element wartet auf Ihre Überprüfung|%count% Elemente warten auf Ihre Überprüfung'
 email_upcoming_events:
     button_more_info: 'Mehr erfahren'
@@ -1145,7 +1145,7 @@ venue_ballot:
 
 location:
     page_title: 'Orte'
-    box_no_venue: 'Der Ort fuer diese Veranstaltung wird noch entschieden.'
+    box_no_venue: 'Der Ort für diese Veranstaltung wird noch entschieden.'
     type_label: 'Ort'
     suggestion_description: '%name% in %city%'
     validator_incomplete: 'Ein Ort braucht mindestens einen Namen und eine Postleitzahl.'

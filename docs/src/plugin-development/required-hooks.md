@@ -286,31 +286,41 @@ plugin switched off.
 
 ### A periodic task implements `TaskInterface`
 
+A task whose rows say when the next work is due implements `WakeableInterface`, which extends it:
+
 ```php
+use DateTimeImmutable;
 use Module\Task\Contract\Cadence;
 use Module\Task\Contract\Result;
 use Module\Task\Contract\Status;
-use Module\Task\Contract\TaskInterface;
+use Module\Task\Contract\WakeableInterface;
 
-readonly class CloseExpiredVotesTask implements TaskInterface
+readonly class CloseExpiredVotesTask implements WakeableInterface
 {
+    public const string IDENTIFIER = 'your-plugin.close-expired-votes';
+
     public function __construct(
         private VoteRepository $votes,
     ) {}
 
     public function getIdentifier(): string
     {
-        return 'your-plugin.close-expired-votes';
+        return self::IDENTIFIER;
     }
 
     public function getCadence(): Cadence
     {
-        return new Cadence('*/15 * * * *');
+        return new Cadence('45 * * * *', offloaded: true);
     }
 
     public function getDescription(): string
     {
-        return 'Closes every vote whose deadline has passed, every fifteen minutes.';
+        return 'Closes every vote whose deadline has passed. It runs at the next deadline, and an hourly run is the safety check.';
+    }
+
+    public function nextDue(DateTimeImmutable $after): ?DateTimeImmutable
+    {
+        return $this->votes->findNextDeadlineAfter($after);
     }
 
     public function run(): Result
@@ -327,6 +337,11 @@ readonly class CloseExpiredVotesTask implements TaskInterface
 - The cron expression carries the timing, a time window included (`0 7-21 * * *`); the task does not check the clock.
 - `new Cadence('30 3 * * *', jitterSeconds: 1800, offloaded: true)` spreads a nightly task over half an hour and runs
   it on a message worker instead of in the scheduler. Offload anything that takes more than a few seconds.
+- The code that stores a vote calls `TriggerInterface::wakeAt(CloseExpiredVotesTask::IDENTIFIER, $deadline)`. After
+  every run the next alarm comes from `nextDue()`, which answers strictly after `$after`, while `run()` works every
+  deadline up to now, that moment included.
+- Work without a known moment, such as a nightly cleanup, implements plain `TaskInterface` without `nextDue()`.
+- `Module\Task\Contract\Pace` computes `nextDue()` for a wait on an outside service that is asked less and less often.
 - Every run is recorded with its `Result`. A thrown exception is recorded as `exception` and logged.
 - `php bin/console app:task:run your-plugin.close-expired-votes` runs it once, now.
 
@@ -421,7 +436,7 @@ readonly class ProcessUploadHandler
 - A handler runs in a long-lived process. A service that keeps rows, entities or the current user in a property
   implements `Symfony\Contracts\Service\ResetInterface` and clears them in `reset()`, which runs between messages.
 - `Module\Task\Contract\TriggerInterface::runSoon('<identifier>')` sends one run of a periodic task to a worker now,
-  for when a change should not wait for the next scheduled run.
+  for when a change should not wait for the next scheduled run; `wakeAt('<identifier>', $moment)` starts it then.
 
 ---
 

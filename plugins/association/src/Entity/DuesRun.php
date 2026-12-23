@@ -33,7 +33,7 @@ class DuesRun
     private DateTimeImmutable $dueOn;
 
     /**
-     * @var array<string, string> member number => reason
+     * @var array<int, string> member number => reason
      */
     #[ORM\Column(type: Types::JSON)]
     private array $exclusions = [];
@@ -98,7 +98,7 @@ class DuesRun
     }
 
     /**
-     * @return array<string, string>
+     * @return array<int, string>
      */
     public function getExclusions(): array
     {
@@ -107,17 +107,17 @@ class DuesRun
 
     public function exclusionOf(int $memberNumber): ?string
     {
-        return $this->exclusions[(string) $memberNumber] ?? null;
+        return $this->exclusions[$memberNumber] ?? null;
     }
 
     public function exclude(int $memberNumber, string $reason): void
     {
-        $this->exclusions[(string) $memberNumber] = $reason;
+        $this->exclusions[$memberNumber] = $reason;
     }
 
     public function include(int $memberNumber): void
     {
-        unset($this->exclusions[(string) $memberNumber]);
+        unset($this->exclusions[$memberNumber]);
     }
 
     public function getIssuedAt(): ?DateTimeImmutable
