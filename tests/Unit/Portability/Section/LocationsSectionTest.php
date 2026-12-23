@@ -12,6 +12,7 @@ use App\Repository\LocationRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
 use Module\Geo\Contract\DirectoryInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class LocationsSectionTest extends SectionTestCase
 {
@@ -80,11 +81,11 @@ final class LocationsSectionTest extends SectionTestCase
     public function testAKnownTitleMapsToTheExistingVenue(): void
     {
         // Arrange
-        $existing = new Location();
+        $existing = $this->venueIn('Berlin', '', '');
         $context = $this->context();
 
         // Act
-        $this->section([], $existing)->import([['ref' => 7, 'title' => 'Cafe Central']], $context);
+        $this->section([], [$existing])->import([['ref' => 7, 'title' => 'Cafe Central']], $context);
 
         // Assert
         static::assertSame([], $this->persisted);
@@ -94,14 +95,70 @@ final class LocationsSectionTest extends SectionTestCase
     }
 
     /**
-     * @param list<Event> $events
+     * @param array<string, string> $row
      */
-    private function section(array $events = [], ?Location $existing = null): LocationsSection
+    #[DataProvider('provideAddresses')]
+    public function testANameAloneDoesNotMakeItTheSameVenue(array $row, Outcome $expected): void
+    {
+        // Arrange
+        $existing = $this->venueIn('Berlin', 'Sonnenallee 92', '12045');
+        $context = $this->context();
+
+        // Act
+        $this->section([], [$existing])->import([['ref' => 7, 'title' => 'Cafe Central', ...$row]], $context);
+
+        // Assert
+        static::assertSame(1, $context->toSummary()->get('locations', $expected));
+        static::assertSame($expected === Outcome::Matched, $context->resolveRef(Location::class, 7) === $existing);
+    }
+
+    public static function provideAddresses(): iterable
+    {
+        yield 'the same address' => [['city' => 'Berlin', 'street' => 'Sonnenallee 92', 'postcode' => '12045'], Outcome::Matched];
+        yield 'the same address written differently' => [['city' => 'berlin', 'street' => ' sonnenallee 92 ', 'postcode' => '12045'], Outcome::Matched];
+        yield 'an older archive without an address' => [['city' => 'Berlin'], Outcome::Matched];
+        yield 'an older archive naming another city' => [['city' => 'Hamburg'], Outcome::Created];
+        yield 'another street' => [['city' => 'Berlin', 'street' => 'Kantstrasse 1', 'postcode' => '12045'], Outcome::Created];
+        yield 'another postcode' => [['city' => 'Berlin', 'street' => 'Sonnenallee 92', 'postcode' => '10115'], Outcome::Created];
+    }
+
+    public function testTheVenueWithTheSameStreetWinsOverOneWithoutAnAddress(): void
+    {
+        // Arrange
+        $blank = $this->venueIn('Berlin', '', '');
+        $exact = $this->venueIn('Berlin', 'Sonnenallee 92', '12045');
+        $context = $this->context();
+
+        // Act
+        $this->section([], [$blank, $exact])->import([
+            ['ref' => 7, 'title' => 'Cafe Central', 'city' => 'Berlin', 'street' => 'Sonnenallee 92', 'postcode' => '12045'],
+        ], $context);
+
+        // Assert
+        static::assertSame($exact, $context->resolveRef(Location::class, 7));
+    }
+
+    /**
+     * @param list<Event> $events
+     * @param list<Location> $existing
+     */
+    private function section(array $events = [], array $existing = []): LocationsSection
     {
         $repository = $this->createStub(LocationRepository::class);
-        $repository->method('findOneBy')->willReturn($existing);
+        $repository->method('findBy')->willReturn($existing);
 
         return new LocationsSection($this->entityManager($events), $repository, $this->cities());
+    }
+
+    private function venueIn(string $city, string $street, string $postcode): Location
+    {
+        $venue = new Location();
+        $venue->setName('Cafe Central');
+        $venue->setCity($city);
+        $venue->setStreet($street);
+        $venue->setPostcode($postcode);
+
+        return $venue;
     }
 
     private function eventAt(Location $location): Event

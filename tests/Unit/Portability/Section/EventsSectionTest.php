@@ -14,7 +14,6 @@ use App\Enum\EventType;
 use App\Portability\Outcome;
 use App\Portability\Scope;
 use App\Portability\Section\EventsSection;
-use App\Repository\LocationRepository;
 use App\Service\Config\LanguageService;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
@@ -109,7 +108,7 @@ final class EventsSectionTest extends SectionTestCase
             ->willReturn([]);
         $em = $this->createStub(EntityManagerInterface::class);
         $em->method('getRepository')->willReturn($repository);
-        $section = new EventsSection($em, $this->createStub(LocationRepository::class), $this->createStub(LanguageService::class));
+        $section = new EventsSection($em, $this->createStub(LanguageService::class));
 
         // Act
         $rows = $section->export(new Scope(eventIds: [1, 2]), $this->images());
@@ -170,7 +169,7 @@ final class EventsSectionTest extends SectionTestCase
         static::assertNull($this->onlyPersisted(Event::class)->getOnlineUrl());
     }
 
-    public function testAnEventWithoutAKnownVenueOrCreatorFallsBackToAnUnknownVenueAndTheSystemUser(): void
+    public function testAnEventWithoutAKnownVenueOrCreatorKeepsNoVenueAndIsCreditedToTheSystemUser(): void
     {
         // Arrange
         $context = $this->context();
@@ -180,7 +179,7 @@ final class EventsSectionTest extends SectionTestCase
 
         // Assert
         $event = $this->onlyPersisted(Event::class);
-        static::assertSame('Unknown', $event->getLocation()?->getName());
+        static::assertNull($event->getLocation());
         static::assertSame($context->getSystemUser(), $event->getUser());
     }
 
@@ -206,7 +205,7 @@ final class EventsSectionTest extends SectionTestCase
         $languageService = $this->createStub(LanguageService::class);
         $languageService->method('getEnabledCodes')->willReturn(['en']);
 
-        return new EventsSection($this->entityManager($events), $this->createStub(LocationRepository::class), $languageService);
+        return new EventsSection($this->entityManager($events), $languageService);
     }
 
     private function translation(string $language, string $title, string $description, string $teaser): EventTranslation

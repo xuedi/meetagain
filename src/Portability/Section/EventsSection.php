@@ -8,7 +8,6 @@ use App\Entity\EventTranslation;
 use App\Entity\Host;
 use App\Entity\Image;
 use App\Entity\Location;
-use App\Entity\User;
 use App\Enum\EventInterval;
 use App\Enum\EventStatus;
 use App\Enum\EventType;
@@ -19,7 +18,6 @@ use App\Portability\Outcome;
 use App\Portability\PurgeContext;
 use App\Portability\Scope;
 use App\Portability\SectionInterface;
-use App\Repository\LocationRepository;
 use App\Service\Config\LanguageService;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -30,7 +28,6 @@ readonly class EventsSection implements SectionInterface
 {
     public function __construct(
         private EntityManagerInterface $em,
-        private LocationRepository $locationRepository,
         private LanguageService $languageService,
     ) {}
 
@@ -113,7 +110,8 @@ readonly class EventsSection implements SectionInterface
             }
 
             $start = new DateTimeImmutable((string) ($row['start'] ?? ''));
-            $existing = $this->findEvent($start, $row, $context->resolveRef(Location::class, $row['location_ref'] ?? null));
+            $location = $context->resolveRef(Location::class, $row['location_ref'] ?? null);
+            $existing = $this->findEvent($start, $row, $location);
             if ($existing instanceof Event) {
                 if (isset($row['ref'])) {
                     $context->mapRef(Event::class, (int) $row['ref'], $existing);
@@ -129,7 +127,7 @@ readonly class EventsSection implements SectionInterface
             $event->setCanceled(false);
             $event->setCreatedAt(new DateTimeImmutable());
             $event->setStart($start);
-            $event->setLocation($this->resolveLocation($row, $context));
+            $event->setLocation($location);
             $event->setOnlineUrl($this->onlineUrl($row));
             $event->setStatus(EventStatus::tryFrom((string) ($row['status'] ?? '')) ?? EventStatus::Published);
 
@@ -255,24 +253,6 @@ readonly class EventsSection implements SectionInterface
     /**
      * @param array<array-key, mixed> $row
      */
-    private function resolveLocation(array $row, ImportContext $context): Location
-    {
-        $location = $context->resolveRef(Location::class, $row['location_ref'] ?? null);
-        if ($location !== null) {
-            return $location;
-        }
-
-        $location = $this->locationRepository->findOneBy([]);
-        if ($location !== null) {
-            return $location;
-        }
-
-        return $this->createFallbackLocation($context->getSystemUser());
-    }
-
-    /**
-     * @param array<array-key, mixed> $row
-     */
     private function createLegacySeries(array $row): EventSeries
     {
         $titles = is_array($row['titles'] ?? null) ? $row['titles'] : [];
@@ -308,22 +288,6 @@ readonly class EventsSection implements SectionInterface
         }
 
         return null;
-    }
-
-    private function createFallbackLocation(User $user): Location
-    {
-        $location = new Location();
-        $location->setName('Unknown');
-        $location->setDescription('');
-        $location->setStreet('');
-        $location->setCity('');
-        $location->setPostcode('');
-        $location->setUser($user);
-        $location->setCreatedAt(new DateTimeImmutable());
-
-        $this->em->persist($location);
-
-        return $location;
     }
 
     #[Override]

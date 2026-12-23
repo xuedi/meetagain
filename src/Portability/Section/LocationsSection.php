@@ -81,7 +81,7 @@ readonly class LocationsSection implements SectionInterface
             }
 
             $title = (string) ($row['title'] ?? '');
-            $location = $this->locationRepository->findOneBy(['name' => $title]);
+            $location = $this->findLocation($title, $row);
             if ($location instanceof Location) {
                 $context->count($this->getKey(), Outcome::Matched);
             } else {
@@ -92,6 +92,43 @@ readonly class LocationsSection implements SectionInterface
 
             $context->mapRef(Location::class, (int) ($row['ref'] ?? 0), $location);
         }
+    }
+
+    /**
+     * @param array<array-key, mixed> $row
+     */
+    private function findLocation(string $title, array $row): ?Location
+    {
+        $street = $this->normalized($row['street'] ?? null);
+        $match = null;
+        foreach ($this->locationRepository->findBy(['name' => $title], ['id' => 'ASC']) as $candidate) {
+            $isSameAddress =
+                $this->agrees($candidate->getStreet(), $row['street'] ?? null)
+                && $this->agrees($candidate->getPostcode(), $row['postcode'] ?? null)
+                && $this->agrees($candidate->getCity(), $row['city'] ?? null);
+            if (!$isSameAddress) {
+                continue;
+            }
+            if ($this->normalized($candidate->getStreet()) === $street) {
+                return $candidate;
+            }
+            $match ??= $candidate;
+        }
+
+        return $match;
+    }
+
+    private function agrees(?string $stored, mixed $archived): bool
+    {
+        $known = $this->normalized($stored);
+        $given = $this->normalized($archived);
+
+        return $known === '' || $given === '' || $known === $given;
+    }
+
+    private function normalized(mixed $value): string
+    {
+        return is_string($value) ? mb_strtolower(trim($value)) : '';
     }
 
     /**
