@@ -1,3 +1,3 @@
 <p class="is-size-7 has-text-grey" data-page-version="{{ version.number }}">
-    {{- 'review_page_version.note_valid_since'|trans({'%version%': version.number, '%date%': version.approvedAt|display_date}) -}}
+    {{- 'review_page_version.note_text_as_of'|trans({'%date%': version.approvedAt|display_date}) -}}
 </p>

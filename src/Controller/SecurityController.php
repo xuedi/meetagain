@@ -38,7 +38,10 @@ use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Core\Exception\BadCredentialsException;
+use Symfony\Component\Security\Core\Exception\InvalidCsrfTokenException;
+use Symfony\Component\Security\Core\Exception\TooManyLoginAttemptsAuthenticationException;
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 use Symfony\Component\Security\Http\Util\TargetPathTrait;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -91,6 +94,7 @@ final class SecurityController extends AbstractController
             'registerRedirect' => $target,
             'last_username' => $lastUsername,
             'error' => $error,
+            'errorReason' => $this->loginErrorReason($error),
             'badCredentials' => $error instanceof BadCredentialsException,
             'meta' => $this->loginGuard->isActive($request) ? $this->loginGuard->createMeasuresForm()->createView() : null,
         ]);
@@ -348,6 +352,21 @@ final class SecurityController extends AbstractController
         }
 
         return $target ?? $this->generateUrl('app_profile');
+    }
+
+    private function loginErrorReason(?AuthenticationException $error): string
+    {
+        return match (true) {
+            $error instanceof BadCredentialsException => 'credentials',
+            $error instanceof TooManyLoginAttemptsAuthenticationException => 'throttled',
+            $error instanceof InvalidCsrfTokenException => 'session',
+            default => match ($error?->getMessageKey()) {
+                LoginAttemptSubscriber::HUMAN_CHECK_FAILED => 'human-check',
+                'security.account_status_registered' => 'unconfirmed',
+                'security.account_status_email_verified' => 'unapproved',
+                default => 'other',
+            },
+        };
     }
 
     private function loginTarget(Request $request): ?string

@@ -3,7 +3,7 @@ profile_social:
     activity_page_unwatched: 'Deixou de vigiar a página: %page%'
 
 review_page_version:
-    note_valid_since: 'Versão %version%, em vigor desde %date%'
+    note_text_as_of: 'Texto à data de %date%'
     request: 'Lê a versão atualizada: %page%'
     button_acknowledge: 'Li e tomei nota'
     button_decline: 'Recusar'

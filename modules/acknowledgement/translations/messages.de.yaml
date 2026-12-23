@@ -3,7 +3,7 @@ profile_social:
     activity_page_unwatched: 'Überwachung der Seite beendet: %page%'
 
 review_page_version:
-    note_valid_since: 'Version %version%, gültig seit %date%'
+    note_text_as_of: 'Textstand: %date%'
     request: 'Bitte lies die aktualisierte Fassung: %page%'
     button_acknowledge: 'Ich habe es gelesen'
     button_decline: 'Ablehnen'
