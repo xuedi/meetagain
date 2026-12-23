@@ -700,8 +700,8 @@ from `isListed()`, and the filter runs before the duplicate check.
 ### WellKnownProviderInterface
 
 **Purpose:** Serve a discovery document under `/.well-known/` - the namespace RFC 8615 reserves for machine-readable
-site metadata. Typical uses are app-association files (`assetlinks.json`, `apple-app-site-association`), federation
-discovery (`nodeinfo`, `webfinger`), or a protocol manifest your plugin actually implements.
+site metadata. Typical uses are app-association files (`assetlinks.json`, `apple-app-site-association`) or a protocol
+manifest your plugin actually implements.
 
 **File:** `src/Publisher/WellKnown/WellKnownProviderInterface.php`
 
