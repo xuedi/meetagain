@@ -22,7 +22,7 @@ A self-hosted, open-source alternative to other corporate meetup websites for or
 
 ## Tech Stack
 
-- **Backend:** Symfony 8.0 / PHP 8.4+
+- **Backend:** Symfony 8.2 / PHP 8.5+
 - **Database:** MariaDB with Doctrine ORM
 - **Cache:** Valkey (Redis-compatible)
 - **Web Server:** Caddy/FrankenPHP (HTTP/2, HTTP/3)

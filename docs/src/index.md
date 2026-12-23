@@ -1,6 +1,6 @@
 # MeetAgain — Documentation
 
-MeetAgain is an open-source event management platform built with **Symfony 8 / PHP 8.4**.
+MeetAgain is an open-source event management platform built with **Symfony 8 / PHP 8.5**.
 It is designed around a plugin system that lets communities tailor their space to their needs —
 book clubs, film nights, board game groups, karaoke nights — without bloating the base install.
 
@@ -44,7 +44,7 @@ content hooks — without modifying core code. Core never depends on plugin code
 
 ## Technology Stack
 
-- **Backend:** Symfony 8.0, PHP 8.4, Doctrine ORM
+- **Backend:** Symfony 8.2, PHP 8.5, Doctrine ORM
 - **Frontend:** Bulma CSS, Font Awesome, Twig
 - **Database:** MariaDB
 - **Testing:** PHPUnit 12
