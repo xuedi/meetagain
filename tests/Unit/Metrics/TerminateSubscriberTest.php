@@ -39,7 +39,7 @@ class TerminateSubscriberTest extends TestCase
         // Assert
         $line = explode("\n", $listener->receive()[0])[0];
         static::assertStringStartsWith(
-            'http_request,app=test,env=prod,route=app_event,method=GET,status=4xx,host=example.org,area=public,visitor=browser ',
+            'http_request,app=test,env=prod,route=app_event,method=GET,status=4xx,host=example.org,area=public,locale=none,visitor=browser ',
             $line,
         );
         static::assertStringContainsString('db_queries=2i', $line);
@@ -97,11 +97,15 @@ class TerminateSubscriberTest extends TestCase
     public static function labels(): iterable
     {
         yield 'public page with a language' => ['/de/events', [TerminateSubscriber::LOCALE_ATTRIBUTE => 'de'], ',area=public,locale=de,visitor=bot '];
-        yield 'admin page never carries its language' => ['/de/admin/member', [TerminateSubscriber::LOCALE_ATTRIBUTE => 'de'], ',area=admin,visitor=bot '];
-        yield 'api' => ['/api/v1/events', [], ',area=api,visitor=bot '];
-        yield 'path that only starts like the admin' => ['/administration', [], ',area=public,visitor=bot '];
-        yield 'cached page' => ['/', [TerminateSubscriber::CACHE_ATTRIBUTE => 'miss'], ',area=public,visitor=bot,cache=miss '];
-        yield 'language nobody validated' => ['/xx/events', ['_locale' => 'xx'], ',area=public,visitor=bot '];
+        yield 'admin page never carries its language' => [
+            '/de/admin/member',
+            [TerminateSubscriber::LOCALE_ATTRIBUTE => 'de'],
+            ',area=admin,locale=none,visitor=bot ',
+        ];
+        yield 'api' => ['/api/v1/events', [], ',area=api,locale=none,visitor=bot '];
+        yield 'path that only starts like the admin' => ['/administration', [], ',area=public,locale=none,visitor=bot '];
+        yield 'cached page' => ['/', [TerminateSubscriber::CACHE_ATTRIBUTE => 'miss'], ',area=public,locale=none,visitor=bot,cache=miss '];
+        yield 'language nobody validated' => ['/xx/events', ['_locale' => 'xx'], ',area=public,locale=none,visitor=bot '];
     }
 
     /** @param array<string, string> $attributes */
