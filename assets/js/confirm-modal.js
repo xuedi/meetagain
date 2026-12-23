@@ -11,12 +11,14 @@
  *
  * data-confirm on an element post-link.js does not own goes through the shared modal too: a plain
  * anchor follows its href on confirm, a submit button submits its form. A submit button with
- * data-confirm-if="<checkbox name>" asks only while that checkbox is ticked. The submit guard runs
- * in the capture phase, so a form's own submit handler waits for the answer.
+ * data-confirm-if="<checkbox name>" asks only while that checkbox is ticked, and one with
+ * data-confirm-with="{id}" asks in that page-declared modal instead of the shared one. The submit
+ * guard runs in the capture phase, so a form's own submit handler waits for the answer.
  *
  * Loaded in:  templates/base.html.twig (all pages)
  * Used by:    [data-confirm-open], [data-confirm-modal], #confirm-modal-shared,
- *             a[data-confirm]:not([data-post]), [type=submit][data-confirm], [data-confirm-if]
+ *             a[data-confirm]:not([data-post]), [type=submit][data-confirm], [data-confirm-if],
+ *             [type=submit][data-confirm-with]
  */
 
 (function () {
@@ -46,17 +48,22 @@
         }
     }
 
-    window.maConfirm = function (text, trigger) {
-        const modal = document.getElementById(SHARED_ID);
-        if (!modal) return Promise.resolve(false);
-
+    function ask(modal, trigger) {
         close(modal, false);
-        modal.querySelector('[data-confirm-text]').textContent = text;
 
         return new Promise((resolve) => {
             modal.confirmResolve = resolve;
             open(modal, trigger);
         });
+    }
+
+    window.maConfirm = function (text, trigger) {
+        const modal = document.getElementById(SHARED_ID);
+        if (!modal) return Promise.resolve(false);
+
+        modal.querySelector('[data-confirm-text]').textContent = text;
+
+        return ask(modal, trigger);
     };
 
     document.addEventListener('click', (event) => {
@@ -97,7 +104,10 @@
     document.addEventListener('submit', (event) => {
         const form = event.target;
         const submitter = event.submitter;
-        if (!submitter || !submitter.dataset.confirm) return;
+        if (!submitter) return;
+
+        const declared = document.getElementById(submitter.dataset.confirmWith || '');
+        if (!submitter.dataset.confirm && !declared) return;
 
         if (form.dataset.confirmed === '1') {
             delete form.dataset.confirmed;
@@ -112,7 +122,8 @@
 
         event.preventDefault();
         event.stopPropagation();
-        window.maConfirm(submitter.dataset.confirm, submitter).then((accepted) => {
+        const answer = declared ? ask(declared, submitter) : window.maConfirm(submitter.dataset.confirm, submitter);
+        answer.then((accepted) => {
             if (!accepted) return;
             form.dataset.confirmed = '1';
             form.requestSubmit(submitter);

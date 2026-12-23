@@ -46,9 +46,13 @@ has_guard_rules() {
     return 1
 }
 
-# The linter passes on a warning unless told otherwise, and has no config key for it.
+# The linter passes on a warning unless told otherwise, has no config key for it, and refuses the
+# option next to --fix.
 if [ "$command" = 'lint' ]; then
-    set -- --minimum-fail-level warning "$@"
+    case " $* " in
+        *' --fix '*) ;;
+        *) set -- --minimum-fail-level warning "$@" ;;
+    esac
 fi
 
 run() {

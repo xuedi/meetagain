@@ -20,18 +20,18 @@
         <div class="modal-background" style="position: absolute; background: rgba(10, 10, 10, 0.4);"></div>
         <div class="modal-card" style="position: absolute; top: 1rem; left: 50%; transform: translateX(-50%);">
             <header class="modal-card-head">
-                <p class="modal-card-title">{{ 'admin_system_gallery.confirm_destructive_title'|trans }}</p>
+                <p class="modal-card-title is-flex-shrink-1">{{ 'admin_system_gallery.confirm_destructive_title'|trans }}</p>
                 <button class="delete" type="button" aria-label="{{ 'chrome.aria_close'|trans }}"></button>
             </header>
             <section class="modal-card-body">
                 <p>{{ 'admin_system_gallery.sample_warning_content'|trans }}</p>
             </section>
-            <footer class="modal-card-foot">
+            <footer class="modal-card-foot is-flex-wrap-wrap is-gap-2">
                 <a class="button is-{{ variant }}" href="#">
                     <span class="icon"><i class="fa fa-trash" aria-hidden="true"></i></span>
                     <span>{{ 'admin_system_gallery.sample_warning_button'|trans }}</span>
                 </a>
-                <button class="button ml-3" type="button">{{ 'admin_system_gallery.button_demo_cancel'|trans }}</button>
+                <button class="button" type="button">{{ 'admin_system_gallery.button_demo_cancel'|trans }}</button>
             </footer>
         </div>
     </div>
