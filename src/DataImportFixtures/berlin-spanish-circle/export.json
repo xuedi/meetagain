@@ -58,6 +58,9 @@
         {
             "ref": 10,
             "title": "Bar La Esquina",
+            "description": "Andalusian tapas bar in Kreuzberg with a long shared table at the back. Loud, lively, and the natural home of our informal conversation nights.",
+            "street": "Boppstraße 5",
+            "postcode": "10967",
             "latitude": "52.4905",
             "longitude": "13.4093",
             "city": "Berlin",
@@ -68,6 +71,9 @@
         {
             "ref": 9,
             "title": "Instituto Hispano Berlin",
+            "description": "Spanish-language cultural center with a quiet seminar room and a small library. Hosts conversation tables, language tandems, and film evenings.",
+            "street": "Rosenstraße 18",
+            "postcode": "10178",
             "latitude": "52.5223",
             "longitude": "13.4022",
             "city": "Berlin",

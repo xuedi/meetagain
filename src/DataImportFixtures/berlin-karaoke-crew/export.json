@@ -45,6 +45,9 @@
         {
             "ref": 15,
             "title": "Karaoke Box Friedrichshain",
+            "description": "Private karaoke box for up to 12 with a touchscreen song picker and an absurdly deep German/English/Mandarin catalogue. Rented per hour.",
+            "street": "Simon-Dach-Straße 39",
+            "postcode": "10245",
             "latitude": "52.5121",
             "longitude": "13.4566",
             "city": "Berlin",
@@ -55,6 +58,9 @@
         {
             "ref": 16,
             "title": "Mitte Stage & Mic",
+            "description": "Small open-mic venue with a real stage, decent monitors, and a bar. Hosts public karaoke nights every other Thursday.",
+            "street": "Auguststraße 50",
+            "postcode": "10119",
             "latitude": "52.5275",
             "longitude": "13.3978",
             "city": "Berlin",

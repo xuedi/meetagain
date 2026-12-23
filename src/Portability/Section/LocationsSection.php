@@ -59,6 +59,9 @@ readonly class LocationsSection implements SectionInterface
             $rows[$locationId] = [
                 'ref' => $locationId,
                 'title' => $location->getName(),
+                'description' => $location->getDescription(),
+                'street' => $location->getStreet(),
+                'postcode' => $location->getPostcode(),
                 'latitude' => $location->getLatitude(),
                 'longitude' => $location->getLongitude(),
                 'city' => $location->getCity(),
@@ -101,10 +104,10 @@ readonly class LocationsSection implements SectionInterface
 
         $location = new Location();
         $location->setName($title !== '' ? $title : 'Unknown');
-        $location->setDescription('');
-        $location->setStreet('');
+        $location->setDescription((string) ($row['description'] ?? ''));
+        $location->setStreet((string) ($row['street'] ?? ''));
         $location->setCity((string) ($row['city'] ?? ''));
-        $location->setPostcode('');
+        $location->setPostcode((string) ($row['postcode'] ?? ''));
         $location->setUser($owner);
         $location->setCreatedAt(new DateTimeImmutable());
         $location->setLatitude($latitude !== null ? (string) $latitude : null);

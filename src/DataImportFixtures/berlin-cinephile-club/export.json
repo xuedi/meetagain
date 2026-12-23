@@ -53,6 +53,9 @@
         {
             "ref": 11,
             "title": "Kino Central",
+            "description": "Beloved arthouse cinema in Hackesche Höfe. Original-language screenings, plush seats, and an espresso bar that stays open after the credits.",
+            "street": "Rosenthaler Straße 39",
+            "postcode": "10178",
             "latitude": "52.5252",
             "longitude": "13.4017",
             "city": "Berlin",

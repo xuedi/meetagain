@@ -20,6 +20,9 @@ final class LocationsSectionTest extends SectionTestCase
         // Arrange
         $source = $this->withId(new Location(), 7);
         $source->setName('Cafe Central');
+        $source->setDescription('Ring twice, second courtyard.');
+        $source->setStreet('Sonnenallee 92');
+        $source->setPostcode('12045');
         $source->setCity('Berlin');
         $source->setLatitude('52.5200000');
         $source->setLongitude('13.4050000');
@@ -32,6 +35,9 @@ final class LocationsSectionTest extends SectionTestCase
         // Assert
         $location = $this->onlyPersisted(Location::class);
         static::assertSame('Cafe Central', $location->getName());
+        static::assertSame('Ring twice, second courtyard.', $location->getDescription());
+        static::assertSame('Sonnenallee 92', $location->getStreet());
+        static::assertSame('12045', $location->getPostcode());
         static::assertSame('Berlin', $location->getCity());
         static::assertSame('52.5200000', $location->getLatitude());
         static::assertSame('13.4050000', $location->getLongitude());

@@ -62,6 +62,9 @@
         {
             "ref": 1,
             "title": "Weiqi Cafe Berlin",
+            "description": "Dedicated Go cafe with 10 traditional goban tables and a cozy atmosphere. Perfect for casual games and study sessions.",
+            "street": "Brunnenstraße 181",
+            "postcode": "10119",
             "latitude": "52.5321",
             "longitude": "13.3799",
             "city": "Berlin",
@@ -72,6 +75,9 @@
         {
             "ref": 2,
             "title": "Community Center Mitte",
+            "description": "Large community center with spacious hall, projector, and seating for 100 people. Ideal for tournaments and lectures.",
+            "street": "Invalidenstraße 50",
+            "postcode": "10115",
             "latitude": "52.5035",
             "longitude": "13.4052",
             "city": "Berlin",
@@ -82,6 +88,9 @@
         {
             "ref": 5,
             "title": "Online Platform",
+            "description": "Online Go Server (OGS) - Virtual location for remote events and teaching games.",
+            "street": "",
+            "postcode": "",
             "latitude": "0",
             "longitude": "0",
             "city": "",
@@ -92,6 +101,9 @@
         {
             "ref": 4,
             "title": "Grunewald Camping",
+            "description": "Nature retreat location in Grunewald forest. Perfect for weekend intensive training sessions away from the city.",
+            "street": "Am Grunewaldsee 1",
+            "postcode": "14193",
             "latitude": "52.4693",
             "longitude": "13.2687",
             "city": "Berlin",
