@@ -7,15 +7,18 @@ use App\Enum\UserStatus;
 use App\Repository\UserRepository;
 use App\Service\Config\ConfigService;
 use App\Service\Member\UserService;
+use DateTimeImmutable;
 use Module\Task\Contract\Cadence;
 use Module\Task\Contract\Result;
 use Module\Task\Contract\Status;
-use Module\Task\Contract\TaskInterface;
+use Module\Task\Contract\WakeableInterface;
 use Psr\Clock\ClockInterface;
 use Throwable;
 
-final readonly class SuspensionExpiry implements TaskInterface
+final readonly class SuspensionExpiry implements WakeableInterface
 {
+    public const string IDENTIFIER = 'suspension-expiry';
+
     public function __construct(
         private UserRepository $userRepository,
         private UserService $userService,
@@ -25,17 +28,22 @@ final readonly class SuspensionExpiry implements TaskInterface
 
     public function getIdentifier(): string
     {
-        return 'suspension-expiry';
+        return self::IDENTIFIER;
     }
 
     public function getCadence(): Cadence
     {
-        return new Cadence('* * * * *');
+        return new Cadence('25 * * * *', offloaded: true);
     }
 
     public function getDescription(): string
     {
-        return 'Lifts temporary suspensions that have run out. Every member whose suspension end date has passed is set back to active in the name of the system user, so the change is logged like any other status change. It runs every minute so a suspension ends close to the moment the moderator chose.';
+        return 'Lifts temporary suspensions that have run out. Every member whose suspension end date has passed is set back to active in the name of the system user, so the change is logged like any other status change. It runs at the moment the moderator chose for the next suspension to end, and an hourly run is the safety check.';
+    }
+
+    public function nextDue(DateTimeImmutable $after): ?DateTimeImmutable
+    {
+        return $this->userRepository->findNextSuspensionEndAfter($after);
     }
 
     public function run(): Result

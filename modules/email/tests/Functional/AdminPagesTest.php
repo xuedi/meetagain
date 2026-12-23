@@ -12,6 +12,8 @@ use Module\Email\Contract\SentEmail;
 use Module\Email\Contract\TemplatesInterface;
 use Module\Email\Internal\EmailService;
 use Module\Email\Internal\Entity\EmailQueue;
+use Module\Email\Internal\Repository\EmailQueueRepository;
+use Module\Email\Tests\Stub\DeliveryProvider;
 use Module\Email\Tests\Stub\PushDispatcher;
 use Module\Email\Tests\Stub\TriggeredEmail;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -236,6 +238,10 @@ final class AdminPagesTest extends WebTestCase
             ->get(MailerInterface::class)
             ->send(self::getContainer()->get(TriggeredEmail::class), ['recipients' => ['synced@module-test.example']]);
         self::getContainer()->get(EmailService::class)->sendQueue();
+        $this->client->disableReboot();
+        $sent = self::getContainer()->get(EmailQueueRepository::class)->find($this->rowFor('synced@module-test.example')?->id);
+        self::getContainer()->get(DeliveryProvider::class)->statuses = [(string) $sent?->getProviderMessageId() => 'delivered'];
+        self::getContainer()->get(EntityManagerInterface::class)->clear();
 
         $sync = $this->client->request('GET', self::BASE . '/sendlog')->filter('a[href$="/sendlog/sync"][data-post]');
 

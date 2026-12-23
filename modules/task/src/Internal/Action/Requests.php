@@ -6,6 +6,7 @@ use InvalidArgumentException;
 use Module\Task\Contract\ActionInterface;
 use Module\Task\Contract\ActionQueueInterface;
 use Module\Task\Contract\RequestedAction;
+use Module\Task\Contract\TriggerInterface;
 use Module\Task\Internal\Entity\ActionRequest;
 use Module\Task\Internal\Message\RunAction;
 use Module\Task\Internal\Repository\ActionRequestRepository;
@@ -22,6 +23,7 @@ readonly class Requests implements ActionQueueInterface
         private ActionRequestRepository $repository,
         private MessageBusInterface $bus,
         private ClockInterface $clock,
+        private TriggerInterface $tasks,
     ) {}
 
     /**
@@ -32,6 +34,7 @@ readonly class Requests implements ActionQueueInterface
         $request = new ActionRequest($action->getIdentifier(), $values, $requestedBy, $this->clock->now());
         $this->repository->save($request);
         $this->ring($request);
+        $this->tasks->wakeAt(Drain::IDENTIFIER, $request->getCreatedAt()->modify(sprintf('+%d seconds', Drain::GRACE_SECONDS)));
 
         return $request;
     }

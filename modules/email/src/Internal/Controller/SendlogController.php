@@ -155,7 +155,7 @@ final class SendlogController extends AbstractEmailController implements AdminNa
             throw new BadRequestHttpException('Invalid CSRF token.');
         }
 
-        $result = $this->syncService->syncPending(200);
+        $result = $this->syncService->syncPending();
 
         if ($result->available) {
             $this->addFlash('success', $this->translator->trans('admin_email_sendlog.flash_sync_success', [

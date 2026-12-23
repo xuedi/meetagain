@@ -4,221 +4,157 @@ namespace Module\Email\Tests\Unit\Internal\Delivery;
 
 use App\Service\Config\ConfigService;
 use DateTimeImmutable;
-use Doctrine\ORM\EntityManagerInterface;
 use Module\Email\Contract\DeliveryLog;
+use Module\Email\Contract\DeliveryLogCollection;
+use Module\Email\Contract\DeliveryLogFilter;
 use Module\Email\Contract\DeliveryProviderInterface;
 use Module\Email\Internal\Delivery\ProviderChain;
 use Module\Email\Internal\Delivery\StatusSyncService;
-use Module\Email\Internal\Entity\EmailQueue;
 use Module\Email\Internal\Repository\EmailQueueRepository;
 use Module\Task\Contract\Status;
+use Module\Task\Contract\TriggerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\NullLogger;
-use ReflectionClass;
 use RuntimeException;
+use Symfony\Component\Clock\MockClock;
 
 class StatusSyncServiceTest extends TestCase
 {
-    public function testIdentifierIsStable(): void
-    {
-        $service = $this->makeService();
+    private const string NOW = '2026-12-23 12:00:00';
 
-        static::assertSame('email-delivery-sync', $service->getIdentifier());
-    }
-
-    public function testSyncPendingReturnsUnavailableWhenProviderIsUnavailable(): void
+    public function testNothingIsReadWithoutAProvider(): void
     {
         // Arrange
-        $provider = $this->createStub(DeliveryProviderInterface::class);
-        $provider->method('isAvailable')->willReturn(false);
-
         $repo = $this->createMock(EmailQueueRepository::class);
-        $repo->expects($this->never())->method('findWithProviderMessageIdAndNoStatus');
-
-        $service = $this->makeService(provider: $provider, repo: $repo);
+        $repo->expects($this->never())->method('findAwaitingStatus');
 
         // Act
-        $result = $service->syncPending();
+        $result = $this->makeService($this->provider(available: false), $repo)->syncPending();
 
         // Assert
         static::assertFalse($result->available);
-        static::assertSame(0, $result->updated);
-        static::assertSame(0, $result->checked);
+        static::assertSame([0, 0], [$result->updated, $result->checked]);
     }
 
-    public function testSyncPendingUpdatesStatusForLogsThatExist(): void
+    public function testTheListIsReadOverAtMostThreePages(): void
     {
         // Arrange
-        $email1 = $this->makeQueueEntry(1, 'tx-1');
-        $email2 = $this->makeQueueEntry(2, 'tx-2');
+        $offsets = [];
+        $provider = $this->provider(static function (DeliveryLogFilter $filter) use (&$offsets): array {
+            if ($filter->statuses !== null) {
+                return [];
+            }
+            $offsets[] = $filter->offset;
 
-        $provider = $this->createStub(DeliveryProviderInterface::class);
-        $provider->method('isAvailable')->willReturn(true);
-        $provider
-            ->method('getLogByMessageId')
-            ->willReturnCallback(static fn(string $id) => match ($id) {
-                'tx-1' => self::makeLog('delivered'),
-                'tx-2' => self::makeLog('bounced'),
-                default => null,
-            });
-
+            return array_fill(0, $filter->size, self::log('foreign'));
+        });
         $repo = $this->createStub(EmailQueueRepository::class);
-        $repo->method('findWithProviderMessageIdAndNoStatus')->willReturn([$email1, $email2]);
-
-        $em = $this->createMock(EntityManagerInterface::class);
-        $em->expects($this->once())->method('flush');
-
-        $service = $this->makeService(provider: $provider, repo: $repo, em: $em);
+        $repo->method('findAwaitingStatus')->willReturn(['tx-1' => ['id' => 1, 'sentAt' => new DateTimeImmutable(self::NOW)]]);
 
         // Act
-        $result = $service->syncPending();
+        $result = $this->makeService($provider, $repo)->syncPending();
 
         // Assert
-        static::assertTrue($result->available);
-        static::assertSame(2, $result->updated);
-        static::assertSame(2, $result->checked);
-        static::assertSame('delivered', $email1->getProviderStatus());
-        static::assertSame('bounced', $email2->getProviderStatus());
+        static::assertSame([0, 500, 1000], $offsets);
+        static::assertSame([0, 1], [$result->updated, $result->checked]);
     }
 
-    public function testSyncPendingSkipsEntriesWithNoMatchingLog(): void
+    /** @return iterable<string, array{bool, bool, string}> */
+    public static function switches(): iterable
     {
-        // Arrange
-        $email1 = $this->makeQueueEntry(1, 'tx-1');
-        $email2 = $this->makeQueueEntry(2, 'missing');
-
-        $provider = $this->createStub(DeliveryProviderInterface::class);
-        $provider->method('isAvailable')->willReturn(true);
-        $provider->method('getLogByMessageId')->willReturnCallback(static fn(string $id) => $id === 'tx-1' ? self::makeLog('delivered') : null);
-
-        $repo = $this->createStub(EmailQueueRepository::class);
-        $repo->method('findWithProviderMessageIdAndNoStatus')->willReturn([$email1, $email2]);
-
-        $service = $this->makeService(provider: $provider, repo: $repo);
-
-        // Act
-        $result = $service->syncPending();
-
-        // Assert
-        static::assertSame(1, $result->updated);
-        static::assertSame(2, $result->checked);
-        static::assertSame('delivered', $email1->getProviderStatus());
-        static::assertNull($email2->getProviderStatus());
+        yield 'switched off' => [false, true, 'disabled'];
+        yield 'no provider' => [true, false, 'provider unavailable'];
+        yield 'on' => [true, true, '0/0 synced'];
     }
 
-    public function testRunCronTaskReturnsOkDisabledWhenSyncSwitchedOff(): void
+    #[DataProvider('switches')]
+    public function testTheRunSaysWhetherItAsked(bool $enabled, bool $available, string $message): void
     {
         // Arrange
-        $config = $this->createStub(ConfigService::class);
-        $config->method('isEmailDeliverySyncEnabled')->willReturn(false);
-
-        $provider = $this->createMock(DeliveryProviderInterface::class);
-        $provider->expects($this->never())->method('isAvailable');
-
-        $service = $this->makeService(provider: $provider, configService: $config);
+        $service = $this->makeService($this->provider(available: $available), enabled: $enabled);
 
         // Act
         $result = $service->run();
 
         // Assert
         static::assertSame(Status::ok, $result->status);
-        static::assertSame('disabled', $result->message);
+        static::assertSame($message, $result->message);
     }
 
-    public function testRunCronTaskReportsProviderUnavailable(): void
+    /** @return iterable<string, array{bool, bool}> */
+    public static function askingStates(): iterable
+    {
+        yield 'switched off' => [false, true];
+        yield 'no provider' => [true, false];
+        yield 'on' => [true, true];
+    }
+
+    #[DataProvider('askingStates')]
+    public function testASentMailSetsTheAlarmOnlyWhileSomebodyCanBeAsked(bool $enabled, bool $available): void
     {
         // Arrange
-        $config = $this->createStub(ConfigService::class);
-        $config->method('isEmailDeliverySyncEnabled')->willReturn(true);
-
-        $provider = $this->createStub(DeliveryProviderInterface::class);
-        $provider->method('isAvailable')->willReturn(false);
-
-        $service = $this->makeService(provider: $provider, configService: $config);
+        $tasks = $this->createMock(TriggerInterface::class);
+        $tasks
+            ->expects($enabled && $available ? $this->once() : $this->never())
+            ->method('wakeAt')
+            ->with(StatusSyncService::IDENTIFIER, new DateTimeImmutable('2026-12-23 12:01:00'));
 
         // Act
-        $result = $service->run();
-
-        // Assert
-        static::assertSame(Status::ok, $result->status);
-        static::assertSame('provider unavailable', $result->message);
+        $this->makeService($this->provider(available: $available), enabled: $enabled, tasks: $tasks)->mailsSent();
     }
 
-    public function testRunCronTaskWritesProgressMessageOnSuccess(): void
+    public function testAnErrorIsReported(): void
     {
         // Arrange
-        $config = $this->createStub(ConfigService::class);
-        $config->method('isEmailDeliverySyncEnabled')->willReturn(true);
-
-        $email = $this->makeQueueEntry(1, 'tx-1');
-        $provider = $this->createStub(DeliveryProviderInterface::class);
-        $provider->method('isAvailable')->willReturn(true);
-        $provider->method('getLogByMessageId')->willReturn(self::makeLog('delivered'));
-
         $repo = $this->createStub(EmailQueueRepository::class);
-        $repo->method('findWithProviderMessageIdAndNoStatus')->willReturn([$email]);
-
-        $service = $this->makeService(provider: $provider, repo: $repo, configService: $config);
+        $repo->method('findAwaitingStatus')->willThrowException(new RuntimeException('database gone'));
 
         // Act
-        $result = $service->run();
-
-        // Assert
-        static::assertSame(Status::ok, $result->status);
-        static::assertSame('1/1 synced', $result->message);
-    }
-
-    public function testRunCronTaskCatchesExceptions(): void
-    {
-        // Arrange
-        $config = $this->createStub(ConfigService::class);
-        $config->method('isEmailDeliverySyncEnabled')->willThrowException(new RuntimeException('config blew up'));
-
-        $service = $this->makeService(configService: $config);
-
-        // Act
-        $result = $service->run();
+        $result = $this->makeService($this->provider(), $repo)->run();
 
         // Assert
         static::assertSame(Status::exception, $result->status);
-        static::assertSame('config blew up', $result->message);
+        static::assertSame('database gone', $result->message);
+    }
+
+    /** @param (callable(DeliveryLogFilter): list<DeliveryLog>)|null $logs */
+    private function provider(?callable $logs = null, bool $available = true): DeliveryProviderInterface
+    {
+        $provider = $this->createStub(DeliveryProviderInterface::class);
+        $provider->method('isAvailable')->willReturn($available);
+        $provider
+            ->method('getLogs')
+            ->willReturnCallback(static function (DeliveryLogFilter $filter) use ($logs): DeliveryLogCollection {
+                $items = $logs === null ? [] : $logs($filter);
+
+                return new DeliveryLogCollection($items, count($items), $filter->offset, $filter->size);
+            });
+
+        return $provider;
     }
 
     private function makeService(
-        ?DeliveryProviderInterface $provider = null,
+        DeliveryProviderInterface $provider,
         ?EmailQueueRepository $repo = null,
-        ?EntityManagerInterface $em = null,
-        ?ConfigService $configService = null,
+        bool $enabled = true,
+        ?TriggerInterface $tasks = null,
     ): StatusSyncService {
+        $config = $this->createStub(ConfigService::class);
+        $config->method('isEmailDeliverySyncEnabled')->willReturn($enabled);
+
         return new StatusSyncService(
-            new ProviderChain($provider === null ? [] : [$provider]),
+            new ProviderChain([$provider]),
             $repo ?? $this->createStub(EmailQueueRepository::class),
-            $em ?? $this->createStub(EntityManagerInterface::class),
-            new NullLogger(),
-            $configService ?? $this->createStub(ConfigService::class),
+            $config,
+            $tasks ?? $this->createStub(TriggerInterface::class),
+            new MockClock(new DateTimeImmutable(self::NOW)),
         );
     }
 
-    private function makeQueueEntry(int $id, string $providerMessageId): EmailQueue
+    private static function log(string $messageId): DeliveryLog
     {
-        $email = new EmailQueue();
-        $email->setProviderMessageId($providerMessageId);
-        $ref = new ReflectionClass($email);
-        $prop = $ref->getProperty('id');
-        $prop->setValue($email, $id);
-        return $email;
-    }
+        $now = new DateTimeImmutable(self::NOW);
 
-    private static function makeLog(string $status): DeliveryLog
-    {
-        return new DeliveryLog(
-            messageId: 'x',
-            status: $status,
-            recipientEmail: 'x@y.z',
-            createdAt: new DateTimeImmutable(),
-            updatedAt: new DateTimeImmutable(),
-            bounceType: null,
-            mailboxProvider: null,
-        );
+        return new DeliveryLog($messageId, 'delivered', 'x@y.z', $now, $now, null, null);
     }
 }

@@ -15,6 +15,8 @@ use SortDirection;
  */
 class EmailQueueRepository extends ServiceEntityRepository
 {
+    private const string UNDECIDED_PROVIDER_STATUS = 'queued';
+
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, EmailQueue::class);
@@ -189,19 +191,61 @@ class EmailQueueRepository extends ServiceEntityRepository
         ];
     }
 
-    /**
-     * @return \Module\Email\Internal\Entity\EmailQueue[]
-     */
-    public function findWithProviderMessageIdAndNoStatus(int $limit): array
+    /** @return array<string, array{id: int, sentAt: DateTimeImmutable}> provider message id => row */
+    public function findAwaitingStatus(DateTimeImmutable $sentAfter): array
     {
-        return $this
+        $rows = $this
             ->createQueryBuilder('eq')
-            ->where('eq.providerMessageId IS NOT NULL')
-            ->andWhere('eq.providerStatus IS NULL')
-            ->orderBy('eq.createdAt', SortDirection::Descending)
-            ->setMaxResults($limit)
+            ->select('eq.id', 'eq.providerMessageId', 'eq.providerDispatchedAt')
+            ->where('eq.status = :sent')
+            ->andWhere('eq.providerMessageId IS NOT NULL')
+            ->andWhere('eq.providerStatus IS NULL OR eq.providerStatus = :undecided')
+            ->andWhere('eq.providerDispatchedAt > :sentAfter')
+            ->setParameter('sent', QueueStatus::Sent)
+            ->setParameter('undecided', self::UNDECIDED_PROVIDER_STATUS)
+            ->setParameter('sentAfter', $sentAfter)
             ->getQuery()
-            ->getResult();
+            ->getArrayResult();
+
+        $waiting = [];
+        foreach ($rows as $row) {
+            $waiting[(string) $row['providerMessageId']] = ['id' => (int) $row['id'], 'sentAt' => $row['providerDispatchedAt']];
+        }
+
+        return $waiting;
+    }
+
+    /** @param list<int> $ids */
+    public function setProviderStatus(array $ids, string $status): void
+    {
+        $this
+            ->createQueryBuilder('eq')
+            ->update()
+            ->set('eq.providerStatus', ':status')
+            ->where('eq.id IN (:ids)')
+            ->setParameter('status', $status)
+            ->setParameter('ids', $ids)
+            ->getQuery()
+            ->execute();
+    }
+
+    /** @param list<string> $providerMessageIds */
+    public function correctProviderStatus(array $providerMessageIds, string $status): int
+    {
+        if ($providerMessageIds === []) {
+            return 0;
+        }
+
+        return (int) $this
+            ->createQueryBuilder('eq')
+            ->update()
+            ->set('eq.providerStatus', ':status')
+            ->where('eq.providerMessageId IN (:messageIds)')
+            ->andWhere('eq.providerStatus IS NULL OR eq.providerStatus <> :status')
+            ->setParameter('status', $status)
+            ->setParameter('messageIds', $providerMessageIds)
+            ->getQuery()
+            ->execute();
     }
 
     public function clearSentBodiesBefore(DateTimeImmutable $cutoff): int

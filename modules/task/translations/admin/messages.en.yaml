@@ -69,6 +69,10 @@ admin_task:
     duration_max: 'Slowest'
     chart_duration: 'Duration per run'
     chart_duration_label: 'Duration (ms)'
+    mode_when_due: 'when due'
+    cadence_safety_check: 'safety check'
+    field_alarm: 'Next alarm'
+    alarm_none: 'nothing is waiting'
 admin_maintenance:
     section_reference_data: 'Reference data'
     section_recalculate: 'Recalculate'

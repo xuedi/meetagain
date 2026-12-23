@@ -67,14 +67,6 @@ final readonly class SweegoEmailDeliveryProvider implements DeliveryProviderInte
             $data = $response->toArray();
             $items = array_map($this->mapLog(...), $data['result'] ?? []);
 
-            if (count($items) === 0) {
-                $this->logger->warning('Sweego logs API returned empty result', [
-                    'filter' => (array) $filter,
-                    'response_keys' => array_keys($data),
-                    'response' => $data,
-                ]);
-            }
-
             return new DeliveryLogCollection($items, $data['nb_result_without_offset'] ?? count($items), $filter->offset, $filter->size);
         } catch (Throwable $e) {
             $this->logger->error('Sweego API request failed', [

@@ -5,18 +5,24 @@ namespace Module\Task\Tests\Unit\Internal;
 use App\Metrics\Dbal\Stats as QueryStats;
 use App\Metrics\Http\Stats as ExternalStats;
 use App\Metrics\Recorder;
+use DateTimeImmutable;
 use Module\Task\Contract\Cadence;
 use Module\Task\Contract\Result;
 use Module\Task\Contract\Status;
 use Module\Task\Contract\TaskInterface;
+use Module\Task\Internal\Alarms;
 use Module\Task\Internal\Entity\Run;
 use Module\Task\Internal\Registry;
 use Module\Task\Internal\Repository\RunRepository;
 use Module\Task\Internal\Runner;
 use Module\Task\Tests\Stub\Task;
+use Module\Task\Tests\Stub\WakeableTask;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\InMemoryStore;
 use Tests\Module\UdpListener;
 
 final class RunnerTest extends TestCase
@@ -99,6 +105,98 @@ final class RunnerTest extends TestCase
         self::assertStringContainsString('db_ms=0', $line);
     }
 
+    /** @return iterable<string, array{string, string}> */
+    public static function provideDueTimes(): iterable
+    {
+        yield 'a time well ahead is kept' => ['2026-10-17 14:30:00', '2026-10-17 14:30:00'];
+        yield 'a time too close keeps a minute after the run' => ['2026-10-17 12:00:05', '2026-10-17 12:01:00'];
+    }
+
+    #[DataProvider('provideDueTimes')]
+    public function testTheNextAlarmFollowsTheTaskAndLeavesAMinute(string $due, string $expected): void
+    {
+        // Arrange
+        $task = new WakeableTask();
+        $task->due = new DateTimeImmutable($due);
+        $alarms = $this->createMock(Alarms::class);
+        $alarms->expects(self::once())->method('set')->with(WakeableTask::WAKEABLE, new DateTimeImmutable($expected));
+        $recorded = [];
+
+        // Act
+        $this->runner($task, $recorded, $this->createStub(LoggerInterface::class), alarms: $alarms)->run(WakeableTask::WAKEABLE);
+
+        // Assert
+        self::assertEquals(new DateTimeImmutable('2026-10-17 12:00:00'), $task->askedAfter);
+    }
+
+    public function testATaskWithNothingWaitingSetsNoAlarm(): void
+    {
+        // Arrange
+        $alarms = $this->createMock(Alarms::class);
+        $alarms->expects(self::never())->method('set');
+        $recorded = [];
+
+        // Act
+        $this->runner(new WakeableTask(), $recorded, $this->createStub(LoggerInterface::class), alarms: $alarms)->run(WakeableTask::WAKEABLE);
+
+        // Assert
+        self::assertCount(1, $recorded);
+    }
+
+    public function testATaskThatCannotSayWhenItIsDueKeepsItsResult(): void
+    {
+        // Arrange
+        $task = new WakeableTask();
+        $task->nextDueFails = true;
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects(self::once())->method('error');
+        $recorded = [];
+
+        // Act
+        $result = $this->runner($task, $recorded, $logger)->run(WakeableTask::WAKEABLE);
+
+        // Assert
+        self::assertSame(Status::ok, $result->status);
+        self::assertCount(1, $recorded);
+    }
+
+    public function testARunThatFindsAnotherUnderWayIsPostponedAndNotRecorded(): void
+    {
+        // Arrange
+        $locks = new LockFactory(new InMemoryStore());
+        $other = $locks->createLock(Runner::LOCK_PREFIX . Task::IDENTIFIER);
+        $other->acquire();
+        $alarms = $this->createMock(Alarms::class);
+        $alarms->expects(self::once())->method('set')->with(Task::IDENTIFIER, new DateTimeImmutable('2026-10-17 12:00:10'));
+        $task = new Task();
+        $recorded = [];
+
+        // Act
+        $result = $this->runner($task, $recorded, $this->createStub(LoggerInterface::class), alarms: $alarms, locks: $locks)->run(Task::IDENTIFIER);
+
+        // Assert
+        self::assertSame(Status::warning, $result->status);
+        self::assertStringContainsString('still under way', $result->message);
+        self::assertSame(0, $task->runs);
+        self::assertSame([], $recorded);
+    }
+
+    public function testTheLockIsFreeAgainAfterAFailedRun(): void
+    {
+        // Arrange
+        $task = new Task();
+        $task->failWith = 'broke';
+        $recorded = [];
+        $runner = $this->runner($task, $recorded, $this->createStub(LoggerInterface::class));
+        $runner->run(Task::IDENTIFIER);
+
+        // Act
+        $runner->run(Task::IDENTIFIER);
+
+        // Assert
+        self::assertSame(2, $task->runs);
+    }
+
     /**
      * @param list<Run> $recorded
      */
@@ -108,6 +206,8 @@ final class RunnerTest extends TestCase
         LoggerInterface $logger,
         ?Recorder $metrics = null,
         ?ExternalStats $externalStats = null,
+        ?Alarms $alarms = null,
+        ?LockFactory $locks = null,
     ): Runner {
         $repository = $this->createStub(RunRepository::class);
         $repository
@@ -119,11 +219,13 @@ final class RunnerTest extends TestCase
         return new Runner(
             new Registry([$task]),
             $repository,
-            new MockClock('2026-10-17 12:00:00'),
+            new MockClock(new DateTimeImmutable('2026-10-17 12:00:00')),
             $logger,
             $metrics ?? new Recorder(null, 'test'),
             new QueryStats(),
             $externalStats ?? new ExternalStats(),
+            $locks ?? new LockFactory(new InMemoryStore()),
+            $alarms ?? $this->createStub(Alarms::class),
         );
     }
 }

@@ -422,6 +422,21 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
             ->getResult();
     }
 
+    public function findNextSuspensionEndAfter(DateTimeImmutable $after): ?DateTimeImmutable
+    {
+        $blockedUntil = $this
+            ->createQueryBuilder('u')
+            ->select('MIN(u.blockedUntil)')
+            ->where('u.status = :status')
+            ->andWhere('u.blockedUntil > :after')
+            ->setParameter('status', UserStatus::Blocked)
+            ->setParameter('after', $after)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        return $blockedUntil === null ? null : new DateTimeImmutable((string) $blockedUntil);
+    }
+
     /**
      * @return list<User>
      */

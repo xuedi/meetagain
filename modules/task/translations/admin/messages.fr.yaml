@@ -69,6 +69,10 @@ admin_task:
     duration_max: 'La plus lente'
     chart_duration: 'Durée par exécution'
     chart_duration_label: 'Durée (ms)'
+    mode_when_due: 'à l''échéance'
+    cadence_safety_check: 'contrôle de sécurité'
+    field_alarm: 'Prochain réveil'
+    alarm_none: 'rien en attente'
 admin_maintenance:
     section_reference_data: 'Données de référence'
     section_recalculate: 'Recalculer'

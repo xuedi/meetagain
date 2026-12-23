@@ -36,6 +36,7 @@ Plugins implement additional interfaces only for the capabilities they need. Eac
 | `ImageAttributionFilterInterface`                            | Narrow which attributed images `/attributions` shows  | `getVisibleImageIdFilter()`, `getCacheScope()`         |
 | `DataHotfixInterface`                                        | Ship a one-off data repair that runs once per DB      | `getIdentifier()`, `execute()`                         |
 | `Module\Task\Contract\TaskInterface`                         | Run periodic work on a cron cadence                   | `getIdentifier()`, `getCadence()`, `run()`             |
+| `Module\Task\Contract\WakeableInterface`                     | Run a task at the moment its next work is due         | the same, and `nextDue()`                              |
 | `Module\Task\Contract\ActionInterface`                       | Offer an admin-started job on the Maintenance page    | `getParameters()`, `run()`                             |
 | `Item\Location\CityDefaultProviderInterface`                 | Pre-fill the city of a new location                   | `getDefaultCityId()`                                   |
 | `SecurityProviderInterface`                                  | Participate in live security event detection          | `observe()`, `scanRetrospective()`                     |

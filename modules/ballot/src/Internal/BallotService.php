@@ -16,11 +16,13 @@ use Module\Ballot\Contract\BallotSubject;
 use Module\Ballot\Contract\BallotView;
 use Module\Ballot\Contract\Candidate;
 use Module\Ballot\Contract\PortableBallot;
+use Module\Ballot\Internal\Cron\SettleDueBallotsCron;
 use Module\Ballot\Internal\Entity\Ballot;
 use Module\Ballot\Internal\Entity\BallotOption;
 use Module\Ballot\Internal\Entity\BallotVote;
 use Module\Ballot\Internal\Repository\BallotRepository;
 use Module\Ballot\Internal\Repository\BallotVoteRepository;
+use Module\Task\Contract\TriggerInterface;
 use Override;
 
 final readonly class BallotService implements BallotInterface
@@ -35,6 +37,7 @@ final readonly class BallotService implements BallotInterface
         private ElectorateRegistry $electorate,
         private VisibilityFilterService $visibility,
         private SettlementRegistry $settlement,
+        private TriggerInterface $tasks,
     ) {}
 
     #[Override]
@@ -69,6 +72,7 @@ final readonly class BallotService implements BallotInterface
 
         $this->entityManager->persist($ballot);
         $this->entityManager->flush();
+        $this->tasks->wakeAt(SettleDueBallotsCron::IDENTIFIER, $request->deadline);
 
         return (int) $ballot->getId();
     }
@@ -273,6 +277,9 @@ final readonly class BallotService implements BallotInterface
         }
 
         $this->entityManager->flush();
+        if ($ballot->status->acceptsVotes()) {
+            $this->tasks->wakeAt(SettleDueBallotsCron::IDENTIFIER, $ballot->deadline);
+        }
 
         return (int) $restored->getId();
     }

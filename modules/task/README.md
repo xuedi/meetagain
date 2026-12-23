@@ -49,6 +49,38 @@ every implementation, and `ScheduleProvider` turns each one into a recurring mes
 
 `RunRetention` is the reference task; it keeps `mod_task_run` to `RunRetention::KEEP_DAYS`.
 
+## A task that knows its next work is woken for it
+
+A task whose work falls due at a known moment implements `WakeableInterface`: `nextDue()` answers from its own rows
+when a run next finds something to do, and null when nothing is ahead. Its cadence then is only the safety check, set
+as wide as a lost wake-up may cost.
+
+```mermaid
+flowchart LR
+    subgraph req["Request time - somebody is waiting"]
+        row[row written] --> wake["wakeAt(task, moment)"]
+    end
+    subgraph wrk["Workers - any number, retryable"]
+        look{an alarm is due} -->|taken by one worker| run[Runner]
+        run --> next["nextDue()"]
+    end
+    wake -.-> alarms[("task:alarms in Valkey<br/>the earliest moment per task")]
+    alarms -.-> look
+    next -.-> alarms
+    cadence[safety check on the cadence] -.-> run
+```
+
+- **Whoever writes the row passes the moment** to `TriggerInterface::wakeAt()`; an earlier alarm that is already set
+  stays. After every run the runner sets the next alarm from `nextDue()`, so one run repairs a lost one.
+- **`nextDue()` answers strictly after the given moment, a run works everything due up to it.** A row the run could
+  not finish is therefore left to the safety check instead of ringing again at once.
+- **`Pace` asks less and less often.** For a wait on an outside service it turns the start of the wait into a list of
+  steps, computed from the row's age, without an attempt counter.
+- **One run of a task at a time.** The runner holds a lock per task; a start that finds it taken is postponed by a few
+  seconds, not lost.
+
+`Action\Drain` is the reference task.
+
 ## The row is the record, the message is a doorbell
 
 Work a request hands off is written to its own table first: a mail queue row, a push queue row, an invoice. The
@@ -120,12 +152,13 @@ running.
 
 ## The contract
 
-| Chain shape         | Seam              | Answers                                        |
-|---------------------|-------------------|------------------------------------------------|
-| union, every task   | `TaskInterface`   | one unit of periodic work and its cadence      |
-| union, every action | `ActionInterface` | one unit of on-demand work, its form and facts |
+| Chain shape         | Seam                | Answers                                        |
+|---------------------|---------------------|------------------------------------------------|
+| union, every task   | `TaskInterface`     | one unit of periodic work and its cadence      |
+| on such a task      | `WakeableInterface` | when its next work is due                      |
+| union, every action | `ActionInterface`   | one unit of on-demand work, its form and facts |
 
-`TriggerInterface` sends one run of a task to a worker now. `ActionQueueInterface` queues an action from a page of
+`TriggerInterface` sends one run of a task to a worker now, or at a given moment. `ActionQueueInterface` queues an action from a page of
 its own and reads its newest request - optionally the newest whose values match, so a page that queues one action per
 record shows only its own - so a page can show progress without the Maintenance page; core's Import / Export tab is
 the reference. `RunLogInterface` and `HealthInterface` expose the run log and the worker health to other consumers,
@@ -134,7 +167,7 @@ copied instance.
 
 ## Surfaces
 
-- **Tasks page** - every task with its cadence, next and last run and "run now"; the run log; the queue with the live
+- **Tasks page** - every task with its mode, cadence, next and last run and "run now"; the run log; the queue with the live
   workers and the failed messages to retry or delete.
 - **Maintenance page** - every action grouped by section, with its facts, run form, remembered-values form and recent
   requests.
@@ -144,7 +177,8 @@ copied instance.
 ## Becoming a consumer
 
 1. **Periodic work:** implement `TaskInterface`. While its plugin is switched off, the task drops out of the schedule
-   and the Tasks page, like every other member of a core chain.
+   and the Tasks page, like every other member of a core chain. Implement `WakeableInterface` instead when the rows
+   say when the work is due.
 2. **On-demand work an admin starts:** implement `ActionInterface`. Its `run()` executes on a worker and returns a
    `Result` like a task; work longer than one lease returns a cursor and continues from it. The geo module's
    `ImportAction` is the reference.

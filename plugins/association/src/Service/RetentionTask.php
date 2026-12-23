@@ -26,7 +26,7 @@ final readonly class RetentionTask implements TaskInterface
     #[Override]
     public function getCadence(): Cadence
     {
-        return new Cadence('50 3 * * *');
+        return new Cadence('50 3 * * *', offloaded: true);
     }
 
     #[Override]

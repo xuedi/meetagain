@@ -23,7 +23,12 @@
             {% for schedule in schedules %}
                 <tr>
                     <td class="is-nowrap"><code>{{ schedule.identifier }}</code></td>
-                    <td class="is-nowrap"><code>{{ schedule.cadence.cron }}</code></td>
+                    <td class="is-nowrap">
+                        <code>{{ schedule.cadence.cron }}</code>
+                        {% if schedule.whenDue %}
+                            <span class="tag is-info is-light">{{ 'admin_task.mode_when_due'|trans }}</span>
+                        {% endif %}
+                    </td>
                     <td class="is-nowrap has-text-grey">{{ schedule.next ? schedule.next|display_datetime : '-' }}</td>
                     {% if schedule.last %}
                         <td class="is-nowrap">

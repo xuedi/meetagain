@@ -26,8 +26,28 @@
                     </tr>
                     <tr>
                         <th>{{ 'admin_task.col_cadence'|trans }}</th>
-                        <td><code>{{ cadence.cron }}</code></td>
+                        <td>
+                            <code>{{ cadence.cron }}</code>
+                            {% if whenDue %}
+                                <span class="has-text-grey">{{ 'admin_task.cadence_safety_check'|trans }}</span>
+                            {% endif %}
+                        </td>
                     </tr>
+                    {% if whenDue or alarm %}
+                        <tr>
+                            <th>{{ 'admin_task.field_alarm'|trans }}</th>
+                            <td>
+                                {% if whenDue %}
+                                    <span class="tag is-info is-light">{{ 'admin_task.mode_when_due'|trans }}</span>
+                                {% endif %}
+                                {% if alarm %}
+                                    {{ alarm|date('Y-m-d H:i:s') }}
+                                {% else %}
+                                    <span class="has-text-grey">{{ 'admin_task.alarm_none'|trans }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endif %}
                     <tr>
                         <th>{{ 'admin_task.field_spread'|trans }}</th>
                         <td>

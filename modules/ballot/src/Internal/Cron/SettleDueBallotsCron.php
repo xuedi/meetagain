@@ -10,13 +10,15 @@ use Module\Ballot\Internal\Repository\BallotRepository;
 use Module\Task\Contract\Cadence;
 use Module\Task\Contract\Result;
 use Module\Task\Contract\Status;
-use Module\Task\Contract\TaskInterface;
+use Module\Task\Contract\WakeableInterface;
 use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
-readonly class SettleDueBallotsCron implements TaskInterface
+readonly class SettleDueBallotsCron implements WakeableInterface
 {
+    public const string IDENTIFIER = 'ballot.settle-due';
+
     public function __construct(
         private BallotRepository $ballots,
         private BallotInterface $ballotService,
@@ -26,19 +28,25 @@ readonly class SettleDueBallotsCron implements TaskInterface
     #[Override]
     public function getIdentifier(): string
     {
-        return 'ballot.settle-due';
+        return self::IDENTIFIER;
     }
 
     #[Override]
     public function getCadence(): Cadence
     {
-        return new Cadence('* * * * *');
+        return new Cadence('20 * * * *', offloaded: true);
     }
 
     #[Override]
     public function getDescription(): string
     {
-        return 'Settles ballots whose deadline has passed. Every open ballot past its deadline is tallied; when it is set to settle automatically and has a single winner, the winner is settled and handed to the feature that opened the ballot, such as a venue vote on an event. A ballot set to manual settlement, a tie, or a ballot without votes stays undecided for a person to settle - the run message counts these as left for a person.';
+        return 'Settles ballots whose deadline has passed. It runs at the deadline of the next open ballot, and an hourly run is the safety check. Every open ballot past its deadline is tallied; when it is set to settle automatically and has a single winner, the winner is settled and handed to the feature that opened the ballot, such as a venue vote on an event. A ballot set to manual settlement, a tie, or a ballot without votes stays undecided for a person to settle - the run message counts these as left for a person.';
+    }
+
+    #[Override]
+    public function nextDue(DateTimeImmutable $after): ?DateTimeImmutable
+    {
+        return $this->ballots->findNextDeadlineAfter($after);
     }
 
     #[Override]

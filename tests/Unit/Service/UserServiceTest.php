@@ -10,6 +10,7 @@ use App\Repository\UserRepository;
 use App\Service\Config\ConfigService;
 use App\Service\Member\UserService;
 use Doctrine\ORM\EntityManagerInterface;
+use Module\Task\Contract\TriggerInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
@@ -37,6 +38,7 @@ class UserServiceTest extends TestCase
             deletionBlockers: [],
             configService: $this->createStub(ConfigService::class),
             approvalProviders: [],
+            tasks: $this->createStub(TriggerInterface::class),
         );
     }
 

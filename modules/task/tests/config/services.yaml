@@ -6,6 +6,8 @@ services:
 
     Module\Task\Tests\Stub\Task: ~
 
+    Module\Task\Tests\Stub\WakeableTask: ~
+
     Module\Task\Tests\Stub\Action: ~
 
     stub.quick_action:
