@@ -9,7 +9,7 @@ final readonly class TrustConfig
     /**
      * @param array<string, int>   $pointsPerAction points awarded per unit of an action, overriding its descriptor
      * @param array<string, int>   $capsPerAction   most units of an action counted per member, overriding its descriptor
-     * @param array{int, int, int} $bandThresholds
+     * @param list<int>            $bandThresholds three values, ascending
      */
     public function __construct(
         public int $maxScore = 1000,
@@ -43,9 +43,7 @@ final readonly class TrustConfig
         if (count($bandThresholds) !== 3) {
             throw new InvalidArgumentException('bandThresholds must hold exactly three values.');
         }
-        $sorted = $bandThresholds;
-        sort($sorted);
-        if ($sorted !== $bandThresholds) {
+        if ($bandThresholds[0] > $bandThresholds[1] || $bandThresholds[1] > $bandThresholds[2]) {
             throw new InvalidArgumentException('bandThresholds must be in ascending order.');
         }
         foreach ($bandThresholds as $threshold) {

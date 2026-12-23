@@ -193,6 +193,28 @@ class ProfilesTest extends TestCase
         static::assertSame('JUG', $elif[0][17]);
     }
 
+    public function testALaterRowOfTheSameMemberFillsOnlyTheCellsLeftEmpty(): void
+    {
+        // Arrange
+        $table = new Table(['Mitglieds-Nr', 'Vorname', 'Nachname', 'E-Mail', 'Ort'], [
+            ['7', 'Ada', 'Berg', '',                'Berlin'],
+            ['8', 'Jon', 'Tal',  'jon@example.org', 'Bonn'],
+            ['7', 'Ada', 'Berg', 'ada@example.org', 'Hamburg'],
+        ]);
+
+        // Act
+        $merged = new Dfbnet()->normalise($table);
+
+        // Assert
+        static::assertSame(
+            [
+                ['7', 'Ada', 'Berg', 'ada@example.org', 'Berlin'],
+                ['8', 'Jon', 'Tal',  'jon@example.org', 'Bonn'],
+            ],
+            $merged->rows,
+        );
+    }
+
     public function testRowsSharingANumberButNotANameStaySeparateForTheCheckToReport(): void
     {
         // Arrange

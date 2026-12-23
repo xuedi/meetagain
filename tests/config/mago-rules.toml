@@ -20,8 +20,8 @@ combine-opening-tag-and-declare = true
 
 [linter]
 integrations = ["symfony", "php-unit"]
-# No `minimum-fail-level` here: the linter has no such config key (it silently ignores one) and
-# already exits non-zero on a warning by default. Only the analyzer needs it set, below.
+# No `minimum-fail-level` here: the linter has no such config key (it silently ignores one) and lets
+# a warning pass by default. `bin/mago.sh` passes the level on the command line instead.
 
 # Raised from default 12 - controllers, services and test classes legitimately accumulate methods
 [linter.rules.too-many-methods]
@@ -34,6 +34,10 @@ threshold = 20
 # Raised from default 15 - real code, not greenfield
 [linter.rules.cyclomatic-complexity]
 threshold = 150
+
+# Raised from default 100 - forms, migrations and controllers list fields and columns one per line
+[linter.rules.excessive-method-length]
+threshold = 200
 
 # Raised - entities with many fields are normal in this domain
 [linter.rules.too-many-properties]

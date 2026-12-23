@@ -80,8 +80,8 @@ final class ConfigStore implements ResetInterface
 
     /**
      * @param array<string, mixed> $payload
-     * @param array{int, int, int} $fallback
-     * @return array{int, int, int}
+     * @param list<int> $fallback
+     * @return list<int>
      */
     private function readThresholds(array $payload, array $fallback): array
     {

@@ -46,6 +46,11 @@ has_guard_rules() {
     return 1
 }
 
+# The linter passes on a warning unless told otherwise, and has no config key for it.
+if [ "$command" = 'lint' ]; then
+    set -- --minimum-fail-level warning "$@"
+fi
+
 run() {
     config="$1"
     shift
