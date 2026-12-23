@@ -5,7 +5,7 @@
 {% block body %}
 
     <section class="section">
-        <div class="container is-max-desktop mt-5">
+        <div class="container mt-5">
             {% embed '_components/info_layout.html.twig' with {key: 'error.info_500', link: {url: path('app_default'), label: 'error.info_500_link', icon: 'arrow-left'}, hideable: false} %}
                 {% block info_main %}
                     <h1 class="title is-5">

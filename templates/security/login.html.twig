@@ -6,7 +6,7 @@
 {% block body %}
 
     <section class="section">
-        <div class="container is-max-desktop mt-5">
+        <div class="container mt-5">
             {% set registerPath = path('app_register', registerRedirect ? {'redirect': registerRedirect} : {}) %}
             {% embed '_components/info_layout.html.twig' with {key: 'security.info_login', link: {url: registerPath, label: 'security.info_login_link', icon: 'arrow-right'}} %}
                 {% block info_main %}
