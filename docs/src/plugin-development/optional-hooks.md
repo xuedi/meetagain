@@ -17,6 +17,7 @@ Plugins implement additional interfaces only for the capabilities they need. Eac
 | `HeadHtmlProviderInterface`                                  | Add markup to the document `<head>`                   | `getHeadHtml()`                                        |
 | `Publisher\PageHeading\PageHeadingProviderInterface`         | Replace the heading of a core list page               | `getPageHeading()`                                     |
 | `Footer\BarProviderInterface`                                | Add a full-width bar under the footer columns         | `getFooterBarHtml()`                                   |
+| `CmsPage\NoteProviderInterface`                              | Add a note below the body of a CMS page               | `getNoteHtml()`                                        |
 | `Member\DirectoryCaptionProviderInterface`                   | Add a caption beside the member directory headline    | `getDirectoryCaptionHtml()`                            |
 | `MemberFilterInterface`                                      | Filter which members appear in lists                  | `getUserIds()`                                         |
 | `ModerationFilterInterface`                                  | Refuse a moderation action on a member                | `mayModerate()`                                        |
@@ -544,6 +545,22 @@ final readonly class FooterBar implements BarProviderInterface
     }
 }
 ```
+
+---
+
+### CmsPage\NoteProviderInterface
+
+**Purpose:** Put a small note below the body of a CMS page, such as when its text was last approved.
+
+**File:** `src/Publisher/CmsPage/NoteProviderInterface.php`
+
+**Tag:** auto-applied by `#[AutoconfigureTag]` on the interface - just implement it, no attribute needed.
+
+**When called:** Once per CMS page view, with the page id and the reader's locale. It runs outside the page's cached
+body, so it may change without clearing a cache, and has to be cheap for pages it says nothing about. All providers are
+unioned; `null` or an empty string contributes nothing. Core supplies the container.
+
+**The output is rendered unescaped.** Render it from a Twig template, which escapes for you.
 
 ---
 

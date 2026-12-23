@@ -23,6 +23,7 @@ class PluginRuntimeTest extends TestCase
             $this->createStub(PluginService::class),
             $this->createStub(Environment::class),
             array_map($this->stubProvider(...), $fragments),
+            [],
         );
 
         // Act

@@ -93,6 +93,8 @@ readonly class CmsService
             'description' => $this->excerpt($cms->getPageContent($locale)),
             'home' => $slug === self::HOME_SLUG,
             'body' => $body,
+            'pageId' => $pageId,
+            'locale' => $locale,
         ]);
 
         $response->setContent($content);

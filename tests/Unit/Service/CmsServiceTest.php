@@ -198,7 +198,18 @@ class CmsServiceTest extends TestCase
                     return $renderedBody;
                 }
                 static::assertSame('cms/index.html.twig', $name);
-                static::assertSame(['title' => $pageTitle, 'titlePlace' => '', 'description' => null, 'home' => false, 'body' => $renderedBody], $context);
+                static::assertSame(
+                    [
+                        'title' => $pageTitle,
+                        'titlePlace' => '',
+                        'description' => null,
+                        'home' => false,
+                        'body' => $renderedBody,
+                        'pageId' => 123,
+                        'locale' => 'en',
+                    ],
+                    $context,
+                );
                 return $expectedContent;
             });
 
@@ -428,7 +439,15 @@ class CmsServiceTest extends TestCase
         $twigMock
             ->expects($this->once())
             ->method('render')
-            ->with('cms/index.html.twig', ['title' => $pageTitle, 'titlePlace' => '', 'description' => null, 'home' => false, 'body' => $cachedBody])
+            ->with('cms/index.html.twig', [
+                'title' => $pageTitle,
+                'titlePlace' => '',
+                'description' => null,
+                'home' => false,
+                'body' => $cachedBody,
+                'pageId' => (int) $cmsMock->getId(),
+                'locale' => $locale,
+            ])
             ->willReturn($outerHtml);
 
         $subject = new CmsService(

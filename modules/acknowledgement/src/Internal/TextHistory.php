@@ -52,11 +52,14 @@ final readonly class TextHistory
         return $standing;
     }
 
+    public function introducedBy(Version $version, string $locale): Version
+    {
+        return array_last($this->sharingTheText($version, $locale)) ?? $version;
+    }
+
     private function isAskedOf(Version $version, string $locale): bool
     {
-        $introducedBy = array_last($this->sharingTheText($version, $locale));
-
-        return $introducedBy?->isConsentRequired() === true;
+        return $this->introducedBy($version, $locale)->isConsentRequired();
     }
 
     private function wasMandatory(int $versionId, string $locale): bool

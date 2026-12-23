@@ -3,6 +3,7 @@ profile_social:
     activity_page_unwatched: 'Stopped watching the page: %page%'
 
 review_page_version:
+    note_valid_since: 'Version %version%, valid since %date%'
     request: 'Please read the updated %page%'
     button_acknowledge: 'I have read it'
     button_decline: 'Decline'

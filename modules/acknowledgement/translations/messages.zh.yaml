@@ -3,6 +3,7 @@ profile_social:
     activity_page_unwatched: '停止监控页面：%page%'
 
 review_page_version:
+    note_valid_since: '第 %version% 版，自 %date% 起生效'
     request: '请阅读更新后的内容：%page%'
     button_acknowledge: '我已阅读'
     button_decline: '拒绝'
