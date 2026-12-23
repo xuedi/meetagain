@@ -37,7 +37,6 @@ readonly class ReferenceDataAnonymizer implements AnonymizerInterface
             Claim::reference('plugin_activation'),
             Claim::reference('plugin_settings'),
             Claim::reference('doctrine_migration_versions'),
-            Claim::reference('command_execution_log'),
             Claim::reference('mod_email_template'),
             Claim::reference('mod_email_template_translation'),
             Claim::reference('mod_geo_country'),
