@@ -4,7 +4,11 @@
 #
 # Recipes live in .just/, one file per group. This file keeps only the settings,
 # the shared variables every group file uses, and the ungrouped entry points.
+# A plugin ships its own recipes in plugins/<name>/just/.
 set dotenv-load
+
+# The glob import below needs just 1.60 and is still marked unstable there
+set unstable
 
 # Every recipe line runs through bin/just-shell, which hands it to output-filter once that is built
 set quiet
@@ -53,4 +57,4 @@ import '.just/checks.just'
 import '.just/fixing.just'
 import '.just/translations.just'
 import '.just/tools.just'
-import? '.just/local.just'
+import? glob 'plugins/*/just/*.just'

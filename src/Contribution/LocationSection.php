@@ -7,6 +7,7 @@ use App\Entity\User;
 use App\Filter\Event\EventFilterService;
 use App\Form\LocationType;
 use App\Item\Location\ChangeTarget;
+use App\Item\Location\ValueKeeper;
 use App\Repository\EventRepository;
 use App\Repository\LocationRepository;
 use Module\Proposal\Contract\Change\FieldChange;
@@ -17,13 +18,14 @@ readonly class LocationSection implements RowFormInterface
 {
     public const string TYPE = 'location';
 
-    private const array PROPOSABLE_FIELDS = ['name', 'description', 'street', 'city', 'postcode', 'longitude', 'latitude'];
+    private const array PROPOSABLE_FIELDS = ['name', 'description', 'street', ChangeTarget::FIELD_CITY, 'postcode', 'longitude', 'latitude'];
 
     public function __construct(
         private LocationRepository $locationRepo,
         private EventRepository $eventRepo,
         private EventFilterService $eventFilter,
         private ScopeFilterService $scope,
+        private ValueKeeper $valueKeeper,
     ) {}
 
     #[Override]
@@ -42,7 +44,7 @@ readonly class LocationSection implements RowFormInterface
     public function mayTouch(User $user, int|string $id): bool
     {
         $id = (int) $id;
-        if ($this->locationRepo->find($id) === null) {
+        if ($this->locationRepo->find($id) === null || $this->valueKeeper->find($id) !== null) {
             return false;
         }
 
@@ -99,7 +101,7 @@ readonly class LocationSection implements RowFormInterface
         $copy->setName((string) $venue->getName());
         $copy->setDescription((string) $venue->getDescription());
         $copy->setStreet((string) $venue->getStreet());
-        $copy->setCity((string) $venue->getCity());
+        $copy->setCityId($venue->getCityId());
         $copy->setPostcode((string) $venue->getPostcode());
         $copy->setLongitude($venue->getLongitude());
         $copy->setLatitude($venue->getLatitude());
@@ -112,11 +114,13 @@ readonly class LocationSection implements RowFormInterface
      */
     private function fieldValues(Location $venue): array
     {
+        $cityId = $venue->getCityId();
+
         return [
             'name' => $venue->getName(),
             'description' => $venue->getDescription(),
             'street' => $venue->getStreet(),
-            'city' => $venue->getCity(),
+            ChangeTarget::FIELD_CITY => $cityId === null ? null : (string) $cityId,
             'postcode' => $venue->getPostcode(),
             'longitude' => $venue->getLongitude(),
             'latitude' => $venue->getLatitude(),

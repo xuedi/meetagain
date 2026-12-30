@@ -42,8 +42,8 @@ final class DirectoryTest extends KernelTestCase
         $this->berlin = $places->city($this->germany, 2950159, 'Berlin', 3426354, ['en' => 'Berlin', 'es' => 'Berlín', 'zh' => '柏林']);
         $this->munich = $places->city($this->germany, 2867714, 'Munich', 1260391, ['en' => 'Munich', 'de' => 'München', 'fr' => 'Munich']);
         $this->berlinNewHampshire = $places->city($this->usa, 5083330, 'Berlin', 10051);
-        $this->springfieldIllinois = $places->city($this->usa, 4250542, 'Springfield', 116565);
-        $this->springfieldMissouri = $places->city($this->usa, 4409896, 'Springfield', 166810);
+        $this->springfieldIllinois = $places->city($this->usa, 4250542, 'Springfield', 116565, latitude: '39.8017200', longitude: '-89.6437100');
+        $this->springfieldMissouri = $places->city($this->usa, 4409896, 'Springfield', 166810, latitude: '37.2153300', longitude: '-93.2982400');
         $places->locate($this->munich, $places->state($this->germany, '02', 2951839, 'Bavaria', ['de' => 'Bayern']));
         $places->locate($this->springfieldIllinois, $places->state($this->usa, 'IL', 4896861, 'Illinois'));
     }
@@ -224,28 +224,31 @@ final class DirectoryTest extends KernelTestCase
     }
 
     /**
-     * @return iterable<string, array{string, list<string>}>
+     * @return iterable<string, array{string, float|null, float|null, int|null}>
      */
     public static function provideExactNames(): iterable
     {
-        yield 'every city of that name, most populous first' => ['Berlin', ['DE', 'US']];
-        yield 'letter case aside' => ['berlin', ['DE', 'US']];
-        yield 'a translated name' => ['München', ['DE']];
-        yield 'a name nobody carries' => ['Atlantis', []];
-        yield 'only the start of a name' => ['Ber', []];
+        yield 'the only city of that name' => ['Munich', null, null, 2867714];
+        yield 'letter case aside' => ['munich', null, null, 2867714];
+        yield 'a translated name' => ['München', null, null, 2867714];
+        yield 'the only one, however far away' => ['Munich', 1.0, 1.0, 2867714];
+        yield 'the nearest of several' => ['Springfield', 39.7, -89.6, 4250542];
+        yield 'the nearest of several, elsewhere' => ['Springfield', 37.3, -93.2, 4409896];
+        yield 'several, none of them near' => ['Springfield', 52.5, 13.4, null];
+        yield 'several without a position' => ['Springfield', null, null, null];
+        yield 'a name nobody carries' => ['Atlantis', null, null, null];
+        yield 'only the start of a name' => ['Mun', null, null, null];
+        yield 'no name' => [' ', null, null, null];
     }
 
-    /**
-     * @param list<string> $expected
-     */
     #[DataProvider('provideExactNames')]
-    public function testCitiesAreFoundByTheirExactName(string $name, array $expected): void
+    public function testACityIsFoundByItsExactNameAndThePosition(string $name, ?float $latitude, ?float $longitude, ?int $expected): void
     {
         // Act
-        $found = $this->directory->findCitiesNamed($name, 'en');
+        $found = $this->directory->findCityNamed($name, $latitude, $longitude, 'en');
 
         // Assert
-        self::assertSame($expected, array_map(static fn(CityView $city): string => $city->countryIso2, $found));
+        self::assertSame($expected, $found?->geonameId);
     }
 
     public function testCountriesAreOrderedByTheirLocalName(): void

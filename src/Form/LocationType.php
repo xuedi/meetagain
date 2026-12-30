@@ -42,10 +42,6 @@ class LocationType extends AbstractType
                 'label' => 'admin_location.form_label_street',
                 'constraints' => $this->requiredText(255),
             ])
-            ->add('city', options: [
-                'label' => 'admin_location.form_label_city',
-                'constraints' => $this->requiredText(32),
-            ])
             ->add('postcode', options: [
                 'label' => 'admin_location.form_label_postcode',
                 'constraints' => $this->requiredText(8),
@@ -61,11 +57,13 @@ class LocationType extends AbstractType
 
         if ($this->directory->hasCities()) {
             $location = $builder->getData();
-            $isNew = !$location instanceof Location || $location->getId() === null && $location->getCityId() === null;
+            $isNew = !$location instanceof Location || trim((string) $location->getName()) === '';
             $builder->add('cityId', CityType::class, [
-                'required' => false,
-                'search_label' => 'admin_location.form_label_city_place',
-                ...($isNew ? ['data' => $this->defaultCityId()] : []),
+                'required' => $isNew || $location->getCityId() !== null,
+                'search_label' => 'admin_location.form_label_city',
+                'help' => 'admin_location.form_help_city',
+                'overlay' => true,
+                ...($isNew && $location?->getCityId() === null ? ['data' => $this->defaultCityId()] : []),
             ]);
         }
     }

@@ -115,6 +115,7 @@ input[type="color"] {
     background: transparent;
 }
 .modal[popover]:popover-open { display: flex; }
+.city-overlay { --bulma-modal-content-width: 48rem; }
 .modal[popover] .modal-background { border: 0; padding: 0; cursor: default; }
 
 // An info button beside a field label, its icon as tall as the label text.

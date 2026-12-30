@@ -1,0 +1,18 @@
+{#
+    Location boxes -- every visible field the caller has not rendered yet, side by side, each in a box named after it
+
+    Used in:    admin/location/edit.html.twig, admin/event/_venue_modal.html.twig
+    Parameters: form (LocationType)
+#}
+<div class="columns">
+    {% for field in form|filter(field => not field.rendered and 'hidden' not in field.vars.block_prefixes) %}
+        <div class="column">
+            <fieldset class="field p-4 fieldset-default" style="height: 100%">
+                <legend class="px-2 has-text-weight-semibold is-size-7">{{ (field.search is defined ? field.search : field).vars.label|trans }}</legend>
+                {{ form_widget(field, {with_label: false}) }}
+                {{ form_help(field) }}
+                {{ form_errors(field) }}
+            </fieldset>
+        </div>
+    {% endfor %}
+</div>

@@ -97,7 +97,7 @@
                     {% endif %}
                 </div>
 
-                <div class="mt-5">
+                <div class="mt-5{% if form.location.vars.value and not form.onlineUrl.vars.value %} is-hidden{% endif %}" data-online-link data-venue-select="{{ form.location.vars.id }}">
                     {{ form_row(form.onlineUrl) }}
                 </div>
 
@@ -286,6 +286,7 @@
         <script src="{{ asset('js/admin/venue-quick-create.js') }}" defer></script>
     {% endif %}
     <script src="{{ asset('js/ballot-terms.js') }}" defer></script>
+    <script src="{{ asset('js/admin/online-link.js') }}" defer></script>
     <script src="{{ asset('js/admin/snippet-meter.js') }}" defer></script>
 
     <script type="text/javascript">

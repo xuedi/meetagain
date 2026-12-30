@@ -12,6 +12,8 @@ use App\Filter\Location\LocationFilterResult;
 use App\Item\Location\SuggestionTarget;
 use App\Repository\LocationRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Module\Geo\Contract\CityView;
+use Module\Geo\Contract\DirectoryInterface;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -19,6 +21,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 class SuggestionTargetTest extends TestCase
 {
+    private const int HAMBURG = 9;
+
     public function testAPayloadRoundTripsThroughADraft(): void
     {
         // Arrange
@@ -27,7 +31,6 @@ class SuggestionTargetTest extends TestCase
             'name' => 'Cafe Central',
             'description' => 'Corner table',
             'street' => 'Hauptstrasse 1',
-            'city' => 'Berlin',
             'postcode' => '10115',
             'longitude' => '13.4',
             'latitude' => '52.5',
@@ -39,6 +42,42 @@ class SuggestionTargetTest extends TestCase
 
         // Assert
         self::assertSame($payload, $target->toPayload($draft));
+    }
+
+    public function testAnOlderPayloadIsMatchedByTheNameOfItsCity(): void
+    {
+        // Arrange
+        $target = $this->makeTarget();
+
+        // Act
+        $draft = $target->fromPayload(['name' => 'Cafe Nord', 'postcode' => '20095', 'city' => 'Hamburg']);
+
+        // Assert
+        self::assertSame(self::HAMBURG, $target->toPayload($draft)['city_id']);
+        self::assertNull($target->validate($draft));
+    }
+
+    public function testAnOlderPayloadNamingAnUnknownCityWaitsForAChoice(): void
+    {
+        // Arrange
+        $target = $this->makeTarget();
+        $payload = ['name' => 'Cafe Nord', 'postcode' => '20095', 'city' => 'Atlantis'];
+
+        // Act
+        $error = $target->validate($target->fromPayload($payload));
+
+        // Assert
+        self::assertSame('location.validator_city_missing', $error);
+        self::assertContains(['label' => 'admin_location.form_label_city', 'value' => 'Atlantis'], $target->summaryRows($payload));
+    }
+
+    public function testTheSummaryNamesTheCity(): void
+    {
+        // Act
+        $rows = $this->makeTarget()->summaryRows(['name' => 'Cafe Nord', 'city_id' => self::HAMBURG]);
+
+        // Assert
+        self::assertContains(['label' => 'admin_location.form_label_city', 'value' => 'Hamburg'], $rows);
     }
 
     public function testAnEmptyCoordinateComesBackAsNullRatherThanAnEmptyString(): void
@@ -154,7 +193,19 @@ class SuggestionTargetTest extends TestCase
             $scope,
             $security,
             $translator,
+            $this->directory(),
         );
+    }
+
+    private function directory(): DirectoryInterface
+    {
+        $hamburg = new CityView(self::HAMBURG, 2911298, 'hamburg', 'DE', 'Hamburg', 'Germany', 53.55, 9.99, 'Europe/Berlin', 1739117);
+        $directory = $this->createStub(DirectoryInterface::class);
+        $directory->method('hasCities')->willReturn(true);
+        $directory->method('findCity')->willReturnCallback(static fn(int $id): ?CityView => $id === self::HAMBURG ? $hamburg : null);
+        $directory->method('findCityNamed')->willReturnCallback(static fn(string $name): ?CityView => $name === 'Hamburg' ? $hamburg : null);
+
+        return $directory;
     }
 
     private function draft(string $name, string $postcode): Location
@@ -163,7 +214,7 @@ class SuggestionTargetTest extends TestCase
         $draft->setName($name);
         $draft->setDescription('');
         $draft->setStreet('Hauptstrasse 1');
-        $draft->setCity('Berlin');
+        $draft->setCityId(self::HAMBURG);
         $draft->setPostcode($postcode);
 
         return $draft;

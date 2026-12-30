@@ -9,6 +9,7 @@ use Module\Geo\Internal\Entity\Country;
 use Module\Geo\Internal\Entity\District;
 use Module\Geo\Internal\Entity\State;
 use Module\Geo\Internal\Entity\Translation;
+use Module\Geo\Internal\Position;
 use Module\Geo\Internal\Repository\CityRepository;
 use Module\Geo\Internal\Repository\CountryRepository;
 use Module\Geo\Internal\Repository\DistrictRepository;
@@ -25,7 +26,6 @@ readonly class Loader
     private const array NOT_A_CITY = ['PPLX', 'PPLH', 'PPLQ', 'PPLW', 'PPLCH'];
     private const string DISTRICT_CODE = 'PPLX';
     private const string POPULATED_PLACE = 'P';
-    private const int EARTH_RADIUS_KM = 6371;
 
     public function __construct(
         private EntityManagerInterface $entityManager,
@@ -338,10 +338,11 @@ readonly class Loader
      */
     private function nearestLargerCity(array $points, float $latitude, float $longitude, int $population): ?int
     {
+        $position = new Position($latitude, $longitude);
         $nearest = null;
         $nearestKm = self::DISTRICT_RADIUS_KM;
         foreach ($points as $point) {
-            $km = $this->distanceKm($latitude, $longitude, $point['latitude'], $point['longitude']);
+            $km = $position->kmTo($point['latitude'], $point['longitude']);
             if ($point['population'] > $population && $km <= $nearestKm) {
                 $nearest = $point['id'];
                 $nearestKm = $km;
@@ -349,15 +350,6 @@ readonly class Loader
         }
 
         return $nearest;
-    }
-
-    private function distanceKm(float $fromLatitude, float $fromLongitude, float $toLatitude, float $toLongitude): float
-    {
-        $latitudeDelta = deg2rad($toLatitude - $fromLatitude);
-        $longitudeDelta = deg2rad($toLongitude - $fromLongitude);
-        $haversine = sin($latitudeDelta / 2) ** 2 + (cos(deg2rad($fromLatitude)) * cos(deg2rad($toLatitude)) * (sin($longitudeDelta / 2) ** 2));
-
-        return 2 * self::EARTH_RADIUS_KM * asin(min(1.0, sqrt($haversine)));
     }
 
     /**

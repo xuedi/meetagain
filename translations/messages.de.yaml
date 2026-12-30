@@ -1153,6 +1153,8 @@ location:
     validator_gone: 'Diesen Ort gibt es nicht mehr.'
     validator_blank: 'Dieses Feld darf nicht leer sein.'
     validator_unknown_field: 'Dieses Feld gehört nicht zu einem Ort.'
+    validator_city_missing: 'Wähle die Stadt dieses Ortes aus der Liste.'
+    validator_city_unknown: 'Diese Stadt steht nicht in der Städteliste. Lehne die Änderung ab und setze die Stadt direkt am Ort.'
 
 event_proposal:
     type_label: 'Veranstaltung'
@@ -1201,6 +1203,12 @@ city_picker:
     search_placeholder: 'Stadtnamen eingeben'
     no_results: 'Keine passende Stadt.'
     country_first_hint: 'Zuerst ein Land wählen'
+    cut_off_hint: 'Die %count% größten Städte, für weitere tippen'
+    none: 'Keine Stadt angegeben'
+    button_set: 'Stadt angeben'
+    button_change: 'Ändern'
+    button_apply: 'Übernehmen'
+    modal_title: 'Stadt auswählen'
 map:
     page_title: 'Terminkarte'
     meta_description: 'Kommende Termine auf einer Karte.'

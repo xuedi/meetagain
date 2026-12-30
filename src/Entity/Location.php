@@ -26,9 +26,6 @@ class Location
     #[ORM\Column(length: 255)]
     private ?string $street = null;
 
-    #[ORM\Column(length: 32)]
-    private ?string $city = null;
-
     #[ORM\Column(length: 8)]
     private ?string $postcode = null;
 
@@ -87,18 +84,6 @@ class Location
     public function setStreet(string $street): static
     {
         $this->street = $street;
-
-        return $this;
-    }
-
-    public function getCity(): ?string
-    {
-        return $this->city;
-    }
-
-    public function setCity(string $city): static
-    {
-        $this->city = $city;
 
         return $this;
     }

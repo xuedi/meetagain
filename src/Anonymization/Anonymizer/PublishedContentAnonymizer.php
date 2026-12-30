@@ -37,7 +37,7 @@ readonly class PublishedContentAnonymizer implements AnonymizerInterface
             Claim::columns('cms_link_name', kept: ['language', 'name']),
             Claim::columns('cms_menu_location'),
             Claim::columns('cms_title', kept: ['language', 'title']),
-            Claim::columns('location', kept: ['name', 'description', 'street', 'city', 'postcode', 'longitude', 'latitude']),
+            Claim::columns('location', kept: ['name', 'description', 'street', 'postcode', 'longitude', 'latitude']),
             Claim::columns('item_tag', kept: ['item_type', 'labels']),
             Claim::columns('item_tag_assignment', kept: ['item_type']),
             Claim::columns('image_location'),

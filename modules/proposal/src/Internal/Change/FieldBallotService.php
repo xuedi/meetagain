@@ -17,6 +17,7 @@ use Module\Ballot\Contract\SettlementMode;
 use Module\Ballot\Contract\TallyMode;
 use Module\Proposal\Contract\Change\ChangeInterface;
 use Module\Proposal\Contract\Change\FieldResolution;
+use Module\Proposal\Contract\Change\SoleReviewerTargetInterface;
 use Module\Proposal\Contract\Change\TargetProviderInterface;
 use Module\Proposal\Internal\ChangeException;
 use Module\Proposal\Internal\Entity\Change;
@@ -44,13 +45,18 @@ final readonly class FieldBallotService implements SettlementListenerInterface
         private BallotTermsType $ballotTerms,
     ) {}
 
+    public function isDecidedAlone(string $targetType): bool
+    {
+        return $this->targets->providerFor($targetType) instanceof SoleReviewerTargetInterface;
+    }
+
     /**
      * @param array<string, mixed> $terms as collected by BallotTermsType; empty means its defaults
      */
     public function open(string $targetType, int $targetId, string $field, User $steward, array $terms = []): int
     {
         $provider = $this->targets->providerFor($targetType);
-        if ($provider === null) {
+        if ($provider === null || $this->isDecidedAlone($targetType)) {
             throw new ChangeException('review.flash_ballot_impossible');
         }
 

@@ -1,12 +1,12 @@
 # Linters, static analysis and accessibility checks.
 
-# Run all tests and checks
+# Run all static checks
 [group('checks')]
 check: checkMago checkMagoFormat checkMagoAnalyze checkMagoGuard checkPluginIsolation checkContainerDeprecations checkAudit
     {{PHP}} composer validate --strict
     {{PHP}} php bin/check-get-routes.php
     {{PHP}} php bin/check-new-parentheses.php
-    echo "All tests and checks passed successfully"
+    echo "All static checks passed successfully"
 
 # Fail on any known security advisory against the locked Composer packages or the import map
 [group('checks')]

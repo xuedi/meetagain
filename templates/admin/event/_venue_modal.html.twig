@@ -10,6 +10,7 @@
     Parameters: venueForm (LocationType), form (EventType, for the target select id)
     Depends on: assets/js/admin/venue-quick-create.js
 #}
+{% set picker = location_picker() %}
 <div class="modal"
      id="venue-modal"
      data-create-url="{{ path('app_admin_location_quick_create') }}"
@@ -17,7 +18,10 @@
      data-new-label="{{ 'admin_event.venue_option_new'|trans }}"
      data-error-generic="{{ 'admin_event.venue_error_generic'|trans }}">
     <div class="modal-background" data-venue-close></div>
-    {{ form_start(venueForm, {'action': path('app_admin_location_quick_create'), 'attr': {'class': 'modal-card'}}) }}
+    {% if picker %}
+        {% include 'admin/location/_picker.html.twig' with {picker: picker} only %}
+    {% endif %}
+    {{ form_start(venueForm, {'action': path('app_admin_location_quick_create'), 'attr': {'class': 'modal-card' ~ (picker ? ' is-hidden')}}) }}
         <header class="modal-card-head">
             <p class="modal-card-title">{{ 'admin_event.venue_modal_title'|trans }}</p>
             <button class="delete" aria-label="close" type="button" data-venue-close></button>
@@ -40,16 +44,15 @@
 
             <div class="columns">
                 <div class="column is-6">
-                    {{ form_row(venueForm.city) }}
-                </div>
-                <div class="column is-3">
                     {{ form_row(venueForm.longitude) }}
                 </div>
-                <div class="column is-3">
+                <div class="column is-6">
                     {{ form_row(venueForm.latitude) }}
                 </div>
             </div>
-            {% if venueForm.cityId is defined %}{{ form_row(venueForm.cityId) }}{% endif %}
+
+            {% include 'admin/location/_boxes.html.twig' with {form: venueForm} only %}
+            {{ form_rest(venueForm) }}
 
         </section>
         <footer class="modal-card-foot">

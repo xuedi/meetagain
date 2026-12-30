@@ -46,7 +46,6 @@
             "postcode": "22305",
             "latitude": "53.5897",
             "longitude": "10.0436",
-            "city": "Hamburg",
             "city_geoname_id": 2911298,
             "city_name": "Hamburg",
             "country": "DE"
@@ -59,7 +58,6 @@
             "postcode": "22049",
             "latitude": "53.5786",
             "longitude": "10.0617",
-            "city": "Hamburg",
             "city_geoname_id": 2911298,
             "city_name": "Hamburg",
             "country": "DE"

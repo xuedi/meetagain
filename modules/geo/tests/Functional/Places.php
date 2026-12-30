@@ -36,8 +36,15 @@ final readonly class Places
     /**
      * @param array<string, string> $names
      */
-    public function city(Country $country, int $geonameId, string $asciiName, int $population, array $names = []): City
-    {
+    public function city(
+        Country $country,
+        int $geonameId,
+        string $asciiName,
+        int $population,
+        array $names = [],
+        string $latitude = '52.5243700',
+        string $longitude = '13.4105300',
+    ): City {
         $nameSlug = $this->slugs->of($asciiName);
         $city = new City(
             $country,
@@ -45,8 +52,8 @@ final readonly class Places
             $asciiName,
             $this->slugs->freeCitySlug($country, $nameSlug),
             $nameSlug,
-            '52.5243700',
-            '13.4105300',
+            $latitude,
+            $longitude,
             'Europe/Berlin',
             $population,
             'PPL',

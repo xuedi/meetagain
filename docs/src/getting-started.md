@@ -9,7 +9,7 @@ For production deployment, see [Hosting](hosting.md).
 ## Prerequisites
 
 - **Docker** and **Docker Compose** (v2)
-- **[just](https://github.com/casey/just)** command runner (`cargo install just` or via your package manager)
+- **[just](https://github.com/casey/just)** command runner, version 1.60 or newer (`cargo install just` or via your package manager)
 - A local hostname entry for `meetagain.local` (see [Local Hostname Setup](#local-hostname-setup))
 
 ---

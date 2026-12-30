@@ -4,6 +4,7 @@ namespace App\Service\Seo;
 
 use App\Entity\Event;
 use App\Entity\Host;
+use App\Item\Location\AddressFormatter;
 use App\Publisher\OrganizationSchema\OrganizationSchemaProviderInterface;
 use App\Service\Config\ConfigService;
 use App\Service\Event\ShareService;
@@ -26,6 +27,7 @@ final readonly class EventSchemaService
         private ClockInterface $clock,
         private EventCanonicalResolver $canonicalResolver,
         private ShareService $shareService,
+        private AddressFormatter $addresses,
     ) {}
 
     /**
@@ -87,7 +89,7 @@ final readonly class EventSchemaService
                     '@type' => 'PostalAddress',
                     'streetAddress' => $location->getStreet() ?? '',
                     'postalCode' => $location->getPostcode() ?? '',
-                    'addressLocality' => $location->getCity() ?? '',
+                    'addressLocality' => $this->addresses->cityName($location->getCityId(), $locale),
                 ],
             ];
 

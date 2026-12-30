@@ -22,11 +22,11 @@
                         <p class="has-text-grey">{{ 'review.empty_state'|trans }}</p>
                     {% else %}
                         {% for card in cards %}
-                            {{ include('@Proposal/change/_card.html.twig', {card: card, canReview: canReview and not card.isProposer, ownCard: canReview and card.isProposer, targetType: targetType, targetId: targetId, applyScope: applyScope}) }}
+                            {{ include('@Proposal/change/_card.html.twig', {card: card, canReview: canReview and not card.isProposer, ownCard: canReview and card.isProposer, targetType: targetType, targetId: targetId, applyScope: applyScope, mayOpenBallot: ballotTerms is not null}) }}
                         {% endfor %}
                     {% endif %}
 
-                    {% if canReview %}
+                    {% if ballotTerms is not null %}
                         <form method="post" action="{{ path('app_review_field_ballot_open', {targetType: targetType, targetId: targetId}) }}">
                             <input type="hidden" name="_token" value="{{ csrf_token('field_ballot' ~ targetType ~ targetId) }}">
                             <input type="hidden" name="field" value="" data-ballot-terms-field>
@@ -52,7 +52,7 @@
 {% endblock %}
 
 {% block javascripts %}
-    {% if canReview %}
+    {% if ballotTerms is not null %}
         <script src="{{ asset('js/ballot-terms.js') }}" defer></script>
     {% endif %}
 {% endblock %}

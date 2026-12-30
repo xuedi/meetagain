@@ -121,6 +121,14 @@ Confirming applies the winning value and **denies the same field on every other 
 which would otherwise sit pending against a value that has since changed. A tie is left alone: confirm refuses, and
 the row keeps its apply and deny buttons.
 
+## A target may leave the decision to one person
+
+`Change\SoleReviewerTargetInterface` marks a target whose reviewer decides alone, such as the owner of the row: no
+field can be put to the members, and a proposer sees only their own proposals on the diff page.
+
+`Change\JointTargetInterface` hands the fields of a proposal approved as a whole to the provider in one call, for a
+target where writing them one by one would notify or recompute once per field.
+
 ## A provider may offer a wider apply
 
 `Change\ScopedTargetInterface` lets a provider declare one extra scope for a target - a key and a pre-translated label

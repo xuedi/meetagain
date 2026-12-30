@@ -24,17 +24,31 @@ final class CityController extends AbstractController
     {
         $query = trim($request->query->getString('q'));
         $country = $request->query->getString('country');
+        $locale = $request->getLocale();
+        if ($query === '' && $country !== '') {
+            $cities = $this->directory->listLargestCities($country, DirectoryInterface::LIST_LIMIT + 1, $locale);
+
+            return $this->answer(array_slice($cities, 0, DirectoryInterface::LIST_LIMIT), count($cities) > DirectoryInterface::LIST_LIMIT);
+        }
         if (mb_strlen($query) < self::MIN_QUERY_LENGTH) {
-            return new JsonResponse([]);
+            return $this->answer([], false);
         }
 
-        $cities = $this->directory->searchCities($query, $country === '' ? null : $country, $request->getLocale());
+        return $this->answer($this->directory->searchCities($query, $country === '' ? null : $country, $locale), false);
+    }
 
-        return new JsonResponse(array_map(static fn(CityView $city): array => [
+    /**
+     * @param list<CityView> $cities
+     */
+    private function answer(array $cities, bool $cutOff): JsonResponse
+    {
+        $rows = array_map(static fn(CityView $city): array => [
             'id' => $city->id,
             'name' => $city->name,
             'country' => $city->countryIso2,
             'label' => $city->label(),
-        ], $cities));
+        ], $cities);
+
+        return new JsonResponse(['cities' => $rows, 'cutOff' => $cutOff]);
     }
 }

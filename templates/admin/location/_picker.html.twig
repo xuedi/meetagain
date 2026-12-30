@@ -1,0 +1,24 @@
+{#
+    Location picker -- the card that offers existing places before the form for an own one
+
+    The markup inside comes from the picker chain. It reports a choice with the `location:picked` event.
+
+    Used in:    admin/location/edit.html.twig, admin/event/_venue_modal.html.twig
+    Parameters: picker (string, markup from location_picker())
+    Depends on: assets/js/admin/location-picker.js or assets/js/admin/venue-quick-create.js
+#}
+<div class="modal-card location-picker" data-location-picker>
+    <header class="modal-card-head">
+        <p class="modal-card-title">{{ 'admin_location.picker_title'|trans }}</p>
+        <button class="delete" aria-label="{{ 'chrome.aria_close'|trans }}" type="button" data-venue-close></button>
+    </header>
+    <section class="modal-card-body">
+        {{ picker|raw }}
+    </section>
+    <footer class="modal-card-foot">
+        <button class="button" type="button" data-location-own>
+            <span class="icon"><i class="fa fa-plus"></i></span>
+            <span>{{ 'admin_location.picker_button_own'|trans }}</span>
+        </button>
+    </footer>
+</div>

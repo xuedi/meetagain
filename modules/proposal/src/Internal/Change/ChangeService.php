@@ -10,6 +10,7 @@ use InvalidArgumentException;
 use Module\Proposal\Contract\Change\ChangeInterface;
 use Module\Proposal\Contract\Change\FieldChange;
 use Module\Proposal\Contract\Change\FieldResolution;
+use Module\Proposal\Contract\Change\JointTargetInterface;
 use Module\Proposal\Contract\Change\PlaceBoundTargetInterface;
 use Module\Proposal\Contract\Change\PortableChange;
 use Module\Proposal\Contract\Change\ScopedTargetInterface;
@@ -154,8 +155,18 @@ readonly class ChangeService implements ChangeInterface
             }
         }
 
+        $values = [];
         foreach ($unresolved as $change) {
-            $provider->apply($proposal->getTargetId(), $change->field, $change->after);
+            $values[$change->field] = $change->after;
+        }
+        if ($provider instanceof JointTargetInterface) {
+            $provider->applyTogether($proposal->getTargetId(), $values);
+        }
+
+        foreach ($unresolved as $change) {
+            if (!$provider instanceof JointTargetInterface) {
+                $provider->apply($proposal->getTargetId(), $change->field, $change->after);
+            }
             $proposal->resolveField($change->field, FieldResolution::Applied);
         }
 

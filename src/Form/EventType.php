@@ -54,6 +54,12 @@ class EventType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $event = $options['data'] ?? null;
+        $locationLabels = $this->locationLabels($event);
+        $locationIds = [];
+        foreach (array_keys($locationLabels) as $locationId) {
+            $locationIds[] = (string) $locationId;
+        }
+
         $builder
             ->add('initial', HiddenType::class, [
                 'data' => true,
@@ -125,7 +131,8 @@ class EventType extends AbstractType
                 'label' => 'admin_event.form_label_location',
                 'required' => false,
                 'mapped' => false,
-                'choices' => $this->locationChoices($event),
+                'choices' => $locationIds,
+                'choice_label' => static fn(string $value): string => $locationLabels[$value],
                 'choice_translation_domain' => false,
                 'placeholder' => 'admin_event.form_placeholder_online',
                 'attr' => ['class' => 'is-fullwidth'],
@@ -253,20 +260,20 @@ class EventType extends AbstractType
     }
 
     /**
-     * @return array<string, string>
+     * @return array<array-key, string> label by choice value
      */
-    private function locationChoices(?Event $event): array
+    private function locationLabels(?Event $event): array
     {
-        $choices = [];
+        $labels = [];
         $visible = $this->locationRepository->findAllForAdmin($this->locationFilterService->getLocationIdFilter()->getLocationIds());
         foreach ($visible as $location) {
-            $choices[(string) $location->getName()] = (string) $location->getId();
+            $labels[(string) $location->getId()] = (string) $location->getName();
         }
 
         foreach ($this->locationChoices->availableFor($event) as $provider) {
-            $choices[$this->translator->trans($provider->getLabelKey())] = $provider->getValue();
+            $labels[$provider->getValue()] = $this->translator->trans($provider->getLabelKey());
         }
 
-        return $choices;
+        return $labels;
     }
 }
