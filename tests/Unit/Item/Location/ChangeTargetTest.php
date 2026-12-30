@@ -9,6 +9,7 @@ use App\EntityActionDispatcher;
 use App\Enum\EntityAction;
 use App\Filter\Admin\Location\AdminLocationListFilterService;
 use App\Item\Location\ChangeTarget;
+use App\Item\Location\ValueKeeper;
 use App\Repository\LocationRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -187,6 +188,7 @@ class ChangeTargetTest extends TestCase
             $security,
             $this->createStub(RouterInterface::class),
             $translator,
+            new ValueKeeper([]),
         );
     }
 

@@ -4,6 +4,7 @@ namespace Tests\Unit\Portability\Section;
 
 use App\Entity\Event;
 use App\Entity\Location;
+use App\Item\Location\ValueKeeper;
 use App\Portability\Cities;
 use App\Portability\Outcome;
 use App\Portability\Scope;
@@ -72,7 +73,10 @@ final class LocationsSectionTest extends SectionTestCase
         $em->method('getRepository')->willReturn($repository);
 
         // Act
-        $rows = new LocationsSection($em, $this->createStub(LocationRepository::class), $this->cities())->export(new Scope(eventIds: [1, 2]), $this->images());
+        $rows = new LocationsSection($em, $this->createStub(LocationRepository::class), $this->cities(), new ValueKeeper([]))->export(
+            new Scope(eventIds: [1, 2]),
+            $this->images(),
+        );
 
         // Assert
         static::assertSame([], $rows);
@@ -147,7 +151,7 @@ final class LocationsSectionTest extends SectionTestCase
         $repository = $this->createStub(LocationRepository::class);
         $repository->method('findBy')->willReturn($existing);
 
-        return new LocationsSection($this->entityManager($events), $repository, $this->cities());
+        return new LocationsSection($this->entityManager($events), $repository, $this->cities(), new ValueKeeper([]));
     }
 
     private function venueIn(string $city, string $street, string $postcode): Location

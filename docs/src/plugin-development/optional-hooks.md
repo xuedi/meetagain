@@ -39,6 +39,8 @@ Plugins implement additional interfaces only for the capabilities they need. Eac
 | `Module\Task\Contract\WakeableInterface`                     | Run a task at the moment its next work is due         | the same, and `nextDue()`                              |
 | `Module\Task\Contract\ActionInterface`                       | Offer an admin-started job on the Maintenance page    | `getParameters()`, `run()`                             |
 | `Item\Location\CityDefaultProviderInterface`                 | Pre-fill the city of a new location                   | `getDefaultCityId()`                                   |
+| `Item\Location\ValueKeeperInterface`                        | Keep a location's values outside its row              | `getNotice()`, `save()`, `getOriginal()`               |
+| `Item\Location\PickerInterface`                             | Offer existing places before the new-location form    | `render()`                                             |
 | `SecurityProviderInterface`                                  | Participate in live security event detection          | `observe()`, `scanRetrospective()`                     |
 | `DescriptorInterface`                                        | Add a settings section to your plugin's settings page | `getFormType()`, `createDefault()`, `applyForm()`      |
 | `ScopedDataInterface`                                        | Delete the rows you keep under a settings scope       | `purgeScope()`                                         |
@@ -1616,6 +1618,24 @@ final readonly class HomeCityDefault implements CityDefaultProviderInterface
 }
 ```
 
+### Item\Location\ValueKeeperInterface
+
+**Purpose:** Hold a location's values somewhere other than in its row, for example because they come from an external
+register or belong to somebody else.
+
+**Chain:** the first keeper with a non-null `getNotice()` takes the location; with no answer the row is edited as
+usual. For a kept location the admin form shows the notice and hands the edited values to `save()`, members cannot
+correct it, and an export uses `getOriginal()`. The caller never writes the row, so your keeper does when it wants the
+change to show.
+
+### Item\Location\PickerInterface
+
+**Purpose:** Let an organizer choose an existing place instead of typing a new location, on the add-location page and in
+the event form's quick-create dialog.
+
+**Chain:** first non-null markup wins; with no answer the form stands alone. The markup reports a choice with the
+bubbling browser event `location:picked`, whose `detail` holds the `id` and `name` of a location that exists by then.
+
 ---
 
 ## Data Hotfix
@@ -2136,6 +2156,9 @@ it directly, others only propose. If everyone with edit access writes directly, 
 6. **Badge your surfaces.** The Twig function `pending_change_proposals(targetType, targetId)`
    returns the pending count; link reviewers to
    `path('app_review_proposals', {targetType: ..., targetId: ...})` for the per-field diff page.
+
+Two optional interfaces change how a proposal is decided: `SoleReviewerTargetInterface` keeps it between the proposer
+and the reviewer, without a ballot, and `JointTargetInterface` receives all fields of an approved proposal in one call.
 
 Reference implementation: `Plugin\Glossary\Review\GlossaryChangeTarget` with the propose side in
 `Plugin\Glossary\Contribution\GlossarySection::changesFrom()`. The module's own documentation is

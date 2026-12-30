@@ -34,6 +34,7 @@ final readonly class ChangeTarget implements TargetProviderInterface
         private Security $security,
         private RouterInterface $router,
         private TranslatorInterface $translator,
+        private ValueKeeper $valueKeeper,
     ) {}
 
     #[Override]
@@ -137,7 +138,7 @@ final readonly class ChangeTarget implements TargetProviderInterface
 
     private function visibleLocation(int $targetId): ?Location
     {
-        if (!$this->filterService->isLocationAccessible($targetId)) {
+        if (!$this->filterService->isLocationAccessible($targetId) || $this->valueKeeper->find($targetId) !== null) {
             return null;
         }
 

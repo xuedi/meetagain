@@ -443,6 +443,8 @@ admin_location:
     form_label_longitude: 'Longitude'
     form_label_latitude: 'Latitude'
     swap_lat_lng: 'Trocar latitude e longitude'
+    picker_title: 'Adicionar um local'
+    picker_button_own: 'Adicionar o meu'
     flash_updated: 'Local atualizado com sucesso'
     flash_deleted: 'Local eliminado com sucesso'
     flash_created: 'Local criado com sucesso'

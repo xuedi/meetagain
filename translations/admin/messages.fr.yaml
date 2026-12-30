@@ -443,6 +443,8 @@ admin_location:
     form_label_longitude: 'Longitude'
     form_label_latitude: 'Latitude'
     swap_lat_lng: 'Inverser latitude et longitude'
+    picker_title: 'Ajouter un lieu'
+    picker_button_own: 'Ajouter le mien'
     flash_updated: 'Lieu mis à jour avec succès'
     flash_deleted: 'Lieu supprimé avec succès'
     flash_created: 'Lieu créé avec succès'

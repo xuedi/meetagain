@@ -1,6 +1,6 @@
 # One-time setup and the dev-environment reset modes.
 
-# Run once per clone, and again when a plugin adds recipes or commit hooks
+# Run once per clone, and again when a plugin adds commit hooks
 [group('development')]
 install: buildTools installPluginFiles
     git config core.hooksPath .githooks
@@ -8,7 +8,7 @@ install: buildTools installPluginFiles
     @echo "Pre-commit dispatcher activated. Scripts in bin/commit-hooks/ will run on every commit."
     @echo "Next, once per machine: just devCerts"
 
-# Copy the commit hooks and the plugin recipes into place
+# Copy the commit hooks into place
 [group('development')]
 installPluginFiles:
     mkdir -p bin/commit-hooks
@@ -16,8 +16,6 @@ installPluginFiles:
     cp tests/config/commit-hooks/*.bash bin/commit-hooks/
     for hook in plugins/*/commit-hooks/*.bash; do if [ -f "$hook" ]; then cp "$hook" bin/commit-hooks/; fi; done
     chmod +x bin/commit-hooks/*.bash
-    cat /dev/null > .just/local.just
-    for recipes in plugins/*/just/*.just; do if [ -f "$recipes" ]; then cat "$recipes" >> .just/local.just; fi; done
 
 # Give this clone its own APP_SECRET_BOX_KEY in .env.local, which no dev reset overwrites
 [group('development')]

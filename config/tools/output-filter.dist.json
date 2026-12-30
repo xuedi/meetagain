@@ -120,13 +120,6 @@
             ]
         },
         {
-            "label": "Collect plugin recipes",
-            "commands": [
-                "cat /dev/null > .just/local.just",
-                "for recipes in plugins/*/just/*.just; do *"
-            ]
-        },
-        {
             "label": "Validate composer.json",
             "commands": ["PHP composer validate --strict --quiet"]
         },

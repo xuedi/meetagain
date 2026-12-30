@@ -9,6 +9,9 @@
  * validation runs before the POST. The response either carries the new venue (inserted into
  * the dropdown and selected) or a field-keyed error map rendered under the inputs.
  *
+ * When a picker is there, the modal starts with it and shows the form behind "Add my own". Its
+ * `location:picked` event selects the chosen venue, which is added to the dropdown when it is new there.
+ *
  * Loaded in:  templates/admin/event/edit.html.twig, new.html.twig
  * Used by:    templates/admin/event/_venue_modal.html.twig
  * Depends on: ma-fetch.js (maFetch)
@@ -19,7 +22,8 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!modal) return;
 
     const select = document.getElementById(modal.dataset.targetSelect);
-    const form = modal.querySelector('form');
+    const form = modal.querySelector('form.modal-card');
+    const picker = modal.querySelector('[data-location-picker]');
     const globalError = modal.querySelector('[data-venue-global-error]');
     if (!select || !form) return;
 
@@ -37,9 +41,28 @@ document.addEventListener('DOMContentLoaded', function () {
 
     select.appendChild(sentinel);
 
+    function showForm(isShown) {
+        if (!picker) return;
+
+        picker.classList.toggle('is-hidden', isShown);
+        form.classList.toggle('is-hidden', !isShown);
+    }
+
+    function selectVenue(id, name) {
+        const isListed = Array.from(select.options).some(option => option.value === String(id));
+        if (!isListed) {
+            select.insertBefore(new Option(name, id), sentinel);
+        }
+
+        select.value = String(id);
+        previousValue = select.value;
+        closeModal();
+    }
+
     function openModal() {
+        showForm(false);
         modal.classList.add('is-active');
-        const firstInput = form.querySelector('input, textarea');
+        const firstInput = (picker || form).querySelector('input, textarea');
         if (firstInput) firstInput.focus();
     }
 
@@ -91,22 +114,19 @@ document.addEventListener('DOMContentLoaded', function () {
         trigger.addEventListener('click', closeModal);
     });
 
+    if (picker) {
+        picker.querySelector('[data-location-own]').addEventListener('click', () => showForm(true));
+        picker.addEventListener('location:picked', event => selectVenue(event.detail.id, event.detail.name));
+    }
+
     form.addEventListener('submit', function (event) {
         event.preventDefault();
         clearErrors();
 
         maFetch(form.action, false, new FormData(form))
             .then(function (payload) {
-                const option = document.createElement('option');
-                option.value = payload.id;
-                option.textContent = payload.name;
-                select.insertBefore(option, sentinel);
-
-                select.value = String(payload.id);
-                previousValue = select.value;
-
+                selectVenue(payload.id, payload.name);
                 form.reset();
-                closeModal();
             })
             .catch(function (error) {
                 showErrors(error.payload);

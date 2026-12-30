@@ -39,11 +39,17 @@ final class ChangeController extends AbstractController
         $proposals = $this->service->pendingFor($targetType, $targetId);
         $canReview = $this->service->canReviewTarget($targetType, $targetId, (int) $user->getId());
         $ballots = $this->fieldBallots->unresolvedByField($targetType, $targetId, (int) $user->getId());
+        $isDecidedAlone = $this->fieldBallots->isDecidedAlone($targetType);
+        $mayOpenBallot = $canReview && !$isDecidedAlone;
         $cards = [];
         $isProposerOfAny = false;
         foreach ($proposals as $proposal) {
             $isProposer = $proposal->proposerId === $user->getId();
             $isProposerOfAny = $isProposerOfAny || $isProposer;
+            if ($isDecidedAlone && !$canReview && !$isProposer) {
+                continue;
+            }
+
             $cards[] = [
                 'proposal' => $proposal,
                 'rows' => $this->withBallots($proposal->rows, $ballots),
@@ -56,7 +62,7 @@ final class ChangeController extends AbstractController
         }
 
         return $this->render('@Proposal/change/proposals.html.twig', [
-            'ballotTerms' => $canReview ? $this->createForm(BallotTermsType::class, null, [
+            'ballotTerms' => $mayOpenBallot ? $this->createForm(BallotTermsType::class, null, [
                     'mode' => FieldBallotService::DEFAULT_MODE,
                     'notice' => $this->translator->trans('review.ballot_terms_notice'),
                 ])->createView() : null,

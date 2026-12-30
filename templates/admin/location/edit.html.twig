@@ -1,9 +1,13 @@
 {% extends 'admin/base.html.twig' %}
 
 {% set has_map = location.latitude is not null and location.longitude is not null and show_osm() %}
+{% set picker = location.id is null and not form.vars.submitted ? location_picker() : null %}
 
 {% block javascripts %}
     {{ parent() }}
+    {% if picker %}
+        <script src="{{ asset('js/admin/location-picker.js') }}" defer></script>
+    {% endif %}
     {% if has_map %}
         <script src="{{ asset('js/vendor/leaflet.js') }}"></script>
         <script src="{{ asset('js/osm-map.js') }}" defer></script>
@@ -40,7 +44,49 @@
             } only %}
         {% endif %}
 
+        {% if keeperNotice|default(null) %}
+            <article class="message is-info">
+                <div class="message-body">{{ keeperNotice }}</div>
+            </article>
+        {% endif %}
+
+        {% if picker %}
+            <div class="modal" id="location-picker-modal" data-edit-url="{{ path('app_admin_location_edit', {id: 0}) }}">
+                <div class="modal-background" data-venue-close></div>
+                {% include 'admin/location/_picker.html.twig' with {picker: picker} only %}
+            </div>
+        {% endif %}
+
         {{ form_start(form) }}
+        {{ form_errors(form) }}
+
+        {% set placement %}
+            <div class="columns is-vcentered is-mobile">
+                <div class="column is-5">
+                    {{ form_row(form.longitude) }}
+                </div>
+                <div class="column is-2 has-text-centered">
+                    <button type="button"
+                            id="swap-lat-lng"
+                            class="button is-small is-light"
+                            title="{{ 'admin_location.swap_lat_lng'|trans }}"
+                            aria-label="{{ 'admin_location.swap_lat_lng'|trans }}">
+                        <span class="icon"><i class="fa fa-exchange"></i></span>
+                    </button>
+                </div>
+                <div class="column is-5">
+                    {{ form_row(form.latitude) }}
+                </div>
+            </div>
+
+            {% if form.createdAt is defined %}
+                {{ form_row(form.createdAt) }}
+            {% endif %}
+
+            {% if form.user is defined %}
+                {{ form_row(form.user) }}
+            {% endif %}
+        {% endset %}
 
         <div class="columns">
             <div class="column is-8">
@@ -58,35 +104,11 @@
 
                 {{ form_row(form.city) }}
                 {% if form.cityId is defined %}{{ form_row(form.cityId) }}{% endif %}
+                {{ form_rest(form) }}
             </div>
 
             <div class="column is-4">
-                <div class="columns is-vcentered is-mobile">
-                    <div class="column is-5">
-                        {{ form_row(form.longitude) }}
-                    </div>
-                    <div class="column is-2 has-text-centered">
-                        <button type="button"
-                                id="swap-lat-lng"
-                                class="button is-small is-light"
-                                title="{{ 'admin_location.swap_lat_lng'|trans }}"
-                                aria-label="{{ 'admin_location.swap_lat_lng'|trans }}">
-                            <span class="icon"><i class="fa fa-exchange"></i></span>
-                        </button>
-                    </div>
-                    <div class="column is-5">
-                        {{ form_row(form.latitude) }}
-                    </div>
-                </div>
-
-                {% if form.createdAt is defined %}
-                    {{ form_row(form.createdAt) }}
-                {% endif %}
-
-                {% if form.user is defined %}
-                    {{ form_row(form.user) }}
-                {% endif %}
-
+                {{ placement }}
                 {% if has_map %}
                     <div class="mt-3" id="osm-map"
                          data-osm-map

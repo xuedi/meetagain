@@ -76,7 +76,7 @@
                                 <a class="tag is-warning is-light mr-2" href="{{ path('app_ballot_show', {id: ballot.id}) }}">
                                     {{ 'review.ballot_tied'|trans }}
                                 </a>
-                            {% else %}
+                            {% elseif mayOpenBallot %}
                                 <button data-action="proposal-ballot-open" type="button"
                                         class="button is-small mr-2"
                                         data-ballot-terms-open="field-ballot-modal"

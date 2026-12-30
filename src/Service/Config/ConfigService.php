@@ -281,6 +281,11 @@ readonly class ConfigService
         $this->cache->delete(self::CACHE_KEY_PREFIX . $name);
     }
 
+    public function forget(string $name): void
+    {
+        $this->cache->delete(self::CACHE_KEY_PREFIX . $name);
+    }
+
     public function getInt(string $name, int $default): int
     {
         $value = $this->getCachedValue($name);

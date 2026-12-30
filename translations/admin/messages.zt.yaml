@@ -443,6 +443,8 @@ admin_location:
     form_label_longitude: '經度'
     form_label_latitude: '緯度'
     swap_lat_lng: '交換經緯度'
+    picker_title: '新增地點'
+    picker_button_own: '新增自己的地點'
     flash_updated: '場地已更新'
     flash_deleted: '場地已刪除'
     flash_created: '場地已建立'

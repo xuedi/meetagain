@@ -8,6 +8,7 @@ use App\Contribution\ScopeFilterService;
 use App\Entity\Location;
 use App\Entity\User;
 use App\Filter\Event\EventFilterService;
+use App\Item\Location\ValueKeeper;
 use App\Repository\EventRepository;
 use App\Repository\LocationRepository;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -51,7 +52,7 @@ class LocationSectionTest extends TestCase
         $eventFilter = $this->createStub(EventFilterService::class);
         $eventFilter->method('getAccessibleEventIds')->willReturn($carriedByVisibleEvent ? [1] : []);
 
-        return new LocationSection($locationRepo, $eventRepo, $eventFilter, new ScopeFilterService([$this->filter($inScope)]));
+        return new LocationSection($locationRepo, $eventRepo, $eventFilter, new ScopeFilterService([$this->filter($inScope)]), new ValueKeeper([]));
     }
 
     private function filter(bool $allows): ScopeFilterInterface

@@ -5,6 +5,7 @@ namespace App\Portability\Section;
 use App\Entity\Event;
 use App\Entity\Location;
 use App\Entity\User;
+use App\Item\Location\ValueKeeper;
 use App\Portability\Cities;
 use App\Portability\ImageWriterInterface;
 use App\Portability\ImportContext;
@@ -23,6 +24,7 @@ readonly class LocationsSection implements SectionInterface
         private EntityManagerInterface $em,
         private LocationRepository $locationRepository,
         private Cities $cities,
+        private ValueKeeper $valueKeeper,
     ) {}
 
     #[Override]
@@ -56,6 +58,7 @@ readonly class LocationsSection implements SectionInterface
                 continue;
             }
 
+            $location = $this->valueKeeper->find($locationId)?->getOriginal($locationId) ?? $location;
             $rows[$locationId] = [
                 'ref' => $locationId,
                 'title' => $location->getName(),

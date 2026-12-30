@@ -443,6 +443,8 @@ admin_location:
     form_label_longitude: 'Longitude'
     form_label_latitude: 'Latitude'
     swap_lat_lng: 'Swap latitude and longitude'
+    picker_title: 'Add a location'
+    picker_button_own: 'Add my own'
     flash_updated: 'Venue updated successfully'
     flash_deleted: 'Venue deleted successfully'
     flash_created: 'Venue created successfully'

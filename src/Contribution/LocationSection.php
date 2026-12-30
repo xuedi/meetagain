@@ -7,6 +7,7 @@ use App\Entity\User;
 use App\Filter\Event\EventFilterService;
 use App\Form\LocationType;
 use App\Item\Location\ChangeTarget;
+use App\Item\Location\ValueKeeper;
 use App\Repository\EventRepository;
 use App\Repository\LocationRepository;
 use Module\Proposal\Contract\Change\FieldChange;
@@ -24,6 +25,7 @@ readonly class LocationSection implements RowFormInterface
         private EventRepository $eventRepo,
         private EventFilterService $eventFilter,
         private ScopeFilterService $scope,
+        private ValueKeeper $valueKeeper,
     ) {}
 
     #[Override]
@@ -42,7 +44,7 @@ readonly class LocationSection implements RowFormInterface
     public function mayTouch(User $user, int|string $id): bool
     {
         $id = (int) $id;
-        if ($this->locationRepo->find($id) === null) {
+        if ($this->locationRepo->find($id) === null || $this->valueKeeper->find($id) !== null) {
             return false;
         }
 

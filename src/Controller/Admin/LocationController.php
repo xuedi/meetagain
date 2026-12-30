@@ -9,11 +9,13 @@ use App\Admin\Top\Actions\AdminTopActionButton;
 use App\Admin\Top\AdminTop;
 use App\Admin\Top\Infos\AdminTopInfoHtml;
 use App\Entity\Location;
+use App\Entity\User;
 use App\EntityActionDispatcher;
 use App\Enum\EntityAction;
 use App\Filter\Admin\Location\AdminLocationListFilterService;
 use App\Form\LocationType;
 use App\Item\Location\ChangeTarget;
+use App\Item\Location\ValueKeeper;
 use App\Repository\LocationRepository;
 use App\Security\Permission\Attribute\PermissionAttribute;
 use App\Service\Event\EventService;
@@ -27,6 +29,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -40,6 +43,7 @@ final class LocationController extends AbstractController implements AdminNaviga
         private readonly EntityActionDispatcher $entityActionDispatcher,
         private readonly AdminLocationListFilterService $locationFilterService,
         private readonly ChangeInterface $changeProposalService,
+        private readonly ValueKeeper $valueKeeper,
         private readonly TranslatorInterface $translator,
     ) {}
 
@@ -78,7 +82,7 @@ final class LocationController extends AbstractController implements AdminNaviga
     }
 
     #[Route('/{id}/edit', name: 'app_admin_location_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, Location $location, EntityManagerInterface $entityManager): Response
+    public function edit(Request $request, Location $location, EntityManagerInterface $entityManager, #[CurrentUser] User $user): Response
     {
         $this->denyAccessUnlessGranted(PermissionAttribute::LOCATION_UPDATE, $location);
 
@@ -86,10 +90,19 @@ final class LocationController extends AbstractController implements AdminNaviga
             throw $this->createNotFoundException('Location not found in current context.');
         }
 
-        $form = $this->createForm(LocationType::class, $location);
+        $locationId = (int) $location->getId();
+        $keeper = $this->valueKeeper->find($locationId);
+        $edited = $keeper === null ? $location : clone $location;
+        $form = $this->createForm(LocationType::class, $edited);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            if ($keeper !== null) {
+                $this->addFlash('success', $keeper->save($locationId, $edited, $user));
+
+                return $this->redirectToRoute('app_admin_location_edit', ['id' => $locationId]);
+            }
+
             $entityManager->flush();
 
             $this->entityActionDispatcher->dispatch(EntityAction::UpdateLocation, $location->getId());
@@ -105,6 +118,7 @@ final class LocationController extends AbstractController implements AdminNaviga
             'active' => 'location',
             'location' => $location,
             'form' => $form,
+            'keeperNotice' => $keeper?->getNotice($locationId),
             'events_using_location' => $eventsUsingLocation,
             'adminTop' => $this->buildEditTop($location, count($eventsUsingLocation)),
         ]);
