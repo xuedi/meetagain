@@ -74,6 +74,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         function cancel() {
             trigger.value = previousValue;
+            trigger.dispatchEvent(new Event('change'));
             close();
         }
 

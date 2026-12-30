@@ -55,7 +55,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         select.value = String(id);
-        previousValue = select.value;
+        select.dispatchEvent(new Event('change'));
         closeModal();
     }
 
