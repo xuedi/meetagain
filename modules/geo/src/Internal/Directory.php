@@ -73,16 +73,16 @@ class Directory implements DirectoryInterface, ResetInterface
         }
 
         $ids = $this->cities->searchIds($name, $this->slugs->of($name), $countryIso2, self::SEARCH_LIMIT);
-        $views = $this->findCities($ids, $locale);
 
-        $found = [];
-        foreach ($ids as $id) {
-            if (isset($views[$id])) {
-                $found[] = $views[$id];
-            }
-        }
+        return $this->findCitiesInOrder($ids, $locale);
+    }
 
-        return $found;
+    #[Override]
+    public function listLargestCities(string $countryIso2, int $limit, string $locale): array
+    {
+        $ids = $this->cities->findLargestIds($countryIso2, $limit);
+
+        return $this->findCitiesInOrder($ids, $locale);
     }
 
     #[Override]
@@ -167,10 +167,20 @@ class Directory implements DirectoryInterface, ResetInterface
         }
 
         $ids = $this->cities->findIdsByNameSlug($nameSlug);
-        $views = $this->findCities($ids, $locale);
+
+        return $this->findCitiesInOrder($ids, $locale);
+    }
+
+    /**
+     * @param list<int> $cityIds
+     * @return list<CityView>
+     */
+    private function findCitiesInOrder(array $cityIds, string $locale): array
+    {
+        $views = $this->findCities($cityIds, $locale);
 
         $found = [];
-        foreach ($ids as $id) {
+        foreach ($cityIds as $id) {
             if (isset($views[$id])) {
                 $found[] = $views[$id];
             }

@@ -78,6 +78,7 @@ class CityType extends AbstractType
         $view->vars['search_url'] = $this->urlGenerator->generate('app_geo_cities');
         $view->vars['no_results'] = 'city_picker.no_results';
         $view->vars['country_first_hint'] = 'city_picker.country_first_hint';
+        $view->vars['list_limit'] = DirectoryInterface::LIST_LIMIT;
         $view->vars['overlay'] = $options['overlay'];
         $view->vars['list_size'] = self::LIST_SIZE;
         $view->vars['no_browser_autofill'] = self::NO_BROWSER_AUTOFILL;

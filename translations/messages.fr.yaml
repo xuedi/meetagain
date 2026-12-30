@@ -1213,6 +1213,7 @@ city_picker:
     search_placeholder: 'Saisissez le nom d''une ville'
     no_results: 'Aucune ville ne correspond.'
     country_first_hint: 'Choisis d''abord un pays'
+    cut_off_hint: 'Les %count% plus grandes villes, saisis un nom pour en trouver d''autres'
     none: 'Aucune ville indiquée'
     button_set: 'Indiquer une ville'
     button_change: 'Modifier'

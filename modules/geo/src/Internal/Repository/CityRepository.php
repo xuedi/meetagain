@@ -126,6 +126,28 @@ class CityRepository extends ServiceEntityRepository
     }
 
     /**
+     * @return list<int>
+     */
+    public function findLargestIds(string $countryIso2, int $limit): array
+    {
+        $rows = $this
+            ->createQueryBuilder('c')
+            ->select('c.id')
+            ->join('c.country', 'co')
+            ->where('co.iso2 = :iso2')
+            ->setParameter('iso2', strtoupper($countryIso2))
+            ->orderBy('c.population', SortDirection::Descending)
+            ->addOrderBy('c.id', SortDirection::Ascending)
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getArrayResult();
+
+        $ids = array_column($rows, 'id');
+
+        return array_map(intval(...), $ids);
+    }
+
+    /**
      * @param list<int> $cityIds
      * @param list<string> $languages
      * @return array<int, array<string, string>> name per language, keyed by city id

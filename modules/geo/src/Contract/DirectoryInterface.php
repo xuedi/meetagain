@@ -9,6 +9,7 @@ namespace Module\Geo\Contract;
 interface DirectoryInterface
 {
     public const int SEARCH_LIMIT = 10;
+    public const int LIST_LIMIT = 50;
     public const int SAME_PLACE_KM = 50;
 
     public function hasCities(): bool;
@@ -33,6 +34,11 @@ interface DirectoryInterface
      * @return list<CityView>
      */
     public function searchCities(string $query, ?string $countryIso2, string $locale): array;
+
+    /**
+     * @return list<CityView> most populous first
+     */
+    public function listLargestCities(string $countryIso2, int $limit, string $locale): array;
 
     /**
      * The only city any of whose names is the given name; of several the one nearest to the position, within

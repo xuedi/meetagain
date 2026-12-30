@@ -1,7 +1,8 @@
 {#
     City Picker form theme -- renders App\Form\CityType: two columns, each a search box filtering a list box under it.
-    The country box filters the country list in the browser; the city box asks the geo module's city search and
-    lists the matches, and stays locked until a country is chosen. Picking a city fills the hidden id the form
+    The country box filters the country list in the browser; the city list starts with the country's
+    largest cities, the city box replaces them with matches from the geo module's city search, and both stay locked until
+    a country is chosen. Picking a city fills the hidden id the form
     submits; typing clears it again, so a city the directory does not know never reaches the server. The city box and
     its list carry no name and a neutral id. Every visible control names a valid autocomplete field that is no address
     (no_browser_autofill): browsers skip `off` for address autofill, but leave a field alone whose declared type they
@@ -53,6 +54,7 @@
     <div class="city-picker" data-city-picker
          data-city-picker-url="{{ search_url }}"
          data-city-picker-empty="{{ no_results|trans }}"
+         data-city-picker-cut-off="{{ 'city_picker.cut_off_hint'|trans({'%count%': list_limit}) }}"
          data-city-picker-locked="{{ country_first_hint|trans }}">
         <div class="columns is-variable is-2 mb-0">
             <div class="column">

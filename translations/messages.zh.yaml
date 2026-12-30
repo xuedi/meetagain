@@ -1203,6 +1203,7 @@ city_picker:
     search_placeholder: '输入城市名称'
     no_results: '没有匹配的城市。'
     country_first_hint: '请先选择国家'
+    cut_off_hint: '仅显示最大的 %count% 个城市，输入名称可查找更多'
     none: '未设置城市'
     button_set: '设置城市'
     button_change: '更改'

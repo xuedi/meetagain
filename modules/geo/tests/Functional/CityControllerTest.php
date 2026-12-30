@@ -3,6 +3,7 @@
 namespace Module\Geo\Tests\Functional;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Module\Geo\Contract\DirectoryInterface;
 use Module\Geo\Internal\Slugs;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -45,7 +46,7 @@ final class CityControllerTest extends WebTestCase
         $this->client->request('GET', '/en/geo/cities?q=ber');
 
         // Assert
-        self::assertSame(['Berlin, Germany', 'Berlin, United States'], array_column($this->json(), 'label'));
+        self::assertSame(['Berlin, Germany', 'Berlin, United States'], array_column($this->cities(), 'label'));
     }
 
     public function testTheSearchIsScopedToTheChosenCountry(): void
@@ -57,7 +58,7 @@ final class CityControllerTest extends WebTestCase
         $this->client->request('GET', '/en/geo/cities?q=ber&country=US');
 
         // Assert
-        self::assertSame(['US'], array_column($this->json(), 'country'));
+        self::assertSame(['US'], array_column($this->cities(), 'country'));
     }
 
     public function testNamesFollowThePageLocale(): void
@@ -69,7 +70,7 @@ final class CityControllerTest extends WebTestCase
         $this->client->request('GET', '/de/geo/cities?q=ber&country=DE');
 
         // Assert
-        self::assertSame(['Berlin, Deutschland'], array_column($this->json(), 'label'));
+        self::assertSame(['Berlin, Deutschland'], array_column($this->cities(), 'label'));
     }
 
     public function testTheLabelNamesTheStateToTellCitiesOfOneNameApart(): void
@@ -81,7 +82,7 @@ final class CityControllerTest extends WebTestCase
         $this->client->request('GET', '/en/geo/cities?q=spring&country=US');
 
         // Assert
-        self::assertSame(['Springfield, Missouri, United States', 'Springfield, Illinois, United States'], array_column($this->json(), 'label'));
+        self::assertSame(['Springfield, Missouri, United States', 'Springfield, Illinois, United States'], array_column($this->cities(), 'label'));
     }
 
     public function testTheLabelLeavesOutAStateNamedLikeTheCity(): void
@@ -93,7 +94,7 @@ final class CityControllerTest extends WebTestCase
         $this->client->request('GET', '/en/geo/cities?q=hamb');
 
         // Assert
-        self::assertSame(['Hamburg, Germany'], array_column($this->json(), 'label'));
+        self::assertSame(['Hamburg, Germany'], array_column($this->cities(), 'label'));
     }
 
     public function testAQueryTooShortAnswersNothing(): void
@@ -105,7 +106,54 @@ final class CityControllerTest extends WebTestCase
         $this->client->request('GET', '/en/geo/cities?q=b');
 
         // Assert
-        self::assertSame([], $this->json());
+        self::assertSame([], $this->cities());
+    }
+
+    public function testWithoutAQueryACountryListsItsCitiesMostPopulousFirst(): void
+    {
+        // Arrange
+        $this->loginMember();
+
+        // Act
+        $this->client->request('GET', '/en/geo/cities?q=&country=DE');
+
+        // Assert
+        self::assertSame(['Berlin, Germany', 'Hamburg, Germany'], array_column($this->cities(), 'label'));
+        self::assertFalse($this->json()['cutOff']);
+    }
+
+    public function testACountryWithMoreCitiesThanTheLimitIsCutOffAtTheSmallest(): void
+    {
+        // Arrange
+        $container = self::getContainer();
+        $places = new Places($container->get(EntityManagerInterface::class), $container->get(Slugs::class));
+        $france = $places->country('FR', 'FRA', 3017382, 'France', 66987244);
+        for ($number = 0; $number <= DirectoryInterface::LIST_LIMIT; ++$number) {
+            $places->city($france, 9000000 + $number, 'Ville ' . $number, 1000 + $number);
+        }
+        $this->loginMember();
+
+        // Act
+        $this->client->request('GET', '/en/geo/cities?country=FR');
+
+        // Assert
+        $names = array_column($this->cities(), 'name');
+        self::assertCount(DirectoryInterface::LIST_LIMIT, $names);
+        self::assertSame('Ville ' . DirectoryInterface::LIST_LIMIT, $names[0]);
+        self::assertNotContains('Ville 0', $names);
+        self::assertTrue($this->json()['cutOff']);
+    }
+
+    public function testWithoutAQueryAndACountryNothingIsListed(): void
+    {
+        // Arrange
+        $this->loginMember();
+
+        // Act
+        $this->client->request('GET', '/en/geo/cities');
+
+        // Assert
+        self::assertSame([], $this->cities());
     }
 
     private function loginMember(): void
@@ -115,6 +163,14 @@ final class CityControllerTest extends WebTestCase
 
     /**
      * @return list<array<string, mixed>>
+     */
+    private function cities(): array
+    {
+        return $this->json()['cities'];
+    }
+
+    /**
+     * @return array{cities: list<array<string, mixed>>, cutOff: bool}
      */
     private function json(): array
     {

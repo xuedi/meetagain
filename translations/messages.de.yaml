@@ -1203,6 +1203,7 @@ city_picker:
     search_placeholder: 'Stadtnamen eingeben'
     no_results: 'Keine passende Stadt.'
     country_first_hint: 'Zuerst ein Land wählen'
+    cut_off_hint: 'Die %count% größten Städte, für weitere tippen'
     none: 'Keine Stadt angegeben'
     button_set: 'Stadt angeben'
     button_change: 'Ändern'

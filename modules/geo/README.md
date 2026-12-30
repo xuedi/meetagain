@@ -96,8 +96,8 @@ a venue page: it waits for the general attributions page.
 
 Everything outside the module talks to `Module\Geo\Contract\`, and the module offers no chain: `DirectoryInterface`
 looks cities up and searches them, lists countries and counts cities per country, returning readonly views.
-`hasCities()` says whether anything is imported. The city field's autocomplete endpoint reads through the same
-directory, requires a login, and ignores a query shorter than `CityController::MIN_QUERY_LENGTH`. The Maintenance
+`hasCities()` says whether anything is imported. The city field's endpoint reads through the same directory
+and requires a login: without a query it lists a country's largest cities, up to `LIST_LIMIT`. The Maintenance
 page carries the `geo-import` action, with the step's progress and every dataset's count.
 
 ## Moving data between instances
