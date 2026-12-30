@@ -13,7 +13,10 @@
     "rules": [
         {
             "label": "Stop containers",
-            "commands": ["DOCKER down", "DOCKER --profile metrics down"]
+            "commands": [
+                "DOCKER down",
+                "DOCKER --profile metrics down"
+            ]
         },
         {
             "label": "Reset generated files",
@@ -27,7 +30,18 @@
         },
         {
             "label": "Start containers",
-            "commands": ["DOCKER up -d"]
+            "commands": [
+                "mkdir -p var/cache/test var/cache/test_modules var/test-storage",
+                "DOCKER up -d"
+            ]
+        },
+        {
+            "label": "Start metrics stack",
+            "commands": ["DOCKER --profile metrics up -d *"]
+        },
+        {
+            "label": "Stop metrics stack",
+            "commands": ["DOCKER --profile metrics stop *"]
         },
         {
             "label": "Prepare storage",
@@ -68,6 +82,10 @@
             ]
         },
         {
+            "label": "Switch plugins off",
+            "commands": ["PHP php bin/console app:plugin:toggle off*"]
+        },
+        {
             "label": "Reset database",
             "commands": [
                 "PHP php bin/console doctrine:database:drop --force --if-exists",
@@ -79,27 +97,20 @@
             "commands": ["PHP php bin/console doctrine:migrations:migrate *"]
         },
         {
-            "label": "Seed email templates",
-            "commands": ["PHP php bin/console app:email-templates:seed"]
+            "label": "Seed base data",
+            "commands": [
+                "PHP php bin/console app:email-templates:seed",
+                "PHP php bin/console app:install:seed*",
+                "PHP php bin/console app:data-hotfix:baseline*"
+            ]
         },
         {
-            "label": "Record data hotfixes",
-            "commands": ["PHP php bin/console app:data-hotfix:baseline -q"]
-        },
-        {
-            "label": "Seed install baseline",
-            "commands": ["PHP php bin/console app:install:seed*"]
-        },
-        {
-            "label": "Reset security state",
-            "commands": ["PHP php bin/console app:security:reset-state"]
+            "label": "Load sample geo data",
+            "commands": ["PHP php bin/console app:geo:import all --source=modules/geo/tests/Sample*"]
         },
         {
             "label": "Clear caches",
-            "commands": [
-                "PHP composer dump-autoload",
-                "PHP php bin/console cache:pool:clear --all -q"
-            ]
+            "commands": ["PHP composer dump-autoload"]
         },
         {
             "label": "Build tools",
@@ -120,12 +131,11 @@
             ]
         },
         {
-            "label": "Validate composer.json",
-            "commands": ["PHP composer validate --strict --quiet"]
-        },
-        {
-            "label": "Vendor matches composer.lock",
-            "commands": ["PHP composer install --dry-run *"]
+            "label": "Check Composer packages",
+            "commands": [
+                "PHP composer validate --strict --quiet",
+                "PHP composer install --dry-run *"
+            ]
         },
         {
             "label": "Preflight",
@@ -176,11 +186,14 @@
             "commands": ["curl -sS -X DELETE http://localhost:8025/api/v1/messages"]
         },
         {
-            "label": "Stage coverage badge",
-            "commands": ["git add tests/badge/coverage.svg"]
+            "label": "Update coverage badge",
+            "commands": [
+                "PHP php bin/console app:badge:generate",
+                "git add tests/badge/coverage.svg"
+            ]
         },
         {
-            "label": "Prepare reports",
+            "label": "Prepare test run",
             "commands": [
                 "mkdir -p tests/reports/*",
                 "PHP mkdir -p tests/reports/*"
@@ -207,15 +220,13 @@
             "commands": ["PHP_COVERAGE sh -c 'vendor/bin/paratest *"]
         },
         {
-            "label": "Generate coverage badge",
-            "commands": ["PHP php bin/console app:badge:generate"]
-        },
-        {
             "label": "Rebuild PHP image",
             "commands": ["DOCKER build --no-cache php"]
         }
     ],
     "fold": [
+        "PHP php bin/console app:security:reset-state",
+        "PHP php bin/console cache:pool:clear --all -q",
         "PHP mkdir -p var/log",
         "PHP touch var/log/dev.log",
         "PHP truncate -s 0 var/log/dev.log",
@@ -229,20 +240,25 @@
         "echo*",
         "printf *",
         "clear",
+        "PHP php bin/console",
         "PHP php bin/console *",
+        "bin/test-lock *just *",
         "DOCKER exec php bash",
         "DB mariadb *",
         "PHP vendor/bin/phpunit *",
-        "PHP_RUN=\"PHP\" tests/bin/module-db.sh*",
+        "PHP_RUN=\"PHP\" *tests/bin/module-db.sh*",
         "PHP sh -c 'vendor/bin/paratest *",
-        "PHP vendor/bin/mago *",
+        "PHP sh bin/mago.sh *",
         "PHP php bin/check-*",
         "PHP composer validate --strict",
         "cd bin/tools && cargo test *",
         "bin/commit-hooks.sh",
         "bin/tools/bin/leak-guard",
-        "PHP composer show --outdated",
-        "for locale in en de zh fr es; do *",
+        "PHP composer audit *",
+        "PHP composer show *",
+        "PHP composer outdated*",
+        "PHP composer update*",
+        "for locale in *; do *",
         "DOCKER run --rm pa11y *",
         "DOCKER run --rm sitespeed",
         "DOCKER run --rm -e K6_WEB_DASHBOARD_EXPORT=* loadtest run *",

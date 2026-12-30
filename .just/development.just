@@ -46,8 +46,7 @@ devCertsFirefox:
     @CA="$(mkcert -CAROOT)/rootCA.pem"; found=0; for p in ~/.mozilla/firefox/*/ ~/.config/mozilla/firefox/*/; do [ -f "$p/cert9.db" ] || continue; found=1; certutil -d sql:"$p" -D -n "mkcert development CA" >/dev/null 2>&1 || true; certutil -d sql:"$p" -A -t "C,," -n "mkcert development CA" -i "$CA" && echo "trusted in $p"; done; [ "$found" = 1 ] || echo "no Firefox profile found - nothing to do"
     @echo "Restart Firefox to pick this up."
 
-# Shared reset sequence used by devModeImport and the recipes plugins contribute: switches the named plugins on
-# and leaves the excluded ones out of the build
+# Shared reset sequence of the devMode recipes - switches the named plugins on and leaves the excluded ones out of the build
 [group('development')]
 devModeReset plugins='' exclude='':
     {{JUST}} dockerStop

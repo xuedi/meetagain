@@ -15,8 +15,7 @@ testUnit +parameter='':
     @echo
     @echo
 
-# Run the module suites: core and modules only, no plugins, on a schema-only database that is
-# rebuilt when test-stamp says its inputs changed
+# Run the module suites - core and modules only, no plugins, on a schema-only database rebuilt when its inputs changed
 [group('testing')]
 testModules +parameter='':
     @bin/test-lock {{JUST}} _testModules {{parameter}}
