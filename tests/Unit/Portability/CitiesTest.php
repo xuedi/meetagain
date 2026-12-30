@@ -50,6 +50,14 @@ final class CitiesTest extends TestCase
         yield 'an unknown city is dropped and counted' => [['city_geoname_id' => 1], null, [Outcome::Dropped->value => 1]];
         yield 'a row without a city' => [['city_geoname_id' => null], null, []];
         yield 'an older archive without the field' => [[], null, []];
+        yield 'an older archive naming the city as text' => [['city' => 'Berlin'], self::CITY_ID, [Outcome::Matched->value => 1]];
+        yield 'an older archive naming an unknown city' => [['city' => 'Atlantis'], null, [Outcome::Dropped->value => 1]];
+        yield 'the id wins over the text' => [['city_geoname_id' => 1, 'city' => 'Berlin'], null, [Outcome::Dropped->value => 1]];
+        yield 'the position travels with the text' => [
+            ['city' => 'Springfield', 'latitude' => '39.8', 'longitude' => '-89.6'],
+            self::CITY_ID,
+            [Outcome::Matched->value => 1],
+        ];
     }
 
     /**
@@ -77,6 +85,10 @@ final class CitiesTest extends TestCase
         $directory = self::createStub(DirectoryInterface::class);
         $directory->method('findCity')->willReturnCallback(static fn(int $id): ?CityView => $id === self::CITY_ID ? $berlin : null);
         $directory->method('findCityByGeonameId')->willReturnCallback(static fn(int $id): ?CityView => $id === self::BERLIN ? $berlin : null);
+
+        $directory->method('findCityNamed')->willReturnCallback(static fn(string $name, ?float $latitude): ?CityView => $name === 'Berlin' || $latitude === 39.8
+            ? $berlin
+            : null);
 
         return $directory;
     }

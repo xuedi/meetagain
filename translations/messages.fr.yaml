@@ -1163,6 +1163,8 @@ location:
     validator_gone: 'Ce lieu n''existe plus.'
     validator_blank: 'Ce champ ne peut pas être vide.'
     validator_unknown_field: 'Ce champ n''appartient pas à un lieu.'
+    validator_city_missing: 'Choisis la ville de ce lieu dans la liste.'
+    validator_city_unknown: 'Cette ville n''est pas dans la liste des villes. Refuse la modification et choisis la ville sur le lieu lui-même.'
 
 event_proposal:
     type_label: 'Événement'
@@ -1211,6 +1213,11 @@ city_picker:
     search_placeholder: 'Saisissez le nom d''une ville'
     no_results: 'Aucune ville ne correspond.'
     country_first_hint: 'Choisis d''abord un pays'
+    none: 'Aucune ville indiquée'
+    button_set: 'Indiquer une ville'
+    button_change: 'Modifier'
+    button_apply: 'Appliquer'
+    modal_title: 'Choisir une ville'
 map:
     page_title: 'Carte des événements'
     meta_description: 'Les prochains événements sur une carte.'

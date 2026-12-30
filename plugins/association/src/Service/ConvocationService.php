@@ -8,6 +8,7 @@ use App\DateFormat\Styles;
 use App\DateFormat\TimeStyle;
 use App\Entity\User;
 use App\Filter\Event\EventFilterService;
+use App\Item\Location\AddressFormatter;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Module\Email\Contract\BlocklistInterface;
@@ -52,6 +53,7 @@ readonly class ConvocationService
         private Environment $twig,
         private EntityManagerInterface $entityManager,
         private ClockInterface $clock,
+        private AddressFormatter $addresses,
     ) {}
 
     /**
@@ -589,7 +591,7 @@ readonly class ConvocationService
             'locale' => $locale,
             'startsAt' => $startsAt === null ? null : $styles->format($startsAt, Kind::DateTime, $locale),
             'respondBy' => $respondBy === null ? null : $styles->format($respondBy, Kind::Date, $locale),
-            'venue' => $this->venue($assembly),
+            'venue' => $this->venue($assembly, $locale),
             'conveners' => $conveners,
             'majority' => $parameters->votes->majorityFor($kind, $assembly->getBody(), true),
             'quorumPercent' => $parameters->votes->quorumFor($assembly->getBody(), true),
@@ -599,7 +601,7 @@ readonly class ConvocationService
     /**
      * @return list<string>|null
      */
-    private function venue(Assembly $assembly): ?array
+    private function venue(Assembly $assembly, string $locale): ?array
     {
         if ($assembly->isBoard()) {
             $place = trim((string) $assembly->getPlace());
@@ -611,10 +613,6 @@ readonly class ConvocationService
             return null;
         }
 
-        return array_values(array_filter([
-            $location->getName(),
-            $location->getStreet(),
-            trim(sprintf('%s %s', (string) $location->getPostcode(), (string) $location->getCity())),
-        ]));
+        return $this->addresses->lines($location, $locale);
     }
 }

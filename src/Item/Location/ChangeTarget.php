@@ -12,6 +12,7 @@ use App\Filter\Admin\Location\AdminLocationListFilterService;
 use App\Repository\LocationRepository;
 use App\Security\Permission\Attribute\PermissionAttribute;
 use Doctrine\ORM\EntityManagerInterface;
+use Module\Geo\Contract\DirectoryInterface;
 use Module\Proposal\Contract\Change\TargetProviderInterface;
 use Override;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -21,9 +22,11 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 final readonly class ChangeTarget implements TargetProviderInterface
 {
     public const string TARGET_TYPE = 'location';
+    public const string FIELD_CITY = 'cityId';
 
-    private const array FIELDS = ['name', 'description', 'street', 'city', 'postcode', 'longitude', 'latitude'];
-    private const array REQUIRED_FIELDS = ['name', 'description', 'street', 'city', 'postcode'];
+    private const string LEGACY_CITY_FIELD = 'city';
+    private const array FIELDS = ['name', 'description', 'street', self::FIELD_CITY, self::LEGACY_CITY_FIELD, 'postcode', 'longitude', 'latitude'];
+    private const array REQUIRED_FIELDS = ['name', 'description', 'street', self::FIELD_CITY, self::LEGACY_CITY_FIELD, 'postcode'];
 
     public function __construct(
         private EntityManagerInterface $em,
@@ -35,6 +38,7 @@ final readonly class ChangeTarget implements TargetProviderInterface
         private RouterInterface $router,
         private TranslatorInterface $translator,
         private ValueKeeper $valueKeeper,
+        private DirectoryInterface $directory,
     ) {}
 
     #[Override]
@@ -68,13 +72,21 @@ final readonly class ChangeTarget implements TargetProviderInterface
     #[Override]
     public function getFieldLabel(string $field): string
     {
-        return in_array($field, self::FIELDS, true) ? $this->translator->trans('admin_location.form_label_' . $field) : $field;
+        return match (true) {
+            $field === self::FIELD_CITY => $this->translator->trans('admin_location.form_label_city'),
+            in_array($field, self::FIELDS, true) => $this->translator->trans('admin_location.form_label_' . $field),
+            default => $field,
+        };
     }
 
     #[Override]
     public function formatValue(string $field, ?string $value): string
     {
-        return $value ?? '';
+        if ($field !== self::FIELD_CITY || $value === null || $value === '') {
+            return $value ?? '';
+        }
+
+        return $this->directory->findCity((int) $value, $this->translator->getLocale())?->label() ?? $value;
     }
 
     #[Override]
@@ -100,7 +112,8 @@ final readonly class ChangeTarget implements TargetProviderInterface
     #[Override]
     public function validate(int $targetId, string $field, ?string $value): ?string
     {
-        if ($this->visibleLocation($targetId) === null) {
+        $location = $this->visibleLocation($targetId);
+        if ($location === null) {
             return $this->translator->trans('location.validator_gone');
         }
 
@@ -108,9 +121,14 @@ final readonly class ChangeTarget implements TargetProviderInterface
             return $this->translator->trans('location.validator_unknown_field');
         }
 
-        $isRequired = in_array($field, self::REQUIRED_FIELDS, true);
+        $text = trim((string) $value);
+        if ($text === '') {
+            return in_array($field, self::REQUIRED_FIELDS, true) ? $this->translator->trans('location.validator_blank') : null;
+        }
 
-        return $isRequired && trim((string) $value) === '' ? $this->translator->trans('location.validator_blank') : null;
+        $isCity = in_array($field, [self::FIELD_CITY, self::LEGACY_CITY_FIELD], true);
+
+        return $isCity && $this->cityId($location, $field, $text) === null ? $this->translator->trans('location.validator_city_unknown') : null;
     }
 
     #[Override]
@@ -125,7 +143,7 @@ final readonly class ChangeTarget implements TargetProviderInterface
             'name' => $location->setName((string) $value),
             'description' => $location->setDescription((string) $value),
             'street' => $location->setStreet((string) $value),
-            'city' => $location->setCity((string) $value),
+            self::FIELD_CITY, self::LEGACY_CITY_FIELD => $location->setCityId($this->cityId($location, $field, (string) $value)),
             'postcode' => $location->setPostcode((string) $value),
             'longitude' => $location->setLongitude($value === '' ? null : $value),
             'latitude' => $location->setLatitude($value === '' ? null : $value),
@@ -134,6 +152,24 @@ final readonly class ChangeTarget implements TargetProviderInterface
 
         $this->em->flush();
         $this->entityActionDispatcher->dispatch(EntityAction::UpdateLocation, $targetId);
+    }
+
+    private function cityId(Location $location, string $field, string $value): ?int
+    {
+        $locale = $this->translator->getLocale();
+        if ($field === self::FIELD_CITY) {
+            return $this->directory->findCity((int) $value, $locale)?->id;
+        }
+
+        $latitude = $location->getLatitude();
+        $longitude = $location->getLongitude();
+
+        return $this->directory->findCityNamed(
+            $value,
+            $latitude === null ? null : (float) $latitude,
+            $longitude === null ? null : (float) $longitude,
+            $locale,
+        )?->id;
     }
 
     private function visibleLocation(int $targetId): ?Location

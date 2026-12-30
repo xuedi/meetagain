@@ -18,7 +18,7 @@ readonly class LocationSection implements RowFormInterface
 {
     public const string TYPE = 'location';
 
-    private const array PROPOSABLE_FIELDS = ['name', 'description', 'street', 'city', 'postcode', 'longitude', 'latitude'];
+    private const array PROPOSABLE_FIELDS = ['name', 'description', 'street', ChangeTarget::FIELD_CITY, 'postcode', 'longitude', 'latitude'];
 
     public function __construct(
         private LocationRepository $locationRepo,
@@ -101,7 +101,7 @@ readonly class LocationSection implements RowFormInterface
         $copy->setName((string) $venue->getName());
         $copy->setDescription((string) $venue->getDescription());
         $copy->setStreet((string) $venue->getStreet());
-        $copy->setCity((string) $venue->getCity());
+        $copy->setCityId($venue->getCityId());
         $copy->setPostcode((string) $venue->getPostcode());
         $copy->setLongitude($venue->getLongitude());
         $copy->setLatitude($venue->getLatitude());
@@ -114,11 +114,13 @@ readonly class LocationSection implements RowFormInterface
      */
     private function fieldValues(Location $venue): array
     {
+        $cityId = $venue->getCityId();
+
         return [
             'name' => $venue->getName(),
             'description' => $venue->getDescription(),
             'street' => $venue->getStreet(),
-            'city' => $venue->getCity(),
+            ChangeTarget::FIELD_CITY => $cityId === null ? null : (string) $cityId,
             'postcode' => $venue->getPostcode(),
             'longitude' => $venue->getLongitude(),
             'latitude' => $venue->getLatitude(),

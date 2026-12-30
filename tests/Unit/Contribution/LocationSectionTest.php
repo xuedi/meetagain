@@ -11,8 +11,10 @@ use App\Filter\Event\EventFilterService;
 use App\Item\Location\ValueKeeper;
 use App\Repository\EventRepository;
 use App\Repository\LocationRepository;
+use Module\Proposal\Contract\Change\FieldChange;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Form\FormInterface;
 
 class LocationSectionTest extends TestCase
 {
@@ -39,6 +41,22 @@ class LocationSectionTest extends TestCase
         yield 'a venue offered in the member own listing' => [true, false, true, true];
         yield 'reachable by both routes' => [true, true, true, true];
         yield 'reachable by neither route' => [true, false, false, false];
+    }
+
+    public function testAnotherCityIsProposedByItsId(): void
+    {
+        // Arrange
+        $form = $this->createStub(FormInterface::class);
+        $form->method('getData')->willReturn(new Location()->setCityId(9));
+
+        // Act
+        $changes = $this->section(true, true, true)->changesFrom(7, $form);
+
+        // Assert
+        self::assertEquals(
+            [new FieldChange('cityId', null, '9')],
+            array_values(array_filter($changes, static fn(FieldChange $change): bool => $change->before !== $change->after)),
+        );
     }
 
     private function section(bool $exists, bool $carriedByVisibleEvent, bool $inScope): LocationSection

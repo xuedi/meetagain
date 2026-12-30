@@ -10,13 +10,17 @@ use App\Service\Config\ConfigService;
 use App\Service\Event\ShareService;
 use App\Service\Seo\UrlOwnerService;
 use App\ValueObject\ShareLink;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Tests\Unit\Stubs\BuildsAddresses;
 use Tests\Unit\Stubs\EventStub;
 
 class ShareServiceTest extends TestCase
 {
+    use BuildsAddresses;
+
     public function testTheShareUrlPointsAtTheViewedOccurrenceOnItsOwnerHost(): void
     {
         // Arrange
@@ -121,7 +125,9 @@ class ShareServiceTest extends TestCase
         self::assertSame('https://www.google.com/maps/dir/?api=1&destination=52.5162%2C13.3777', $links['directions']->url);
     }
 
-    public function testMapLinksFallBackToTheAddressWithoutCoordinates(): void
+    #[TestWith(['de', 'M%C3%BCnchen'])]
+    #[TestWith(['en', 'Munich'])]
+    public function testMapLinksFallBackToTheAddressWithoutCoordinates(string $locale, string $city): void
     {
         // Arrange
         $service = $this->makeService();
@@ -129,11 +135,14 @@ class ShareServiceTest extends TestCase
         $event->setLocation($this->makeLocation(null, null));
 
         // Act
-        $links = $this->indexByKey($service->buildSheet($event, 'en')->mapLinks);
+        $links = $this->indexByKey($service->buildSheet($event, $locale)->mapLinks);
 
         // Assert
-        self::assertSame('https://www.openstreetmap.org/search?query=Cafe%20Central%2C%20Hauptstr.%201%2C%2010115%20Berlin', $links['osm']->url);
-        self::assertSame('https://www.google.com/maps/dir/?api=1&destination=Cafe%20Central%2C%20Hauptstr.%201%2C%2010115%20Berlin', $links['directions']->url);
+        self::assertSame('https://www.openstreetmap.org/search?query=Cafe%20Central%2C%20Hauptstr.%201%2C%2080331%20' . $city, $links['osm']->url);
+        self::assertSame(
+            'https://www.google.com/maps/dir/?api=1&destination=Cafe%20Central%2C%20Hauptstr.%201%2C%2080331%20' . $city,
+            $links['directions']->url,
+        );
     }
 
     public function testAnEventWithoutALocationHasNoMapLinks(): void
@@ -212,7 +221,7 @@ class ShareServiceTest extends TestCase
             ? sprintf('/%s/event/%d/share/qr.png', $parameters['_locale'] ?? 'en', $parameters['id'])
             : sprintf('/%s/event/%d', $parameters['_locale'] ?? 'en', $parameters['id']));
 
-        return new ShareService(new UrlOwnerService($config, [$provider]), $urlGenerator, $cache ?? new ArrayAdapter());
+        return new ShareService(new UrlOwnerService($config, [$provider]), $urlGenerator, $this->addresses(), $cache ?? new ArrayAdapter());
     }
 
     private function makeEvent(int $id, string $title, string $teaser = ''): Event
@@ -232,8 +241,8 @@ class ShareServiceTest extends TestCase
         $location = new Location();
         $location->setName('Cafe Central');
         $location->setStreet('Hauptstr. 1');
-        $location->setPostcode('10115');
-        $location->setCity('Berlin');
+        $location->setPostcode('80331');
+        $location->setCityId(self::MUNICH);
         $location->setLatitude($latitude);
         $location->setLongitude($longitude);
 

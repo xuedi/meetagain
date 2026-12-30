@@ -9,10 +9,14 @@
  * the directory returned. Arrow down moves from a box into its list; Enter in a box picks the
  * first match.
  *
+ * A `[data-city-overlay]` block holds such a picker in a popover modal, working on a draft id. Apply
+ * copies the draft into the form's own hidden id and names the city on the page; closing the modal
+ * any other way puts the lists back to where they were when it opened.
+ *
  * Loaded in:  templates/base.html.twig (all pages), App\AssetMapper\AppBundle::SOURCES
  * Used by:    templates/_form/city.html.twig ([data-city-picker], [data-city-picker-country-filter],
  *             [data-city-picker-country], [data-city-picker-search], [data-city-picker-results],
- *             [data-city-picker-id])
+ *             [data-city-picker-id], [data-city-overlay] and its -name, -open, -value, -apply parts)
  * Depends on: ma-fetch.js (maFetch)
  */
 
@@ -118,5 +122,59 @@ document.addEventListener('DOMContentLoaded', function () {
 
         results.addEventListener('change', chooseCity);
         lock();
+    });
+
+    document.querySelectorAll('[data-city-overlay]').forEach((overlay) => {
+        const modal = overlay.querySelector('[popover]');
+        if (!modal) return;
+
+        const name = overlay.querySelector('[data-city-overlay-name]');
+        const open = overlay.querySelector('[data-city-overlay-open]');
+        const value = overlay.querySelector('[data-city-overlay-value]');
+        const apply = overlay.querySelector('[data-city-overlay-apply]');
+        const country = modal.querySelector('[data-city-picker-country]');
+        const search = modal.querySelector('[data-city-picker-search]');
+        const results = modal.querySelector('[data-city-picker-results]');
+        const draft = modal.querySelector('[data-city-picker-id]');
+        if (!name || !open || !value || !apply || !country || !search || !results || !draft) return;
+
+        const snapshot = () => ({
+            country: country.value,
+            search: search.value,
+            options: Array.from(results.options),
+            id: draft.value,
+        });
+        let saved = snapshot();
+
+        const restore = () => {
+            country.value = saved.country;
+            country.dispatchEvent(new Event('change', {bubbles: true}));
+            search.value = saved.search;
+            results.replaceChildren(...saved.options);
+            results.value = saved.id;
+            draft.value = saved.id;
+        };
+
+        modal.addEventListener('beforetoggle', (event) => {
+            if (event.newState === 'open') {
+                saved = snapshot();
+            } else {
+                restore();
+            }
+        });
+
+        modal.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' && event.target.matches('input')) event.preventDefault();
+        });
+
+        apply.addEventListener('click', () => {
+            const hasCity = draft.value !== '';
+            value.value = draft.value;
+            name.textContent = hasCity ? results.selectedOptions[0].text : overlay.dataset.cityOverlayNone;
+            name.classList.toggle('has-text-grey', !hasCity);
+            open.textContent = hasCity ? overlay.dataset.cityOverlayChange : overlay.dataset.cityOverlaySet;
+            saved = snapshot();
+            modal.hidePopover();
+        });
     });
 });

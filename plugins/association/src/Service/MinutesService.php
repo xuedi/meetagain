@@ -8,6 +8,7 @@ use App\DateFormat\Kind;
 use App\DateFormat\Styles;
 use App\DateFormat\TimeStyle;
 use App\Entity\User;
+use App\Item\Location\AddressFormatter;
 use App\Service\Security\ContentSanitizer;
 use DateTimeImmutable;
 use Doctrine\DBAL\LockMode;
@@ -51,6 +52,7 @@ readonly class MinutesService
         private Environment $twig,
         private EntityManagerInterface $entityManager,
         private ClockInterface $clock,
+        private AddressFormatter $addresses,
     ) {}
 
     public function today(): DateTimeImmutable
@@ -255,7 +257,7 @@ readonly class MinutesService
             'day' => $styles->format($meeting->getOpenedAt(), Kind::Date, $locale),
             'openedAt' => $styles->format($meeting->getOpenedAt(), Kind::Time, $locale),
             'closedAt' => $closedAt === null ? null : $styles->format($closedAt, Kind::Time, $locale),
-            'venue' => $this->venue($assembly),
+            'venue' => $this->venue($assembly, $locale),
             'presence' => $this->meetings->presence($meeting),
             'quorumNeeded' => $this->meetings->quorumNeeded($meeting),
             'items' => $items,
@@ -541,7 +543,7 @@ readonly class MinutesService
     /**
      * @return list<string>|null
      */
-    private function venue(Assembly $assembly): ?array
+    private function venue(Assembly $assembly, string $locale): ?array
     {
         $place = trim((string) $assembly->getPlace());
         if ($assembly->isBoard()) {
@@ -552,11 +554,7 @@ readonly class MinutesService
             return null;
         }
 
-        return array_values(array_filter([
-            $location->getName(),
-            $location->getStreet(),
-            trim(sprintf('%s %s', (string) $location->getPostcode(), (string) $location->getCity())),
-        ]));
+        return $this->addresses->lines($location, $locale);
     }
 
     /**

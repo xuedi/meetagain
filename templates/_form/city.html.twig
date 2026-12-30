@@ -8,10 +8,47 @@
     do not fill, so no address suggestions cover our lists. The columns stack once the widget's own width is too narrow for both. Without JavaScript the country list
     still works, but nothing fills the city id.
 
+    With the `overlay` option the form shows one line naming the city, and the lists open in a popover modal. They
+    edit an unnamed draft there; only Apply copies it into the submitted id, so closing the modal changes nothing. Pass
+    `with_label: false` to form_widget() where the surrounding box already carries the label.
+
     Registered in: config/packages/twig.yaml (form_themes, after _form/bulma.html.twig)
     Depends on:    js/city-picker.js; route app_geo_cities
 #}
 {%- block city_picker_widget -%}
+    {% if overlay %}
+        {% set overlay_id = form.vars.id ~ '-overlay' %}
+        <div data-city-overlay
+             data-city-overlay-none="{{ 'city_picker.none'|trans }}"
+             data-city-overlay-set="{{ 'city_picker.button_set'|trans }}"
+             data-city-overlay-change="{{ 'city_picker.button_change'|trans }}">
+            {% if with_label ?? true %}<p class="label">{{ form.search.vars.label|trans }}</p>{% endif %}
+            <div class="control is-flex is-flex-wrap-wrap is-align-items-center is-column-gap-2 is-row-gap-1">
+                <span{% if not current_city %} class="has-text-grey"{% endif %} data-city-overlay-name>{{ current_city ? current_city.label : 'city_picker.none'|trans }}</span>
+                <button class="button is-small is-light" type="button" popovertarget="{{ overlay_id }}" data-city-overlay-open>{{ (current_city ? 'city_picker.button_change' : 'city_picker.button_set')|trans }}</button>
+            </div>
+            {{ form_widget(form.id, {attr: {'data-city-picker-id': false, 'data-city-overlay-value': ''}}) }}
+            <div class="modal city-overlay" id="{{ overlay_id }}" popover>
+                <button class="modal-background" type="button" popovertarget="{{ overlay_id }}" popovertargetaction="hide" aria-label="{{ 'chrome.aria_close'|trans }}"></button>
+                <div class="modal-card">
+                    <header class="modal-card-head">
+                        <p class="modal-card-title">{{ 'city_picker.modal_title'|trans }}</p>
+                        <button class="delete" type="button" popovertarget="{{ overlay_id }}" popovertargetaction="hide" aria-label="{{ 'chrome.aria_close'|trans }}"></button>
+                    </header>
+                    <section class="modal-card-body">{{ block('city_picker_lists') }}</section>
+                    <footer class="modal-card-foot">
+                        <button class="button is-link" type="button" data-city-overlay-apply>{{ 'city_picker.button_apply'|trans }}</button>
+                        <button class="button ml-3" type="button" popovertarget="{{ overlay_id }}" popovertargetaction="hide">{{ 'global.button_cancel'|trans }}</button>
+                    </footer>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        {{ block('city_picker_lists') }}
+    {% endif %}
+{%- endblock -%}
+
+{%- block city_picker_lists -%}
     {% set results_id = form.search.vars.id ~ '-results' %}
     <div class="city-picker" data-city-picker
          data-city-picker-url="{{ search_url }}"
@@ -49,6 +86,10 @@
                 </div>
             </div>
         </div>
-        {{ form_widget(form.id) }}
+        {% if overlay %}
+            <input type="hidden" value="{{ form.id.vars.value }}" data-city-picker-id>
+        {% else %}
+            {{ form_widget(form.id) }}
+        {% endif %}
     </div>
 {%- endblock -%}

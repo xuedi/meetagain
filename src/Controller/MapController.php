@@ -7,9 +7,9 @@ use App\DateFormat\Preference;
 use App\Filter\Event\DetailVisibility;
 use App\Filter\Event\EventFilterService;
 use App\Form\EventGeoFilterContributor;
+use App\Item\Location\AddressFormatter;
 use App\Service\Event\EventService;
 use DateTimeImmutable;
-use Module\Geo\Contract\DirectoryInterface;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -27,7 +27,7 @@ final class MapController extends AbstractController
         private readonly EventGeoFilterContributor $geoFilter,
         private readonly EventFilterService $eventFilterService,
         private readonly EventService $events,
-        private readonly DirectoryInterface $directory,
+        private readonly AddressFormatter $addresses,
         private readonly Preference $datePreference,
         private readonly DetailVisibility $detailVisibility,
     ) {}
@@ -96,12 +96,7 @@ final class MapController extends AbstractController
         $truncated = count($found) > self::FEATURE_LIMIT;
         $found = array_slice($found, 0, self::FEATURE_LIMIT);
 
-        $rowCityIds = array_map(static fn(array $row): ?int => $row['event']->getLocation()?->getCityId(), $found);
-        $cityIds = array_values(array_filter($rowCityIds));
-        $cityNames = [];
-        foreach ($this->directory->findCities(array_values(array_unique($cityIds)), $locale) as $city) {
-            $cityNames[$city->id] = $city->name;
-        }
+        $this->addresses->prime(array_map(static fn(array $row): ?int => $row['event']->getLocation()?->getCityId(), $found), $locale);
 
         $features = [];
         foreach ($found as ['event' => $event, 'rsvpCount' => $rsvpCount]) {
@@ -109,7 +104,6 @@ final class MapController extends AbstractController
             if ($location === null || !$this->detailVisibility->isVisible($event)) {
                 continue;
             }
-            $cityId = $location->getCityId();
             $features[] = [
                 'type' => 'Feature',
                 'geometry' => ['type' => 'Point', 'coordinates' => [(float) $location->getLongitude(), (float) $location->getLatitude()]],
@@ -119,7 +113,7 @@ final class MapController extends AbstractController
                     'start' => $event->getStart()->format(DATE_ATOM),
                     'startLabel' => $this->datePreference->display($event->getStart(), Kind::DateTime),
                     'venue' => $location->getName(),
-                    'city' => $cityId !== null && isset($cityNames[$cityId]) ? $cityNames[$cityId] : (string) $location->getCity(),
+                    'city' => $this->addresses->cityName($location->getCityId(), $locale),
                     'rsvpCount' => $rsvpCount,
                     'url' => $this->generateUrl('app_event_details', ['id' => $event->getId()]),
                 ],

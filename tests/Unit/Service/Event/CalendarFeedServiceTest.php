@@ -19,16 +19,20 @@ use App\Service\Seo\UrlOwnerService;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Tests\Unit\Stubs\BuildsAddresses;
 use Tests\Unit\Stubs\EventStub;
 
 class CalendarFeedServiceTest extends TestCase
 {
+    use BuildsAddresses;
+
     public function testRendersAnAccessibleEvent(): void
     {
         // Arrange
@@ -158,16 +162,18 @@ class CalendarFeedServiceTest extends TestCase
         self::assertStringNotContainsString('<p>', $unfolded);
     }
 
-    public function testLocationIsFlattenedToASingleLine(): void
+    #[TestWith(['de', 'München'])]
+    #[TestWith(['en', 'Munich'])]
+    public function testLocationIsASingleLineWithTheCityInTheLanguageOfTheFeed(string $locale, string $city): void
     {
         // Arrange
-        $service = $this->service([$this->event(7, location: $this->location())]);
+        $service = $this->service([$this->event(7, language: $locale, location: $this->location())]);
 
         // Act
-        $document = $service->renderFeed('example.org', 'en');
+        $document = $service->renderFeed('example.org', $locale);
 
         // Assert
-        self::assertStringContainsString('LOCATION:Studio\, Main Street 1\, 10115 Berlin', str_replace("\r\n ", '', $document));
+        self::assertStringContainsString('LOCATION:Studio\, Main Street 1\, 80331 ' . $city, str_replace("\r\n ", '', $document));
     }
 
     public function testTheFeedLeavesOutTheVenueAndDescriptionOfAnEventGuestsMayNotSeeInDetail(): void
@@ -309,6 +315,7 @@ class CalendarFeedServiceTest extends TestCase
             $config,
             $translator,
             $clock ?? new MockClock('2026-08-03 10:17:33'),
+            $this->addresses(),
             $cache ?? new ArrayAdapter(),
         );
     }
@@ -345,7 +352,7 @@ class CalendarFeedServiceTest extends TestCase
         return new Location()
             ->setName('Studio')
             ->setStreet('Main Street 1')
-            ->setPostcode('10115')
-            ->setCity('Berlin');
+            ->setPostcode('80331')
+            ->setCityId(self::MUNICH);
     }
 }

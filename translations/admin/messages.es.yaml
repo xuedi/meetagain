@@ -439,6 +439,7 @@ admin_location:
     form_label_description: 'Descripción'
     form_label_street: 'Calle'
     form_label_city: 'Ciudad'
+    form_help_city: '¿No está en la lista? Elige la ciudad más cercana y escribe el pueblo en la línea de la calle.'
     form_label_postcode: 'Código postal'
     form_label_longitude: 'Longitud'
     form_label_latitude: 'Latitud'
@@ -449,7 +450,6 @@ admin_location:
     flash_deleted: 'Lugar eliminado correctamente'
     flash_created: 'Lugar creado correctamente'
     flash_delete_blocked: 'No se puede eliminar el lugar. Actualmente se usa en %count% evento(s).'
-    form_label_city_place: 'Ciudad (para mapas y filtros)'
 admin_logs:
     tab_activity: 'Actividad'
     tab_system: 'Sistema'

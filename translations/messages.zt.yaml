@@ -1159,6 +1159,8 @@ location:
     validator_gone: '這個場地已不存在。'
     validator_blank: '這個欄位不能空白。'
     validator_unknown_field: '這個欄位不屬於場地。'
+    validator_city_missing: '請從清單中選擇這個場地所在的城市。'
+    validator_city_unknown: '城市清單中沒有這個城市。請拒絕這項變更，並直接在場地上設定城市。'
 event_proposal:
     type_label: '活動'
     suggestion_description: '%title%（%date%）'
@@ -1205,6 +1207,11 @@ city_picker:
     search_placeholder: '輸入城市名稱'
     no_results: '沒有符合的城市。'
     country_first_hint: '請先選擇國家'
+    none: '尚未設定城市'
+    button_set: '設定城市'
+    button_change: '變更'
+    button_apply: '套用'
+    modal_title: '選擇城市'
 map:
     page_title: '活動地圖'
     meta_description: '地圖上即將舉行的活動。'

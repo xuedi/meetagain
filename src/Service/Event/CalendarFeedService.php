@@ -7,6 +7,7 @@ use App\Calendar\Writer;
 use App\Entity\Event;
 use App\Filter\Event\DetailVisibility;
 use App\Filter\Event\EventFilterService;
+use App\Item\Location\AddressFormatter;
 use App\Repository\EventRepository;
 use App\Service\Config\ConfigService;
 use App\Service\Seo\UrlOwnerService;
@@ -36,6 +37,7 @@ final readonly class CalendarFeedService
         private ConfigService $configService,
         private TranslatorInterface $translator,
         private ClockInterface $clock,
+        private AddressFormatter $addresses,
         #[Autowire(service: 'cache.calendar_feed')]
         private CacheInterface $cache,
     ) {}
@@ -71,8 +73,11 @@ final readonly class CalendarFeedService
      */
     private function buildEntries(string $locale, ?array $allowedEventIds): array
     {
+        $events = $this->eventRepository->findForCalendarFeed($this->windowStart(), $this->windowEnd(), self::MAX_ENTRIES, $allowedEventIds);
+        $this->addresses->prime(array_map(static fn(Event $event): ?int => $event->getLocation()?->getCityId(), $events), $locale);
+
         $entries = [];
-        foreach ($this->eventRepository->findForCalendarFeed($this->windowStart(), $this->windowEnd(), self::MAX_ENTRIES, $allowedEventIds) as $event) {
+        foreach ($events as $event) {
             $entry = $this->buildEntry($event, $locale, $this->detailVisibility->isVisibleToGuests($event));
             if (!$entry instanceof Entry) {
                 continue;
@@ -106,7 +111,7 @@ final readonly class CalendarFeedService
             url: $url,
             start: $start,
             end: $end,
-            location: $detailsVisible ? $this->buildLocation($event) : null,
+            location: $detailsVisible ? $this->buildLocation($event, $locale) : null,
             cancelled: $event->isCanceled(),
         );
     }
@@ -134,22 +139,16 @@ final readonly class CalendarFeedService
         return $body === '' ? $url : $body . "\n\n" . $url;
     }
 
-    private function buildLocation(Event $event): ?string
+    private function buildLocation(Event $event, string $locale): ?string
     {
         $location = $event->getLocation();
         if ($location === null) {
             return null;
         }
 
-        $town = trim(($location->getPostcode() ?? '') . ' ' . ($location->getCity() ?? ''));
-        $parts = [];
-        foreach ([$location->getName(), $location->getStreet(), $town] as $part) {
-            if ($part !== null && trim($part) !== '') {
-                $parts[] = $part;
-            }
-        }
+        $lines = $this->addresses->lines($location, $locale);
 
-        return $parts === [] ? null : implode(', ', $parts);
+        return $lines === [] ? null : implode(', ', $lines);
     }
 
     private function normalize(string $value): string

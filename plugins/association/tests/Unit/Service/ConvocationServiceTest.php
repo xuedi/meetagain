@@ -3,12 +3,14 @@
 namespace Plugin\Association\Tests\Unit\Service;
 
 use App\Entity\Event;
+use App\Entity\Location;
 use App\Entity\User;
 use App\Filter\Event\EventFilterService;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Module\Email\Contract\BlocklistInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Plugin\Association\Emails\AssemblyCancellation;
 use Plugin\Association\Emails\AssemblyInvitation;
@@ -38,10 +40,13 @@ use Plugin\Association\Service\RegisterService;
 use Plugin\Association\Service\ResolutionService;
 use ReflectionProperty;
 use Symfony\Component\Clock\MockClock;
+use Tests\Unit\Stubs\BuildsAddresses;
 use Twig\Environment;
 
 class ConvocationServiceTest extends TestCase
 {
+    use BuildsAddresses;
+
     private const string TODAY = '2026-03-01 10:00';
     private const string MEETING = '2026-03-20 19:00';
     private const string BODY = '<h2>Einladung</h2>';
@@ -238,6 +243,34 @@ class ConvocationServiceTest extends TestCase
         );
     }
 
+    #[TestWith(['de', 'München'])]
+    #[TestWith(['en', 'Munich'])]
+    public function testTheInvitationNamesTheCityInItsOwnLanguage(string $locale, string $city): void
+    {
+        // Arrange
+        $venue = null;
+        $twig = $this->createStub(Environment::class);
+        $twig->method('render')->willReturnCallback(static function (string $template, array $context) use (&$venue): string {
+            $venue = $context['venue'];
+
+            return self::BODY;
+        });
+        $location = new Location()
+            ->setName('Studio')
+            ->setStreet('Marienplatz 1')
+            ->setPostcode('80331')
+            ->setCityId(self::MUNICH);
+        $assembly = $this->assembly($locale);
+        $assembly->getEvent()?->setLocation($location);
+        $service = $this->service([$this->member(1, email: 'a@example.org')], twig: $twig);
+
+        // Act
+        $service->dispatch($assembly, new User(), [], false);
+
+        // Assert
+        static::assertSame(['Studio', 'Marienplatz 1', '80331 ' . $city], $venue);
+    }
+
     public function testALetterPostedAfterTheLastDayIsMarkedLate(): void
     {
         // Arrange
@@ -280,6 +313,7 @@ class ConvocationServiceTest extends TestCase
         ?EntityManagerInterface $entityManager = null,
         ?AssemblyInvitation $invitation = null,
         ?DeliveryRepository $deliveries = null,
+        ?Environment $twig = null,
     ): ConvocationService {
         $now = new DateTimeImmutable($clock);
         $bylaws = $this->createStub(BylawsService::class);
@@ -292,8 +326,10 @@ class ConvocationServiceTest extends TestCase
         }
         $offices = $this->createStub(OfficeService::class);
         $offices->method('currentHolders')->willReturn([]);
-        $twig = $this->createStub(Environment::class);
-        $twig->method('render')->willReturn(self::BODY);
+        if ($twig === null) {
+            $twig = $this->createStub(Environment::class);
+            $twig->method('render')->willReturn(self::BODY);
+        }
 
         return new ConvocationService(
             $this->createStub(AssemblyService::class),
@@ -311,6 +347,7 @@ class ConvocationServiceTest extends TestCase
             $twig,
             $entityManager ?? $this->createStub(EntityManagerInterface::class),
             new MockClock($now),
+            $this->addresses(),
         );
     }
 
@@ -319,11 +356,11 @@ class ConvocationServiceTest extends TestCase
         return new Parameters(0, false, 1, 1, Representation::Majority, 2, false, $noticeDays, $channel, $hybridAllowed, false);
     }
 
-    private function assembly(): Assembly
+    private function assembly(string $locale = 'de'): Assembly
     {
         $event = new Event();
         $event->setStart(new DateTimeImmutable(self::MEETING));
-        $assembly = new Assembly($this->organization, 'de', new DateTimeImmutable('2026-02-01'));
+        $assembly = new Assembly($this->organization, $locale, new DateTimeImmutable('2026-02-01'));
         $assembly->setEvent($event);
         $assembly->setTitle('Jahreshauptversammlung 2026');
         $assembly->addAgendaItem(new AgendaItem($assembly, 1, 'Bericht des Vorstands', null));

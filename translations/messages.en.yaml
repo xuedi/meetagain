@@ -1163,6 +1163,8 @@ location:
     validator_gone: 'That venue no longer exists.'
     validator_blank: 'This field cannot be empty.'
     validator_unknown_field: 'That field does not belong to a venue.'
+    validator_city_missing: 'Choose the city of this venue from the list.'
+    validator_city_unknown: 'That city is not in the list of cities. Reject the change and set the city on the venue itself.'
 
 event_proposal:
     type_label: 'Event'
@@ -1211,6 +1213,11 @@ city_picker:
     search_placeholder: 'Start typing a city name'
     no_results: 'No city matches.'
     country_first_hint: 'Choose a country first'
+    none: 'No city set'
+    button_set: 'Set city'
+    button_change: 'Change'
+    button_apply: 'Apply'
+    modal_title: 'Choose a city'
 map:
     page_title: 'Event map'
     meta_description: 'Upcoming events on a map.'

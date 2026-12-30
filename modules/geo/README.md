@@ -83,11 +83,14 @@ country therefore has the address `berlin-2` but still answers to `berlin`.
 A view carries the name in the requested language, else English, else the ASCII name; no caller sees the chain.
 Name lookups match the `nameSlug` of every city and its translations, and fold spelled-out German umlauts back, so
 `muenchen` finds Munich. Search orders by population, so the well-known city of a shared name comes first.
+`findCityNamed()` turns a typed name into a city: of several namesakes only one near the given position counts, and an
+ambiguous name stays unmatched rather than guessed.
 
 ## Attribution is an obligation
 
 GeoNames data is CC BY 4.0. Every public page that renders names or positions from the directory includes
-`@Geo/attribution.html.twig`.
+`@Geo/attribution.html.twig`. The exception is a page that only prints the city inside an address, such as an event or
+a venue page: it waits for the general attributions page.
 
 ## The contract
 
@@ -111,7 +114,7 @@ when its own directory lacks the city.
 2. **Read only through `DirectoryInterface`**, never the module's entities or tables, and resolve a page of ids with
    one `findCities()` call.
 3. **Gate the feature on `hasCities()`.** While nothing is imported, a city field is left out and any requirement on
-   it lapses - an installation without the directory loses nothing.
+   it lapses. A location's city comes only from here, so without the directory its address is street and postcode.
 4. **Include the attribution** on every public page that shows geo data.
 5. In an export, write the GeoNames id (`CityView::$geonameId`), not the local id.
 

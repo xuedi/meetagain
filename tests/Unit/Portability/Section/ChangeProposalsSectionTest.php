@@ -7,6 +7,7 @@ use App\Entity\ItemTag;
 use App\Entity\Location;
 use App\Entity\User;
 use App\Item\Tag\TypeRegistry;
+use App\Portability\Cities;
 use App\Portability\DataCategory;
 use App\Portability\Outcome;
 use App\Portability\Scope;
@@ -14,6 +15,8 @@ use App\Portability\Section\ChangeProposalsSection;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
+use Module\Geo\Contract\CityView;
+use Module\Geo\Contract\DirectoryInterface;
 use Module\Proposal\Contract\Change\ChangeInterface;
 use Module\Proposal\Contract\Change\FieldChange;
 use Module\Proposal\Contract\Change\FieldResolution;
@@ -140,6 +143,47 @@ final class ChangeProposalsSectionTest extends SectionTestCase
 
         // Assert
         static::assertSame([4], array_column($exported, 'target_ref'));
+    }
+
+    public function testTheCityOfALocationProposalTravelsByItsGeonamesId(): void
+    {
+        // Arrange
+        $event = new Event();
+        $event->setLocation($this->withId(new Location(), 4));
+        $proposal = $this->proposal('location', 4, [new FieldChange('cityId', null, '3'), new FieldChange('name', 'Old', 'New')]);
+        $exported = $this->section([$proposal], [$event])->export($this->scope(eventIds: [9]), $this->images());
+        $context = $this->context();
+        $context->mapRef(Location::class, 4, $this->withId(new Location(), 40));
+        $context->mapRef(User::class, 'member@example.org', new User());
+
+        // Act
+        $this->section()->import($exported, $context);
+
+        // Assert
+        static::assertSame('300', $exported[0]['changes']['cityId']['after']);
+        static::assertEquals([new FieldChange('cityId', null, '53'), new FieldChange('name', 'Old', 'New')], $this->onlyRestored()->changes);
+    }
+
+    public function testACityUnknownHereDropsTheProposal(): void
+    {
+        // Arrange
+        $context = $this->context();
+        $context->mapRef(Location::class, 4, $this->withId(new Location(), 40));
+        $context->mapRef(User::class, 'member@example.org', new User());
+
+        // Act
+        $this->section()->import([
+            [
+                'target_type' => 'location',
+                'target_ref' => 4,
+                'email' => 'member@example.org',
+                'changes' => ['cityId' => ['before' => '300', 'after' => '5000']],
+            ],
+        ], $context);
+
+        // Assert
+        static::assertSame([], $this->restored);
+        static::assertSame(1, $context->toSummary()->get('change_proposals', Outcome::Dropped));
     }
 
     public function testATagProposalTravelsWhenItsTagOrTheVocabularyIsInScope(): void
@@ -317,7 +361,14 @@ final class ChangeProposalsSectionTest extends SectionTestCase
                 return self::RESTORED_ID;
             });
 
-        return new ChangeProposalsSection($em, $tagTypes, $changes);
+        $city = static fn(int $id, int $geonameId): CityView => new CityView($id, $geonameId, 'city', 'DE', 'City', 'Germany', 0.0, 0.0, 'Europe/Berlin', 1);
+        $directory = $this->createStub(DirectoryInterface::class);
+        $directory->method('findCity')->willReturnCallback(static fn(int $id): ?CityView => $id < 10 ? $city($id, $id * 100) : null);
+        $directory->method('findCityByGeonameId')->willReturnCallback(static fn(int $geonameId): ?CityView => $geonameId < 1000
+            ? $city(intdiv($geonameId, 100) + 50, $geonameId)
+            : null);
+
+        return new ChangeProposalsSection($em, $tagTypes, $changes, new Cities($directory));
     }
 
     /**

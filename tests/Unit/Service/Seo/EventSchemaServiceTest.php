@@ -5,6 +5,7 @@ namespace Tests\Unit\Service\Seo;
 use App\Entity\Event;
 use App\Entity\Host;
 use App\Entity\Image;
+use App\Entity\Location;
 use App\Publisher\OrganizationSchema\OrganizationSchemaProviderInterface;
 use App\Repository\EventCanonicalRootRepository;
 use App\Repository\EventRepository;
@@ -16,13 +17,17 @@ use App\Service\Seo\UrlOwnerService;
 use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Tests\Unit\Stubs\BuildsAddresses;
 
 class EventSchemaServiceTest extends TestCase
 {
+    use BuildsAddresses;
+
     private const string CANONICAL_URL = 'https://meetagain.org/en/events/foo';
     private const string PLATFORM_HOST = 'https://meetagain.org';
     private const string NOW = '2026-04-01T09:00:00+00:00';
@@ -65,6 +70,25 @@ class EventSchemaServiceTest extends TestCase
         static::assertSame('https://schema.org/EventScheduled', $schema['eventStatus']);
         static::assertSame('MeetAgain', $schema['organizer']['name'], 'organizer falls back to platform org');
         static::assertSame($schema['organizer'], $schema['performer'], 'performer mirrors organizer when no host');
+    }
+
+    #[TestWith(['de', 'München'])]
+    #[TestWith(['en', 'Munich'])]
+    public function testTheAddressNamesTheCityInTheRequestedLanguage(string $locale, string $city): void
+    {
+        // Arrange
+        $location = new Location()
+            ->setName('Studio')
+            ->setStreet('Marienplatz 1')
+            ->setPostcode('80331')
+            ->setCityId(self::MUNICH);
+        $subject = $this->makeService();
+
+        // Act
+        $schema = $subject->buildSchema($this->makeEvent('Board games night', location: $location), self::CANONICAL_URL, $locale);
+
+        // Assert
+        static::assertSame($city, $schema['location']['address']['addressLocality']);
     }
 
     public function testEventStatusReflectsCancellation(): void
@@ -307,10 +331,17 @@ class EventSchemaServiceTest extends TestCase
         $urlGenerator
             ->method('generate')
             ->willReturnCallback(static fn(string $route, array $parameters): string => sprintf('/%s/event/%d', $parameters['_locale'], $parameters['id']));
-        $shareService = new ShareService(new UrlOwnerService($configService, []), $urlGenerator, new ArrayAdapter());
+        $shareService = new ShareService(new UrlOwnerService($configService, []), $urlGenerator, $this->addresses(), new ArrayAdapter());
         $resolver = new EventCanonicalResolver($this->createStub(EventRepository::class), $this->createStub(EventCanonicalRootRepository::class));
 
-        return new EventSchemaService($configService, $providers, new MockClock(new DateTimeImmutable(self::NOW)), $resolver, $shareService);
+        return new EventSchemaService(
+            $configService,
+            $providers,
+            new MockClock(new DateTimeImmutable(self::NOW)),
+            $resolver,
+            $shareService,
+            $this->addresses(),
+        );
     }
 
     private function makeEvent(
@@ -323,13 +354,14 @@ class EventSchemaServiceTest extends TestCase
         ?ArrayCollection $hosts = null,
         string $start = self::EVENT_START,
         ?string $createdAt = null,
+        ?Location $location = null,
     ): Event {
         $event = $this->createStub(Event::class);
         $event->method('getStart')->willReturn(new DateTimeImmutable($start));
         $event->method('getCreatedAt')->willReturn($createdAt === null ? null : new DateTimeImmutable($createdAt));
         $event->method('getStop')->willReturn(null);
         $event->method('isCanceled')->willReturn($canceled);
-        $event->method('getLocation')->willReturn(null);
+        $event->method('getLocation')->willReturn($location);
         $event->method('getTitle')->willReturn($title);
         $event->method('getTeaser')->willReturn($teaser);
         $event->method('getDescription')->willReturn($description);

@@ -439,6 +439,7 @@ admin_location:
     form_label_description: '描述'
     form_label_street: '街道'
     form_label_city: '城市'
+    form_help_city: '清單裡沒有？請選擇最近的城市，並把村里寫在街道欄位。'
     form_label_postcode: '郵遞區號'
     form_label_longitude: '經度'
     form_label_latitude: '緯度'
@@ -449,7 +450,6 @@ admin_location:
     flash_deleted: '場地已刪除'
     flash_created: '場地已建立'
     flash_delete_blocked: '無法刪除場地。它目前被 %count% 場活動使用。'
-    form_label_city_place: '城市（用於地圖和篩選）'
 admin_logs:
     tab_activity: '動態紀錄'
     tab_system: '系統紀錄'

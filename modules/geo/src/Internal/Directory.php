@@ -86,24 +86,28 @@ class Directory implements DirectoryInterface, ResetInterface
     }
 
     #[Override]
-    public function findCitiesNamed(string $name, string $locale): array
+    public function findCityNamed(string $name, ?float $latitude, ?float $longitude, string $locale): ?CityView
     {
-        $nameSlug = $this->slugs->of($name);
-        if ($nameSlug === '') {
-            return [];
+        $candidates = $this->findCitiesNamed($name, $locale);
+        if (count($candidates) < 2) {
+            return $candidates[0] ?? null;
+        }
+        if ($latitude === null || $longitude === null) {
+            return null;
         }
 
-        $ids = $this->cities->findIdsByNameSlug($nameSlug);
-        $views = $this->findCities($ids, $locale);
-
-        $found = [];
-        foreach ($ids as $id) {
-            if (isset($views[$id])) {
-                $found[] = $views[$id];
+        $position = new Position($latitude, $longitude);
+        $nearest = null;
+        $nearestKm = (float) self::SAME_PLACE_KM;
+        foreach ($candidates as $candidate) {
+            $km = $position->kmTo($candidate->latitude, $candidate->longitude);
+            if ($km < $nearestKm) {
+                $nearest = $candidate;
+                $nearestKm = $km;
             }
         }
 
-        return $found;
+        return $nearest;
     }
 
     #[Override]
@@ -150,6 +154,29 @@ class Directory implements DirectoryInterface, ResetInterface
     public function reset(): void
     {
         $this->hasCities = null;
+    }
+
+    /**
+     * @return list<CityView>
+     */
+    private function findCitiesNamed(string $name, string $locale): array
+    {
+        $nameSlug = $this->slugs->of($name);
+        if ($nameSlug === '') {
+            return [];
+        }
+
+        $ids = $this->cities->findIdsByNameSlug($nameSlug);
+        $views = $this->findCities($ids, $locale);
+
+        $found = [];
+        foreach ($ids as $id) {
+            if (isset($views[$id])) {
+                $found[] = $views[$id];
+            }
+        }
+
+        return $found;
     }
 
     private function findPlaceBySlug(string $nameSlug, string $locale): CityView|CountryView|null

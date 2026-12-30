@@ -102,8 +102,7 @@
                     </div>
                 </div>
 
-                {{ form_row(form.city) }}
-                {% if form.cityId is defined %}{{ form_row(form.cityId) }}{% endif %}
+                {% include 'admin/location/_boxes.html.twig' with {form: form} only %}
                 {{ form_rest(form) }}
             </div>
 

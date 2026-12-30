@@ -14,6 +14,7 @@ use App\EntityActionDispatcher;
 use App\Enum\EntityAction;
 use App\Filter\Admin\Location\AdminLocationListFilterService;
 use App\Form\LocationType;
+use App\Item\Location\AddressFormatter;
 use App\Item\Location\ChangeTarget;
 use App\Item\Location\ValueKeeper;
 use App\Repository\LocationRepository;
@@ -45,6 +46,7 @@ final class LocationController extends AbstractController implements AdminNaviga
         private readonly ChangeInterface $changeProposalService,
         private readonly ValueKeeper $valueKeeper,
         private readonly TranslatorInterface $translator,
+        private readonly AddressFormatter $addresses,
     ) {}
 
     public function getAdminNavigation(): ?AdminNavigationConfig
@@ -59,10 +61,11 @@ final class LocationController extends AbstractController implements AdminNaviga
     }
 
     #[Route('', name: 'app_admin_location')]
-    public function list(): Response
+    public function list(Request $request): Response
     {
         $filterResult = $this->locationFilterService->getLocationIdFilter();
         $locations = $this->repo->findAllForAdmin($filterResult->getLocationIds());
+        $this->addresses->prime(array_map(static fn(Location $location): ?int => $location->getCityId(), $locations), $request->getLocale());
 
         $adminTop = new AdminTop(info: [
             new AdminTopInfoHtml(sprintf('<strong>%d</strong>&nbsp;%s', count($locations), $this->translator->trans('admin_location.summary_total'))),

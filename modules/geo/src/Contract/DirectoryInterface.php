@@ -9,6 +9,7 @@ namespace Module\Geo\Contract;
 interface DirectoryInterface
 {
     public const int SEARCH_LIMIT = 10;
+    public const int SAME_PLACE_KM = 50;
 
     public function hasCities(): bool;
 
@@ -34,11 +35,10 @@ interface DirectoryInterface
     public function searchCities(string $query, ?string $countryIso2, string $locale): array;
 
     /**
-     * Every city any of whose names is the given name, letter case and accents aside, most populous first.
-     *
-     * @return list<CityView>
+     * The only city any of whose names is the given name; of several the one nearest to the position, within
+     * SAME_PLACE_KM. Null when the name is unknown or stays ambiguous.
      */
-    public function findCitiesNamed(string $name, string $locale): array;
+    public function findCityNamed(string $name, ?float $latitude, ?float $longitude, string $locale): ?CityView;
 
     /**
      * @return list<CountryView> ordered by their name in the locale

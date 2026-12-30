@@ -23,7 +23,7 @@
                 {% for location in locations %}
                     <tr>
                         <td>{{ location.name }}</td>
-                        <td>{{ location.street }}, {{ location.postcode }} {{ location.city }}</td>
+                        <td>{{ location.street }}, {{ location.postcode }} {% if location.cityId %}{{ location.cityId|city_name }}{% else %}<span class="has-text-grey">{{ 'city_picker.none'|trans }}</span>{% endif %}</td>
                         <td>{{ location.user.name }}</td>
                         <td>
                             <a href="{{ path('app_admin_location_edit', {'id': location.id}) }}">

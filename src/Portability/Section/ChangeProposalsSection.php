@@ -11,6 +11,7 @@ use App\Item\Location\ChangeTarget as LocationChangeTarget;
 use App\Item\Tag\ChangeTarget;
 use App\Item\Tag\TaggableTypeProviderInterface;
 use App\Item\Tag\TypeRegistry;
+use App\Portability\Cities;
 use App\Portability\DataCategory;
 use App\Portability\ImageWriterInterface;
 use App\Portability\ImportContext;
@@ -35,6 +36,7 @@ readonly class ChangeProposalsSection implements SectionInterface
         private EntityManagerInterface $em,
         private TypeRegistry $tagTypes,
         private ChangeInterface $changes,
+        private Cities $cities,
     ) {}
 
     #[Override]
@@ -66,7 +68,10 @@ readonly class ChangeProposalsSection implements SectionInterface
 
             $changes = [];
             foreach ($proposal->changes as $change) {
-                $changes[$change->field] = $change->toArray();
+                $isCity = $this->isCity($proposal->targetType, $change->field);
+                $changes[$change->field] = $isCity
+                    ? new FieldChange($change->field, $this->geonameId($change->before), $this->geonameId($change->after), $change->resolution)->toArray()
+                    : $change->toArray();
             }
 
             $rows[] = [
@@ -103,7 +108,7 @@ readonly class ChangeProposalsSection implements SectionInterface
 
             $targetId = $this->resolveTarget($targetType, $tagType !== null, $row['target_ref'] ?? null, $context);
             $proposer = $context->resolveRef(User::class, $row['email'] ?? null);
-            $changes = $this->readChanges($row['changes'] ?? null, $tagType !== null, $context);
+            $changes = $this->readChanges($row['changes'] ?? null, $targetType, $context);
             if ($targetId === null || !$proposer instanceof User || $changes === null) {
                 $context->count($this->getKey(), Outcome::Dropped);
                 continue;
@@ -184,7 +189,7 @@ readonly class ChangeProposalsSection implements SectionInterface
     /**
      * @return list<FieldChange>|null
      */
-    private function readChanges(mixed $changes, bool $isTagFamily, ImportContext $context): ?array
+    private function readChanges(mixed $changes, string $targetType, ImportContext $context): ?array
     {
         if (!is_array($changes) || $changes === []) {
             return null;
@@ -198,9 +203,10 @@ readonly class ChangeProposalsSection implements SectionInterface
 
             $before = $this->readValue($change['before'] ?? null);
             $after = $this->readValue($change['after'] ?? null);
-            if ($isTagFamily && $field === ChangeTarget::FIELD_PARENT) {
-                $rekeyedBefore = $this->rekeyParent($before, $context);
-                $rekeyedAfter = $this->rekeyParent($after, $context);
+            $isTagParent = str_starts_with($targetType, ChangeTarget::TYPE_PREFIX) && $field === ChangeTarget::FIELD_PARENT;
+            if ($isTagParent || $this->isCity($targetType, (string) $field)) {
+                $rekeyedBefore = $isTagParent ? $this->rekeyParent($before, $context) : $this->rekeyCity($before);
+                $rekeyedAfter = $isTagParent ? $this->rekeyParent($after, $context) : $this->rekeyCity($after);
                 $isBeforeLost = !$this->isBlank($before) && $rekeyedBefore === null;
                 $isAfterLost = !$this->isBlank($after) && $rekeyedAfter === null;
                 if ($isBeforeLost || $isAfterLost) {
@@ -227,6 +233,33 @@ readonly class ChangeProposalsSection implements SectionInterface
         $tagId = $context->resolveRef(ItemTag::class, (int) $value)?->getId();
 
         return $tagId === null ? null : (string) $tagId;
+    }
+
+    private function isCity(string $targetType, string $field): bool
+    {
+        return $targetType === LocationChangeTarget::TARGET_TYPE && $field === LocationChangeTarget::FIELD_CITY;
+    }
+
+    private function geonameId(?string $cityId): ?string
+    {
+        if ($this->isBlank($cityId)) {
+            return $cityId;
+        }
+
+        $geonameId = $this->cities->geonameIdOf((int) $cityId);
+
+        return $geonameId === null ? null : (string) $geonameId;
+    }
+
+    private function rekeyCity(?string $geonameId): ?string
+    {
+        if ($this->isBlank($geonameId)) {
+            return $geonameId;
+        }
+
+        $cityId = $this->cities->idOf((int) $geonameId);
+
+        return $cityId === null ? null : (string) $cityId;
     }
 
     private function isBlank(?string $value): bool

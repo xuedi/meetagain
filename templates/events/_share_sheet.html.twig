@@ -46,7 +46,7 @@
                 <p>
                     <strong>{{ event.location.name }}</strong><br>
                     {{ event.location.street }}<br>
-                    {{ event.location.postcode }} {{ event.location.city }}
+                    {{ event.location.postcode }} {{ event.location.cityId|city_name }}
                 </p>
                 {% if event.location.description %}
                     <p class="heading mt-4">{{ 'events.share_directions'|trans }}</p>

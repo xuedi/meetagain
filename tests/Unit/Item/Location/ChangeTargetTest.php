@@ -12,6 +12,8 @@ use App\Item\Location\ChangeTarget;
 use App\Item\Location\ValueKeeper;
 use App\Repository\LocationRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Module\Geo\Contract\CityView;
+use Module\Geo\Contract\DirectoryInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -20,12 +22,14 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 class ChangeTargetTest extends TestCase
 {
+    private const int HAMBURG = 9;
+
     /** @return iterable<string, array{string, string}> */
     public static function fieldProvider(): iterable
     {
         yield 'the name is written' => ['name', 'Cafe Nord'];
         yield 'the street is written' => ['street', 'Nordstrasse 9'];
-        yield 'the city is written' => ['city', 'Hamburg'];
+        yield 'the city is written' => ['cityId', '9'];
         yield 'the postcode is written' => ['postcode', '20095'];
         yield 'the description is written' => ['description', 'Upstairs room'];
     }
@@ -42,6 +46,53 @@ class ChangeTargetTest extends TestCase
 
         // Assert
         self::assertSame($value, $this->fieldValue($location, $field));
+    }
+
+    /**
+     * @return iterable<string, array{string, string, string|null}>
+     */
+    public static function provideCities(): iterable
+    {
+        yield 'a city of the directory' => ['cityId', '9', null];
+        yield 'a city the directory does not know' => ['cityId', '99', 'location.validator_city_unknown'];
+        yield 'no city' => ['cityId', '', 'location.validator_blank'];
+        yield 'an older proposal naming a known city' => ['city', 'Hamburg', null];
+        yield 'an older proposal naming an unknown city' => ['city', 'Atlantis', 'location.validator_city_unknown'];
+    }
+
+    #[DataProvider('provideCities')]
+    public function testOnlyACityOfTheDirectoryIsAccepted(string $field, string $value, ?string $expected): void
+    {
+        // Act
+        $error = $this->makeTarget($this->location())->validate(7, $field, $value);
+
+        // Assert
+        self::assertSame($expected, $error);
+    }
+
+    public function testAnOlderProposalWritesTheCityItsTextNames(): void
+    {
+        // Arrange
+        $location = $this->location();
+
+        // Act
+        $this->makeTarget($location)->apply(7, 'city', 'Hamburg');
+
+        // Assert
+        self::assertSame(self::HAMBURG, $location->getCityId());
+    }
+
+    public function testACityIsShownByItsLabel(): void
+    {
+        // Arrange
+        $target = $this->makeTarget($this->location());
+
+        // Act
+        $shown = [$target->formatValue('cityId', '9'), $target->formatValue('cityId', null), $target->formatValue('city', 'Atlantis')];
+
+        // Assert
+        self::assertSame(['Hamburg, Germany', '', 'Atlantis'], $shown);
+        self::assertSame('admin_location.form_label_city', $target->getFieldLabel('cityId'));
     }
 
     public function testApplyDispatchesTheUpdateAction(): void
@@ -189,7 +240,19 @@ class ChangeTargetTest extends TestCase
             $this->createStub(RouterInterface::class),
             $translator,
             new ValueKeeper([]),
+            $this->directory(),
         );
+    }
+
+    private function directory(): DirectoryInterface
+    {
+        $hamburg = new CityView(self::HAMBURG, 2911298, 'hamburg', 'DE', 'Hamburg', 'Germany', 53.55, 9.99, 'Europe/Berlin', 1739117);
+        $directory = $this->createStub(DirectoryInterface::class);
+        $directory->method('hasCities')->willReturn(true);
+        $directory->method('findCity')->willReturnCallback(static fn(int $id): ?CityView => $id === self::HAMBURG ? $hamburg : null);
+        $directory->method('findCityNamed')->willReturnCallback(static fn(string $name): ?CityView => $name === 'Hamburg' ? $hamburg : null);
+
+        return $directory;
     }
 
     private function location(): Location
@@ -198,7 +261,7 @@ class ChangeTargetTest extends TestCase
         $location->setName('Cafe Central');
         $location->setDescription('Corner table');
         $location->setStreet('Hauptstrasse 1');
-        $location->setCity('Berlin');
+        $location->setCityId(1);
         $location->setPostcode('10115');
         $location->setLongitude('13.4');
 
@@ -211,7 +274,7 @@ class ChangeTargetTest extends TestCase
             'name' => $location->getName(),
             'description' => $location->getDescription(),
             'street' => $location->getStreet(),
-            'city' => $location->getCity(),
+            'cityId' => (string) $location->getCityId(),
             'postcode' => $location->getPostcode(),
             default => null,
         };

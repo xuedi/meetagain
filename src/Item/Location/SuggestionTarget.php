@@ -15,6 +15,7 @@ use App\Security\Permission\Attribute\PermissionAttribute;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
+use Module\Geo\Contract\DirectoryInterface;
 use Module\Proposal\Contract\Suggestion\TargetProviderInterface;
 use Override;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -32,6 +33,7 @@ final readonly class SuggestionTarget implements TargetProviderInterface
         private ScopeFilterService $scope,
         private Security $security,
         private TranslatorInterface $translator,
+        private DirectoryInterface $directory,
     ) {}
 
     #[Override]
@@ -71,11 +73,10 @@ final readonly class SuggestionTarget implements TargetProviderInterface
         $draft->setName($this->text($payload, 'name'));
         $draft->setDescription($this->text($payload, 'description'));
         $draft->setStreet($this->text($payload, 'street'));
-        $draft->setCity($this->text($payload, 'city'));
         $draft->setPostcode($this->text($payload, 'postcode'));
         $draft->setLongitude($this->optionalText($payload, 'longitude'));
         $draft->setLatitude($this->optionalText($payload, 'latitude'));
-        $draft->setCityId(is_int($payload['city_id'] ?? null) ? $payload['city_id'] : null);
+        $draft->setCityId($this->cityId($payload));
 
         return $draft;
     }
@@ -89,7 +90,6 @@ final readonly class SuggestionTarget implements TargetProviderInterface
             'name' => (string) $location->getName(),
             'description' => (string) $location->getDescription(),
             'street' => (string) $location->getStreet(),
-            'city' => (string) $location->getCity(),
             'postcode' => (string) $location->getPostcode(),
             'longitude' => $location->getLongitude(),
             'latitude' => $location->getLatitude(),
@@ -100,10 +100,10 @@ final readonly class SuggestionTarget implements TargetProviderInterface
     #[Override]
     public function describe(array $payload): string
     {
-        return $this->translator->trans('location.suggestion_description', [
-            '%name%' => $this->text($payload, 'name'),
-            '%city%' => $this->text($payload, 'city'),
-        ]);
+        $name = $this->text($payload, 'name');
+        $city = $this->cityName($payload);
+
+        return $city === '' ? $name : $this->translator->trans('location.suggestion_description', ['%name%' => $name, '%city%' => $city]);
     }
 
     #[Override]
@@ -113,7 +113,7 @@ final readonly class SuggestionTarget implements TargetProviderInterface
         foreach (['name', 'description', 'street', 'postcode', 'city'] as $field) {
             $rows[] = [
                 'label' => $this->translator->trans('admin_location.form_label_' . $field),
-                'value' => $this->text($payload, $field),
+                'value' => $field === 'city' ? $this->cityName($payload) : $this->text($payload, $field),
             ];
         }
 
@@ -142,6 +142,10 @@ final readonly class SuggestionTarget implements TargetProviderInterface
         $postcode = trim((string) $location->getPostcode());
         if ($name === '' || $postcode === '') {
             return $this->translator->trans('location.validator_incomplete');
+        }
+
+        if ($location->getCityId() === null && $this->directory->hasCities()) {
+            return $this->translator->trans('location.validator_city_missing');
         }
 
         return $this->isDuplicate($location, $name, $postcode) ? $this->translator->trans('location.validator_duplicate') : null;
@@ -187,6 +191,33 @@ final readonly class SuggestionTarget implements TargetProviderInterface
         }
 
         return false;
+    }
+
+    /** @param array<string, scalar|null> $payload */
+    private function cityId(array $payload): ?int
+    {
+        if (is_int($payload['city_id'] ?? null)) {
+            return $payload['city_id'];
+        }
+
+        $latitude = $this->optionalText($payload, 'latitude');
+        $longitude = $this->optionalText($payload, 'longitude');
+
+        return $this->directory->findCityNamed(
+            $this->text($payload, 'city'),
+            $latitude === null ? null : (float) $latitude,
+            $longitude === null ? null : (float) $longitude,
+            $this->translator->getLocale(),
+        )?->id;
+    }
+
+    /** @param array<string, scalar|null> $payload */
+    private function cityName(array $payload): string
+    {
+        $cityId = $this->cityId($payload);
+        $city = $cityId === null ? null : $this->directory->findCity($cityId, $this->translator->getLocale());
+
+        return $city->name ?? $this->text($payload, 'city');
     }
 
     /** @param array<string, scalar|null> $payload */

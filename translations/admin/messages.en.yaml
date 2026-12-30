@@ -439,6 +439,7 @@ admin_location:
     form_label_description: 'Description'
     form_label_street: 'Street'
     form_label_city: 'City'
+    form_help_city: 'Not in the list? Choose the nearest town and write the village into the street line.'
     form_label_postcode: 'Postcode'
     form_label_longitude: 'Longitude'
     form_label_latitude: 'Latitude'
@@ -449,7 +450,6 @@ admin_location:
     flash_deleted: 'Venue deleted successfully'
     flash_created: 'Venue created successfully'
     flash_delete_blocked: 'Cannot delete venue. It is currently used in %count% event(s).'
-    form_label_city_place: 'City (for maps and filters)'
 admin_logs:
     tab_activity: 'Activity'
     tab_system: 'System'

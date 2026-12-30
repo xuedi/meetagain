@@ -439,6 +439,7 @@ admin_location:
     form_label_description: 'Description'
     form_label_street: 'Rue'
     form_label_city: 'Ville'
+    form_help_city: 'Absente de la liste ? Choisis la ville la plus proche et indique le village dans la ligne de la rue.'
     form_label_postcode: 'Code postal'
     form_label_longitude: 'Longitude'
     form_label_latitude: 'Latitude'
@@ -449,7 +450,6 @@ admin_location:
     flash_deleted: 'Lieu supprimé avec succès'
     flash_created: 'Lieu créé avec succès'
     flash_delete_blocked: 'Impossible de supprimer le lieu. Il est actuellement utilisé dans %count% événement(s).'
-    form_label_city_place: 'Ville (pour les cartes et les filtres)'
 admin_logs:
     tab_activity: 'Activité'
     tab_system: 'Système'

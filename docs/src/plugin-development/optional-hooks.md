@@ -1590,7 +1590,9 @@ The geo module keeps a local copy of the GeoNames gazetteer once an admin has im
 - **Check `hasCities()` first.** Until an admin imports cities, leave your city field and any feature built on it
   out, so an installation without the directory loses nothing.
 - **Use the shared field.** `App\Form\CityType` is a country select with an autocomplete and a hidden id, validated
-  against the directory.
+  against the directory. With `'overlay' => true` the form shows one line naming the city and the lists open in a modal.
+- **Print a city id by its name.** The Twig filter `{{ location.cityId|city_name }}` gives the name in the page's language,
+  or an empty string without a city. In PHP, `App\Item\Location\AddressFormatter` does the same and builds address lines.
 - **Export the GeoNames id** (`CityView::$geonameId`), not the local id, which differs between installations.
 - **Show the attribution** - `{% include '@Geo/attribution.html.twig' %}` - on every public page that renders
   names or positions from the directory. GeoNames data is CC BY 4.0.

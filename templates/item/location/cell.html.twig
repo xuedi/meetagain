@@ -13,7 +13,7 @@
 {% if mode == 'row' %}
     <span class="item-row">
         <span class="item-row__title">{{ location.name }}</span>
-        <span class="item-row__subtitle has-text-grey">{{ location.street }}, {{ location.postcode }} {{ location.city }}</span>
+        <span class="item-row__subtitle has-text-grey">{{ location.street }}, {{ location.postcode }} {{ location.cityId|city_name }}</span>
     </span>
 {% else %}
     <div class="card" style="height: 100%;">
@@ -21,7 +21,7 @@
             <p class="title is-5">{{ location.name }}</p>
             <p class="subtitle is-6 has-text-grey">
                 {{ location.street }}<br>
-                {{ location.postcode }} {{ location.city }}
+                {{ location.postcode }} {{ location.cityId|city_name }}
             </p>
         </div>
     </div>

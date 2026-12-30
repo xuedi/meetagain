@@ -67,7 +67,6 @@ readonly class LocationsSection implements SectionInterface
                 'postcode' => $location->getPostcode(),
                 'latitude' => $location->getLatitude(),
                 'longitude' => $location->getLongitude(),
-                'city' => $location->getCity(),
                 ...$this->cities->export($location->getCityId()),
             ];
         }
@@ -103,12 +102,13 @@ readonly class LocationsSection implements SectionInterface
     private function findLocation(string $title, array $row): ?Location
     {
         $street = $this->normalized($row['street'] ?? null);
+        $cityId = $this->cities->find($row);
         $match = null;
         foreach ($this->locationRepository->findBy(['name' => $title], ['id' => 'ASC']) as $candidate) {
             $isSameAddress =
                 $this->agrees($candidate->getStreet(), $row['street'] ?? null)
                 && $this->agrees($candidate->getPostcode(), $row['postcode'] ?? null)
-                && $this->agrees($candidate->getCity(), $row['city'] ?? null);
+                && ($cityId === null || $candidate->getCityId() === null || $candidate->getCityId() === $cityId);
             if (!$isSameAddress) {
                 continue;
             }
@@ -146,7 +146,6 @@ readonly class LocationsSection implements SectionInterface
         $location->setName($title !== '' ? $title : 'Unknown');
         $location->setDescription((string) ($row['description'] ?? ''));
         $location->setStreet((string) ($row['street'] ?? ''));
-        $location->setCity((string) ($row['city'] ?? ''));
         $location->setPostcode((string) ($row['postcode'] ?? ''));
         $location->setUser($owner);
         $location->setCreatedAt(new DateTimeImmutable());

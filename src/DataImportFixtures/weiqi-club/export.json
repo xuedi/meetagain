@@ -67,7 +67,6 @@
             "postcode": "10119",
             "latitude": "52.5321",
             "longitude": "13.3799",
-            "city": "Berlin",
             "city_geoname_id": 2950159,
             "city_name": "Berlin",
             "country": "DE"
@@ -80,7 +79,6 @@
             "postcode": "10115",
             "latitude": "52.5035",
             "longitude": "13.4052",
-            "city": "Berlin",
             "city_geoname_id": 2950159,
             "city_name": "Berlin",
             "country": "DE"
@@ -93,7 +91,6 @@
             "postcode": "",
             "latitude": "0",
             "longitude": "0",
-            "city": "",
             "city_geoname_id": null,
             "city_name": null,
             "country": ""
@@ -106,7 +103,6 @@
             "postcode": "14193",
             "latitude": "52.4693",
             "longitude": "13.2687",
-            "city": "Berlin",
             "city_geoname_id": 2950159,
             "city_name": "Berlin",
             "country": "DE"

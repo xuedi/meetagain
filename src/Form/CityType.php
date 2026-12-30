@@ -78,6 +78,7 @@ class CityType extends AbstractType
         $view->vars['search_url'] = $this->urlGenerator->generate('app_geo_cities');
         $view->vars['no_results'] = 'city_picker.no_results';
         $view->vars['country_first_hint'] = 'city_picker.country_first_hint';
+        $view->vars['overlay'] = $options['overlay'];
         $view->vars['list_size'] = self::LIST_SIZE;
         $view->vars['no_browser_autofill'] = self::NO_BROWSER_AUTOFILL;
         $cityId = $form->getData();
@@ -98,6 +99,7 @@ class CityType extends AbstractType
         $resolver->setDefaults([
             'label' => false,
             'search_label' => 'city_picker.label_city',
+            'overlay' => false,
             'error_bubbling' => false,
             'constraints' => fn(Options $options): array => [new Callback(fn(?int $cityId, ExecutionContextInterface $context) => $this->validate(
                 $cityId,
@@ -106,6 +108,7 @@ class CityType extends AbstractType
             ))],
         ]);
         $resolver->setAllowedTypes('search_label', 'string');
+        $resolver->setAllowedTypes('overlay', 'bool');
     }
 
     #[Override]

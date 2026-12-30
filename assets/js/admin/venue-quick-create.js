@@ -79,7 +79,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function showErrors(payload) {
         const fields = (payload && payload.errors) || {};
         Object.keys(fields).forEach(function (field) {
-            const input = form.querySelector('[name$="[' + field + ']"]');
+            const input = form.querySelector('[name$="[' + field + ']"]') || form.querySelector('[name$="[' + field + '][id]"]');
             const wrapper = input && input.closest('.field');
             if (!wrapper) return;
 

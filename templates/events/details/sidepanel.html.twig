@@ -47,7 +47,7 @@
         <strong>{{ event.location.name }}</strong>
         <p>
             {{ event.location.street }}<br>
-            {{ event.location.postcode }} {{ event.location.city }}
+            {{ event.location.postcode }} {{ event.location.cityId|city_name }}
         </p>
         {% if event.location.description != '' %}
             <p class="mt-5">

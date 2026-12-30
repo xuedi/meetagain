@@ -1153,6 +1153,8 @@ location:
     validator_gone: '该场地已不存在。'
     validator_blank: '此项不能为空。'
     validator_unknown_field: '该字段不属于场地。'
+    validator_city_missing: '请从列表中选择该场地所在的城市。'
+    validator_city_unknown: '城市列表中没有这个城市。请拒绝此更改，并直接在场地上设置城市。'
 
 event_proposal:
     type_label: '活动'
@@ -1201,6 +1203,11 @@ city_picker:
     search_placeholder: '输入城市名称'
     no_results: '没有匹配的城市。'
     country_first_hint: '请先选择国家'
+    none: '未设置城市'
+    button_set: '设置城市'
+    button_change: '更改'
+    button_apply: '应用'
+    modal_title: '选择城市'
 map:
     page_title: '活动地图'
     meta_description: '地图上即将举行的活动。'

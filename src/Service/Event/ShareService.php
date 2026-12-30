@@ -4,6 +4,7 @@ namespace App\Service\Event;
 
 use App\Entity\Event;
 use App\Entity\Location;
+use App\Item\Location\AddressFormatter;
 use App\Service\Seo\UrlOwnerService;
 use App\ValueObject\EventShareSheet;
 use App\ValueObject\ShareLink;
@@ -24,6 +25,7 @@ final readonly class ShareService
     public function __construct(
         private UrlOwnerService $urlOwnerService,
         private UrlGeneratorInterface $urlGenerator,
+        private AddressFormatter $addresses,
         #[Autowire(service: 'cache.share_qr')]
         private CacheInterface $qrCache,
     ) {}
@@ -39,7 +41,7 @@ final readonly class ShareService
             teaser: $teaser,
             shareUrl: $shareUrl,
             shareTargets: $this->buildShareTargets($title, $teaser, $shareUrl),
-            mapLinks: $this->buildMapLinks($event->getLocation()),
+            mapLinks: $this->buildMapLinks($event->getLocation(), $locale),
             qrSvg: $this->buildQrSvg($shareUrl),
             qrPngUrl: $this->urlGenerator->generate('app_event_share_qr', ['id' => $event->getId()]),
         );
@@ -105,13 +107,13 @@ final readonly class ShareService
     /**
      * @return list<ShareLink>
      */
-    private function buildMapLinks(?Location $location): array
+    private function buildMapLinks(?Location $location, string $locale): array
     {
         if (!$location instanceof Location) {
             return [];
         }
 
-        $address = $this->buildAddress($location);
+        $address = implode(', ', $this->addresses->lines($location, $locale));
         $latitude = $this->coordinate($location->getLatitude());
         $longitude = $this->coordinate($location->getLongitude());
         $hasCoordinates = $latitude !== null && $longitude !== null;
@@ -153,19 +155,6 @@ final readonly class ShareService
         )
             ->build()
             ->getString();
-    }
-
-    private function buildAddress(Location $location): string
-    {
-        $town = trim(($location->getPostcode() ?? '') . ' ' . ($location->getCity() ?? ''));
-        $parts = [];
-        foreach ([$location->getName(), $location->getStreet(), $town] as $part) {
-            if ($part !== null && trim($part) !== '') {
-                $parts[] = $part;
-            }
-        }
-
-        return implode(', ', $parts);
     }
 
     private function coordinate(?string $value): ?string
