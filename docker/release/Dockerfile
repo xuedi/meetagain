@@ -1,6 +1,6 @@
 # check=skip=SecretsUsedInArgOrEnv
 
-FROM dunglas/frankenphp:1.14.2-php8.5.14-bookworm@sha256:ba10fed55d5d94f471524f30692a92ac7b44d6e4c1dee80e24254588af9683d9 AS runtime
+FROM dunglas/frankenphp:1.14.3-php8.5.14-bookworm@sha256:76608c4ca1a1fb42fcc7bda36e50efbcf65d907222c006967323aebeafc538fb AS runtime
 
 WORKDIR /var/www/html
 
