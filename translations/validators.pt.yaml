@@ -245,3 +245,4 @@ Error: Erro
 city_picker:
     validator_required: 'Escolhe uma cidade da lista.'
     validator_unknown: 'Esta cidade não está no diretório.'
+'admin_host.validator_user_already_host': 'Este membro já é anfitrião aqui.'

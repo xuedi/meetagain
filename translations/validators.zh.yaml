@@ -167,3 +167,4 @@
 'Please select a valid option.': '请选择有效的选项。'
 'Please select a valid range.': '请选择有效的范围。'
 'Please enter a valid week.': '请输入有效的星期。'
+'admin_host.validator_user_already_host': '该成员在此处已是主持人。'

@@ -36,6 +36,7 @@ use App\Event\BallotLocationChoice;
 use App\Event\LocationChoiceService;
 use App\Exception\Event\InvalidRecurrencePatternException;
 use App\Filter\Admin\Event\AdminEventListFilterService;
+use App\Filter\Admin\Host\AdminHostListFilterService;
 use App\Form\EventType;
 use App\Form\LocationType;
 use App\Security\Permission\Attribute\PermissionAttribute;
@@ -91,6 +92,7 @@ final class EventController extends AbstractController implements AdminNavigatio
         private readonly LanguageService $languageService,
         private readonly EventService $eventService,
         private readonly AdminEventListFilterService $eventFilterService,
+        private readonly AdminHostListFilterService $hostFilterService,
         private readonly EntityActionDispatcher $entityActionDispatcher,
         private readonly ActivityService $activityService,
         private readonly ImageLocationService $imageLocationService,
@@ -305,7 +307,14 @@ final class EventController extends AbstractController implements AdminNavigatio
 
             $venueProvider = $this->locationChoices->apply($event, (string) $form->get('location')->getData());
 
+            $hiddenHosts = $event
+                ->getHost()
+                ->filter(fn(Host $host): bool => !$this->hostFilterService->isHostAccessible((int) $host->getId()))
+                ->toArray();
             $event->getHost()->clear();
+            foreach ($hiddenHosts as $host) {
+                $event->addHost($host);
+            }
             $hostsData = $form->get('host')->getData();
             if (is_iterable($hostsData)) {
                 foreach ($hostsData as $host) {

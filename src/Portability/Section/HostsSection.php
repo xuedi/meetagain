@@ -77,7 +77,7 @@ readonly class HostsSection implements SectionInterface
             $user = $context->resolveRef(User::class, $row['email'] ?? null);
             $linkedUser = $context->resolveCreatedUser($row['email'] ?? null);
 
-            $host = $user instanceof User ? $this->findHostOf($user) : null;
+            $host = $user instanceof User ? $this->findHostOf($user, $name) : null;
             if (!$linkedUser instanceof User) {
                 $host ??= $createdWithoutUser[$name] ?? $this->findUnlinkedHost($name);
             }
@@ -100,9 +100,16 @@ readonly class HostsSection implements SectionInterface
         }
     }
 
-    private function findHostOf(User $user): ?Host
+    private function findHostOf(User $user, string $name): ?Host
     {
-        return $this->em->getRepository(Host::class)->findOneBy(['user' => $user]);
+        $hosts = $this->em->getRepository(Host::class)->findBy(['user' => $user], ['id' => 'ASC']);
+        foreach ($hosts as $host) {
+            if ($host->getName() === $name) {
+                return $host;
+            }
+        }
+
+        return $hosts[0] ?? null;
     }
 
     private function findUnlinkedHost(string $name): ?Host

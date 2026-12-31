@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Host;
+use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use SortDirection;
@@ -32,6 +33,23 @@ class HostRepository extends ServiceEntityRepository
         }
 
         return $qb->orderBy('h.name', SortDirection::Ascending)->getQuery()->getResult();
+    }
+
+    /**
+     * @param array<int>|null $restrictToHostIds
+     */
+    public function isLinkedToAnotherHost(User $user, ?int $hostId, ?array $restrictToHostIds): bool
+    {
+        foreach ($this->findBy(['user' => $user]) as $host) {
+            if ($host->getId() === $hostId) {
+                continue;
+            }
+            if ($restrictToHostIds === null || in_array($host->getId(), $restrictToHostIds, true)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function createQueryBuilderForAdmin(?array $restrictToHostIds = null): \Doctrine\ORM\QueryBuilder
