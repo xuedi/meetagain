@@ -245,3 +245,4 @@ Error: 'Erreur'
 city_picker:
     validator_required: 'Choisissez une ville dans la liste.'
     validator_unknown: 'Cette ville n''est pas dans l''annuaire.'
+'admin_host.validator_user_already_host': 'Ce membre est déjà hôte ici.'

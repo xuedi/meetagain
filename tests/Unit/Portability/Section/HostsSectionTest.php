@@ -68,7 +68,7 @@ final class HostsSectionTest extends SectionTestCase
         $context = $this->context();
         $context->mapRef(User::class, 'anna@example.org', $member);
         $repository = $this->createMock(EntityRepository::class);
-        $repository->expects($this->once())->method('findOneBy')->with(['user' => $member])->willReturn($existing);
+        $repository->expects($this->once())->method('findBy')->with(['user' => $member])->willReturn([$existing]);
         $em = $this->createStub(EntityManagerInterface::class);
         $em->method('getRepository')->willReturn($repository);
 
@@ -78,6 +78,25 @@ final class HostsSectionTest extends SectionTestCase
         // Assert
         static::assertSame($existing, $context->resolveRef(Host::class, 9));
         static::assertSame(1, $context->toSummary()->get('hosts', Outcome::Matched));
+    }
+
+    public function testAMemberWithSeveralHostsIsMatchedByTheName(): void
+    {
+        // Arrange
+        $other = $this->host(3, 'Dan', null);
+        $named = $this->host(4, 'Anna', null);
+        $context = $this->context();
+        $context->mapRef(User::class, 'anna@example.org', new User());
+        $repository = $this->createStub(EntityRepository::class);
+        $repository->method('findBy')->willReturn([$other, $named]);
+        $em = $this->createStub(EntityManagerInterface::class);
+        $em->method('getRepository')->willReturn($repository);
+
+        // Act
+        new HostsSection($em)->import([['ref' => 9, 'name' => 'Anna', 'email' => 'anna@example.org']], $context);
+
+        // Assert
+        static::assertSame($named, $context->resolveRef(Host::class, 9));
     }
 
     public function testANewHostNamingAMatchedMemberIsCreatedWithoutTheUserLink(): void

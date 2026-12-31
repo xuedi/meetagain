@@ -225,3 +225,4 @@ profile_config.validator_delete_acknowledge_missing: '請確認你了解刪除�
 city_picker:
     validator_required: '請從清單中選擇一個城市。'
     validator_unknown: '目錄中沒有這個城市。'
+'admin_host.validator_user_already_host': '這位成員在此處已是主持人。'
