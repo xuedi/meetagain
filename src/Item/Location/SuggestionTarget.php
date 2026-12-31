@@ -196,19 +196,9 @@ final readonly class SuggestionTarget implements TargetProviderInterface
     /** @param array<string, scalar|null> $payload */
     private function cityId(array $payload): ?int
     {
-        if (is_int($payload['city_id'] ?? null)) {
-            return $payload['city_id'];
-        }
+        $cityId = $payload['city_id'] ?? null;
 
-        $latitude = $this->optionalText($payload, 'latitude');
-        $longitude = $this->optionalText($payload, 'longitude');
-
-        return $this->directory->findCityNamed(
-            $this->text($payload, 'city'),
-            $latitude === null ? null : (float) $latitude,
-            $longitude === null ? null : (float) $longitude,
-            $this->translator->getLocale(),
-        )?->id;
+        return is_int($cityId) ? $cityId : null;
     }
 
     /** @param array<string, scalar|null> $payload */

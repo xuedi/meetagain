@@ -44,31 +44,18 @@ class SuggestionTargetTest extends TestCase
         self::assertSame($payload, $target->toPayload($draft));
     }
 
-    public function testAnOlderPayloadIsMatchedByTheNameOfItsCity(): void
+    public function testAnOlderPayloadNamingItsCityAsTextIsRefusedButStillShowsIt(): void
     {
         // Arrange
         $target = $this->makeTarget();
-
-        // Act
-        $draft = $target->fromPayload(['name' => 'Cafe Nord', 'postcode' => '20095', 'city' => 'Hamburg']);
-
-        // Assert
-        self::assertSame(self::HAMBURG, $target->toPayload($draft)['city_id']);
-        self::assertNull($target->validate($draft));
-    }
-
-    public function testAnOlderPayloadNamingAnUnknownCityWaitsForAChoice(): void
-    {
-        // Arrange
-        $target = $this->makeTarget();
-        $payload = ['name' => 'Cafe Nord', 'postcode' => '20095', 'city' => 'Atlantis'];
+        $payload = ['name' => 'Cafe Nord', 'postcode' => '20095', 'city' => 'Hamburg'];
 
         // Act
         $error = $target->validate($target->fromPayload($payload));
 
         // Assert
         self::assertSame('location.validator_city_missing', $error);
-        self::assertContains(['label' => 'admin_location.form_label_city', 'value' => 'Atlantis'], $target->summaryRows($payload));
+        self::assertContains(['label' => 'admin_location.form_label_city', 'value' => 'Hamburg'], $target->summaryRows($payload));
     }
 
     public function testTheSummaryNamesTheCity(): void
@@ -203,7 +190,6 @@ class SuggestionTargetTest extends TestCase
         $directory = $this->createStub(DirectoryInterface::class);
         $directory->method('hasCities')->willReturn(true);
         $directory->method('findCity')->willReturnCallback(static fn(int $id): ?CityView => $id === self::HAMBURG ? $hamburg : null);
-        $directory->method('findCityNamed')->willReturnCallback(static fn(string $name): ?CityView => $name === 'Hamburg' ? $hamburg : null);
 
         return $directory;
     }

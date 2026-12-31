@@ -56,8 +56,7 @@ class ChangeTargetTest extends TestCase
         yield 'a city of the directory' => ['cityId', '9', null];
         yield 'a city the directory does not know' => ['cityId', '99', 'location.validator_city_unknown'];
         yield 'no city' => ['cityId', '', 'location.validator_blank'];
-        yield 'an older proposal naming a known city' => ['city', 'Hamburg', null];
-        yield 'an older proposal naming an unknown city' => ['city', 'Atlantis', 'location.validator_city_unknown'];
+        yield 'an older proposal naming a known city' => ['city', 'Hamburg', 'location.validator_unknown_field'];
     }
 
     #[DataProvider('provideCities')]
@@ -70,7 +69,7 @@ class ChangeTargetTest extends TestCase
         self::assertSame($expected, $error);
     }
 
-    public function testAnOlderProposalWritesTheCityItsTextNames(): void
+    public function testAnOlderProposalNamingACityLeavesTheLocationAlone(): void
     {
         // Arrange
         $location = $this->location();
@@ -79,7 +78,7 @@ class ChangeTargetTest extends TestCase
         $this->makeTarget($location)->apply(7, 'city', 'Hamburg');
 
         // Assert
-        self::assertSame(self::HAMBURG, $location->getCityId());
+        self::assertSame(1, $location->getCityId());
     }
 
     public function testACityIsShownByItsLabel(): void
@@ -93,6 +92,7 @@ class ChangeTargetTest extends TestCase
         // Assert
         self::assertSame(['Hamburg, Germany', '', 'Atlantis'], $shown);
         self::assertSame('admin_location.form_label_city', $target->getFieldLabel('cityId'));
+        self::assertSame('admin_location.form_label_city', $target->getFieldLabel('city'));
     }
 
     public function testApplyDispatchesTheUpdateAction(): void
@@ -250,7 +250,6 @@ class ChangeTargetTest extends TestCase
         $directory = $this->createStub(DirectoryInterface::class);
         $directory->method('hasCities')->willReturn(true);
         $directory->method('findCity')->willReturnCallback(static fn(int $id): ?CityView => $id === self::HAMBURG ? $hamburg : null);
-        $directory->method('findCityNamed')->willReturnCallback(static fn(string $name): ?CityView => $name === 'Hamburg' ? $hamburg : null);
 
         return $directory;
     }
