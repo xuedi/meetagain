@@ -4,6 +4,14 @@ FROM dunglas/frankenphp:1.14.3-php8.5.14-bookworm@sha256:76608c4ca1a1fb42fcc7bda
 
 WORKDIR /var/www/html
 
+# A new value rebuilds every layer below, so it is what brings in Debian's security updates between two base images.
+ARG PACKAGES_AS_OF=
+RUN set -eux; \
+    echo "Debian packages as of ${PACKAGES_AS_OF:-the last build}"; \
+    apt-get -o APT::Update::Error-Mode=any update; \
+    DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --with-new-pkgs; \
+    rm -rf /var/lib/apt/lists/*
+
 RUN set -eux; \
     install-php-extensions \
         bcmath \
