@@ -13,7 +13,7 @@ final class OptionsTest extends TestCase
      */
     public static function provideMinimumPopulations(): iterable
     {
-        yield 'the default' => [Options::DEFAULT_MIN_POPULATION, 'cities15000.zip'];
+        yield 'the default' => [Options::DEFAULT_MIN_POPULATION, 'cities1000.zip'];
         yield 'above the largest dump' => [50000, 'cities15000.zip'];
         yield 'exactly a dump' => [5000, 'cities5000.zip'];
         yield 'between two dumps' => [1200, 'cities1000.zip'];

@@ -10,7 +10,7 @@
 5391959	San Francisco	San Francisco		37.77493	-122.41942	P	PPLA2	US		CA	075			864816			America/Los_Angeles	2024-01-01
 4250542	Springfield	Springfield		39.80172	-89.64371	P	PPLA	US		IL	167			116565			America/Chicago	2024-01-01
 4409896	Springfield	Springfield		37.21533	-93.29824	P	PPLA2	US		MO	077			166810			America/Chicago	2024-01-01
-5083330	Berlin	Berlin		44.46867	-71.18508	P	PPL	US		NH	007			10051			America/New_York	2024-01-01
+5330736	Bridgeport	Bridgeport		38.25575	-119.23127	P	PPLA2	US		CA	051			575			America/Los_Angeles	2024-01-01
 1816670	Beijing	Beijing		39.9075	116.39723	P	PPLC	CN		22				18960744			Asia/Shanghai	2024-01-01
 1796236	Shanghai	Shanghai		31.22222	121.45806	P	PPLA	CN		23				22315474			Asia/Shanghai	2024-01-01
 1809858	Guangzhou	Guangzhou		23.11667	113.25	P	PPLA	CN		30				11071424			Asia/Shanghai	2024-01-01

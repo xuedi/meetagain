@@ -63,9 +63,9 @@ final class ChangeController extends AbstractController
 
         return $this->render('@Proposal/change/proposals.html.twig', [
             'ballotTerms' => $mayOpenBallot ? $this->createForm(BallotTermsType::class, null, [
-                    'mode' => FieldBallotService::DEFAULT_MODE,
-                    'notice' => $this->translator->trans('review.ballot_terms_notice'),
-                ])->createView() : null,
+                'mode' => FieldBallotService::DEFAULT_MODE,
+                'notice' => $this->translator->trans('review.ballot_terms_notice'),
+            ])->createView() : null,
             'targetLabel' => $targetLabel,
             'targetUrl' => $this->service->targetUrl($targetType, $targetId),
             'targetType' => $targetType,
