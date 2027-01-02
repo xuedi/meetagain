@@ -8,6 +8,7 @@ use App\Enum\SecurityEventType;
 use App\EventSubscriber\Security\LoginAttemptSubscriber;
 use App\Service\Security\LoginGuard;
 use App\Service\Security\SecurityService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
@@ -15,6 +16,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
+use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException;
 use Symfony\Component\Security\Core\Exception\TooManyLoginAttemptsAuthenticationException;
@@ -25,6 +27,7 @@ use Symfony\Component\Security\Http\Authenticator\Passport\Passport;
 use Symfony\Component\Security\Http\Authenticator\Passport\SelfValidatingPassport;
 use Symfony\Component\Security\Http\Event\CheckPassportEvent;
 use Symfony\Component\Security\Http\Event\LoginFailureEvent;
+use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
 
 class LoginAttemptSubscriberTest extends TestCase
 {
@@ -170,6 +173,32 @@ class LoginAttemptSubscriberTest extends TestCase
         static::assertFalse($this->guard->isActive($this->loginRequest()));
     }
 
+    /** @return iterable<string, array{string, bool, bool}> */
+    public static function provideSuccessfulLogins(): iterable
+    {
+        yield 'a login with the password' => ['/login', true, false];
+        yield 'a page opened with the stay signed in cookie' => ['/profile/', false, true];
+    }
+
+    #[DataProvider('provideSuccessfulLogins')]
+    public function testOnlyALoginAttemptResetsTheFailureCount(string $path, bool $isLoginAttempt, bool $guardStaysOn): void
+    {
+        // Arrange
+        $request = Request::create($path, 'POST', server: ['REMOTE_ADDR' => '10.0.0.1']);
+        if ($isLoginAttempt) {
+            $request->attributes->set(LoginAttemptSubscriber::ROUTE_DEFAULT, true);
+        }
+        for ($i = 0; $i < 3; ++$i) {
+            $this->guard->recordFailure($request);
+        }
+
+        // Act
+        $this->subscriber()->onLoginSuccess($this->success($request));
+
+        // Assert
+        static::assertSame($guardStaysOn, $this->guard->isActive($request));
+    }
+
     public function testThePassportIsNotCheckedWhileTheGuardIsOff(): void
     {
         // Arrange
@@ -289,6 +318,20 @@ class LoginAttemptSubscriberTest extends TestCase
     private function passportCheck(): CheckPassportEvent
     {
         return new CheckPassportEvent($this->createStub(AuthenticatorInterface::class), new SelfValidatingPassport(new UserBadge('alice@example.test')));
+    }
+
+    private function success(Request $request): LoginSuccessEvent
+    {
+        $passport = new SelfValidatingPassport(new UserBadge('alice@example.test'));
+
+        return new LoginSuccessEvent(
+            $this->createStub(AuthenticatorInterface::class),
+            $passport,
+            $this->createStub(TokenInterface::class),
+            $request,
+            null,
+            'main',
+        );
     }
 
     private function failure(AuthenticationException $exception, ?Passport $passport = null, ?Request $request = null): LoginFailureEvent

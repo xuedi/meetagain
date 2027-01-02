@@ -4,7 +4,6 @@ namespace App\Security\Permission\Checker;
 
 use App\Entity\Event;
 use App\Enum\EventStatus;
-use App\Filter\Admin\Event\AdminEventListFilterService;
 use App\Security\Permission\Attribute\PermissionAttribute as Attr;
 use App\Security\Permission\CheckerInterface;
 use App\Security\Permission\Context;
@@ -15,7 +14,6 @@ final readonly class DraftEventPermissionChecker implements CheckerInterface
 {
     public function __construct(
         private Security $security,
-        private AdminEventListFilterService $adminEventFilter,
     ) {}
 
     #[Override]
@@ -36,6 +34,6 @@ final readonly class DraftEventPermissionChecker implements CheckerInterface
             return true;
         }
 
-        return $this->security->isGranted(Attr::EVENT_UPDATE, $event) && $this->adminEventFilter->isEventAccessible((int) $event->getId());
+        return $this->security->isGranted(Attr::EVENT_UPDATE, $event);
     }
 }

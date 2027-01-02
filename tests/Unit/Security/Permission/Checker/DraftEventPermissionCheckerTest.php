@@ -4,7 +4,6 @@ namespace App\Tests\Unit\Security\Permission\Checker;
 
 use App\Entity\Event;
 use App\Enum\EventStatus;
-use App\Filter\Admin\Event\AdminEventListFilterService;
 use App\Security\Permission\Attribute\PermissionAttribute as Attr;
 use App\Security\Permission\Checker\DraftEventPermissionChecker;
 use App\Security\Permission\Context;
@@ -17,7 +16,7 @@ class DraftEventPermissionCheckerTest extends TestCase
     public function testClaimsEventViewForAnEventOrNoSubject(): void
     {
         // Arrange
-        $checker = $this->checker(mayUpdate: false, inAdminScope: false);
+        $checker = $this->checker(mayUpdate: false);
 
         // Act & Assert
         self::assertTrue($checker->supports(Attr::EVENT_VIEW, null));
@@ -37,7 +36,7 @@ class DraftEventPermissionCheckerTest extends TestCase
     public function testAVisibleEventIsGrantedToEveryone(EventStatus $status): void
     {
         // Arrange
-        $checker = $this->checker(mayUpdate: false, inAdminScope: false);
+        $checker = $this->checker(mayUpdate: false);
 
         // Act
         $granted = $checker->vote(Attr::EVENT_VIEW, $this->context($this->event($status)));
@@ -46,20 +45,18 @@ class DraftEventPermissionCheckerTest extends TestCase
         self::assertTrue($granted);
     }
 
-    /** @return iterable<string, array{bool, bool, bool}> */
+    /** @return iterable<string, array{bool, bool}> */
     public static function draftProvider(): iterable
     {
-        yield 'may update, in admin scope' => [true, true, true];
-        yield 'may update, outside admin scope' => [true, false, false];
-        yield 'may not update' => [false, true, false];
-        yield 'neither' => [false, false, false];
+        yield 'may update' => [true, true];
+        yield 'may not update' => [false, false];
     }
 
     #[DataProvider('draftProvider')]
-    public function testADraftIsGrantedOnlyToWhoMayManageIt(bool $mayUpdate, bool $inAdminScope, bool $expected): void
+    public function testADraftIsGrantedOnlyToWhoMayManageIt(bool $mayUpdate, bool $expected): void
     {
         // Arrange
-        $checker = $this->checker($mayUpdate, $inAdminScope);
+        $checker = $this->checker($mayUpdate);
 
         // Act
         $granted = $checker->vote(Attr::EVENT_VIEW, $this->context($this->event(EventStatus::Draft)));
@@ -71,7 +68,7 @@ class DraftEventPermissionCheckerTest extends TestCase
     public function testAbstainsWithoutAnEvent(): void
     {
         // Arrange
-        $checker = $this->checker(mayUpdate: true, inAdminScope: true);
+        $checker = $this->checker(mayUpdate: true);
 
         // Act
         $granted = $checker->vote(Attr::EVENT_VIEW, $this->context(null));
@@ -80,14 +77,12 @@ class DraftEventPermissionCheckerTest extends TestCase
         self::assertNull($granted);
     }
 
-    private function checker(bool $mayUpdate, bool $inAdminScope): DraftEventPermissionChecker
+    private function checker(bool $mayUpdate): DraftEventPermissionChecker
     {
         $security = $this->createStub(Security::class);
         $security->method('isGranted')->willReturnCallback(static fn(string $attribute): bool => $attribute === Attr::EVENT_UPDATE && $mayUpdate);
-        $adminEventFilter = $this->createStub(AdminEventListFilterService::class);
-        $adminEventFilter->method('isEventAccessible')->willReturn($inAdminScope);
 
-        return new DraftEventPermissionChecker($security, $adminEventFilter);
+        return new DraftEventPermissionChecker($security);
     }
 
     private function event(EventStatus $status): Event

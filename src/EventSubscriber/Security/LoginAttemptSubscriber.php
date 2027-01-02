@@ -89,7 +89,12 @@ readonly class LoginAttemptSubscriber implements EventSubscriberInterface
 
     public function onLoginSuccess(LoginSuccessEvent $event): void
     {
-        $this->loginGuard->reset($event->getRequest());
+        $request = $event->getRequest();
+        if (!$this->isLoginAttempt($request)) {
+            return;
+        }
+
+        $this->loginGuard->reset($request);
     }
 
     private function isLoginAttempt(Request $request): bool

@@ -20,7 +20,6 @@ use App\Event\AdminEntryProviderInterface;
 use App\Event\ListIndexing;
 use App\Exception\Event\RsvpRefusedException;
 use App\FeaturedEventProviderInterface;
-use App\Filter\Admin\Event\AdminEventListFilterService;
 use App\Filter\Event\DetailVisibility;
 use App\Filter\Event\DirectEditFilterInterface;
 use App\Filter\Event\EventFilterService;
@@ -68,7 +67,6 @@ final class EventController extends AbstractController
         private readonly AttachControlBuilder $itemAttachControlBuilder,
         private readonly BreadcrumbBuilder $breadcrumbBuilder,
         private readonly EventGeoFilterContributor $geoFilter,
-        private readonly AdminEventListFilterService $adminEventFilterService,
         private readonly ContributionRegistry $contributionRegistry,
         private readonly SuggestionInterface $suggestions,
         private readonly SiteNameResolver $siteNameResolver,
@@ -150,7 +148,8 @@ final class EventController extends AbstractController
         $upcomingSiblings = $this->eventSchemaService->findUpcomingSiblings($event, $locale);
         $detailsVisible = $detailVisibility->isVisible($event);
 
-        $attachControl = $detailsVisible && $this->isGranted('ROLE_ORGANIZER') ? $this->itemAttachControlBuilder->build($id) : null;
+        $mayUpdate = $this->isGranted(PermissionAttribute::EVENT_UPDATE, $event);
+        $attachControl = $detailsVisible && $mayUpdate ? $this->itemAttachControlBuilder->build($id) : null;
 
         return $this->render(
             'events/details.html.twig',
@@ -169,7 +168,7 @@ final class EventController extends AbstractController
                 'json_ld_siblings' => $detailsVisible ? $this->eventSchemaService->buildSiblingSchemas($upcomingSiblings, $locale) : [],
                 'upcomingSiblings' => $upcomingSiblings,
                 'breadcrumbs' => $this->breadcrumbBuilder->build(self::ROUTE_EVENT, 'chrome.menu_events', $event->getTitle($locale)),
-                'canEditExternalRsvp' => $this->isGranted(PermissionAttribute::EVENT_UPDATE, $event),
+                'canEditExternalRsvp' => $mayUpdate,
                 'editLink' => $this->editLinks([$event])[$id] ?? null,
             ],
             $response,
@@ -405,7 +404,7 @@ final class EventController extends AbstractController
             }
             $id = (int) $event->getId();
             $direct = $this->allowsDirectEdit($event, $user);
-            if ($direct && $this->isGranted(PermissionAttribute::EVENT_UPDATE, $event) && $this->adminEventFilterService->isEventAccessible($id)) {
+            if ($direct && $this->isGranted(PermissionAttribute::EVENT_UPDATE, $event)) {
                 $links[$id] = ['url' => $this->generateUrl('app_admin_event_edit', ['id' => $id]), 'admin' => true];
             } elseif ($direct && ($entry = $this->adminEntry($id)) !== null) {
                 $links[$id] = ['url' => $entry->action, 'admin' => true, 'entry' => $entry];
