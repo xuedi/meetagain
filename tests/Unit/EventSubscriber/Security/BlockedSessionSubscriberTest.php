@@ -63,30 +63,29 @@ class BlockedSessionSubscriberTest extends TestCase
         static::assertTrue(true);
     }
 
-    #[DataProvider('provideExcludedPathCases')]
-    public function testExcludedPathPrefixesSkipBlockCheck(string $path): void
+    #[DataProvider('providePathsWithoutAnException')]
+    public function testABlockedVisitorIsRefusedOnEveryPath(string $path): void
     {
         // Arrange
-        $blockStore = $this->createMock(BlockedSessionStore::class);
-        $blockStore->expects($this->never())->method('isIpBlocked');
-        $blockStore->expects($this->never())->method('isSessionBlocked');
+        $blockStore = $this->createStub(BlockedSessionStore::class);
+        $blockStore->method('isIpBlocked')->willReturn(true);
 
         $subscriber = $this->createSubscriber(blockStore: $blockStore);
-        $event = $this->createEvent(Request::create($path));
+        $event = $this->createEvent(Request::create($path, server: ['REMOTE_ADDR' => '203.0.113.7']));
 
         // Act
         $subscriber->onKernelRequest($event);
 
         // Assert
-        static::assertNull($event->getResponse());
+        static::assertSame(403, $event->getResponse()?->getStatusCode());
     }
 
-    public static function provideExcludedPathCases(): iterable
+    public static function providePathsWithoutAnException(): iterable
     {
-        yield 'admin security root' => ['/admin/security/'];
-        yield 'admin security incidents' => ['/admin/security/incidents'];
-        yield 'admin security blocked' => ['/admin/security/blocked'];
-        yield 'security blocked landing' => ['/security/blocked'];
+        yield 'security admin' => ['/en/admin/security/incidents'];
+        yield 'security admin without a locale' => ['/admin/security/incidents'];
+        yield 'block page' => ['/en/security/blocked'];
+        yield 'block page without a locale' => ['/security/blocked'];
     }
 
     public function testBlockedIpProducesA403WithRenderedTemplate(): void

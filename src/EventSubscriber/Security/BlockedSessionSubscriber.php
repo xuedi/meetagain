@@ -17,12 +17,6 @@ use Twig\Environment;
 
 readonly class BlockedSessionSubscriber implements EventSubscriberInterface
 {
-    /** @var list<string> */
-    private const array EXCLUDED_PATH_PREFIXES = [
-        '/admin/security/',
-        '/security/blocked',
-    ];
-
     public function __construct(
         private BlockedSessionStore $blockStore,
         private Environment $twig,
@@ -57,13 +51,6 @@ readonly class BlockedSessionSubscriber implements EventSubscriberInterface
 
         if ($this->loadtestBypass->isActive($request)) {
             return;
-        }
-
-        $path = $request->getPathInfo();
-        foreach (self::EXCLUDED_PATH_PREFIXES as $prefix) {
-            if (str_starts_with($path, $prefix)) {
-                return;
-            }
         }
 
         $ip = $request->getClientIp() ?? '';
