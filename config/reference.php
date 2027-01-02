@@ -2003,6 +2003,10 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         load_path?: list<scalar|Param|null>,
  *         quiet?: bool|Param, // Don't print warnings.
  *         quiet_deps?: bool|Param, // Don't print compiler warnings from dependencies.
+ *         verbose?: bool|Param, // Print all deprecation warnings even when they're repetitive.
+ *         fatal_deprecation?: Param|string|list<scalar|Param|null>,
+ *         future_deprecation?: Param|string|list<scalar|Param|null>,
+ *         silence_deprecation?: Param|string|list<scalar|Param|null>,
  *         stop_on_error?: bool|Param, // Don't compile more files once an error is encountered.
  *         trace?: bool|Param, // Print full Dart stack traces for exceptions.
  *     },

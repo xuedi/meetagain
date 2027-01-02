@@ -65,8 +65,7 @@ class CityRepository extends ServiceEntityRepository
     {
         $result = $this
             ->withCountry()
-            ->leftJoin('c.translations', 't')
-            ->where('c.nameSlug = :slug OR t.nameSlug = :slug')
+            ->where(sprintf('c.nameSlug = :slug OR c.id IN (%s)', $this->translatedAs('t.nameSlug = :slug')))
             ->setParameter('slug', $nameSlug)
             ->orderBy('c.population', SortDirection::Descending)
             ->setMaxResults(1)
@@ -83,9 +82,8 @@ class CityRepository extends ServiceEntityRepository
     {
         $rows = $this
             ->createQueryBuilder('c')
-            ->select('DISTINCT c.id', 'c.population')
-            ->leftJoin('c.translations', 't')
-            ->where('c.nameSlug = :slug OR t.nameSlug = :slug')
+            ->select('c.id')
+            ->where(sprintf('c.nameSlug = :slug OR c.id IN (%s)', $this->translatedAs('t.nameSlug = :slug')))
             ->setParameter('slug', $nameSlug)
             ->orderBy('c.population', SortDirection::Descending)
             ->addOrderBy('c.id', SortDirection::Ascending)
@@ -102,18 +100,18 @@ class CityRepository extends ServiceEntityRepository
      */
     public function searchIds(string $name, string $nameSlug, ?string $countryIso2, int $limit): array
     {
+        $translated = $this->translatedAs($nameSlug === '' ? 't.name LIKE :name' : 't.name LIKE :name OR t.nameSlug LIKE :slug');
         $qb = $this
             ->createQueryBuilder('c')
-            ->select('DISTINCT c.id', 'c.population')
-            ->leftJoin('c.translations', 't')
-            ->where('t.name LIKE :name')
+            ->select('c.id')
+            ->where(sprintf('c.id IN (%s)', $translated))
             ->setParameter('name', addcslashes($name, '%_\\') . '%')
             ->orderBy('c.population', SortDirection::Descending)
             ->addOrderBy('c.id', SortDirection::Ascending)
             ->setMaxResults($limit);
 
         if ($nameSlug !== '') {
-            $qb->orWhere('c.nameSlug LIKE :slug OR t.nameSlug LIKE :slug')->setParameter('slug', $nameSlug . '%');
+            $qb->orWhere('c.nameSlug LIKE :slug')->setParameter('slug', $nameSlug . '%');
         }
         if ($countryIso2 !== null) {
             $qb->join('c.country', 'co')->andWhere('co.iso2 = :iso2')->setParameter('iso2', strtoupper($countryIso2));
@@ -221,6 +219,17 @@ class CityRepository extends ServiceEntityRepository
         $slugs = array_column($rows, 'slug');
 
         return array_map(strval(...), $slugs);
+    }
+
+    private function translatedAs(string $condition): string
+    {
+        return $this
+            ->getEntityManager()
+            ->createQueryBuilder()
+            ->select('IDENTITY(t.city)')
+            ->from(CityTranslation::class, 't')
+            ->where($condition)
+            ->getDQL();
     }
 
     private function withCountry(): QueryBuilder

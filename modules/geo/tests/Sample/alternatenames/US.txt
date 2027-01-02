@@ -24,4 +24,4 @@
 9000077	5391959	zh	旧金山	1					
 9000078	4250542	en	Springfield	1					
 9000079	4409896	en	Springfield	1					
-9000080	5083330	en	Berlin	1					
+9000080	5330736	en	Bridgeport	1					

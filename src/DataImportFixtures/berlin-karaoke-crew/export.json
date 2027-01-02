@@ -1,7 +1,7 @@
 {
     "format": "meetagain-group-export",
     "version": "2.0",
-    "exported_at": "2026-11-30T00:00:00+01:00",
+    "exported_at": "2026-12-28T00:00:00+01:00",
     "plugins": [
         "karaoke",
         "wishlist"
@@ -148,8 +148,8 @@
                 "en": "Private karaoke box for four hours. We split the cost, we split the songs, no judgment, no shame."
             },
             "meta_descriptions": [],
-            "start": "2026-11-26T20:00:00+01:00",
-            "stop": "2026-11-26T23:59:00+01:00",
+            "start": "2026-12-24T20:00:00+01:00",
+            "stop": "2026-12-24T23:59:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 11,
@@ -180,8 +180,8 @@
                 "en": "A real stage, a real mic, and a friendly crowd. The monthly we-actually-go-out karaoke night."
             },
             "meta_descriptions": [],
-            "start": "2026-12-17T20:30:00+01:00",
-            "stop": "2026-12-17T23:59:00+01:00",
+            "start": "2027-01-14T20:30:00+01:00",
+            "stop": "2027-01-14T23:59:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 12,
@@ -198,70 +198,6 @@
         },
         {
             "ref": 85,
-            "initial": false,
-            "titles": {
-                "de": "Karaoke-Box-Abend (zweiwöchentlich)",
-                "en": "Biweekly Karaoke Box Night"
-            },
-            "descriptions": {
-                "de": "Wir reservieren den Raum ab 20 Uhr bis zum letzten Drink. Songs vorbereiten - und einen Notfall-Klassiker für den Fall der Fälle.",
-                "en": "We reserve the room for 20:00 and run it until last call. Bring your hopeful song picks and a backup ballad. Drinks at the bar attached to the box."
-            },
-            "teasers": {
-                "de": "Vier Stunden Karaoke-Box ganz für uns. Kosten und Songs werden geteilt - kein Urteil, keine Scham.",
-                "en": "Private karaoke box for four hours. We split the cost, we split the songs, no judgment, no shame."
-            },
-            "meta_descriptions": [],
-            "start": "2026-12-10T20:00:00+01:00",
-            "stop": "2026-12-10T23:59:00+01:00",
-            "status": "published",
-            "type": "Regular",
-            "series_ref": 11,
-            "featured": false,
-            "location_ref": 15,
-            "online_url": null,
-            "host_refs": [
-                15
-            ],
-            "external_rsvp": 0,
-            "announcement_sent_at": null,
-            "creator_email": "Candice.Wu@example.org",
-            "image_file": "images/8b10ea74e38652f28527bfb96655cb15569de3c8.jpg"
-        },
-        {
-            "ref": 86,
-            "initial": false,
-            "titles": {
-                "de": "Karaoke-Box-Abend (zweiwöchentlich)",
-                "en": "Biweekly Karaoke Box Night"
-            },
-            "descriptions": {
-                "de": "Wir reservieren den Raum ab 20 Uhr bis zum letzten Drink. Songs vorbereiten - und einen Notfall-Klassiker für den Fall der Fälle.",
-                "en": "We reserve the room for 20:00 and run it until last call. Bring your hopeful song picks and a backup ballad. Drinks at the bar attached to the box."
-            },
-            "teasers": {
-                "de": "Vier Stunden Karaoke-Box ganz für uns. Kosten und Songs werden geteilt - kein Urteil, keine Scham.",
-                "en": "Private karaoke box for four hours. We split the cost, we split the songs, no judgment, no shame."
-            },
-            "meta_descriptions": [],
-            "start": "2026-12-24T20:00:00+01:00",
-            "stop": "2026-12-24T23:59:00+01:00",
-            "status": "published",
-            "type": "Regular",
-            "series_ref": 11,
-            "featured": false,
-            "location_ref": 15,
-            "online_url": null,
-            "host_refs": [
-                15
-            ],
-            "external_rsvp": 0,
-            "announcement_sent_at": null,
-            "creator_email": "Candice.Wu@example.org",
-            "image_file": "images/8b10ea74e38652f28527bfb96655cb15569de3c8.jpg"
-        },
-        {
-            "ref": 87,
             "initial": false,
             "titles": {
                 "de": "Karaoke-Box-Abend (zweiwöchentlich)",
@@ -293,7 +229,7 @@
             "image_file": "images/8b10ea74e38652f28527bfb96655cb15569de3c8.jpg"
         },
         {
-            "ref": 88,
+            "ref": 86,
             "initial": false,
             "titles": {
                 "de": "Karaoke-Box-Abend (zweiwöchentlich)",
@@ -325,7 +261,7 @@
             "image_file": "images/8b10ea74e38652f28527bfb96655cb15569de3c8.jpg"
         },
         {
-            "ref": 89,
+            "ref": 87,
             "initial": false,
             "titles": {
                 "de": "Karaoke-Box-Abend (zweiwöchentlich)",
@@ -357,7 +293,7 @@
             "image_file": "images/8b10ea74e38652f28527bfb96655cb15569de3c8.jpg"
         },
         {
-            "ref": 90,
+            "ref": 88,
             "initial": false,
             "titles": {
                 "de": "Karaoke-Box-Abend (zweiwöchentlich)",
@@ -389,36 +325,100 @@
             "image_file": "images/8b10ea74e38652f28527bfb96655cb15569de3c8.jpg"
         },
         {
-            "ref": 91,
+            "ref": 89,
             "initial": false,
             "titles": {
-                "de": "Open-Mic Karaoke - Mitte Stage Night",
-                "en": "Open-Mic Karaoke - Mitte Stage Night"
+                "de": "Karaoke-Box-Abend (zweiwöchentlich)",
+                "en": "Biweekly Karaoke Box Night"
             },
             "descriptions": {
-                "de": "Anmeldung an der Tür ab 20 Uhr, erstes Set um 20:30. Hauseigene Songauswahl plus eigene Wünsche. Danach noch ein Bier an der Bar.",
-                "en": "Sign-up at the door from 20:00, first set at 20:30. House karaoke list plus your own song requests. Stay for the post-show drinks at the bar."
+                "de": "Wir reservieren den Raum ab 20 Uhr bis zum letzten Drink. Songs vorbereiten - und einen Notfall-Klassiker für den Fall der Fälle.",
+                "en": "We reserve the room for 20:00 and run it until last call. Bring your hopeful song picks and a backup ballad. Drinks at the bar attached to the box."
             },
             "teasers": {
-                "de": "Echte Bühne, echtes Mikro, freundliches Publikum. Unsere monatliche Wir-gehen-wirklich-raus-Karaoke.",
-                "en": "A real stage, a real mic, and a friendly crowd. The monthly we-actually-go-out karaoke night."
+                "de": "Vier Stunden Karaoke-Box ganz für uns. Kosten und Songs werden geteilt - kein Urteil, keine Scham.",
+                "en": "Private karaoke box for four hours. We split the cost, we split the songs, no judgment, no shame."
             },
             "meta_descriptions": [],
-            "start": "2027-01-17T20:30:00+01:00",
-            "stop": "2027-01-17T23:59:00+01:00",
+            "start": "2027-03-04T20:00:00+01:00",
+            "stop": "2027-03-04T23:59:00+01:00",
             "status": "published",
             "type": "Regular",
-            "series_ref": 12,
+            "series_ref": 11,
             "featured": false,
-            "location_ref": 16,
+            "location_ref": 15,
             "online_url": null,
             "host_refs": [
-                16
+                15
             ],
             "external_rsvp": 0,
             "announcement_sent_at": null,
             "creator_email": "Candice.Wu@example.org",
-            "image_file": "images/c4f9a87dadaebbc4443afbaab0e22af4837630ec.jpg"
+            "image_file": "images/8b10ea74e38652f28527bfb96655cb15569de3c8.jpg"
+        },
+        {
+            "ref": 90,
+            "initial": false,
+            "titles": {
+                "de": "Karaoke-Box-Abend (zweiwöchentlich)",
+                "en": "Biweekly Karaoke Box Night"
+            },
+            "descriptions": {
+                "de": "Wir reservieren den Raum ab 20 Uhr bis zum letzten Drink. Songs vorbereiten - und einen Notfall-Klassiker für den Fall der Fälle.",
+                "en": "We reserve the room for 20:00 and run it until last call. Bring your hopeful song picks and a backup ballad. Drinks at the bar attached to the box."
+            },
+            "teasers": {
+                "de": "Vier Stunden Karaoke-Box ganz für uns. Kosten und Songs werden geteilt - kein Urteil, keine Scham.",
+                "en": "Private karaoke box for four hours. We split the cost, we split the songs, no judgment, no shame."
+            },
+            "meta_descriptions": [],
+            "start": "2027-03-18T20:00:00+01:00",
+            "stop": "2027-03-18T23:59:00+01:00",
+            "status": "published",
+            "type": "Regular",
+            "series_ref": 11,
+            "featured": false,
+            "location_ref": 15,
+            "online_url": null,
+            "host_refs": [
+                15
+            ],
+            "external_rsvp": 0,
+            "announcement_sent_at": null,
+            "creator_email": "Candice.Wu@example.org",
+            "image_file": "images/8b10ea74e38652f28527bfb96655cb15569de3c8.jpg"
+        },
+        {
+            "ref": 91,
+            "initial": false,
+            "titles": {
+                "de": "Karaoke-Box-Abend (zweiwöchentlich)",
+                "en": "Biweekly Karaoke Box Night"
+            },
+            "descriptions": {
+                "de": "Wir reservieren den Raum ab 20 Uhr bis zum letzten Drink. Songs vorbereiten - und einen Notfall-Klassiker für den Fall der Fälle.",
+                "en": "We reserve the room for 20:00 and run it until last call. Bring your hopeful song picks and a backup ballad. Drinks at the bar attached to the box."
+            },
+            "teasers": {
+                "de": "Vier Stunden Karaoke-Box ganz für uns. Kosten und Songs werden geteilt - kein Urteil, keine Scham.",
+                "en": "Private karaoke box for four hours. We split the cost, we split the songs, no judgment, no shame."
+            },
+            "meta_descriptions": [],
+            "start": "2027-04-01T20:00:00+02:00",
+            "stop": "2027-04-01T23:59:00+02:00",
+            "status": "published",
+            "type": "Regular",
+            "series_ref": 11,
+            "featured": false,
+            "location_ref": 15,
+            "online_url": null,
+            "host_refs": [
+                15
+            ],
+            "external_rsvp": 0,
+            "announcement_sent_at": null,
+            "creator_email": "Candice.Wu@example.org",
+            "image_file": "images/8b10ea74e38652f28527bfb96655cb15569de3c8.jpg"
         },
         {
             "ref": 92,
@@ -436,8 +436,8 @@
                 "en": "A real stage, a real mic, and a friendly crowd. The monthly we-actually-go-out karaoke night."
             },
             "meta_descriptions": [],
-            "start": "2027-02-17T20:30:00+01:00",
-            "stop": "2027-02-17T23:59:00+01:00",
+            "start": "2027-02-14T20:30:00+01:00",
+            "stop": "2027-02-14T23:59:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 12,
@@ -468,8 +468,8 @@
                 "en": "A real stage, a real mic, and a friendly crowd. The monthly we-actually-go-out karaoke night."
             },
             "meta_descriptions": [],
-            "start": "2027-03-17T20:30:00+01:00",
-            "stop": "2027-03-17T23:59:00+01:00",
+            "start": "2027-03-14T20:30:00+01:00",
+            "stop": "2027-03-14T23:59:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 12,
@@ -500,8 +500,8 @@
                 "en": "A real stage, a real mic, and a friendly crowd. The monthly we-actually-go-out karaoke night."
             },
             "meta_descriptions": [],
-            "start": "2027-04-17T20:30:00+02:00",
-            "stop": "2027-04-17T23:59:00+02:00",
+            "start": "2027-04-14T20:30:00+02:00",
+            "stop": "2027-04-14T23:59:00+02:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 12,
@@ -532,8 +532,40 @@
                 "en": "A real stage, a real mic, and a friendly crowd. The monthly we-actually-go-out karaoke night."
             },
             "meta_descriptions": [],
-            "start": "2027-05-17T20:30:00+02:00",
-            "stop": "2027-05-17T23:59:00+02:00",
+            "start": "2027-05-14T20:30:00+02:00",
+            "stop": "2027-05-14T23:59:00+02:00",
+            "status": "published",
+            "type": "Regular",
+            "series_ref": 12,
+            "featured": false,
+            "location_ref": 16,
+            "online_url": null,
+            "host_refs": [
+                16
+            ],
+            "external_rsvp": 0,
+            "announcement_sent_at": null,
+            "creator_email": "Candice.Wu@example.org",
+            "image_file": "images/c4f9a87dadaebbc4443afbaab0e22af4837630ec.jpg"
+        },
+        {
+            "ref": 96,
+            "initial": false,
+            "titles": {
+                "de": "Open-Mic Karaoke - Mitte Stage Night",
+                "en": "Open-Mic Karaoke - Mitte Stage Night"
+            },
+            "descriptions": {
+                "de": "Anmeldung an der Tür ab 20 Uhr, erstes Set um 20:30. Hauseigene Songauswahl plus eigene Wünsche. Danach noch ein Bier an der Bar.",
+                "en": "Sign-up at the door from 20:00, first set at 20:30. House karaoke list plus your own song requests. Stay for the post-show drinks at the bar."
+            },
+            "teasers": {
+                "de": "Echte Bühne, echtes Mikro, freundliches Publikum. Unsere monatliche Wir-gehen-wirklich-raus-Karaoke.",
+                "en": "A real stage, a real mic, and a friendly crowd. The monthly we-actually-go-out karaoke night."
+            },
+            "meta_descriptions": [],
+            "start": "2027-06-14T20:30:00+02:00",
+            "stop": "2027-06-14T23:59:00+02:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 12,

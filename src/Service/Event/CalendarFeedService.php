@@ -46,13 +46,13 @@ final readonly class CalendarFeedService
     {
         $allowedEventIds = $this->eventFilterService->getEventIdFilter()->getEventIds();
         $entries = $useCache ? $this->cache->get($this->cacheKey($host, $locale, $allowedEventIds), function (ItemInterface $item) use (
-                $locale,
-                $allowedEventIds,
-            ): array {
-                $item->expiresAt($this->hourBoundary()->modify('+1 hour'));
+            $locale,
+            $allowedEventIds,
+        ): array {
+            $item->expiresAt($this->hourBoundary()->modify('+1 hour'));
 
-                return $this->buildEntries($locale, $allowedEventIds);
-            }) : $this->buildEntries($locale, $allowedEventIds);
+            return $this->buildEntries($locale, $allowedEventIds);
+        }) : $this->buildEntries($locale, $allowedEventIds);
 
         return $this->writer->write($entries, $this->calendarName($host, $locale), $this->hourBoundary());
     }

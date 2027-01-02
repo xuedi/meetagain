@@ -30,7 +30,8 @@ Any other command runs as given, for example `php bin/console app:plugin:list`. 
 and errors to stderr, so `docker compose logs` shows them.
 
 Beside the image you need MariaDB and Valkey (or Redis), and a reverse proxy that terminates TLS and forwards
-to port 8080 with an `X-Forwarded-Proto` header.
+to port 8080 with an `X-Forwarded-Proto` header. Let that proxy buffer request bodies (in Caddy
+`request_buffers 20MB` inside `reverse_proxy`), so a slow upload waits in the proxy and not on a PHP thread.
 
 ---
 

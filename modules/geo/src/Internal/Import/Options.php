@@ -5,7 +5,7 @@ namespace Module\Geo\Internal\Import;
 final readonly class Options
 {
     public const string DEFAULT_BASE_URL = 'https://download.geonames.org/export/dump/';
-    public const int DEFAULT_MIN_POPULATION = 15000;
+    public const int DEFAULT_MIN_POPULATION = 1000;
     public const array CITY_DUMPS = [500, 1000, 5000, 15000];
 
     public ?string $country;

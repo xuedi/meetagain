@@ -59,7 +59,7 @@ final class ImportTest extends KernelTestCase
         $this->import('all');
 
         // Assert
-        self::assertNull($this->directory()->findCityByGeonameId(5083330, 'en'));
+        self::assertNull($this->directory()->findCityByGeonameId(5330736, 'en'));
     }
 
     public function testTheMorePopulousOfTwoSameNamedCitiesKeepsThePlainSlug(): void

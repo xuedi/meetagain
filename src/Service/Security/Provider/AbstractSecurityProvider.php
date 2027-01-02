@@ -15,7 +15,7 @@ use Throwable;
 
 abstract readonly class AbstractSecurityProvider implements SecurityProviderInterface
 {
-    private const int STATE_TTL_SECONDS = 86_400;
+    public const int STATE_TTL_SECONDS = 86_400;
 
     public function __construct(
         protected AtomicStoreInterface $store,
@@ -100,6 +100,21 @@ abstract readonly class AbstractSecurityProvider implements SecurityProviderInte
         $result = $this->scanLogs($from, $to);
 
         return $this->buildReport($result['threatLevel'], $result['summary'], $result['details']);
+    }
+
+    #[Override]
+    public function forget(string $sessionId, string $ip): void
+    {
+        $stateKey = $this->resolveStateKey($sessionId, $ip);
+        try {
+            $this->store->delete($this->stateStoreKey($stateKey));
+            $this->store->indexRemove($this->indexStoreKey(), $stateKey);
+        } catch (Throwable $e) {
+            $this->logger->warning('Failed to forget security provider state: ' . $e->getMessage(), [
+                'exception' => $e,
+                'providerKey' => $this->getKey(),
+            ]);
+        }
     }
 
     public function clearAllState(): void

@@ -207,7 +207,7 @@ services:
 
   # Page speed analyzer (run via: just testPerformance)
   sitespeed:
-    image: sitespeedio/sitespeed.io:44.6.0@sha256:f29f42665caccf21894563efb4681d2a0662d8d653bb4c545c96513cf76a001b
+    image: sitespeedio/sitespeed.io:44.8.0@sha256:c0b735ae2d97daf3c18c13745e83f80ba23d2fa6eea6bf11512fff3cc8790dab
     container_name: "ma-sitespeed"
     network_mode: "host"
     environment:
@@ -221,7 +221,7 @@ services:
   # Metrics collector, opt-in (run via: just dockerMetricsStart)
   victoriametrics:
     container_name: "ma-victoriametrics"
-    image: victoriametrics/victoria-metrics:v1.158.0@sha256:ba4d76cc1259e3cd11333778b303a9ba3e0929c7d6331888596abb056b31e4af
+    image: victoriametrics/victoria-metrics:v1.159.0@sha256:96d3d5b7f49e031b9fab57f4972ac792486fa0efa562bcc3b3113dffb6e1ea14
     command:
       - "-storageDataPath=/storage"
       - "-retentionPeriod=30d"
