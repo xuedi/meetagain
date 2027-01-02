@@ -177,6 +177,38 @@ class AbstractSecurityProviderTest extends TestCase
         static::assertSame([], $store->indexEntries('security:index:fake'));
     }
 
+    public function testForgetRemovesOnlyTheGivenSession(): void
+    {
+        // Arrange
+        $store = new InMemoryAtomicStore();
+        $provider = new FakeSecurityProvider($store, new NullLogger());
+        foreach (['sess-a', 'sess-b'] as $sess) {
+            $provider->observe(SecurityEventType::NotFound, Request::create('/'), [], $sess, '1.2.3.4');
+        }
+
+        // Act
+        $provider->forget('sess-a', '1.2.3.4');
+
+        // Assert
+        static::assertNull($store->read('security:state:fake:sess-a'));
+        static::assertNotNull($store->read('security:state:fake:sess-b'));
+        static::assertSame(['sess-b'], array_keys($store->indexEntries('security:index:fake')));
+    }
+
+    public function testForgetSwallowsStoreErrors(): void
+    {
+        // Arrange
+        $store = $this->createStub(AtomicStoreInterface::class);
+        $store->method('delete')->willThrowException(new RuntimeException('cannot delete'));
+        $provider = new FakeSecurityProvider($store, new NullLogger());
+
+        // Act
+        $provider->forget('sess', '1.2.3.4');
+
+        // Assert
+        static::assertSame(0, $provider->control->persistLogCalls);
+    }
+
     public function testClearAllStateSwallowsStoreErrors(): void
     {
         // Arrange

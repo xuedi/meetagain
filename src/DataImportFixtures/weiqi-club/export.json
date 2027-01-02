@@ -1,7 +1,7 @@
 {
     "format": "meetagain-group-export",
     "version": "2.0",
-    "exported_at": "2026-11-30T00:00:00+01:00",
+    "exported_at": "2026-12-28T00:00:00+01:00",
     "plugins": [
         "boardgames",
         "films",
@@ -398,8 +398,8 @@
                 "zh": "欢迎参加每周三在施普雷布里克咖啡馆举办的围棋聚会，共同探讨国际围棋动态并切磋棋艺。现场备有6套棋具，您也可自带棋具前来。"
             },
             "meta_descriptions": [],
-            "start": "2026-10-07T18:00:00+02:00",
-            "stop": "2026-10-07T21:00:00+02:00",
+            "start": "2026-11-04T18:00:00+01:00",
+            "stop": "2026-11-04T21:00:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 1,
@@ -442,8 +442,8 @@
                 "zh": "年度城市锦标赛，所有水平均可参加。麦克马洪配对系统，5轮比赛。"
             },
             "meta_descriptions": [],
-            "start": "2027-02-06T09:00:00+01:00",
-            "stop": "2027-02-06T18:00:00+01:00",
+            "start": "2027-03-06T09:00:00+01:00",
+            "stop": "2027-03-06T18:00:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": null,
@@ -484,8 +484,8 @@
                 "zh": "为零基础初学者提供的完整围棋入门。免费活动，提供所有材料。"
             },
             "meta_descriptions": [],
-            "start": "2027-01-09T14:00:00+01:00",
-            "stop": "2027-01-09T17:00:00+01:00",
+            "start": "2027-02-06T14:00:00+01:00",
+            "stop": "2027-02-06T17:00:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 2,
@@ -526,8 +526,8 @@
                 "zh": "观看5段棋手同时对抗多名对手。包含解说！"
             },
             "meta_descriptions": [],
-            "start": "2026-12-26T15:00:00+01:00",
-            "stop": "2026-12-26T18:00:00+01:00",
+            "start": "2027-01-23T15:00:00+01:00",
+            "stop": "2027-01-23T18:00:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": null,
@@ -567,8 +567,8 @@
                 "zh": "在大自然中进行的密集训练周末。讲座、棋局复盘和大量对弈时间。"
             },
             "meta_descriptions": [],
-            "start": "2027-01-22T16:00:00+01:00",
-            "stop": "2027-01-24T16:00:00+01:00",
+            "start": "2027-02-19T16:00:00+01:00",
+            "stop": "2027-02-21T16:00:00+01:00",
             "status": "published",
             "type": "Outdoor",
             "series_ref": null,
@@ -587,226 +587,6 @@
         },
         {
             "ref": 6,
-            "initial": false,
-            "titles": {
-                "de": "Wöchentliche Go-Studiengruppe",
-                "en": "Weekly Go Study Group",
-                "es": "Grupo de estudio de Go semanal",
-                "fr": "Groupe d'étude de Go hebdomadaire",
-                "zh": "每周围棋学习小组"
-            },
-            "descriptions": {
-                "de": "Unser Mittwochs-Treffen steht allen offen. Es ist das Fundament der Community. Wir kommen zusammen, um die neuesten Nachrichten und Entwicklungen der internationalen Weiqi-Szene zu diskutieren. Wir spielen und analysieren Partien.\n\nWir haben bis zum späten Abend einen eigenen Raum im Spreeblick Cafe, der am einfachsten mit der U-Bahn zu erreichen ist.\n\nWenn Sie Ihr eigenes Weiqi-Brett und Ihre eigenen Steine haben, können Sie diese gerne zum Treffen mitbringen. Wir haben auch 6 Sets mit Weiqi-Brettern und Steinen, mit denen Sie spielen können.",
-                "en": "Our Wednesday meetup is open to everyone. It is the foundation of the community. We come together to discuss the latest news and developments of the International Weiqi developments. We play and analyse games.\n\nWe have our own room at the Spreeblick Cafe until the late evening, it is most easy to arrive via subway.\n\nIf you have your own weiqi board and stones, feel free to bring them to the meetup. We also have 6 sets of weiqi boards and stones for you to play with.",
-                "es": "Nuestra quedada de los miércoles está abierta a todo el mundo. Es la base de la comunidad. Nos reunimos para comentar las últimas noticias y novedades del weiqi internacional. Jugamos y analizamos partidas.\n\nTenemos nuestra propia sala en el Spreeblick Cafe hasta altas horas de la noche; lo más fácil es llegar en metro.\n\nSi tienes tu propio tablero y tus piedras, puedes traerlos a la quedada. También tenemos 6 juegos de tableros y piedras para que juegues.",
-                "fr": "Notre rencontre du mercredi est ouverte à tous. C'est le cœur de la communauté. Nous nous retrouvons pour discuter des dernières nouvelles et des développements du weiqi international. Nous jouons et analysons des parties.\n\nNous avons notre propre salle au Spreeblick Cafe jusqu'en fin de soirée, le plus simple est d'arriver en métro.\n\nSi tu as ton propre goban et tes pierres, n'hésite pas à les apporter à la rencontre. Nous avons aussi 6 jeux de plateaux et de pierres à ta disposition.",
-                "zh": "我们的周三聚会对所有人开放，这是社区的基础。我们齐聚一堂，探讨国际围棋的最新动态与发展，共同下棋并分析棋局。\n\n我们包下了施普雷布里克咖啡馆的包间直至深夜，乘坐地铁前来最为便捷。\n\n若您自备棋盘棋子，欢迎携带至聚会现场。我们亦备有6套棋具供您使用。"
-            },
-            "teasers": {
-                "de": "Nehmen Sie an unserem Mittwochs-Treffen im Spreeblick Cafe teil, um über internationale Weiqi-Nachrichten zu diskutieren und Spiele zu spielen. Wir haben 6 Brettspiele zur Verfügung, aber Sie können gerne auch Ihr eigenes mitbringen.",
-                "en": "Join our Wednesday meetup at Spreeblick Cafe to discuss International Weiqi news and play games. We have 6 board sets available, but feel free to bring your own.",
-                "es": "Únete a nuestra quedada de los miércoles en el Spreeblick Cafe para comentar las noticias del weiqi internacional y jugar algunas partidas. Tenemos 6 juegos de tableros disponibles, pero puedes traer el tuyo si quieres.",
-                "fr": "Rejoins notre rencontre du mercredi au Spreeblick Cafe pour discuter des actualités du weiqi international et jouer quelques parties. Nous avons 6 jeux de plateaux à disposition, mais n'hésite pas à apporter le tien.",
-                "zh": "欢迎参加每周三在施普雷布里克咖啡馆举办的围棋聚会，共同探讨国际围棋动态并切磋棋艺。现场备有6套棋具，您也可自带棋具前来。"
-            },
-            "meta_descriptions": [],
-            "start": "2026-12-02T18:00:00+01:00",
-            "stop": "2026-12-02T21:00:00+01:00",
-            "status": "published",
-            "type": "Regular",
-            "series_ref": 1,
-            "featured": false,
-            "location_ref": 1,
-            "online_url": null,
-            "host_refs": [
-                1,
-                2,
-                3,
-                6
-            ],
-            "external_rsvp": 0,
-            "announcement_sent_at": null,
-            "creator_email": "Adem.Lane@example.org",
-            "image_file": "images/55ce29235c837ebdc7e5034dacb9930f5285be00.jpg"
-        },
-        {
-            "ref": 7,
-            "initial": false,
-            "titles": {
-                "de": "Wöchentliche Go-Studiengruppe",
-                "en": "Weekly Go Study Group",
-                "es": "Grupo de estudio de Go semanal",
-                "fr": "Groupe d'étude de Go hebdomadaire",
-                "zh": "每周围棋学习小组"
-            },
-            "descriptions": {
-                "de": "Unser Mittwochs-Treffen steht allen offen. Es ist das Fundament der Community. Wir kommen zusammen, um die neuesten Nachrichten und Entwicklungen der internationalen Weiqi-Szene zu diskutieren. Wir spielen und analysieren Partien.\n\nWir haben bis zum späten Abend einen eigenen Raum im Spreeblick Cafe, der am einfachsten mit der U-Bahn zu erreichen ist.\n\nWenn Sie Ihr eigenes Weiqi-Brett und Ihre eigenen Steine haben, können Sie diese gerne zum Treffen mitbringen. Wir haben auch 6 Sets mit Weiqi-Brettern und Steinen, mit denen Sie spielen können.",
-                "en": "Our Wednesday meetup is open to everyone. It is the foundation of the community. We come together to discuss the latest news and developments of the International Weiqi developments. We play and analyse games.\n\nWe have our own room at the Spreeblick Cafe until the late evening, it is most easy to arrive via subway.\n\nIf you have your own weiqi board and stones, feel free to bring them to the meetup. We also have 6 sets of weiqi boards and stones for you to play with.",
-                "es": "Nuestra quedada de los miércoles está abierta a todo el mundo. Es la base de la comunidad. Nos reunimos para comentar las últimas noticias y novedades del weiqi internacional. Jugamos y analizamos partidas.\n\nTenemos nuestra propia sala en el Spreeblick Cafe hasta altas horas de la noche; lo más fácil es llegar en metro.\n\nSi tienes tu propio tablero y tus piedras, puedes traerlos a la quedada. También tenemos 6 juegos de tableros y piedras para que juegues.",
-                "fr": "Notre rencontre du mercredi est ouverte à tous. C'est le cœur de la communauté. Nous nous retrouvons pour discuter des dernières nouvelles et des développements du weiqi international. Nous jouons et analysons des parties.\n\nNous avons notre propre salle au Spreeblick Cafe jusqu'en fin de soirée, le plus simple est d'arriver en métro.\n\nSi tu as ton propre goban et tes pierres, n'hésite pas à les apporter à la rencontre. Nous avons aussi 6 jeux de plateaux et de pierres à ta disposition.",
-                "zh": "我们的周三聚会对所有人开放，这是社区的基础。我们齐聚一堂，探讨国际围棋的最新动态与发展，共同下棋并分析棋局。\n\n我们包下了施普雷布里克咖啡馆的包间直至深夜，乘坐地铁前来最为便捷。\n\n若您自备棋盘棋子，欢迎携带至聚会现场。我们亦备有6套棋具供您使用。"
-            },
-            "teasers": {
-                "de": "Nehmen Sie an unserem Mittwochs-Treffen im Spreeblick Cafe teil, um über internationale Weiqi-Nachrichten zu diskutieren und Spiele zu spielen. Wir haben 6 Brettspiele zur Verfügung, aber Sie können gerne auch Ihr eigenes mitbringen.",
-                "en": "Join our Wednesday meetup at Spreeblick Cafe to discuss International Weiqi news and play games. We have 6 board sets available, but feel free to bring your own.",
-                "es": "Únete a nuestra quedada de los miércoles en el Spreeblick Cafe para comentar las noticias del weiqi internacional y jugar algunas partidas. Tenemos 6 juegos de tableros disponibles, pero puedes traer el tuyo si quieres.",
-                "fr": "Rejoins notre rencontre du mercredi au Spreeblick Cafe pour discuter des actualités du weiqi international et jouer quelques parties. Nous avons 6 jeux de plateaux à disposition, mais n'hésite pas à apporter le tien.",
-                "zh": "欢迎参加每周三在施普雷布里克咖啡馆举办的围棋聚会，共同探讨国际围棋动态并切磋棋艺。现场备有6套棋具，您也可自带棋具前来。"
-            },
-            "meta_descriptions": [],
-            "start": "2026-12-09T18:00:00+01:00",
-            "stop": "2026-12-09T21:00:00+01:00",
-            "status": "published",
-            "type": "Regular",
-            "series_ref": 1,
-            "featured": false,
-            "location_ref": 1,
-            "online_url": null,
-            "host_refs": [
-                1,
-                2,
-                3,
-                6
-            ],
-            "external_rsvp": 0,
-            "announcement_sent_at": null,
-            "creator_email": "Adem.Lane@example.org",
-            "image_file": "images/55ce29235c837ebdc7e5034dacb9930f5285be00.jpg"
-        },
-        {
-            "ref": 8,
-            "initial": false,
-            "titles": {
-                "de": "Wöchentliche Go-Studiengruppe",
-                "en": "Weekly Go Study Group",
-                "es": "Grupo de estudio de Go semanal",
-                "fr": "Groupe d'étude de Go hebdomadaire",
-                "zh": "每周围棋学习小组"
-            },
-            "descriptions": {
-                "de": "Unser Mittwochs-Treffen steht allen offen. Es ist das Fundament der Community. Wir kommen zusammen, um die neuesten Nachrichten und Entwicklungen der internationalen Weiqi-Szene zu diskutieren. Wir spielen und analysieren Partien.\n\nWir haben bis zum späten Abend einen eigenen Raum im Spreeblick Cafe, der am einfachsten mit der U-Bahn zu erreichen ist.\n\nWenn Sie Ihr eigenes Weiqi-Brett und Ihre eigenen Steine haben, können Sie diese gerne zum Treffen mitbringen. Wir haben auch 6 Sets mit Weiqi-Brettern und Steinen, mit denen Sie spielen können.",
-                "en": "Our Wednesday meetup is open to everyone. It is the foundation of the community. We come together to discuss the latest news and developments of the International Weiqi developments. We play and analyse games.\n\nWe have our own room at the Spreeblick Cafe until the late evening, it is most easy to arrive via subway.\n\nIf you have your own weiqi board and stones, feel free to bring them to the meetup. We also have 6 sets of weiqi boards and stones for you to play with.",
-                "es": "Nuestra quedada de los miércoles está abierta a todo el mundo. Es la base de la comunidad. Nos reunimos para comentar las últimas noticias y novedades del weiqi internacional. Jugamos y analizamos partidas.\n\nTenemos nuestra propia sala en el Spreeblick Cafe hasta altas horas de la noche; lo más fácil es llegar en metro.\n\nSi tienes tu propio tablero y tus piedras, puedes traerlos a la quedada. También tenemos 6 juegos de tableros y piedras para que juegues.",
-                "fr": "Notre rencontre du mercredi est ouverte à tous. C'est le cœur de la communauté. Nous nous retrouvons pour discuter des dernières nouvelles et des développements du weiqi international. Nous jouons et analysons des parties.\n\nNous avons notre propre salle au Spreeblick Cafe jusqu'en fin de soirée, le plus simple est d'arriver en métro.\n\nSi tu as ton propre goban et tes pierres, n'hésite pas à les apporter à la rencontre. Nous avons aussi 6 jeux de plateaux et de pierres à ta disposition.",
-                "zh": "我们的周三聚会对所有人开放，这是社区的基础。我们齐聚一堂，探讨国际围棋的最新动态与发展，共同下棋并分析棋局。\n\n我们包下了施普雷布里克咖啡馆的包间直至深夜，乘坐地铁前来最为便捷。\n\n若您自备棋盘棋子，欢迎携带至聚会现场。我们亦备有6套棋具供您使用。"
-            },
-            "teasers": {
-                "de": "Nehmen Sie an unserem Mittwochs-Treffen im Spreeblick Cafe teil, um über internationale Weiqi-Nachrichten zu diskutieren und Spiele zu spielen. Wir haben 6 Brettspiele zur Verfügung, aber Sie können gerne auch Ihr eigenes mitbringen.",
-                "en": "Join our Wednesday meetup at Spreeblick Cafe to discuss International Weiqi news and play games. We have 6 board sets available, but feel free to bring your own.",
-                "es": "Únete a nuestra quedada de los miércoles en el Spreeblick Cafe para comentar las noticias del weiqi internacional y jugar algunas partidas. Tenemos 6 juegos de tableros disponibles, pero puedes traer el tuyo si quieres.",
-                "fr": "Rejoins notre rencontre du mercredi au Spreeblick Cafe pour discuter des actualités du weiqi international et jouer quelques parties. Nous avons 6 jeux de plateaux à disposition, mais n'hésite pas à apporter le tien.",
-                "zh": "欢迎参加每周三在施普雷布里克咖啡馆举办的围棋聚会，共同探讨国际围棋动态并切磋棋艺。现场备有6套棋具，您也可自带棋具前来。"
-            },
-            "meta_descriptions": [],
-            "start": "2026-12-16T18:00:00+01:00",
-            "stop": "2026-12-16T21:00:00+01:00",
-            "status": "published",
-            "type": "Regular",
-            "series_ref": 1,
-            "featured": false,
-            "location_ref": 1,
-            "online_url": null,
-            "host_refs": [
-                1,
-                2,
-                3,
-                6
-            ],
-            "external_rsvp": 0,
-            "announcement_sent_at": null,
-            "creator_email": "Adem.Lane@example.org",
-            "image_file": "images/55ce29235c837ebdc7e5034dacb9930f5285be00.jpg"
-        },
-        {
-            "ref": 9,
-            "initial": false,
-            "titles": {
-                "de": "Wöchentliche Go-Studiengruppe",
-                "en": "Weekly Go Study Group",
-                "es": "Grupo de estudio de Go semanal",
-                "fr": "Groupe d'étude de Go hebdomadaire",
-                "zh": "每周围棋学习小组"
-            },
-            "descriptions": {
-                "de": "Unser Mittwochs-Treffen steht allen offen. Es ist das Fundament der Community. Wir kommen zusammen, um die neuesten Nachrichten und Entwicklungen der internationalen Weiqi-Szene zu diskutieren. Wir spielen und analysieren Partien.\n\nWir haben bis zum späten Abend einen eigenen Raum im Spreeblick Cafe, der am einfachsten mit der U-Bahn zu erreichen ist.\n\nWenn Sie Ihr eigenes Weiqi-Brett und Ihre eigenen Steine haben, können Sie diese gerne zum Treffen mitbringen. Wir haben auch 6 Sets mit Weiqi-Brettern und Steinen, mit denen Sie spielen können.",
-                "en": "Our Wednesday meetup is open to everyone. It is the foundation of the community. We come together to discuss the latest news and developments of the International Weiqi developments. We play and analyse games.\n\nWe have our own room at the Spreeblick Cafe until the late evening, it is most easy to arrive via subway.\n\nIf you have your own weiqi board and stones, feel free to bring them to the meetup. We also have 6 sets of weiqi boards and stones for you to play with.",
-                "es": "Nuestra quedada de los miércoles está abierta a todo el mundo. Es la base de la comunidad. Nos reunimos para comentar las últimas noticias y novedades del weiqi internacional. Jugamos y analizamos partidas.\n\nTenemos nuestra propia sala en el Spreeblick Cafe hasta altas horas de la noche; lo más fácil es llegar en metro.\n\nSi tienes tu propio tablero y tus piedras, puedes traerlos a la quedada. También tenemos 6 juegos de tableros y piedras para que juegues.",
-                "fr": "Notre rencontre du mercredi est ouverte à tous. C'est le cœur de la communauté. Nous nous retrouvons pour discuter des dernières nouvelles et des développements du weiqi international. Nous jouons et analysons des parties.\n\nNous avons notre propre salle au Spreeblick Cafe jusqu'en fin de soirée, le plus simple est d'arriver en métro.\n\nSi tu as ton propre goban et tes pierres, n'hésite pas à les apporter à la rencontre. Nous avons aussi 6 jeux de plateaux et de pierres à ta disposition.",
-                "zh": "我们的周三聚会对所有人开放，这是社区的基础。我们齐聚一堂，探讨国际围棋的最新动态与发展，共同下棋并分析棋局。\n\n我们包下了施普雷布里克咖啡馆的包间直至深夜，乘坐地铁前来最为便捷。\n\n若您自备棋盘棋子，欢迎携带至聚会现场。我们亦备有6套棋具供您使用。"
-            },
-            "teasers": {
-                "de": "Nehmen Sie an unserem Mittwochs-Treffen im Spreeblick Cafe teil, um über internationale Weiqi-Nachrichten zu diskutieren und Spiele zu spielen. Wir haben 6 Brettspiele zur Verfügung, aber Sie können gerne auch Ihr eigenes mitbringen.",
-                "en": "Join our Wednesday meetup at Spreeblick Cafe to discuss International Weiqi news and play games. We have 6 board sets available, but feel free to bring your own.",
-                "es": "Únete a nuestra quedada de los miércoles en el Spreeblick Cafe para comentar las noticias del weiqi internacional y jugar algunas partidas. Tenemos 6 juegos de tableros disponibles, pero puedes traer el tuyo si quieres.",
-                "fr": "Rejoins notre rencontre du mercredi au Spreeblick Cafe pour discuter des actualités du weiqi international et jouer quelques parties. Nous avons 6 jeux de plateaux à disposition, mais n'hésite pas à apporter le tien.",
-                "zh": "欢迎参加每周三在施普雷布里克咖啡馆举办的围棋聚会，共同探讨国际围棋动态并切磋棋艺。现场备有6套棋具，您也可自带棋具前来。"
-            },
-            "meta_descriptions": [],
-            "start": "2026-12-23T18:00:00+01:00",
-            "stop": "2026-12-23T21:00:00+01:00",
-            "status": "published",
-            "type": "Regular",
-            "series_ref": 1,
-            "featured": false,
-            "location_ref": 1,
-            "online_url": null,
-            "host_refs": [
-                1,
-                2,
-                3,
-                6
-            ],
-            "external_rsvp": 0,
-            "announcement_sent_at": null,
-            "creator_email": "Adem.Lane@example.org",
-            "image_file": "images/55ce29235c837ebdc7e5034dacb9930f5285be00.jpg"
-        },
-        {
-            "ref": 10,
-            "initial": false,
-            "titles": {
-                "de": "Wöchentliche Go-Studiengruppe",
-                "en": "Weekly Go Study Group",
-                "es": "Grupo de estudio de Go semanal",
-                "fr": "Groupe d'étude de Go hebdomadaire",
-                "zh": "每周围棋学习小组"
-            },
-            "descriptions": {
-                "de": "Unser Mittwochs-Treffen steht allen offen. Es ist das Fundament der Community. Wir kommen zusammen, um die neuesten Nachrichten und Entwicklungen der internationalen Weiqi-Szene zu diskutieren. Wir spielen und analysieren Partien.\n\nWir haben bis zum späten Abend einen eigenen Raum im Spreeblick Cafe, der am einfachsten mit der U-Bahn zu erreichen ist.\n\nWenn Sie Ihr eigenes Weiqi-Brett und Ihre eigenen Steine haben, können Sie diese gerne zum Treffen mitbringen. Wir haben auch 6 Sets mit Weiqi-Brettern und Steinen, mit denen Sie spielen können.",
-                "en": "Our Wednesday meetup is open to everyone. It is the foundation of the community. We come together to discuss the latest news and developments of the International Weiqi developments. We play and analyse games.\n\nWe have our own room at the Spreeblick Cafe until the late evening, it is most easy to arrive via subway.\n\nIf you have your own weiqi board and stones, feel free to bring them to the meetup. We also have 6 sets of weiqi boards and stones for you to play with.",
-                "es": "Nuestra quedada de los miércoles está abierta a todo el mundo. Es la base de la comunidad. Nos reunimos para comentar las últimas noticias y novedades del weiqi internacional. Jugamos y analizamos partidas.\n\nTenemos nuestra propia sala en el Spreeblick Cafe hasta altas horas de la noche; lo más fácil es llegar en metro.\n\nSi tienes tu propio tablero y tus piedras, puedes traerlos a la quedada. También tenemos 6 juegos de tableros y piedras para que juegues.",
-                "fr": "Notre rencontre du mercredi est ouverte à tous. C'est le cœur de la communauté. Nous nous retrouvons pour discuter des dernières nouvelles et des développements du weiqi international. Nous jouons et analysons des parties.\n\nNous avons notre propre salle au Spreeblick Cafe jusqu'en fin de soirée, le plus simple est d'arriver en métro.\n\nSi tu as ton propre goban et tes pierres, n'hésite pas à les apporter à la rencontre. Nous avons aussi 6 jeux de plateaux et de pierres à ta disposition.",
-                "zh": "我们的周三聚会对所有人开放，这是社区的基础。我们齐聚一堂，探讨国际围棋的最新动态与发展，共同下棋并分析棋局。\n\n我们包下了施普雷布里克咖啡馆的包间直至深夜，乘坐地铁前来最为便捷。\n\n若您自备棋盘棋子，欢迎携带至聚会现场。我们亦备有6套棋具供您使用。"
-            },
-            "teasers": {
-                "de": "Nehmen Sie an unserem Mittwochs-Treffen im Spreeblick Cafe teil, um über internationale Weiqi-Nachrichten zu diskutieren und Spiele zu spielen. Wir haben 6 Brettspiele zur Verfügung, aber Sie können gerne auch Ihr eigenes mitbringen.",
-                "en": "Join our Wednesday meetup at Spreeblick Cafe to discuss International Weiqi news and play games. We have 6 board sets available, but feel free to bring your own.",
-                "es": "Únete a nuestra quedada de los miércoles en el Spreeblick Cafe para comentar las noticias del weiqi internacional y jugar algunas partidas. Tenemos 6 juegos de tableros disponibles, pero puedes traer el tuyo si quieres.",
-                "fr": "Rejoins notre rencontre du mercredi au Spreeblick Cafe pour discuter des actualités du weiqi international et jouer quelques parties. Nous avons 6 jeux de plateaux à disposition, mais n'hésite pas à apporter le tien.",
-                "zh": "欢迎参加每周三在施普雷布里克咖啡馆举办的围棋聚会，共同探讨国际围棋动态并切磋棋艺。现场备有6套棋具，您也可自带棋具前来。"
-            },
-            "meta_descriptions": [],
-            "start": "2026-12-30T18:00:00+01:00",
-            "stop": "2026-12-30T21:00:00+01:00",
-            "status": "published",
-            "type": "Regular",
-            "series_ref": 1,
-            "featured": false,
-            "location_ref": 1,
-            "online_url": null,
-            "host_refs": [
-                1,
-                2,
-                3,
-                6
-            ],
-            "external_rsvp": 0,
-            "announcement_sent_at": null,
-            "creator_email": "Adem.Lane@example.org",
-            "image_file": "images/55ce29235c837ebdc7e5034dacb9930f5285be00.jpg"
-        },
-        {
-            "ref": 11,
             "initial": false,
             "titles": {
                 "de": "Wöchentliche Go-Studiengruppe",
@@ -850,7 +630,7 @@
             "image_file": "images/55ce29235c837ebdc7e5034dacb9930f5285be00.jpg"
         },
         {
-            "ref": 12,
+            "ref": 7,
             "initial": false,
             "titles": {
                 "de": "Wöchentliche Go-Studiengruppe",
@@ -894,7 +674,7 @@
             "image_file": "images/55ce29235c837ebdc7e5034dacb9930f5285be00.jpg"
         },
         {
-            "ref": 13,
+            "ref": 8,
             "initial": false,
             "titles": {
                 "de": "Wöchentliche Go-Studiengruppe",
@@ -938,7 +718,7 @@
             "image_file": "images/55ce29235c837ebdc7e5034dacb9930f5285be00.jpg"
         },
         {
-            "ref": 14,
+            "ref": 9,
             "initial": false,
             "titles": {
                 "de": "Wöchentliche Go-Studiengruppe",
@@ -982,7 +762,7 @@
             "image_file": "images/55ce29235c837ebdc7e5034dacb9930f5285be00.jpg"
         },
         {
-            "ref": 15,
+            "ref": 10,
             "initial": false,
             "titles": {
                 "de": "Wöchentliche Go-Studiengruppe",
@@ -1026,7 +806,7 @@
             "image_file": "images/55ce29235c837ebdc7e5034dacb9930f5285be00.jpg"
         },
         {
-            "ref": 16,
+            "ref": 11,
             "initial": false,
             "titles": {
                 "de": "Wöchentliche Go-Studiengruppe",
@@ -1070,7 +850,7 @@
             "image_file": "images/55ce29235c837ebdc7e5034dacb9930f5285be00.jpg"
         },
         {
-            "ref": 17,
+            "ref": 12,
             "initial": false,
             "titles": {
                 "de": "Wöchentliche Go-Studiengruppe",
@@ -1114,7 +894,7 @@
             "image_file": "images/55ce29235c837ebdc7e5034dacb9930f5285be00.jpg"
         },
         {
-            "ref": 18,
+            "ref": 13,
             "initial": false,
             "titles": {
                 "de": "Wöchentliche Go-Studiengruppe",
@@ -1158,6 +938,226 @@
             "image_file": "images/55ce29235c837ebdc7e5034dacb9930f5285be00.jpg"
         },
         {
+            "ref": 14,
+            "initial": false,
+            "titles": {
+                "de": "Wöchentliche Go-Studiengruppe",
+                "en": "Weekly Go Study Group",
+                "es": "Grupo de estudio de Go semanal",
+                "fr": "Groupe d'étude de Go hebdomadaire",
+                "zh": "每周围棋学习小组"
+            },
+            "descriptions": {
+                "de": "Unser Mittwochs-Treffen steht allen offen. Es ist das Fundament der Community. Wir kommen zusammen, um die neuesten Nachrichten und Entwicklungen der internationalen Weiqi-Szene zu diskutieren. Wir spielen und analysieren Partien.\n\nWir haben bis zum späten Abend einen eigenen Raum im Spreeblick Cafe, der am einfachsten mit der U-Bahn zu erreichen ist.\n\nWenn Sie Ihr eigenes Weiqi-Brett und Ihre eigenen Steine haben, können Sie diese gerne zum Treffen mitbringen. Wir haben auch 6 Sets mit Weiqi-Brettern und Steinen, mit denen Sie spielen können.",
+                "en": "Our Wednesday meetup is open to everyone. It is the foundation of the community. We come together to discuss the latest news and developments of the International Weiqi developments. We play and analyse games.\n\nWe have our own room at the Spreeblick Cafe until the late evening, it is most easy to arrive via subway.\n\nIf you have your own weiqi board and stones, feel free to bring them to the meetup. We also have 6 sets of weiqi boards and stones for you to play with.",
+                "es": "Nuestra quedada de los miércoles está abierta a todo el mundo. Es la base de la comunidad. Nos reunimos para comentar las últimas noticias y novedades del weiqi internacional. Jugamos y analizamos partidas.\n\nTenemos nuestra propia sala en el Spreeblick Cafe hasta altas horas de la noche; lo más fácil es llegar en metro.\n\nSi tienes tu propio tablero y tus piedras, puedes traerlos a la quedada. También tenemos 6 juegos de tableros y piedras para que juegues.",
+                "fr": "Notre rencontre du mercredi est ouverte à tous. C'est le cœur de la communauté. Nous nous retrouvons pour discuter des dernières nouvelles et des développements du weiqi international. Nous jouons et analysons des parties.\n\nNous avons notre propre salle au Spreeblick Cafe jusqu'en fin de soirée, le plus simple est d'arriver en métro.\n\nSi tu as ton propre goban et tes pierres, n'hésite pas à les apporter à la rencontre. Nous avons aussi 6 jeux de plateaux et de pierres à ta disposition.",
+                "zh": "我们的周三聚会对所有人开放，这是社区的基础。我们齐聚一堂，探讨国际围棋的最新动态与发展，共同下棋并分析棋局。\n\n我们包下了施普雷布里克咖啡馆的包间直至深夜，乘坐地铁前来最为便捷。\n\n若您自备棋盘棋子，欢迎携带至聚会现场。我们亦备有6套棋具供您使用。"
+            },
+            "teasers": {
+                "de": "Nehmen Sie an unserem Mittwochs-Treffen im Spreeblick Cafe teil, um über internationale Weiqi-Nachrichten zu diskutieren und Spiele zu spielen. Wir haben 6 Brettspiele zur Verfügung, aber Sie können gerne auch Ihr eigenes mitbringen.",
+                "en": "Join our Wednesday meetup at Spreeblick Cafe to discuss International Weiqi news and play games. We have 6 board sets available, but feel free to bring your own.",
+                "es": "Únete a nuestra quedada de los miércoles en el Spreeblick Cafe para comentar las noticias del weiqi internacional y jugar algunas partidas. Tenemos 6 juegos de tableros disponibles, pero puedes traer el tuyo si quieres.",
+                "fr": "Rejoins notre rencontre du mercredi au Spreeblick Cafe pour discuter des actualités du weiqi international et jouer quelques parties. Nous avons 6 jeux de plateaux à disposition, mais n'hésite pas à apporter le tien.",
+                "zh": "欢迎参加每周三在施普雷布里克咖啡馆举办的围棋聚会，共同探讨国际围棋动态并切磋棋艺。现场备有6套棋具，您也可自带棋具前来。"
+            },
+            "meta_descriptions": [],
+            "start": "2027-03-03T18:00:00+01:00",
+            "stop": "2027-03-03T21:00:00+01:00",
+            "status": "published",
+            "type": "Regular",
+            "series_ref": 1,
+            "featured": false,
+            "location_ref": 1,
+            "online_url": null,
+            "host_refs": [
+                1,
+                2,
+                3,
+                6
+            ],
+            "external_rsvp": 0,
+            "announcement_sent_at": null,
+            "creator_email": "Adem.Lane@example.org",
+            "image_file": "images/55ce29235c837ebdc7e5034dacb9930f5285be00.jpg"
+        },
+        {
+            "ref": 15,
+            "initial": false,
+            "titles": {
+                "de": "Wöchentliche Go-Studiengruppe",
+                "en": "Weekly Go Study Group",
+                "es": "Grupo de estudio de Go semanal",
+                "fr": "Groupe d'étude de Go hebdomadaire",
+                "zh": "每周围棋学习小组"
+            },
+            "descriptions": {
+                "de": "Unser Mittwochs-Treffen steht allen offen. Es ist das Fundament der Community. Wir kommen zusammen, um die neuesten Nachrichten und Entwicklungen der internationalen Weiqi-Szene zu diskutieren. Wir spielen und analysieren Partien.\n\nWir haben bis zum späten Abend einen eigenen Raum im Spreeblick Cafe, der am einfachsten mit der U-Bahn zu erreichen ist.\n\nWenn Sie Ihr eigenes Weiqi-Brett und Ihre eigenen Steine haben, können Sie diese gerne zum Treffen mitbringen. Wir haben auch 6 Sets mit Weiqi-Brettern und Steinen, mit denen Sie spielen können.",
+                "en": "Our Wednesday meetup is open to everyone. It is the foundation of the community. We come together to discuss the latest news and developments of the International Weiqi developments. We play and analyse games.\n\nWe have our own room at the Spreeblick Cafe until the late evening, it is most easy to arrive via subway.\n\nIf you have your own weiqi board and stones, feel free to bring them to the meetup. We also have 6 sets of weiqi boards and stones for you to play with.",
+                "es": "Nuestra quedada de los miércoles está abierta a todo el mundo. Es la base de la comunidad. Nos reunimos para comentar las últimas noticias y novedades del weiqi internacional. Jugamos y analizamos partidas.\n\nTenemos nuestra propia sala en el Spreeblick Cafe hasta altas horas de la noche; lo más fácil es llegar en metro.\n\nSi tienes tu propio tablero y tus piedras, puedes traerlos a la quedada. También tenemos 6 juegos de tableros y piedras para que juegues.",
+                "fr": "Notre rencontre du mercredi est ouverte à tous. C'est le cœur de la communauté. Nous nous retrouvons pour discuter des dernières nouvelles et des développements du weiqi international. Nous jouons et analysons des parties.\n\nNous avons notre propre salle au Spreeblick Cafe jusqu'en fin de soirée, le plus simple est d'arriver en métro.\n\nSi tu as ton propre goban et tes pierres, n'hésite pas à les apporter à la rencontre. Nous avons aussi 6 jeux de plateaux et de pierres à ta disposition.",
+                "zh": "我们的周三聚会对所有人开放，这是社区的基础。我们齐聚一堂，探讨国际围棋的最新动态与发展，共同下棋并分析棋局。\n\n我们包下了施普雷布里克咖啡馆的包间直至深夜，乘坐地铁前来最为便捷。\n\n若您自备棋盘棋子，欢迎携带至聚会现场。我们亦备有6套棋具供您使用。"
+            },
+            "teasers": {
+                "de": "Nehmen Sie an unserem Mittwochs-Treffen im Spreeblick Cafe teil, um über internationale Weiqi-Nachrichten zu diskutieren und Spiele zu spielen. Wir haben 6 Brettspiele zur Verfügung, aber Sie können gerne auch Ihr eigenes mitbringen.",
+                "en": "Join our Wednesday meetup at Spreeblick Cafe to discuss International Weiqi news and play games. We have 6 board sets available, but feel free to bring your own.",
+                "es": "Únete a nuestra quedada de los miércoles en el Spreeblick Cafe para comentar las noticias del weiqi internacional y jugar algunas partidas. Tenemos 6 juegos de tableros disponibles, pero puedes traer el tuyo si quieres.",
+                "fr": "Rejoins notre rencontre du mercredi au Spreeblick Cafe pour discuter des actualités du weiqi international et jouer quelques parties. Nous avons 6 jeux de plateaux à disposition, mais n'hésite pas à apporter le tien.",
+                "zh": "欢迎参加每周三在施普雷布里克咖啡馆举办的围棋聚会，共同探讨国际围棋动态并切磋棋艺。现场备有6套棋具，您也可自带棋具前来。"
+            },
+            "meta_descriptions": [],
+            "start": "2027-03-10T18:00:00+01:00",
+            "stop": "2027-03-10T21:00:00+01:00",
+            "status": "published",
+            "type": "Regular",
+            "series_ref": 1,
+            "featured": false,
+            "location_ref": 1,
+            "online_url": null,
+            "host_refs": [
+                1,
+                2,
+                3,
+                6
+            ],
+            "external_rsvp": 0,
+            "announcement_sent_at": null,
+            "creator_email": "Adem.Lane@example.org",
+            "image_file": "images/55ce29235c837ebdc7e5034dacb9930f5285be00.jpg"
+        },
+        {
+            "ref": 16,
+            "initial": false,
+            "titles": {
+                "de": "Wöchentliche Go-Studiengruppe",
+                "en": "Weekly Go Study Group",
+                "es": "Grupo de estudio de Go semanal",
+                "fr": "Groupe d'étude de Go hebdomadaire",
+                "zh": "每周围棋学习小组"
+            },
+            "descriptions": {
+                "de": "Unser Mittwochs-Treffen steht allen offen. Es ist das Fundament der Community. Wir kommen zusammen, um die neuesten Nachrichten und Entwicklungen der internationalen Weiqi-Szene zu diskutieren. Wir spielen und analysieren Partien.\n\nWir haben bis zum späten Abend einen eigenen Raum im Spreeblick Cafe, der am einfachsten mit der U-Bahn zu erreichen ist.\n\nWenn Sie Ihr eigenes Weiqi-Brett und Ihre eigenen Steine haben, können Sie diese gerne zum Treffen mitbringen. Wir haben auch 6 Sets mit Weiqi-Brettern und Steinen, mit denen Sie spielen können.",
+                "en": "Our Wednesday meetup is open to everyone. It is the foundation of the community. We come together to discuss the latest news and developments of the International Weiqi developments. We play and analyse games.\n\nWe have our own room at the Spreeblick Cafe until the late evening, it is most easy to arrive via subway.\n\nIf you have your own weiqi board and stones, feel free to bring them to the meetup. We also have 6 sets of weiqi boards and stones for you to play with.",
+                "es": "Nuestra quedada de los miércoles está abierta a todo el mundo. Es la base de la comunidad. Nos reunimos para comentar las últimas noticias y novedades del weiqi internacional. Jugamos y analizamos partidas.\n\nTenemos nuestra propia sala en el Spreeblick Cafe hasta altas horas de la noche; lo más fácil es llegar en metro.\n\nSi tienes tu propio tablero y tus piedras, puedes traerlos a la quedada. También tenemos 6 juegos de tableros y piedras para que juegues.",
+                "fr": "Notre rencontre du mercredi est ouverte à tous. C'est le cœur de la communauté. Nous nous retrouvons pour discuter des dernières nouvelles et des développements du weiqi international. Nous jouons et analysons des parties.\n\nNous avons notre propre salle au Spreeblick Cafe jusqu'en fin de soirée, le plus simple est d'arriver en métro.\n\nSi tu as ton propre goban et tes pierres, n'hésite pas à les apporter à la rencontre. Nous avons aussi 6 jeux de plateaux et de pierres à ta disposition.",
+                "zh": "我们的周三聚会对所有人开放，这是社区的基础。我们齐聚一堂，探讨国际围棋的最新动态与发展，共同下棋并分析棋局。\n\n我们包下了施普雷布里克咖啡馆的包间直至深夜，乘坐地铁前来最为便捷。\n\n若您自备棋盘棋子，欢迎携带至聚会现场。我们亦备有6套棋具供您使用。"
+            },
+            "teasers": {
+                "de": "Nehmen Sie an unserem Mittwochs-Treffen im Spreeblick Cafe teil, um über internationale Weiqi-Nachrichten zu diskutieren und Spiele zu spielen. Wir haben 6 Brettspiele zur Verfügung, aber Sie können gerne auch Ihr eigenes mitbringen.",
+                "en": "Join our Wednesday meetup at Spreeblick Cafe to discuss International Weiqi news and play games. We have 6 board sets available, but feel free to bring your own.",
+                "es": "Únete a nuestra quedada de los miércoles en el Spreeblick Cafe para comentar las noticias del weiqi internacional y jugar algunas partidas. Tenemos 6 juegos de tableros disponibles, pero puedes traer el tuyo si quieres.",
+                "fr": "Rejoins notre rencontre du mercredi au Spreeblick Cafe pour discuter des actualités du weiqi international et jouer quelques parties. Nous avons 6 jeux de plateaux à disposition, mais n'hésite pas à apporter le tien.",
+                "zh": "欢迎参加每周三在施普雷布里克咖啡馆举办的围棋聚会，共同探讨国际围棋动态并切磋棋艺。现场备有6套棋具，您也可自带棋具前来。"
+            },
+            "meta_descriptions": [],
+            "start": "2027-03-17T18:00:00+01:00",
+            "stop": "2027-03-17T21:00:00+01:00",
+            "status": "published",
+            "type": "Regular",
+            "series_ref": 1,
+            "featured": false,
+            "location_ref": 1,
+            "online_url": null,
+            "host_refs": [
+                1,
+                2,
+                3,
+                6
+            ],
+            "external_rsvp": 0,
+            "announcement_sent_at": null,
+            "creator_email": "Adem.Lane@example.org",
+            "image_file": "images/55ce29235c837ebdc7e5034dacb9930f5285be00.jpg"
+        },
+        {
+            "ref": 17,
+            "initial": false,
+            "titles": {
+                "de": "Wöchentliche Go-Studiengruppe",
+                "en": "Weekly Go Study Group",
+                "es": "Grupo de estudio de Go semanal",
+                "fr": "Groupe d'étude de Go hebdomadaire",
+                "zh": "每周围棋学习小组"
+            },
+            "descriptions": {
+                "de": "Unser Mittwochs-Treffen steht allen offen. Es ist das Fundament der Community. Wir kommen zusammen, um die neuesten Nachrichten und Entwicklungen der internationalen Weiqi-Szene zu diskutieren. Wir spielen und analysieren Partien.\n\nWir haben bis zum späten Abend einen eigenen Raum im Spreeblick Cafe, der am einfachsten mit der U-Bahn zu erreichen ist.\n\nWenn Sie Ihr eigenes Weiqi-Brett und Ihre eigenen Steine haben, können Sie diese gerne zum Treffen mitbringen. Wir haben auch 6 Sets mit Weiqi-Brettern und Steinen, mit denen Sie spielen können.",
+                "en": "Our Wednesday meetup is open to everyone. It is the foundation of the community. We come together to discuss the latest news and developments of the International Weiqi developments. We play and analyse games.\n\nWe have our own room at the Spreeblick Cafe until the late evening, it is most easy to arrive via subway.\n\nIf you have your own weiqi board and stones, feel free to bring them to the meetup. We also have 6 sets of weiqi boards and stones for you to play with.",
+                "es": "Nuestra quedada de los miércoles está abierta a todo el mundo. Es la base de la comunidad. Nos reunimos para comentar las últimas noticias y novedades del weiqi internacional. Jugamos y analizamos partidas.\n\nTenemos nuestra propia sala en el Spreeblick Cafe hasta altas horas de la noche; lo más fácil es llegar en metro.\n\nSi tienes tu propio tablero y tus piedras, puedes traerlos a la quedada. También tenemos 6 juegos de tableros y piedras para que juegues.",
+                "fr": "Notre rencontre du mercredi est ouverte à tous. C'est le cœur de la communauté. Nous nous retrouvons pour discuter des dernières nouvelles et des développements du weiqi international. Nous jouons et analysons des parties.\n\nNous avons notre propre salle au Spreeblick Cafe jusqu'en fin de soirée, le plus simple est d'arriver en métro.\n\nSi tu as ton propre goban et tes pierres, n'hésite pas à les apporter à la rencontre. Nous avons aussi 6 jeux de plateaux et de pierres à ta disposition.",
+                "zh": "我们的周三聚会对所有人开放，这是社区的基础。我们齐聚一堂，探讨国际围棋的最新动态与发展，共同下棋并分析棋局。\n\n我们包下了施普雷布里克咖啡馆的包间直至深夜，乘坐地铁前来最为便捷。\n\n若您自备棋盘棋子，欢迎携带至聚会现场。我们亦备有6套棋具供您使用。"
+            },
+            "teasers": {
+                "de": "Nehmen Sie an unserem Mittwochs-Treffen im Spreeblick Cafe teil, um über internationale Weiqi-Nachrichten zu diskutieren und Spiele zu spielen. Wir haben 6 Brettspiele zur Verfügung, aber Sie können gerne auch Ihr eigenes mitbringen.",
+                "en": "Join our Wednesday meetup at Spreeblick Cafe to discuss International Weiqi news and play games. We have 6 board sets available, but feel free to bring your own.",
+                "es": "Únete a nuestra quedada de los miércoles en el Spreeblick Cafe para comentar las noticias del weiqi internacional y jugar algunas partidas. Tenemos 6 juegos de tableros disponibles, pero puedes traer el tuyo si quieres.",
+                "fr": "Rejoins notre rencontre du mercredi au Spreeblick Cafe pour discuter des actualités du weiqi international et jouer quelques parties. Nous avons 6 jeux de plateaux à disposition, mais n'hésite pas à apporter le tien.",
+                "zh": "欢迎参加每周三在施普雷布里克咖啡馆举办的围棋聚会，共同探讨国际围棋动态并切磋棋艺。现场备有6套棋具，您也可自带棋具前来。"
+            },
+            "meta_descriptions": [],
+            "start": "2027-03-24T18:00:00+01:00",
+            "stop": "2027-03-24T21:00:00+01:00",
+            "status": "published",
+            "type": "Regular",
+            "series_ref": 1,
+            "featured": false,
+            "location_ref": 1,
+            "online_url": null,
+            "host_refs": [
+                1,
+                2,
+                3,
+                6
+            ],
+            "external_rsvp": 0,
+            "announcement_sent_at": null,
+            "creator_email": "Adem.Lane@example.org",
+            "image_file": "images/55ce29235c837ebdc7e5034dacb9930f5285be00.jpg"
+        },
+        {
+            "ref": 18,
+            "initial": false,
+            "titles": {
+                "de": "Wöchentliche Go-Studiengruppe",
+                "en": "Weekly Go Study Group",
+                "es": "Grupo de estudio de Go semanal",
+                "fr": "Groupe d'étude de Go hebdomadaire",
+                "zh": "每周围棋学习小组"
+            },
+            "descriptions": {
+                "de": "Unser Mittwochs-Treffen steht allen offen. Es ist das Fundament der Community. Wir kommen zusammen, um die neuesten Nachrichten und Entwicklungen der internationalen Weiqi-Szene zu diskutieren. Wir spielen und analysieren Partien.\n\nWir haben bis zum späten Abend einen eigenen Raum im Spreeblick Cafe, der am einfachsten mit der U-Bahn zu erreichen ist.\n\nWenn Sie Ihr eigenes Weiqi-Brett und Ihre eigenen Steine haben, können Sie diese gerne zum Treffen mitbringen. Wir haben auch 6 Sets mit Weiqi-Brettern und Steinen, mit denen Sie spielen können.",
+                "en": "Our Wednesday meetup is open to everyone. It is the foundation of the community. We come together to discuss the latest news and developments of the International Weiqi developments. We play and analyse games.\n\nWe have our own room at the Spreeblick Cafe until the late evening, it is most easy to arrive via subway.\n\nIf you have your own weiqi board and stones, feel free to bring them to the meetup. We also have 6 sets of weiqi boards and stones for you to play with.",
+                "es": "Nuestra quedada de los miércoles está abierta a todo el mundo. Es la base de la comunidad. Nos reunimos para comentar las últimas noticias y novedades del weiqi internacional. Jugamos y analizamos partidas.\n\nTenemos nuestra propia sala en el Spreeblick Cafe hasta altas horas de la noche; lo más fácil es llegar en metro.\n\nSi tienes tu propio tablero y tus piedras, puedes traerlos a la quedada. También tenemos 6 juegos de tableros y piedras para que juegues.",
+                "fr": "Notre rencontre du mercredi est ouverte à tous. C'est le cœur de la communauté. Nous nous retrouvons pour discuter des dernières nouvelles et des développements du weiqi international. Nous jouons et analysons des parties.\n\nNous avons notre propre salle au Spreeblick Cafe jusqu'en fin de soirée, le plus simple est d'arriver en métro.\n\nSi tu as ton propre goban et tes pierres, n'hésite pas à les apporter à la rencontre. Nous avons aussi 6 jeux de plateaux et de pierres à ta disposition.",
+                "zh": "我们的周三聚会对所有人开放，这是社区的基础。我们齐聚一堂，探讨国际围棋的最新动态与发展，共同下棋并分析棋局。\n\n我们包下了施普雷布里克咖啡馆的包间直至深夜，乘坐地铁前来最为便捷。\n\n若您自备棋盘棋子，欢迎携带至聚会现场。我们亦备有6套棋具供您使用。"
+            },
+            "teasers": {
+                "de": "Nehmen Sie an unserem Mittwochs-Treffen im Spreeblick Cafe teil, um über internationale Weiqi-Nachrichten zu diskutieren und Spiele zu spielen. Wir haben 6 Brettspiele zur Verfügung, aber Sie können gerne auch Ihr eigenes mitbringen.",
+                "en": "Join our Wednesday meetup at Spreeblick Cafe to discuss International Weiqi news and play games. We have 6 board sets available, but feel free to bring your own.",
+                "es": "Únete a nuestra quedada de los miércoles en el Spreeblick Cafe para comentar las noticias del weiqi internacional y jugar algunas partidas. Tenemos 6 juegos de tableros disponibles, pero puedes traer el tuyo si quieres.",
+                "fr": "Rejoins notre rencontre du mercredi au Spreeblick Cafe pour discuter des actualités du weiqi international et jouer quelques parties. Nous avons 6 jeux de plateaux à disposition, mais n'hésite pas à apporter le tien.",
+                "zh": "欢迎参加每周三在施普雷布里克咖啡馆举办的围棋聚会，共同探讨国际围棋动态并切磋棋艺。现场备有6套棋具，您也可自带棋具前来。"
+            },
+            "meta_descriptions": [],
+            "start": "2027-03-31T18:00:00+02:00",
+            "stop": "2027-03-31T21:00:00+02:00",
+            "status": "published",
+            "type": "Regular",
+            "series_ref": 1,
+            "featured": false,
+            "location_ref": 1,
+            "online_url": null,
+            "host_refs": [
+                1,
+                2,
+                3,
+                6
+            ],
+            "external_rsvp": 0,
+            "announcement_sent_at": null,
+            "creator_email": "Adem.Lane@example.org",
+            "image_file": "images/55ce29235c837ebdc7e5034dacb9930f5285be00.jpg"
+        },
+        {
             "ref": 19,
             "initial": false,
             "titles": {
@@ -1182,8 +1182,8 @@
                 "zh": "为零基础初学者提供的完整围棋入门。免费活动，提供所有材料。"
             },
             "meta_descriptions": [],
-            "start": "2027-02-09T14:00:00+01:00",
-            "stop": "2027-02-09T17:00:00+01:00",
+            "start": "2027-03-06T14:00:00+01:00",
+            "stop": "2027-03-06T17:00:00+01:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 2,
@@ -1224,8 +1224,8 @@
                 "zh": "为零基础初学者提供的完整围棋入门。免费活动，提供所有材料。"
             },
             "meta_descriptions": [],
-            "start": "2027-03-09T14:00:00+01:00",
-            "stop": "2027-03-09T17:00:00+01:00",
+            "start": "2027-04-06T14:00:00+02:00",
+            "stop": "2027-04-06T17:00:00+02:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 2,
@@ -1266,8 +1266,8 @@
                 "zh": "为零基础初学者提供的完整围棋入门。免费活动，提供所有材料。"
             },
             "meta_descriptions": [],
-            "start": "2027-04-09T14:00:00+02:00",
-            "stop": "2027-04-09T17:00:00+02:00",
+            "start": "2027-05-06T14:00:00+02:00",
+            "stop": "2027-05-06T17:00:00+02:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 2,
@@ -1308,8 +1308,8 @@
                 "zh": "为零基础初学者提供的完整围棋入门。免费活动，提供所有材料。"
             },
             "meta_descriptions": [],
-            "start": "2027-05-09T14:00:00+02:00",
-            "stop": "2027-05-09T17:00:00+02:00",
+            "start": "2027-06-06T14:00:00+02:00",
+            "stop": "2027-06-06T17:00:00+02:00",
             "status": "published",
             "type": "Regular",
             "series_ref": 2,
@@ -2618,7 +2618,7 @@
             "position": 0,
             "section_label": null,
             "created_by_email": "Adem.Lane@example.org",
-            "created_at": "2026-10-15T09:00:00+02:00"
+            "created_at": "2026-11-12T09:00:00+01:00"
         },
         {
             "event_ref": 1,
@@ -2627,7 +2627,7 @@
             "position": 1,
             "section_label": null,
             "created_by_email": "Adem.Lane@example.org",
-            "created_at": "2026-10-15T09:05:00+02:00"
+            "created_at": "2026-11-12T09:05:00+01:00"
         }
     ],
     "topics": [],
@@ -2637,7 +2637,7 @@
             "target_type": "event",
             "target_ref": 1,
             "email": "admin@example.org",
-            "created_at": "2026-10-08T12:00:00+02:00",
+            "created_at": "2026-11-05T12:00:00+01:00",
             "content": "Great game analysis session tonight!",
             "notified_at": null
         },
@@ -2645,7 +2645,7 @@
             "target_type": "event",
             "target_ref": 1,
             "email": "Adem.Lane@example.org",
-            "created_at": "2026-10-08T14:00:00+02:00",
+            "created_at": "2026-11-05T14:00:00+01:00",
             "content": "Thanks for teaching me the avalanche joseki",
             "notified_at": null
         },
@@ -2653,7 +2653,7 @@
             "target_type": "event",
             "target_ref": 1,
             "email": "admin@example.org",
-            "created_at": "2026-10-08T15:00:00+02:00",
+            "created_at": "2026-11-05T15:00:00+01:00",
             "content": "@Adem, we should practice that next week",
             "notified_at": null
         },
@@ -2661,7 +2661,7 @@
             "target_type": "event",
             "target_ref": 1,
             "email": "Crystal.Liu@example.org",
-            "created_at": "2026-10-08T16:00:00+02:00",
+            "created_at": "2026-11-05T16:00:00+01:00",
             "content": "Next time I will challenge you to a handicap game",
             "notified_at": null
         },
@@ -2669,7 +2669,7 @@
             "target_type": "event",
             "target_ref": 2,
             "email": "Alisa.Hester@example.org",
-            "created_at": "2027-01-12T19:00:00+01:00",
+            "created_at": "2027-02-09T19:00:00+01:00",
             "content": "Looking forward to this! Is there a dan division?",
             "notified_at": null
         },
@@ -2677,7 +2677,7 @@
             "target_type": "event",
             "target_ref": 2,
             "email": "admin@example.org",
-            "created_at": "2027-01-12T21:00:00+01:00",
+            "created_at": "2027-02-09T21:00:00+01:00",
             "content": "Yes! Dan and kyu divisions, both use same McMahon system.",
             "notified_at": null
         },
@@ -2685,7 +2685,7 @@
             "target_type": "event",
             "target_ref": 4,
             "email": "Mollie.Hall@example.org",
-            "created_at": "2026-12-14T18:00:00+01:00",
+            "created_at": "2027-01-11T18:00:00+01:00",
             "content": "Can I watch if I don't want to play?",
             "notified_at": null
         },
@@ -2693,7 +2693,7 @@
             "target_type": "event",
             "target_ref": 4,
             "email": "admin@example.org",
-            "created_at": "2026-12-14T19:00:00+01:00",
+            "created_at": "2027-01-11T19:00:00+01:00",
             "content": "Absolutely! Spectators are welcome to watch and learn.",
             "notified_at": null
         },
@@ -2701,7 +2701,7 @@
             "target_type": "event",
             "target_ref": 6,
             "email": "Adem.Lane@example.org",
-            "created_at": "2026-11-30T18:00:00+01:00",
+            "created_at": "2027-01-04T18:00:00+01:00",
             "content": "Great to see so many new faces last week!",
             "notified_at": null
         },
@@ -2709,7 +2709,7 @@
             "target_type": "event",
             "target_ref": 7,
             "email": "Crystal.Liu@example.org",
-            "created_at": "2026-12-06T18:00:00+01:00",
+            "created_at": "2027-01-10T18:00:00+01:00",
             "content": "Thanks for organizing!",
             "notified_at": null
         },
@@ -2717,7 +2717,7 @@
             "target_type": "event",
             "target_ref": 9,
             "email": "Mollie.Hall@example.org",
-            "created_at": "2026-12-23T13:00:00+01:00",
+            "created_at": "2027-01-27T13:00:00+01:00",
             "content": "I might be a bit late",
             "notified_at": null
         },
@@ -2725,7 +2725,7 @@
             "target_type": "event",
             "target_ref": 19,
             "email": "Aliah.Lane@example.org",
-            "created_at": "2027-02-06T14:00:00+01:00",
+            "created_at": "2027-03-03T14:00:00+01:00",
             "content": "Can I bring a friend who has never played?",
             "notified_at": null
         }

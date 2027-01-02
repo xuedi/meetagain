@@ -40,6 +40,25 @@ class IncidentRepository extends ServiceEntityRepository
         return $this->findRecent($limit, $since);
     }
 
+    /**
+     * @return list<string>
+     */
+    public function findSessionIdsByIp(string $ip, DateTimeImmutable $since): array
+    {
+        $sessionIds = $this
+            ->createQueryBuilder('i')
+            ->select('DISTINCT i.sessionId')
+            ->where('i.ip = :ip')
+            ->andWhere('i.endedAt >= :since')
+            ->andWhere("i.sessionId <> ''")
+            ->setParameter('ip', $ip)
+            ->setParameter('since', $since)
+            ->getQuery()
+            ->getSingleColumnResult();
+
+        return array_values(array_map(strval(...), $sessionIds));
+    }
+
     public function deleteEndedBefore(DateTimeImmutable $cutoff): int
     {
         return (int) $this

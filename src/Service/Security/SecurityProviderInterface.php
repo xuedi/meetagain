@@ -21,5 +21,7 @@ interface SecurityProviderInterface
      */
     public function observe(SecurityEventType $type, Request $request, array $context, string $sessionId, string $ip, bool $readOnly = false): ProviderReport;
 
+    public function forget(string $sessionId, string $ip): void;
+
     public function scanRetrospective(DateTimeImmutable $from, DateTimeImmutable $to): ProviderReport;
 }

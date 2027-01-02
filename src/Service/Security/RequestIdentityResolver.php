@@ -21,6 +21,11 @@ readonly class RequestIdentityResolver
             return 's:' . hash('sha256', $cookieValue);
         }
 
+        return $this->addressKey($ip);
+    }
+
+    public function addressKey(string $ip): string
+    {
         return 'ip:' . ($ip !== '' ? $ip : 'unknown');
     }
 

@@ -14,6 +14,7 @@ use App\Entity\Incident;
 use App\Repository\IncidentRepository;
 use App\Security\Permission\Attribute\PermissionAttribute;
 use App\Service\Security\BlockedSessionStore;
+use App\Service\Security\Unblocker;
 use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -42,6 +43,7 @@ final class IncidentsController extends AbstractSecurityController implements Ad
         TranslatorInterface $translator,
         private readonly IncidentRepository $incidentRepo,
         private readonly BlockedSessionStore $blockStore,
+        private readonly Unblocker $unblocker,
         private readonly Connection $connection,
     ) {
         parent::__construct($translator, 'incidents');
@@ -165,12 +167,7 @@ final class IncidentsController extends AbstractSecurityController implements Ad
             throw new BadRequestHttpException('Invalid CSRF token.');
         }
 
-        if ($incident->getSessionId() !== '') {
-            $this->blockStore->unblockSession($incident->getSessionId());
-        }
-        if ($incident->getIp() !== '') {
-            $this->blockStore->unblockIp($incident->getIp());
-        }
+        $this->unblocker->unblock($incident->getSessionId(), $incident->getIp());
 
         return $this->redirectToRoute('app_admin_security_incidents_show', ['id' => $incident->getId()]);
     }
